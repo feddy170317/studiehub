@@ -171,7 +171,7 @@ function hent() {
 
 /* ---------- visning og afspilning ---------- */
 var dlg = document.getElementById('vis'), vcv = document.getElementById('vcv'), vctx = vcv.getContext('2d');
-var cur = null, strokes = [], vimgs = [], tp = null, h = 1400, sk = 1, pos = 0, spiller = false, fart = 1, sidst = 0, raf = 0;
+var cur = null, strokes = [], vimgs = [], vx = [], tp = null, h = 1400, sk = 1, pos = 0, spiller = false, fart = 1, sidst = 0, raf = 0;
 function aabn(id) {
   var x = alleItems.filter(function (y) { return y.id === id; })[0]; if (!x) return;
   cur = x; stop();
@@ -181,13 +181,14 @@ function aabn(id) {
   document.getElementById('vnote').textContent = x.note || '';
   document.getElementById('vnote').hidden = !x.note;
   document.getElementById('fort').href = 'tavle.html?t=' + x.t + '&o=' + x.o + '&id=' + encodeURIComponent(x.id);
-  strokes = []; vimgs = []; tp = T.tidsplan([]); dlg.showModal(); stoerrelse();
+  strokes = []; vimgs = []; vx = []; tp = T.tidsplan([]); dlg.showModal(); stoerrelse();
   T.hent(id).then(function (d) {
     if (cur !== x) return;
     try { strokes = JSON.parse(d.s || '[]'); } catch (e) { strokes = []; }
     try { vimgs = JSON.parse(d.i || '[]'); } catch (e) { vimgs = []; }
-    h = Math.min(Math.max(T.bund(strokes, vimgs) + 60, 600), d.h || 99999);
-    tp = T.tidsplan(strokes); pos = tp.total; stoerrelse();
+    try { vx = JSON.parse(d.x || '[]'); } catch (e) { vx = []; }
+    h = Math.min(Math.max(T.bund(strokes, vimgs, vx) + 60, 600), d.h || 99999);
+    tp = T.tidsplan(strokes, vx); pos = tp.total; stoerrelse();
   }, function (e) { document.getElementById('vnote').hidden = false; document.getElementById('vnote').textContent = 'Kunne ikke hente tavlen: ' + e.message; });
 }
 function stoerrelse() {
