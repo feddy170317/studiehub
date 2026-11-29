@@ -171,7 +171,7 @@ function hent() {
 
 /* ---------- visning og afspilning ---------- */
 var dlg = document.getElementById('vis'), vcv = document.getElementById('vcv'), vctx = vcv.getContext('2d');
-var cur = null, strokes = [], tp = null, h = 1400, sk = 1, pos = 0, spiller = false, fart = 1, sidst = 0, raf = 0;
+var cur = null, strokes = [], vimgs = [], tp = null, h = 1400, sk = 1, pos = 0, spiller = false, fart = 1, sidst = 0, raf = 0;
 function aabn(id) {
   var x = alleItems.filter(function (y) { return y.id === id; })[0]; if (!x) return;
   cur = x; stop();
@@ -181,11 +181,12 @@ function aabn(id) {
   document.getElementById('vnote').textContent = x.note || '';
   document.getElementById('vnote').hidden = !x.note;
   document.getElementById('fort').href = 'tavle.html?t=' + x.t + '&o=' + x.o + '&id=' + encodeURIComponent(x.id);
-  strokes = []; tp = T.tidsplan([]); dlg.showModal(); stoerrelse();
+  strokes = []; vimgs = []; tp = T.tidsplan([]); dlg.showModal(); stoerrelse();
   T.hent(id).then(function (d) {
     if (cur !== x) return;
     try { strokes = JSON.parse(d.s || '[]'); } catch (e) { strokes = []; }
-    h = Math.min(Math.max(T.bund(strokes) + 60, 600), d.h || 99999);
+    try { vimgs = JSON.parse(d.i || '[]'); } catch (e) { vimgs = []; }
+    h = Math.min(Math.max(T.bund(strokes, vimgs) + 60, 600), d.h || 99999);
     tp = T.tidsplan(strokes); pos = tp.total; stoerrelse();
   }, function (e) { document.getElementById('vnote').hidden = false; document.getElementById('vnote').textContent = 'Kunne ikke hente tavlen: ' + e.message; });
 }
@@ -194,7 +195,8 @@ function stoerrelse() {
   sk = cw / T.W; vcv.style.height = Math.round(h * sk) + 'px'; vcv.width = Math.round(cw * dpr); vcv.height = Math.round(h * sk * dpr);
   tegn();
 }
-function tegn() { T.tegnTil(vctx, tp, pos, h, sk * (window.devicePixelRatio || 1)); document.getElementById('skub').value = tp.total ? Math.round(pos / tp.total * 1000) : 1000; }
+T.onBillede = function () { if (dlg.open) tegn(); };
+function tegn() { T.tegnTil(vctx, tp, pos, h, sk * (window.devicePixelRatio || 1), vimgs); document.getElementById('skub').value = tp.total ? Math.round(pos / tp.total * 1000) : 1000; }
 function trin(ts) {
   if (!spiller) return;
   pos += (ts - sidst) * fart; sidst = ts;

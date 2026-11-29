@@ -35,6 +35,7 @@ function gem(rec) {
   var id = rec.id || nyId();
   var idx = { navn: rec.navn, note: rec.note || '', tid: Date.now(), thumb: rec.thumb, n: rec.n, h: rec.h, dur: rec.dur || 0 };
   var data = { t: rec.t, o: rec.o, w: W, h: rec.h, s: rec.s };
+  if (rec.i) data.i = rec.i;
   function lokalt() {
     var L = lget(); L[id] = { t: rec.t, o: rec.o, idx: idx, data: data };
     if (!lset(L)) throw new Error('Browserens lager er fuldt, så tavlen kunne ikke gemmes.');
@@ -115,14 +116,48 @@ function streg(ctx, s, sk, upto) {
   }
   ctx.stroke(); ctx.restore();
 }
-function alle(ctx, strokes, h, sk) { papir(ctx, h, sk); strokes.forEach(function (s) { streg(ctx, s, sk); }); }
-function bund(strokes) { var m = 0; strokes.forEach(function (s) { for (var i = 1; i < s.p.length; i += 2) if (s.p[i] > m) m = s.p[i]; }); return m; }
+/* billede = { src: dataURL, x, y, w, h, t } i tavle-enheder; ligger under stregerne */
+var CACHE = {};
+function bild(src) {
+  var im = CACHE[src];
+  if (!im) { im = CACHE[src] = new Image(); im.onload = function () { if (window.Tavle.onBillede) window.Tavle.onBillede(); }; im.src = src; }
+  return im.complete && im.naturalWidth ? im : null;
+}
+function billeder(ctx, imgs, sk) {
+  if (!imgs || !imgs.length) return;
+  ctx.save(); ctx.setTransform(sk, 0, 0, sk, 0, 0);
+  imgs.forEach(function (b) { var im = bild(b.src); if (im) ctx.drawImage(im, b.x, b.y, b.w, b.h); else { ctx.fillStyle = '#f1f5f9'; ctx.fillRect(b.x, b.y, b.w, b.h); } });
+  ctx.restore();
+}
+function alle(ctx, strokes, h, sk, imgs) { papir(ctx, h, sk); billeder(ctx, imgs, sk); strokes.forEach(function (s) { streg(ctx, s, sk); }); }
+function bund(strokes, imgs) {
+  var m = 0; strokes.forEach(function (s) { for (var i = 1; i < s.p.length; i += 2) if (s.p[i] > m) m = s.p[i]; });
+  (imgs || []).forEach(function (b) { if (b.y + b.h > m) m = b.y + b.h; }); return m;
+}
+
+/* Indsat billede → komprimeret dataURL (højst 1400 px på den lange led). */
+function laesBillede(fil) {
+  return new Promise(function (ok, fejl) {
+    if (!fil || !/^image\//.test(fil.type)) { fejl(new Error('Det er ikke et billede.')); return; }
+    var url = URL.createObjectURL(fil), im = new Image();
+    im.onload = function () {
+      var max = 1400, f = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+      var c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * f); c.height = Math.round(im.naturalHeight * f);
+      var g = c.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      var png = c.toDataURL('image/png'), jpg = c.toDataURL('image/jpeg', 0.88);
+      ok({ src: png.length < 350000 || png.length < jpg.length * 1.3 ? png : jpg, w: c.width, h: c.height });
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); fejl(new Error('Billedet kunne ikke læses.')); };
+    im.src = url;
+  });
+}
 
 /* Miniature (JPEG) af den del af tavlen, der er skrevet på. */
-function miniature(strokes) {
-  var h = Math.min(Math.max(bund(strokes) + 50, 520), 2400), bw = 360, sk = bw / W;
+function miniature(strokes, imgs) {
+  var h = Math.min(Math.max(bund(strokes, imgs) + 50, 520), 2400), bw = 360, sk = bw / W;
   var c = document.createElement('canvas'); c.width = bw; c.height = Math.round(h * sk);
-  alle(c.getContext('2d'), strokes, h, sk);
+  alle(c.getContext('2d'), strokes, h, sk, imgs);
   return c.toDataURL('image/jpeg', 0.72);
 }
 
@@ -137,8 +172,8 @@ function tidsplan(strokes) {
   });
   return { plan: plan, total: cur };
 }
-function tegnTil(ctx, tp, ms, h, sk) {
-  papir(ctx, h, sk);
+function tegnTil(ctx, tp, ms, h, sk, imgs) {
+  papir(ctx, h, sk); billeder(ctx, imgs, sk);
   for (var i = 0; i < tp.plan.length; i++) {
     var x = tp.plan[i];
     if (ms >= x.b) streg(ctx, x.s, sk);
@@ -152,5 +187,6 @@ function dato(ms) { var d = new Date(ms); return d.toLocaleDateString('da-DK', {
 window.Tavle = { W: W, FARVER: FARVER, BREDDER: BREDDER, NAVNE: NAVNE, online: !!db,
   gem: gem, synk: synk, liste: liste, hent: hent, slet: slet,
   papir: papir, streg: streg, alle: alle, bund: bund, miniature: miniature, tidsplan: tidsplan, tegnTil: tegnTil,
+  bild: bild, laesBillede: laesBillede, onBillede: null,
   esc: esc, dato: dato };
 })();
