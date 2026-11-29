@@ -42,7 +42,7 @@ h1{font-size:44px;line-height:1.1;margin:14px 0 8px;letter-spacing:-.01em}
   <h1>De 8 eksamensspørgsmål</h1>
   <p class="lead">Hvert spørgsmål har en præsentation med (a) forklar og (b) beregn, to slides hver, og 10 træningsopgaver fra let til eksamensniveau. Opgave 10 i hvert tema er en "eksamens-tvilling": samme kredsløb med nye tal.</p>
   <div class="how">
-    <div><b>1 · Forstå</b>Gå præsentationen igennem. Hverdagsbilledet først, så formlen og til sidst tallene.</div>
+    <div><b>1 · Forstå</b><a href="video/" style="color:var(--cy);font-weight:700">Se videoen</a> eller gå præsentationen igennem. Hverdagsbilledet først, så formlen og til sidst tallene.</div>
     <div><b>2 · Træn</b>Løs de 10 opgaver selv. Brug hint og løsning trin for trin, når du sidder fast.</div>
     <div><b>3 · Fremlæg</b>Brug præsentationen til eksamen. Den gule SIG-linje er det, du siger højt.</div>
   </div>
@@ -64,7 +64,7 @@ document.getElementById('g').innerHTML = Q.map(function (q, i) {
   return '<div class="q"><div class="top"><span class="nr">' + n + '</span><h2>' + q[0] + '<small>' + q[1] + '</small></h2></div>' +
     '<img src="spm' + n + '/fig.png" alt="Kredsløb til spørgsmål ' + n + '" loading="lazy">' +
     '<div class="fac"><span>FACIT</span>' + q[2] + '</div>' +
-    '<div class="links"><a class="p" href="spm' + n + '/index.html">▶ Præsentation</a><a href="traening/index.html#' + n + '">✎ 10 træningsopgaver</a></div></div>';
+    '<div class="links"><a class="p" href="spm' + n + '/index.html">▶ Præsentation</a><a href="traening/index.html#' + n + '">✎ 10 træningsopgaver</a><a href="video/#' + n + '">🎬 Video</a></div></div>';
 }).join('');
 </script>
 </body>

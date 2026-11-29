@@ -1718,6 +1718,11 @@
           },
           {
            "type": "interactive",
+           "title": "🎬 Gennemgangsvideoer: del A + B helt fra bunden (lægges op løbende)",
+           "url": "html/ele1/eksamen/video/index.html"
+          },
+          {
+           "type": "interactive",
            "title": "Spm. 1: KCL: nodespændinger og grenstrømme",
            "url": "html/ele1/eksamen/spm1/index.html"
           },

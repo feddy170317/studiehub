@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE1 gennemgangsvideoer</title>
+<meta name="description" content="Gennemgang af del A og B for de 8 ELE1-eksamensspørgsmål, helt fra bunden, med undertekster og hop direkte til del B.">
+<style>
+:root{--bg:#fff;--ink:#14202d;--mut:#5a6b7d;--line:#d3dde8;--card:#fff;--cy:#0a7fc2;--or:#d97a00;--panel:#f6f9fc}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:28px 16px 60px}
+main{max-width:1100px;margin:0 auto}
+a.back{color:var(--mut);text-decoration:none;font:700 12px ui-monospace,monospace;letter-spacing:.08em}
+h1{font-size:clamp(26px,4.5vw,40px);letter-spacing:-.02em;margin:10px 0 6px}
+p.lead{color:var(--mut);font-size:17px;margin:0 0 20px;max-width:780px;line-height:1.5}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{font:650 15px system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:10px;cursor:pointer}
+.tabs button.on{background:var(--cy);border-color:var(--cy);color:#fff}
+.tabs button.vent{color:#9aa7b5;border-style:dashed}
+.player{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.player h2{font-size:21px;margin-bottom:4px}
+.player .sub{color:var(--mut);font-size:15px;margin-bottom:12px}
+video{width:100%;border-radius:10px;background:#000;display:block;aspect-ratio:16/9}
+.wait{aspect-ratio:16/9;border-radius:10px;background:var(--panel);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut);font-size:18px;padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.row button,.row a{font:650 14.5px system-ui,sans-serif;border:1px solid var(--line);background:#ebf1f7;color:var(--ink);padding:8px 13px;border-radius:9px;cursor:pointer;text-decoration:none}
+.row button.b{border-color:var(--or);color:var(--or);background:#fff8ec}
+.row .len{color:var(--mut);font-size:14px;margin-left:auto}
+.note{margin-top:22px;color:var(--mut);font-size:14.5px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../index.html">← ELE1 · EKSAMENSSPØRGSMÅL</a>
+  <h1>Gennemgangsvideoer · del A + B</h1>
+  <p class="lead">Én video pr. eksamensspørgsmål. Den starter helt fra bunden: hverdagsbilledet først, så hvad hver formel betyder, hvorfor den gælder, og hvordan tallene sættes ind. Til sidst kommer tre sætninger, du skal kunne sige til eksamen.</p>
+  <div class="tabs" id="tabs"></div>
+  <section class="player">
+    <h2 id="tt"></h2><div class="sub" id="st"></div>
+    <div id="hold"></div>
+    <div class="row" id="ctl">
+      <button id="gA">▶ Del A · teori</button><button class="b" id="gB">▶ Del B · beregning</button>
+      <a id="deck" href="#">Åbn præsentationen</a><a id="tr" href="#">✎ 10 træningsopgaver</a><span class="len" id="len"></span>
+    </div>
+  </section>
+  <p class="note">Videoerne lægges op én ad gangen, efterhånden som de bliver færdige. Stiplede faner er på vej. Undertekster kan slås til og fra i afspilleren.</p>
+</main>
+<script>
+(function () {
+'use strict';
+var T = [['KCL', 'Kirchhoffs strømlov: knudespændinger og grenstrømme'], ['KVL', 'Kirchhoffs spændingslov: maskestrømme'], ['Kondensatoren', 'Den ideelle kondensator'],
+  ['Visere', 'Visere og sinussignaler'], ['Impedans', 'Impedans: Z_EQ, induktiv eller kapacitiv'], ['Effekt p(t)', 'Øjebliks- og middeleffekt'], ['Kompleks effekt', 'S, P, Q og effektfaktor'], ['Trefase', 'Trefaset effekt']];
+var V = {}, cur = 1, v = null;
+function mmss(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+function tabs() {
+  document.getElementById('tabs').innerHTML = T.map(function (x, i) { var n = i + 1; return '<button data-n="' + n + '" class="' + (n === cur ? 'on' : (V[n] ? '' : 'vent')) + '">' + n + '. ' + x[0] + '</button>'; }).join('');
+}
+function vis(n) {
+  cur = n; tabs(); var x = T[n - 1], d = V[n];
+  document.getElementById('tt').textContent = 'Spm. ' + n + ' · ' + x[0];
+  document.getElementById('st').textContent = x[1];
+  document.getElementById('deck').href = '../spm' + n + '/index.html';
+  document.getElementById('tr').href = '../traening/index.html#' + n;
+  var hold = document.getElementById('hold');
+  if (d) {
+    hold.innerHTML = '<video controls preload="metadata" playsinline><source src="spm' + n + '.mp4?v=' + d.v + '" type="video/mp4"><track kind="subtitles" srclang="da" label="Dansk" src="spm' + n + '.vtt?v=' + d.v + '"></video>';
+    v = hold.querySelector('video');
+    document.getElementById('len').textContent = mmss(d.len) + ' min · del B fra ' + mmss(d.b);
+    document.getElementById('gA').style.display = document.getElementById('gB').style.display = '';
+  } else {
+    hold.innerHTML = '<div class="wait">Videoen til spørgsmål ' + n + ' er på vej.<br>Indtil da: brug præsentationen og træningsopgaverne nedenfor.</div>'; v = null;
+    document.getElementById('len').textContent = '';
+    document.getElementById('gA').style.display = document.getElementById('gB').style.display = 'none';
+  }
+  if (location.hash !== '#' + n) history.replaceState(null, '', '#' + n);
+}
+function hop(t) { if (!v) return; var go = function () { v.currentTime = t; v.play(); }; if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true }); }
+document.getElementById('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) vis(+b.dataset.n); });
+document.getElementById('gA').onclick = function () { hop(0); };
+document.getElementById('gB').onclick = function () { if (V[cur]) hop(V[cur].b); };
+var h = Math.min(8, Math.max(1, parseInt((location.hash.match(/\d+/) || [1])[0], 10)));
+fetch('videos.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { V = j || {}; }).catch(function () {}).then(function () { vis(h); });
+})();
+</script>
+</body>
+</html>
