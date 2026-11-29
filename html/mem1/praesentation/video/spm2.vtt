@@ -1,0 +1,745 @@
+WEBVTT
+
+1
+00:00:00.820 --> 00:00:01.250
+Hej.
+
+2
+00:00:02.000 --> 00:00:08.690
+I den her video gennemgår vi spørgsmål to, tykvæggede trykbeholdere, sådan som du ville fremlægge det til eksamen.
+
+3
+00:00:09.320 --> 00:00:13.070
+Først del a, teorien, og så del b, beregningen.
+
+4
+00:00:13.320 --> 00:00:16.110
+Til sammen svarer det til det kvarter, du har til spørgsmålet.
+
+5
+00:00:17.020 --> 00:00:27.911
+Del a beder dig forklare Lamés ligninger for to spændinger i væggen: omkredsspændingen sigma theta og radialspændingen sigma r, når der er et indvendigt tryk p i.
+
+6
+00:00:28.501 --> 00:00:32.351
+Og så skal du svare på, hvor i væggen sigma theta er størst, og hvorfor.
+
+7
+00:00:33.421 --> 00:00:35.391
+Del b er en hydraulikcylinder.
+
+8
+00:00:35.741 --> 00:00:43.611
+Inderradius fyrre millimeter, yderradius tres millimeter, et indvendigt tryk på halvtreds megapascal og intet tryk udenpå.
+
+9
+00:00:44.321 --> 00:00:46.671
+Du skal finde de to spændinger på indersiden.
+
+10
+00:00:47.521 --> 00:00:48.711
+Lad os starte med et billede.
+
+11
+00:00:49.281 --> 00:00:54.491
+Et tykt rør er ligesom en masse tynde ringe, der sidder inden i hinanden, som årringe i et træ.
+
+12
+00:00:55.201 --> 00:00:58.212
+Når der kommer tryk indeni, skubber trykket hver ring udad.
+
+13
+00:00:58.762 --> 00:01:00.512
+Tænk på en elastik om et glas.
+
+14
+00:01:01.062 --> 00:01:04.552
+Bliver glasset større, bliver elastikken strakt rundt langs omkredsen.
+
+15
+00:01:04.862 --> 00:01:06.032
+Det er den ene spænding.
+
+16
+00:01:06.502 --> 00:01:10.472
+Samtidig bliver væggen klemt sammen i tykkelsen, fordi trykket presser indefra.
+
+17
+00:01:10.822 --> 00:01:11.512
+Det er den anden.
+
+18
+00:01:12.522 --> 00:01:14.332
+Lamé skrev de to spændinger op.
+
+19
+00:01:14.862 --> 00:01:17.452
+Øverst står omkredsspændingen sigma theta.
+
+20
+00:01:17.882 --> 00:01:25.032
+Den er lig et fælles niveau, brøken med trykket, ganget med en plus r o i anden divideret med radius r i anden.
+
+21
+00:01:25.442 --> 00:01:27.652
+Nederst står radialspændingen sigma r.
+
+22
+00:01:27.902 --> 00:01:31.252
+Samme fælles niveau, men ganget med en minus det samme led.
+
+23
+00:01:32.182 --> 00:01:33.892
+Sigma theta er omkredsspændingen.
+
+24
+00:01:34.083 --> 00:01:36.193
+Det er træk, som vil flække røret på langs.
+
+25
+00:01:36.463 --> 00:01:38.253
+Tænk på jernbåndene om en tønde.
+
+26
+00:01:38.683 --> 00:01:40.673
+Det er dem, der holder tønden sammen, når den er fuld.
+
+27
+00:01:41.443 --> 00:01:43.093
+Sigma r er radialspændingen.
+
+28
+00:01:43.343 --> 00:01:45.753
+Den går på tværs gennem væggen, og den er tryk.
+
+29
+00:01:46.283 --> 00:01:50.993
+Inderst er den lig minus p i, fordi væggen dér skal tage imod selve trykket.
+
+30
+00:01:51.523 --> 00:01:54.153
+Yderst er den nul, fordi der ikke er noget tryk udenpå.
+
+31
+00:01:54.863 --> 00:02:02.193
+Brøken foran, p i gange r i i anden, divideret med r o i anden minus r i i anden, er det fælles niveau.
+
+32
+00:02:02.623 --> 00:02:05.453
+Det er trykket fordelt ud over vægarealet.
+
+33
+00:02:05.963 --> 00:02:09.533
+Har røret lukkede ender, er det i øvrigt også spændingen på langs, sigma z.
+
+34
+00:02:10.623 --> 00:02:14.994
+Og så afstandsleddet, r o i anden divideret med radius r i anden.
+
+35
+00:02:15.504 --> 00:02:17.814
+Det er det eneste led, der ændrer sig gennem væggen.
+
+36
+00:02:18.104 --> 00:02:22.794
+Det er størst inderst, hvor r er mindst, og falder med en over r i anden udad.
+
+37
+00:02:23.304 --> 00:02:24.974
+I sigma theta lægges det til.
+
+38
+00:02:25.324 --> 00:02:26.714
+I sigma r trækkes det fra.
+
+39
+00:02:27.764 --> 00:02:28.934
+Hvor kommer formlerne fra?
+
+40
+00:02:29.644 --> 00:02:32.534
+Man skærer et lille element ud af væggen og kræver ligevægt.
+
+41
+00:02:32.864 --> 00:02:38.194
+Det giver en differentialligning, hvis løsning er et konstant led plus et led med en over r i anden.
+
+42
+00:02:38.644 --> 00:02:39.894
+To ukendte konstanter.
+
+43
+00:02:40.384 --> 00:02:49.255
+Dem finder man med to randbetingelser: inderst er sigma r lig minus p i, og yderst er sigma r lig minus p o, her nul.
+
+44
+00:02:49.945 --> 00:02:51.635
+Den skitse er god at kunne tegne på tavlen.
+
+45
+00:02:52.985 --> 00:02:55.675
+Læg også mærke til, hvad der ikke står i formlerne.
+
+46
+00:02:56.145 --> 00:02:59.055
+Der er hverken et elasticitetsmodul eller en flydespænding.
+
+47
+00:02:59.445 --> 00:03:01.935
+Spændingerne afhænger kun af trykket og geometrien.
+
+48
+00:03:02.405 --> 00:03:05.815
+Materialet kommer først ind, når vi bagefter sammenligner med flydespændingen.
+
+49
+00:03:07.165 --> 00:03:08.515
+Grafen til højre viser det.
+
+50
+00:03:08.965 --> 00:03:16.615
+Når jeg flytter punktet fra indersiden ud mod ydersiden, falder den røde kurve, omkredsspændingen, fra hundrede og tredive til firs megapascal.
+
+51
+00:03:17.085 --> 00:03:21.215
+Og den grønne kurve, radialspændingen, går fra minus halvtreds op til nul.
+
+52
+00:03:22.425 --> 00:03:24.195
+Ringen til venstre viser det samme med farver.
+
+53
+00:03:24.525 --> 00:03:26.576
+Rød er høj spænding, blå er lav.
+
+54
+00:03:26.986 --> 00:03:28.016
+Indersiden er rød.
+
+55
+00:03:28.366 --> 00:03:30.276
+Det er dér, væggen arbejder hårdest.
+
+56
+00:03:30.626 --> 00:03:33.396
+Bemærk også, at de to spændinger har modsat fortegn.
+
+57
+00:03:33.746 --> 00:03:39.576
+Indersiden bliver trukket hundrede og tredive megapascal langs omkredsen og trykket halvtreds på tværs.
+
+58
+00:03:40.166 --> 00:03:44.076
+Forskellen mellem dem er hundrede og firs, og det er den, der får materialet til at flyde.
+
+59
+00:03:44.726 --> 00:03:47.736
+Sig det sådan her: Røret er ringe i ringe.
+
+60
+00:03:47.986 --> 00:03:50.876
+Trykket strækker dem, det er sigma theta, træk.
+
+61
+00:03:51.006 --> 00:03:53.856
+Og det klemmer dem, det er sigma r, tryk.
+
+62
+00:03:54.266 --> 00:03:55.776
+Begge er størst inderst.
+
+63
+00:03:56.346 --> 00:03:57.976
+Hvor er sigma theta så størst?
+
+64
+00:03:58.206 --> 00:04:02.176
+Svaret er altid på indersiden, hvor r er lig r i.
+
+65
+00:04:02.726 --> 00:04:11.877
+Sætter vi det ind, får vi sigma theta max lig p i gange r o i anden plus r i i anden, divideret med r o i anden minus r i i anden.
+
+66
+00:04:12.287 --> 00:04:13.897
+Der er to måder at forklare det på.
+
+67
+00:04:14.207 --> 00:04:18.517
+Den matematiske: afstandsleddet har radius r i anden under brøkstregen.
+
+68
+00:04:18.627 --> 00:04:21.377
+Så det er størst, hvor r er mindst, og det er inderst.
+
+69
+00:04:21.927 --> 00:04:24.117
+Den fysiske er bedre at sige til eksamen.
+
+70
+00:04:24.567 --> 00:04:26.977
+Alle ringene bliver skubbet næsten lige langt ud.
+
+71
+00:04:27.207 --> 00:04:28.997
+Men den inderste ring er den korteste.
+
+72
+00:04:29.327 --> 00:04:34.417
+Strækker man en kort og en lang elastik lige mange millimeter, bliver den korte strakt mest i procent.
+
+73
+00:04:34.727 --> 00:04:37.277
+Og mere stræk i procent betyder mere spænding.
+
+74
+00:04:37.807 --> 00:04:39.477
+Og her er en pointe, mange glemmer.
+
+75
+00:04:39.927 --> 00:04:42.698
+Gør du væggen tykkere, hjælper det mindre og mindre.
+
+76
+00:04:43.188 --> 00:04:47.678
+Spændingen inderst kommer aldrig under selve trykket, p i, uanset hvor tyk væggen er.
+
+77
+00:04:48.208 --> 00:04:52.098
+Det betyder også, at det er forholdet mellem yderradius og inderradius, der styrer.
+
+78
+00:04:52.568 --> 00:04:55.978
+Gør du alle mål dobbelt så store, får du præcis de samme spændinger.
+
+79
+00:04:56.388 --> 00:05:00.098
+Derfor har grafen nederst forholdet r o over r i ud ad aksen.
+
+80
+00:05:00.688 --> 00:05:03.458
+Til højre er en tredimensionel model af cylinderen.
+
+81
+00:05:03.848 --> 00:05:07.958
+Når jeg gør yderradius større, falder spændingen inderst, men den flader ud.
+
+82
+00:05:08.368 --> 00:05:13.558
+Ved hundrede og fyrre millimeter er den nede på nioghalvtreds megapascal, kun lige over trykket på halvtreds.
+
+83
+00:05:14.048 --> 00:05:19.799
+Grafen nederst til venstre sammenligner med den tyndvæggede formel, p gange r divideret med t, den stiplede grønne kurve.
+
+84
+00:05:20.109 --> 00:05:21.999
+For tynde rør er de to ens.
+
+85
+00:05:22.269 --> 00:05:28.479
+Men ved vores tykke væg siger den tyndvæggede formel hundrede megapascal, mens den rigtige værdi er hundrede og tredive.
+
+86
+00:05:28.809 --> 00:05:31.199
+Den undervurderer med treogtyve procent.
+
+87
+00:05:32.029 --> 00:05:38.219
+Derfor er tommelfingerreglen: er vægtykkelsen mere end cirka en tiendedel af radius, skal du bruge Lamé.
+
+88
+00:05:38.909 --> 00:05:43.179
+Her er vægtykkelsen tyve millimeter og radius fyrre, altså halvdelen.
+
+89
+00:05:43.329 --> 00:05:44.459
+Langt fra tyndvægget.
+
+90
+00:05:45.489 --> 00:05:46.919
+Hvorfor er det vigtigt i praksis?
+
+91
+00:05:47.469 --> 00:05:49.579
+Fordi en tyk væg giver falsk tryghed.
+
+92
+00:05:49.949 --> 00:05:53.239
+Fordobler du vægtykkelsen, tror man måske, at spændingen halveres.
+
+93
+00:05:53.509 --> 00:05:56.520
+Men materialet langt ude i væggen bliver næsten ikke brugt.
+
+94
+00:05:57.170 --> 00:06:03.480
+Så ved meget høje tryk bruger man i stedet tricks som krympning, hvor en ydre ring trykker den indre sammen på forhånd.
+
+95
+00:06:04.330 --> 00:06:07.120
+Sig det sådan her: Maksimum ligger altid inderst.
+
+96
+00:06:07.370 --> 00:06:12.880
+Den tyndvæggede formel undervurderer det, og ekstra tykkelse får aldrig spændingen under p i.
+
+97
+00:06:14.490 --> 00:06:15.040
+Del b.
+
+98
+00:06:15.950 --> 00:06:21.340
+Vi har en hydraulikcylinder med inderradius fyrre og yderradius tres millimeter.
+
+99
+00:06:21.830 --> 00:06:24.220
+Trykket indeni er halvtreds megapascal.
+
+100
+00:06:24.650 --> 00:06:27.820
+Det er fem hundrede bar, altså hydraulik i den tunge ende.
+
+101
+00:06:28.570 --> 00:06:31.961
+Udenpå er der kun atmosfæren, så p o er nul.
+
+102
+00:06:32.871 --> 00:06:36.041
+Først et hurtigt tjek af, om røret overhovedet er tykvægget.
+
+103
+00:06:36.531 --> 00:06:39.781
+Vægtykkelsen er tres minus fyrre, altså tyve millimeter.
+
+104
+00:06:40.291 --> 00:06:41.741
+Det er halvdelen af inderradius.
+
+105
+00:06:42.291 --> 00:06:44.881
+Den tyndvæggede formel kræver højst en tiendedel.
+
+106
+00:06:45.131 --> 00:06:46.361
+Så vi skal bruge Lamé.
+
+107
+00:06:47.131 --> 00:06:49.441
+Vi skal finde de to spændinger på indersiden.
+
+108
+00:06:49.951 --> 00:06:53.981
+Et godt råd: regn først det fælles niveau ud, og så afstandsleddet.
+
+109
+00:06:54.291 --> 00:06:55.881
+Så bliver resten næsten hovedregning.
+
+110
+00:06:56.471 --> 00:07:00.581
+Og regn i millimeter og megapascal, så passer enhederne af sig selv.
+
+111
+00:07:01.291 --> 00:07:01.902
+Trin et.
+
+112
+00:07:02.632 --> 00:07:07.602
+R i i anden er seksten hundrede, og r o i anden er tre tusind seks hundrede.
+
+113
+00:07:08.072 --> 00:07:09.502
+Forskellen er to tusind.
+
+114
+00:07:10.092 --> 00:07:15.522
+Det fælles niveau er halvtreds gange seksten hundrede divideret med to tusind, og det giver fyrre megapascal.
+
+115
+00:07:16.272 --> 00:07:18.802
+Trin to: afstandsleddet på indersiden.
+
+116
+00:07:19.492 --> 00:07:25.362
+R o i anden divideret med r i i anden, altså tre tusind seks hundrede divideret med seksten hundrede.
+
+117
+00:07:25.752 --> 00:07:27.082
+Det giver to komma to fem.
+
+118
+00:07:27.812 --> 00:07:29.942
+Trin tre: omkredsspændingen.
+
+119
+00:07:30.572 --> 00:07:35.343
+Fyrre gange en plus to komma to fem, altså fyrre gange tre komma to fem.
+
+120
+00:07:35.673 --> 00:07:37.403
+Det giver hundrede og tredive megapascal.
+
+121
+00:07:37.773 --> 00:07:39.403
+Positiv, altså træk.
+
+122
+00:07:40.113 --> 00:07:42.143
+Trin fire: radialspændingen.
+
+123
+00:07:42.433 --> 00:07:48.143
+Fyrre gange en minus to komma to fem, altså fyrre gange minus en komma to fem.
+
+124
+00:07:48.493 --> 00:07:50.543
+Det giver minus halvtreds megapascal.
+
+125
+00:07:50.913 --> 00:07:52.483
+Negativ, altså tryk.
+
+126
+00:07:53.193 --> 00:07:55.843
+Og se: minus halvtreds er præcis minus trykket.
+
+127
+00:07:56.033 --> 00:07:57.183
+Det er randbetingelsen.
+
+128
+00:07:57.473 --> 00:08:00.883
+Inderst skal radialspændingen være lig med det tryk, der presser på væggen.
+
+129
+00:08:01.253 --> 00:08:03.983
+Det er en gratis kontrol, og den er god at vise censor.
+
+130
+00:08:05.134 --> 00:08:07.224
+Til højre ser du et lille element fra indersiden.
+
+131
+00:08:07.514 --> 00:08:12.744
+Det bliver trukket med hundrede og tredive megapascal langs omkredsen og trykket med halvtreds gennem tykkelsen.
+
+132
+00:08:13.274 --> 00:08:18.584
+Hundrede og tredive megapascal betyder, at hver kvadratmillimeter af væggen bliver trukket med godt tretten kilo.
+
+133
+00:08:19.414 --> 00:08:23.044
+Sig det sådan her: Først det fælles niveau, fyrre megapascal.
+
+134
+00:08:23.354 --> 00:08:25.504
+Så afstandsleddet, to komma to fem.
+
+135
+00:08:25.874 --> 00:08:28.404
+Plus giver hundrede og tredive megapascal træk.
+
+136
+00:08:28.734 --> 00:08:31.244
+Minus giver minus halvtreds, præcis trykket.
+
+137
+00:08:31.754 --> 00:08:32.464
+Er det rimeligt?
+
+138
+00:08:33.274 --> 00:08:34.784
+Trin fem: ydersiden.
+
+139
+00:08:35.234 --> 00:08:37.885
+Her er afstandsleddet en, fordi radius er lig r o.
+
+140
+00:08:38.535 --> 00:08:43.465
+Så sigma theta er fyrre gange to, altså firs megapascal, og sigma r er nul.
+
+141
+00:08:44.175 --> 00:08:47.245
+Ydervæggen bærer kun toogtres procent af det, indersiden bærer.
+
+142
+00:08:48.695 --> 00:08:50.785
+Trin seks: den tyndvæggede formel.
+
+143
+00:08:51.215 --> 00:08:57.145
+Trykket gange radius divideret med vægtykkelsen, halvtreds gange fyrre divideret med tyve, giver hundrede megapascal.
+
+144
+00:08:57.475 --> 00:08:59.225
+Det er treogtyve procent for lavt.
+
+145
+00:08:59.495 --> 00:09:01.325
+Det bekræfter, at røret er tykvægget.
+
+146
+00:09:02.255 --> 00:09:04.465
+Trin syv: den største forskydningsspænding.
+
+147
+00:09:04.935 --> 00:09:10.706
+Halvdelen af forskellen mellem den største og den mindste spænding, hundrede og tredive minus minus halvtreds, divideret med to.
+
+148
+00:09:11.036 --> 00:09:12.686
+Det giver halvfems megapascal.
+
+149
+00:09:13.016 --> 00:09:14.666
+Det er den, Tresca-kriteriet bruger.
+
+150
+00:09:16.076 --> 00:09:17.506
+Trin otte: von Mises.
+
+151
+00:09:18.076 --> 00:09:21.786
+Har cylinderen lukkede ender, er der også en spænding på langs på fyrre megapascal.
+
+152
+00:09:22.216 --> 00:09:25.506
+Sætter vi de tre spændinger ind, får vi hundrede og seksoghalvtreds megapascal.
+
+153
+00:09:25.876 --> 00:09:27.926
+Det tal sammenligner man med flydespændingen.
+
+154
+00:09:28.776 --> 00:09:30.286
+Hvorfor er spændingen på langs fyrre?
+
+155
+00:09:30.856 --> 00:09:33.426
+Med lukkede ender skal endebunden holde trykket.
+
+156
+00:09:33.836 --> 00:09:39.447
+Trykket gange det indvendige areal skal bæres af vægarealet, og det giver netop det fælles niveau fra trin et.
+
+157
+00:09:40.057 --> 00:09:46.067
+Selve tallet regner du sådan: forskellene mellem de tre spændinger er hundrede og firs, halvfems og halvfems.
+
+158
+00:09:46.657 --> 00:09:50.367
+Kvadrer dem, læg dem sammen, del med to, og tag kvadratroden.
+
+159
+00:09:50.917 --> 00:09:52.987
+Så får du hundrede og seksoghalvtreds megapascal.
+
+160
+00:09:53.497 --> 00:09:59.367
+Et almindeligt konstruktionsstål med tre hundrede og halvtreds megapascal i flydespænding giver en sikkerhed på cirka to komma to.
+
+161
+00:09:59.917 --> 00:10:01.467
+Det stål er vores antagelse.
+
+162
+00:10:01.717 --> 00:10:04.507
+Det står ikke i opgaven, så sig det højt, hvis du bruger det.
+
+163
+00:10:05.037 --> 00:10:08.107
+Og er hundrede og tredive megapascal rimeligt for en hydraulikcylinder?
+
+164
+00:10:08.397 --> 00:10:08.727
+Ja.
+
+165
+00:10:09.257 --> 00:10:14.388
+Hydraulikrør er netop lavet tykvæggede af stål, og spændinger på et par hundrede megapascal er helt normale.
+
+166
+00:10:14.898 --> 00:10:17.888
+Det vigtige er, at man bruger Lamé og ikke den tyndvæggede formel.
+
+167
+00:10:18.718 --> 00:10:20.128
+Lad os prøve hvad nu hvis.
+
+168
+00:10:20.698 --> 00:10:27.468
+Gør vi yderradius firs millimeter, altså dobbelt så tyk væg, falder spændingen inderst fra hundrede og tredive til treogfirs.
+
+169
+00:10:27.638 --> 00:10:28.388
+Ikke til det halve.
+
+170
+00:10:29.138 --> 00:10:31.288
+Ved hundrede og tyve millimeter er vi nede på toogtres.
+
+171
+00:10:31.618 --> 00:10:33.388
+Det går langsommere og langsommere.
+
+172
+00:10:33.818 --> 00:10:36.048
+Den stiplede kurve er opgaven, til sammenligning.
+
+173
+00:10:36.798 --> 00:10:41.108
+Dobbelt tryk, hundrede megapascal, giver præcis dobbelt spænding: to hundrede og tres.
+
+174
+00:10:41.598 --> 00:10:42.869
+Alt er lineært i trykket.
+
+175
+00:10:43.639 --> 00:10:49.009
+Og gør vi væggen tyndere, med inderradius halvtreds, stiger spændingen til to hundrede og syvoghalvfjerds.
+
+176
+00:10:49.559 --> 00:10:54.489
+Nu er væggen tyndere i forhold til radius, og den tyndvæggede formel kommer tættere på med to hundrede og halvtreds.
+
+177
+00:10:55.339 --> 00:11:00.289
+Sig det sådan her: Ydersiden har firs megapascal og indersiden hundrede og tredive.
+
+178
+00:11:00.759 --> 00:11:02.029
+Tyndvægget siger hundrede.
+
+179
+00:11:02.539 --> 00:11:04.949
+Dobbelt vægtykkelse giver ikke halv spænding.
+
+180
+00:11:05.599 --> 00:11:07.209
+Lad os samle det i tre sætninger.
+
+181
+00:11:07.719 --> 00:11:09.669
+Et: røret er ringe i ringe.
+
+182
+00:11:10.019 --> 00:11:13.069
+Trykket strækker dem langs omkredsen og klemmer dem gennem væggen.
+
+183
+00:11:13.700 --> 00:11:18.210
+To: begge spændinger er størst inderst, fordi den inderste ring strækkes mest i procent.
+
+184
+00:11:18.900 --> 00:11:25.810
+Tre: med vores tal er sigma theta hundrede og tredive megapascal træk, og sigma r er minus halvtreds, præcis trykket.
+
+185
+00:11:26.360 --> 00:11:27.210
+Det var spørgsmål to.
+
+186
+00:11:27.680 --> 00:11:28.830
+Held og lykke med fremlæggelsen.

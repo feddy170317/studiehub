@@ -1,0 +1,641 @@
+WEBVTT
+
+1
+00:00:00.840 --> 00:00:01.290
+Hej.
+
+2
+00:00:01.980 --> 00:00:08.390
+I den her video gennemgår vi spørgsmål seks, kraftskruer, sådan som du ville fremlægge det til eksamen.
+
+3
+00:00:08.860 --> 00:00:12.350
+Først del a, teorien, og så del b, beregningen.
+
+4
+00:00:12.740 --> 00:00:15.390
+Til sammen svarer det til det kvarter, du har til spørgsmålet.
+
+5
+00:00:16.500 --> 00:00:30.331
+Del a beder dig forklare løftemomentet for en kraftskrue: T er lig W gange d m over to, gange en brøk med l plus pi mu d m over pi d m minus mu l.
+
+6
+00:00:30.881 --> 00:00:36.191
+Du skal forklare leddene, gevindvinklen lambda og betingelsen for, at skruen er selvlåsende.
+
+7
+00:00:37.201 --> 00:00:47.771
+Del b er en donkraft med en middeldiameter på tyve millimeter, en stigning på fem millimeter, en friktionskoefficient på nul komma ti og en last på ti kilonewton.
+
+8
+00:00:48.301 --> 00:00:52.211
+Du skal finde løftemomentet og afgøre, om skruen er selvlåsende.
+
+9
+00:00:54.402 --> 00:00:55.572
+Lad os starte med et billede.
+
+10
+00:00:56.262 --> 00:01:00.932
+Klip en lang, retvinklet trekant ud af et stykke papir, og rul den op om en blyant.
+
+11
+00:01:01.322 --> 00:01:03.412
+Den skrå kant bliver til en skruelinje.
+
+12
+00:01:03.882 --> 00:01:06.452
+Et gevind er altså et skråplan, der er rullet op.
+
+13
+00:01:07.882 --> 00:01:11.732
+Rul det ud igen, og én omgang af gevindet bliver til en skrå rampe.
+
+14
+00:01:12.422 --> 00:01:18.272
+Rampen er pi gange d m lang vandret, det er omkredsen, og den stiger med stigningen l.
+
+15
+00:01:19.142 --> 00:01:22.272
+At dreje skruen er det samme som at skubbe lasten op ad rampen.
+
+16
+00:01:23.142 --> 00:01:26.312
+Det er samme princip som en lang rampe op til en lastbil.
+
+17
+00:01:26.563 --> 00:01:31.513
+Jo længere og fladere rampen er, jo mindre kraft skal der til, men jo længere skal man skubbe.
+
+18
+00:01:32.143 --> 00:01:34.033
+Det er præcis det, formlen beskriver.
+
+19
+00:01:34.823 --> 00:01:43.433
+T er lig W gange d m over to, gange brøken l plus pi mu d m, divideret med pi d m minus mu l.
+
+20
+00:01:44.563 --> 00:01:46.153
+W er lasten, der skal løftes.
+
+21
+00:01:46.543 --> 00:01:48.333
+Momentet er proportionalt med W.
+
+22
+00:01:48.723 --> 00:01:50.513
+Dobbelt last giver dobbelt moment.
+
+23
+00:01:51.403 --> 00:01:53.173
+D m over to er armen.
+
+24
+00:01:53.523 --> 00:01:57.333
+Kraften, der skubber lasten op ad rampen, virker ude på middeldiameteren.
+
+25
+00:01:57.603 --> 00:01:59.373
+Kraft gange arm giver momentet.
+
+26
+00:02:00.483 --> 00:02:03.914
+L er stigningen, altså hvor langt møtrikken flytter sig på én omgang.
+
+27
+00:02:04.324 --> 00:02:05.414
+Det er rampens højde.
+
+28
+00:02:06.244 --> 00:02:12.374
+Forholdet mellem højden og længden, l divideret med pi d m, er tangens til gevindvinklen lambda.
+
+29
+00:02:12.904 --> 00:02:14.454
+Lambda er rampens hældning.
+
+30
+00:02:15.464 --> 00:02:18.214
+Pi mu d m i tælleren er friktionen.
+
+31
+00:02:18.484 --> 00:02:19.754
+Den koster ekstra moment.
+
+32
+00:02:20.204 --> 00:02:23.194
+Uden friktion ville brøken bare være l divideret med pi d m.
+
+33
+00:02:23.864 --> 00:02:29.014
+Og mu l i nævneren er en lille rettelse, fordi friktionskraften peger langs den skrå rampe.
+
+34
+00:02:29.864 --> 00:02:30.994
+Hvor kommer brøken fra?
+
+35
+00:02:31.564 --> 00:02:42.695
+Man tegner kræfterne på klodsen: lasten W lodret, den vandrette skubbekraft P, normalkraften vinkelret på rampen og friktionen mu gange normalkraften langs rampen.
+
+36
+00:02:43.265 --> 00:02:47.915
+Ligevægt vandret og lodret giver P, og P gange d m over to giver momentet.
+
+37
+00:02:48.645 --> 00:02:52.375
+Pi d m er én omgang foldet ud, altså rampens vandrette længde.
+
+38
+00:02:52.985 --> 00:02:57.335
+Bemærk, at vi ser bort fra friktionen mellem møtrikken og underlaget, kravefriktionen.
+
+39
+00:02:57.745 --> 00:02:59.475
+I en rigtig donkraft kommer den oveni.
+
+40
+00:02:59.785 --> 00:03:01.175
+Opgaven spørger kun til gevindet.
+
+41
+00:03:01.965 --> 00:03:04.295
+Til højre er rampen tegnet med klodsen på.
+
+42
+00:03:04.805 --> 00:03:13.096
+Den orange pil er lasten, den blå pil er den vandrette kraft P, der skubber klodsen op, og den røde pil er friktionen, som altid modarbejder bevægelsen.
+
+43
+00:03:13.706 --> 00:03:17.336
+Når jeg skruer op for friktionen, stiger kraften P og dermed momentet.
+
+44
+00:03:17.986 --> 00:03:21.156
+Ved nul komma tredive går omkring firs procent af momentet til friktion.
+
+45
+00:03:21.866 --> 00:03:24.116
+Og med større stigning bliver rampen stejlere.
+
+46
+00:03:24.306 --> 00:03:25.516
+Skruen løfter mere pr.
+
+47
+00:03:25.306 --> 00:03:26.956
+omgang, men skal have mere moment.
+
+48
+00:03:27.786 --> 00:03:30.076
+Sig det sådan her: Fold én omgang ud.
+
+49
+00:03:30.546 --> 00:03:33.816
+At dreje skruen er at skubbe lasten op ad et skråplan med friktion.
+
+50
+00:03:34.246 --> 00:03:36.956
+Armen d m over to gør kraften til et moment.
+
+51
+00:03:37.646 --> 00:03:39.356
+Hvad sker der, når man slipper håndtaget?
+
+52
+00:03:39.786 --> 00:03:41.696
+Det afgøres af momentet for at sænke.
+
+53
+00:03:42.126 --> 00:03:50.757
+Det er samme formel, men med fortegnene byttet: pi mu d m minus l i tælleren, og plus mu l i nævneren.
+
+54
+00:03:51.407 --> 00:03:56.897
+Er sænkemomentet positivt, skal man aktivt dreje skruen for at sænke lasten.
+
+55
+00:03:57.187 --> 00:03:58.777
+Lasten kan ikke selv skrue sig ned.
+
+56
+00:03:59.127 --> 00:04:00.597
+Det kalder vi selvlåsende.
+
+57
+00:04:01.227 --> 00:04:04.417
+Er det negativt, skruer lasten sig selv ned, så snart man slipper.
+
+58
+00:04:04.707 --> 00:04:06.397
+Det er farligt for en donkraft.
+
+59
+00:04:07.387 --> 00:04:12.417
+Grænsen er, når tælleren er nul: pi mu d m er lig l.
+
+60
+00:04:12.907 --> 00:04:18.298
+Det giver betingelsen: mu skal være større end eller lig l divideret med pi d m.
+
+61
+00:04:18.728 --> 00:04:20.658
+Og det er netop tangens til lambda.
+
+62
+00:04:21.088 --> 00:04:23.818
+Friktionen skal være større end gevindets hældning.
+
+63
+00:04:24.768 --> 00:04:25.938
+Tænk igen på rampen.
+
+64
+00:04:26.228 --> 00:04:30.138
+Er den flad nok, bliver en klods liggende af sig selv, fordi friktionen holder den.
+
+65
+00:04:30.488 --> 00:04:32.358
+Er den stejl, glider klodsen ned.
+
+66
+00:04:32.708 --> 00:04:33.978
+Selvlåsning er bare det.
+
+67
+00:04:34.988 --> 00:04:37.158
+Et eksempel fra hverdagen er en skruetvinge.
+
+68
+00:04:37.388 --> 00:04:40.278
+Du strammer, slipper håndtaget, og den bliver siddende.
+
+69
+00:04:40.848 --> 00:04:48.618
+Modsat en kugleskrue i en CNC-maskine, som har meget lav friktion og høj virkningsgrad, og som derfor skal have en bremse.
+
+70
+00:04:49.988 --> 00:04:50.878
+Men der er en pris.
+
+71
+00:04:51.308 --> 00:04:54.779
+En selvlåsende skrue har en virkningsgrad under halvtreds procent.
+
+72
+00:04:55.209 --> 00:04:58.619
+Over halvdelen af det arbejde, du lægger i, går til friktion.
+
+73
+00:04:58.949 --> 00:05:01.199
+Det er prisen for, at skruen holder lasten.
+
+74
+00:05:02.369 --> 00:05:05.419
+For opgavens skrue er lambda fire komma fem grader.
+
+75
+00:05:05.729 --> 00:05:08.839
+Friktionen svarer til en vinkel på cirka fem komma syv grader.
+
+76
+00:05:09.069 --> 00:05:11.859
+Så friktionen vinder, men ikke med meget.
+
+77
+00:05:12.949 --> 00:05:15.059
+Til højre er en tredimensionel model.
+
+78
+00:05:15.389 --> 00:05:17.959
+Når jeg sænker friktionen, falder løftemomentet.
+
+79
+00:05:18.369 --> 00:05:21.419
+Men lige under nul komma nul otte skifter boksen til rød.
+
+80
+00:05:21.909 --> 00:05:25.539
+Nu er friktionen mindre end hældningen, og lasten glider ned af sig selv.
+
+81
+00:05:26.289 --> 00:05:28.780
+Det samme sker, hvis jeg gør stigningen større.
+
+82
+00:05:29.250 --> 00:05:34.920
+Ved et to-løbet gevind med ti millimeters stigning er rampen så stejl, at skruen ikke længere holder.
+
+83
+00:05:35.950 --> 00:05:40.840
+Sig det sådan her: Selvlåsning betyder, at friktionen er større end gevindets hældning.
+
+84
+00:05:41.330 --> 00:05:43.460
+Så bliver en donkraft stående, når du slipper.
+
+85
+00:05:44.930 --> 00:05:45.420
+Del b.
+
+86
+00:05:46.370 --> 00:05:47.580
+Vi har en donkraft.
+
+87
+00:05:47.770 --> 00:05:57.140
+Middeldiameteren er tyve millimeter, stigningen er fem millimeter, friktionskoefficienten er nul komma ti, og lasten er ti kilonewton.
+
+88
+00:05:57.610 --> 00:05:59.080
+Det svarer til cirka et ton.
+
+89
+00:05:59.890 --> 00:06:03.621
+Et godt råd: regn de to længder ud først, så bliver brøken nem.
+
+90
+00:06:04.371 --> 00:06:06.741
+Trin et: én omgang foldet ud.
+
+91
+00:06:07.331 --> 00:06:11.301
+Pi gange tyve er toogtres komma otte tre millimeter.
+
+92
+00:06:11.771 --> 00:06:18.861
+Friktionsleddet pi mu d m er nul komma ti gange det, altså seks komma to otte millimeter.
+
+93
+00:06:19.591 --> 00:06:20.941
+Trin to: brøken.
+
+94
+00:06:21.471 --> 00:06:26.141
+I tælleren fem plus seks komma to otte, altså elleve komma to otte.
+
+95
+00:06:26.671 --> 00:06:33.261
+I nævneren toogtres komma otte tre minus nul komma ti gange fem, altså toogtres komma tre tre.
+
+96
+00:06:33.832 --> 00:06:36.222
+Brøken bliver nul komma et otte et.
+
+97
+00:06:36.992 --> 00:06:38.602
+Trin tre: momentet.
+
+98
+00:06:39.112 --> 00:06:45.142
+Ti tusind newton gange tyve millimeter divideret med to er hundrede tusind newtonmillimeter.
+
+99
+00:06:45.632 --> 00:06:50.162
+Gange nul komma et otte et giver atten tusind et hundrede newtonmillimeter.
+
+100
+00:06:50.652 --> 00:06:53.962
+Divideret med tusind er det atten komma en newtonmeter.
+
+101
+00:06:54.632 --> 00:06:55.722
+Pas på enhederne.
+
+102
+00:06:56.272 --> 00:07:00.262
+W i newton og d m i millimeter giver newtonmillimeter.
+
+103
+00:07:00.732 --> 00:07:03.282
+Det er en klassisk fejl at glemme at dele med tusind.
+
+104
+00:07:04.172 --> 00:07:05.762
+Du kan også regne via vinkler.
+
+105
+00:07:06.092 --> 00:07:12.083
+Momentet er W gange d m over to gange tangens til lambda plus friktionsvinklen.
+
+106
+00:07:12.633 --> 00:07:19.383
+Fire komma fem plus fem komma syv er cirka ti komma tre grader, og tangens til det er nul komma et otte et.
+
+107
+00:07:19.833 --> 00:07:20.763
+Samme resultat.
+
+108
+00:07:21.633 --> 00:07:23.383
+Hvad betyder atten newtonmeter?
+
+109
+00:07:23.853 --> 00:07:28.283
+Med et håndtag på tredive centimeter skal man trække med cirka tres newton.
+
+110
+00:07:28.693 --> 00:07:32.163
+Det er kraften fra seks kilo i hånden, og så løfter man et ton.
+
+111
+00:07:32.533 --> 00:07:34.423
+Det er hele idéen med en donkraft.
+
+112
+00:07:35.173 --> 00:07:39.804
+Kraften P, der skubber lasten op ad rampen, er momentet divideret med armen.
+
+113
+00:07:40.634 --> 00:07:47.124
+Atten tusind et hundrede newtonmillimeter divideret med ti millimeter er atten hundrede og ti newton.
+
+114
+00:07:47.494 --> 00:07:49.444
+Altså knap en femtedel af lasten.
+
+115
+00:07:50.574 --> 00:07:51.644
+Hvor hurtigt går det?
+
+116
+00:07:52.354 --> 00:07:53.464
+Med fem millimeter pr.
+
+117
+00:07:53.254 --> 00:07:57.124
+omgang skal man dreje tyve omgange for at løfte lasten ti centimeter.
+
+118
+00:07:57.774 --> 00:08:01.084
+Sig det sådan her: Brøken er nul komma et otte et.
+
+119
+00:08:01.594 --> 00:08:06.624
+Gange W gange d m over to giver atten komma en newtonmeter.
+
+120
+00:08:07.234 --> 00:08:11.104
+Et tredive centimeter håndtag løfter et ton med kraften fra seks kilo.
+
+121
+00:08:12.375 --> 00:08:13.385
+Holder den lasten?
+
+122
+00:08:13.735 --> 00:08:21.285
+Trin fire: tangens til lambda er stigningen divideret med omkredsen, fem divideret med toogtres komma otte tre.
+
+123
+00:08:21.595 --> 00:08:25.945
+Det giver nul komma nul otte, og lambda er fire komma fem fem grader.
+
+124
+00:08:27.155 --> 00:08:30.505
+Friktionen på nul komma ti er større end nul komma nul otte.
+
+125
+00:08:30.755 --> 00:08:33.725
+Så skruen er selvlåsende, og lasten bliver hængende.
+
+126
+00:08:34.395 --> 00:08:39.105
+Sænkemomentet er plus to newtonmeter, så man skal aktivt dreje for at sænke.
+
+127
+00:08:39.855 --> 00:08:41.225
+Men pas på med vibrationer.
+
+128
+00:08:41.635 --> 00:08:46.706
+Står donkraften på et underlag, der ryster, kan friktionen kortvarigt falde, og en skrue kan krybe.
+
+129
+00:08:47.056 --> 00:08:50.346
+Derfor vil man gerne have en vis margin mellem friktionen og hældningen.
+
+130
+00:08:51.416 --> 00:08:54.446
+Trin fem: hvad ville det koste uden friktion?
+
+131
+00:08:55.076 --> 00:08:58.126
+Så er momentet bare W gange l divideret med to pi.
+
+132
+00:08:58.856 --> 00:09:03.466
+Ti tusind gange fem divideret med to pi er syv komma ni seks newtonmeter.
+
+133
+00:09:04.316 --> 00:09:05.686
+Det kan du også forstå med energi.
+
+134
+00:09:06.236 --> 00:09:09.506
+På én omgang løfter du ti tusind newton fem millimeter.
+
+135
+00:09:09.856 --> 00:09:11.246
+Det er halvtreds joule.
+
+136
+00:09:11.716 --> 00:09:15.266
+Og én omgang med momentet T er T gange to pi.
+
+137
+00:09:15.856 --> 00:09:18.007
+Sæt de to lig hinanden, og du får formlen.
+
+138
+00:09:19.717 --> 00:09:24.707
+Trin seks: virkningsgraden er momentet uden friktion divideret med det rigtige moment.
+
+139
+00:09:25.057 --> 00:09:29.127
+Syv komma ni seks divideret med atten komma en giver fireogfyrre procent.
+
+140
+00:09:29.577 --> 00:09:32.107
+Under halvtreds, som det skal være for en selvlåsende skrue.
+
+141
+00:09:32.397 --> 00:09:39.687
+Drejer man håndtaget en omgang i sekundet, er den tilførte effekt atten komma en gange to pi, cirka hundrede og fjorten watt.
+
+142
+00:09:40.177 --> 00:09:41.947
+Kun halvtreds watt ender som løft.
+
+143
+00:09:42.137 --> 00:09:43.927
+Resten bliver til varme i gevindet.
+
+144
+00:09:44.617 --> 00:09:46.087
+Lad os prøve hvad nu hvis.
+
+145
+00:09:46.957 --> 00:09:52.528
+Smører vi gevindet, så friktionen falder til nul komma nul fem, falder momentet til tretten newtonmeter.
+
+146
+00:09:52.678 --> 00:09:56.748
+Men nu er friktionen mindre end hældningen, så lasten glider ned af sig selv.
+
+147
+00:09:57.818 --> 00:10:07.068
+Med et to-løbet gevind og ti millimeters stigning går det dobbelt så hurtigt op, men momentet stiger til seksogtyve newtonmeter, og skruen er heller ikke selvlåsende længere.
+
+148
+00:10:08.178 --> 00:10:13.768
+Dobbelt last, tyve kilonewton, giver præcis dobbelt moment: seksogtredive komma to newtonmeter.
+
+149
+00:10:14.158 --> 00:10:18.208
+Selvlåsningen ændrer sig ikke, for den afhænger kun af friktion og hældning.
+
+150
+00:10:19.358 --> 00:10:24.709
+Og helt uden friktion er momentet kun otte newtonmeter, og virkningsgraden er hundrede procent.
+
+151
+00:10:24.939 --> 00:10:27.129
+Men lasten falder ned, så snart man slipper.
+
+152
+00:10:28.159 --> 00:10:32.109
+Sig det sådan her: Over halvdelen af momentet går til friktion.
+
+153
+00:10:32.399 --> 00:10:34.109
+Det er prisen for, at skruen holder.
+
+154
+00:10:34.499 --> 00:10:37.589
+Smøres den til nul komma nul fem, glider lasten ned.
+
+155
+00:10:38.479 --> 00:10:40.149
+Lad os samle det i tre sætninger.
+
+156
+00:10:40.719 --> 00:10:47.889
+Et: et gevind er et skråplan rullet op, og løftemomentet er kraften op ad planet gange armen d m over to.
+
+157
+00:10:48.699 --> 00:10:56.450
+To: skruen er selvlåsende, når friktionen er større end tangens til lambda, og prisen er en virkningsgrad under halvtreds procent.
+
+158
+00:10:57.180 --> 00:11:07.150
+Tre: med vores tal er løftemomentet atten komma en newtonmeter, lambda er fire komma fem grader, og skruen holder lasten med en virkningsgrad på fireogfyrre procent.
+
+159
+00:11:07.860 --> 00:11:08.930
+Det var spørgsmål seks.
+
+160
+00:11:09.140 --> 00:11:10.370
+Held og lykke med fremlæggelsen.

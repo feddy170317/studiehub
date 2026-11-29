@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEM1 gennemgangsvideoer</title>
+<meta name="description" content="Gennemgang af del A og B for hvert af de 9 MEM1-eksamensspørgsmål, med undertekster og hop direkte til del B.">
+<style>
+:root{--bg:#fafafa;--ink:#16181d;--mut:#6b7080;--line:#e3e5ea;--card:#fff;--cy:#0a7fc2;--or:#d97a00}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:28px 16px 60px}
+main{max-width:1060px;margin:0 auto}
+a.back{color:var(--mut);text-decoration:none;font:700 12px ui-monospace,monospace;letter-spacing:.08em}
+h1{font-size:clamp(26px,4.5vw,40px);letter-spacing:-.02em;margin:10px 0 6px}
+p.lead{color:var(--mut);font-size:17px;margin:0 0 20px;max-width:760px;line-height:1.5}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{font:650 15px system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:10px;cursor:pointer}
+.tabs button.on{background:var(--cy);border-color:var(--cy);color:#fff}
+.player{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.player h2{font-size:21px;margin-bottom:4px}
+.player .sub{color:var(--mut);font-size:15px;margin-bottom:12px}
+video{width:100%;border-radius:10px;background:#000;display:block;aspect-ratio:16/9}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.row button,.row a{font:650 14.5px system-ui,sans-serif;border:1px solid var(--line);background:#ebf1f7;color:var(--ink);padding:8px 13px;border-radius:9px;cursor:pointer;text-decoration:none}
+.row button.b{border-color:var(--or);color:var(--or);background:#fff8ec}
+.row .len{color:var(--mut);font-size:14px;margin-left:auto}
+.note{margin-top:22px;color:var(--mut);font-size:14.5px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../index.html">← MEM1 · FREMLÆGGELSER</a>
+  <h1>Gennemgangsvideoer · del A + B</h1>
+  <p class="lead">Én video pr. eksamensspørgsmål. Den gennemgår decket, som man ville gøre det til eksamen: teorien i del A, beregningen i del B og til sidst tre sætninger, du skal huske.</p>
+  <div class="tabs" id="tabs"></div>
+  <section class="player">
+    <h2 id="tt"></h2><div class="sub" id="st"></div>
+    <video id="v" controls preload="metadata" playsinline></video>
+    <div class="row">
+      <button id="gA">▶ Del A · teori</button><button class="b" id="gB">▶ Del B · beregning</button>
+      <a id="deck" href="#">Åbn decket</a><span class="len" id="len"></span>
+    </div>
+  </section>
+  <p class="note">Undertekster kan slås til og fra i afspilleren. Du kan vælge et andet spørgsmål undervejs. Videoen husker ikke, hvor langt du var.</p>
+</main>
+<script>
+(function () {
+'use strict';
+var V = [
+  ['Søjleknækning', 'Euler, slankhed og Johnson', 407.9, 764.8],
+  ['Tykvæggede trykbeholdere', 'Lamés ligninger', 374.5, 690.4],
+  ['Akseldimensionering', 'Ækvivalente momenter Tₑ og Mₑ', 359.9, 656.9],
+  ['Rullelejer', 'L₁₀-levetid og bæreevne', 362.0, 647.2],
+  ['Tandhjul og Lewis', 'Geometri og bøjespænding', 338.3, 655.3],
+  ['Kraftskruer', 'Løftemoment og selvlåsning', 344.9, 672.0],
+  ['Heliske trykfjedre', 'Wahl og udbøjning', 363.2, 660.9],
+  ['Lamelkoblinger', 'Konstant tryk og konstant slid', 358.2, 650.3],
+  ['Remtræk', 'Remfriktion og centrifugalkraft', 345.9, 605.0]];
+var v = document.getElementById('v'), cur = 0;
+function mmss(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+document.getElementById('tabs').innerHTML = V.map(function (x, i) { return '<button data-i="' + i + '">' + (i + 1) + '. ' + x[0] + '</button>'; }).join('');
+function vis(i) {
+  cur = i; var x = V[i], n = i + 1;
+  document.querySelectorAll('#tabs button').forEach(function (b, k) { b.className = k === i ? 'on' : ''; });
+  document.getElementById('tt').textContent = 'Spm. ' + n + ' · ' + x[0];
+  document.getElementById('st').textContent = x[1];
+  document.getElementById('len').textContent = mmss(x[3]) + ' min · del B fra ' + mmss(x[2]);
+  document.getElementById('deck').href = '../spm' + n + '/index.html';
+  v.innerHTML = '<source src="spm' + n + '.mp4" type="video/mp4"><track kind="subtitles" srclang="da" label="Dansk" src="spm' + n + '.vtt">';
+  v.load();
+  if (location.hash !== '#' + n) history.replaceState(null, '', '#' + n);
+}
+function hop(t) { var go = function () { v.currentTime = t; v.play(); }; if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true }); }
+document.getElementById('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) vis(+b.dataset.i); });
+document.getElementById('gA').onclick = function () { hop(0); };
+document.getElementById('gB').onclick = function () { hop(V[cur][2]); };
+var h = parseInt((location.hash.match(/\d+/) || [1])[0], 10);
+vis(Math.min(9, Math.max(1, h)) - 1);
+})();
+</script>
+</body>
+</html>

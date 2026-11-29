@@ -1,0 +1,673 @@
+WEBVTT
+
+1
+00:00:00.880 --> 00:00:01.310
+Hej.
+
+2
+00:00:01.680 --> 00:00:08.090
+I den her video gennemgår vi spørgsmål syv, heliske trykfjedre, sådan som du ville fremlægge det til eksamen.
+
+3
+00:00:08.560 --> 00:00:11.850
+Først del a, teorien, og så del b, beregningen.
+
+4
+00:00:12.160 --> 00:00:14.770
+Til sammen svarer det til det kvarter, du har til spørgsmålet.
+
+5
+00:00:16.080 --> 00:00:25.311
+Del a beder dig forklare formlen for spændingen i fjedertråden: tau er lig K w gange otte F D divideret med pi d i tredje.
+
+6
+00:00:26.061 --> 00:00:35.131
+Du skal forklare leddene, Wahl-faktoren K w og fjederkonstanten k, som er G d i fjerde divideret med otte D i tredje gange N a.
+
+7
+00:00:36.481 --> 00:00:43.811
+Del b er en fjeder med en tråd på fire millimeter, en middeldiameter på toogtredive millimeter og ti aktive vindinger.
+
+8
+00:00:44.241 --> 00:00:49.011
+Den er af stål med G lig firs gigapascal, og den belastes med to hundrede newton.
+
+9
+00:00:49.501 --> 00:00:51.991
+Du skal finde den største spænding og udbøjningen.
+
+10
+00:00:52.741 --> 00:00:55.652
+Lad os starte med det vigtigste billede i hele spørgsmålet.
+
+11
+00:00:56.142 --> 00:00:59.252
+Når du trykker en fjeder sammen, tror man, at tråden bliver bøjet.
+
+12
+00:00:59.422 --> 00:01:00.232
+Men det gør den ikke.
+
+13
+00:01:00.522 --> 00:01:01.352
+Den bliver vredet.
+
+14
+00:01:01.982 --> 00:01:03.172
+Tegningen viser hvorfor.
+
+15
+00:01:03.882 --> 00:01:07.272
+Kraften F trykker ned langs fjederens akse, i midten.
+
+16
+00:01:07.682 --> 00:01:11.072
+Men tråden sidder ude på cirklen, en halv middeldiameter væk.
+
+17
+00:01:11.822 --> 00:01:20.992
+Skærer vi tråden over, skal snittet bære kraften F, og fordi den sidder D halve ude, får tråden også et vridningsmoment T, der er F gange D halve.
+
+18
+00:01:21.902 --> 00:01:26.472
+Så en fjeder er i virkeligheden en lang torsionsstang, der er rullet op som en spiral.
+
+19
+00:01:26.862 --> 00:01:34.673
+Det er derfor, spændingen er en forskydningsspænding, tau, og ikke en bøjningsspænding.
+
+20
+00:01:36.043 --> 00:01:43.313
+Formlen for den største spænding er tau lig K w gange otte F D divideret med pi d i tredje.
+
+21
+00:01:44.303 --> 00:01:47.733
+Brøken otte F D over pi d i tredje er ren vridning.
+
+22
+00:01:48.243 --> 00:01:52.753
+For en rund stang er vridningsspændingen seksten T divideret med pi d i tredje.
+
+23
+00:01:53.223 --> 00:01:58.073
+Sætter vi T lig F gange D halve ind, bliver seksten gange en halv til otte.
+
+24
+00:01:58.563 --> 00:02:00.593
+Det er samme formel som for en aksel.
+
+25
+00:02:01.883 --> 00:02:03.673
+F er den aksiale kraft.
+
+26
+00:02:03.983 --> 00:02:05.253
+Alt er lineært i F.
+
+27
+00:02:05.523 --> 00:02:07.213
+Dobbelt kraft giver dobbelt spænding.
+
+28
+00:02:08.264 --> 00:02:13.014
+D er middeldiameteren, altså spiralens diameter målt til midten af tråden.
+
+29
+00:02:13.364 --> 00:02:14.954
+Den giver armen D halve.
+
+30
+00:02:15.804 --> 00:02:19.614
+En større spiral giver en længere arm og dermed mere moment i tråden.
+
+31
+00:02:20.844 --> 00:02:22.854
+Lille d er tråddiameteren.
+
+32
+00:02:23.124 --> 00:02:26.714
+Den er trådens modstand mod at blive vredet, og den står i tredje potens.
+
+33
+00:02:27.344 --> 00:02:31.134
+Gør du tråden ti procent tykkere, falder spændingen med femogtyve procent.
+
+34
+00:02:31.844 --> 00:02:37.734
+Tredje potens kommer fra vridningsformlen: spændingen er momentet divideret med pi d i tredje over seksten.
+
+35
+00:02:38.784 --> 00:02:41.074
+Og K w er Wahl-faktoren.
+
+36
+00:02:41.424 --> 00:02:43.855
+Den retter for to ting, som ren vridning glemmer.
+
+37
+00:02:44.485 --> 00:02:48.015
+Den afhænger kun af fjederindekset C, som er D divideret med lille d.
+
+38
+00:02:48.665 --> 00:02:49.695
+Lad os se de to ting.
+
+39
+00:02:50.385 --> 00:02:56.095
+Grafen til højre viser spændingen hen over trådens tværsnit, fra indersiden af vindingen til ydersiden.
+
+40
+00:02:56.825 --> 00:03:01.635
+Ren vridning er den blå linje: lige stor indvendigt og udvendigt, bare med modsat retning.
+
+41
+00:03:02.705 --> 00:03:05.235
+Den første rettelse er direkte forskydning.
+
+42
+00:03:05.645 --> 00:03:09.955
+Tråden bærer også selve kraften F på tværs, ligesom en bolt, der klippes over af en saks.
+
+43
+00:03:10.325 --> 00:03:13.175
+Den spænding lægger sig oven i vridningen på indersiden.
+
+44
+00:03:13.545 --> 00:03:14.935
+Det giver seks procent ekstra.
+
+45
+00:03:15.925 --> 00:03:17.855
+Den anden rettelse er krumning.
+
+46
+00:03:18.345 --> 00:03:23.036
+Tråden er bøjet rundt i en spiral, så indersiden af vindingen er kortere end ydersiden.
+
+47
+00:03:23.686 --> 00:03:26.396
+Vrider man den, bliver den korte inderside vredet mest.
+
+48
+00:03:26.746 --> 00:03:28.236
+Det giver tolv procent mere.
+
+49
+00:03:29.066 --> 00:03:32.796
+Tilsammen er Wahl-faktoren en komma atten ved C lig otte.
+
+50
+00:03:33.406 --> 00:03:37.836
+Spændingen er atten procent større end ren vridning, og den er størst på indersiden af vindingen.
+
+51
+00:03:38.006 --> 00:03:39.556
+Det er dér, en fjeder knækker.
+
+52
+00:03:39.906 --> 00:03:42.216
+Se, hvad der sker med en tæt viklet fjeder.
+
+53
+00:03:42.466 --> 00:03:48.876
+Når jeg skruer fjederindekset ned mod tre, bliver Wahl-faktoren meget større, fordi krumningen bliver skarpere.
+
+54
+00:03:49.326 --> 00:03:52.236
+Det er derfor, man normalt holder C mellem fire og tolv.
+
+55
+00:03:53.026 --> 00:03:56.557
+Sig det sådan her: En fjeder er en oprullet torsionsstang.
+
+56
+00:03:56.907 --> 00:04:03.517
+Wahl lægger direkte forskydning og krumning oveni, så tau er størst på indersiden, og brud starter dér.
+
+57
+00:04:04.667 --> 00:04:06.337
+Nu til fjederkonstanten k.
+
+58
+00:04:07.047 --> 00:04:11.497
+Den fortæller, hvor mange newton der skal til for at trykke fjederen en millimeter sammen.
+
+59
+00:04:11.967 --> 00:04:20.137
+Formlen er k lig F divideret med delta, lig G d i fjerde divideret med otte D i tredje gange N a.
+
+60
+00:04:21.207 --> 00:04:23.377
+Den er udledt af vridningsvinklen i tråden.
+
+61
+00:04:23.747 --> 00:04:26.417
+Tråden er pi gange D gange N a lang.
+
+62
+00:04:26.607 --> 00:04:31.517
+Den vrider sig en vinkel theta, og vinklen gange armen D halve giver udbøjningen.
+
+63
+00:04:32.488 --> 00:04:35.578
+G er forskydningsmodulet, firs gigapascal for stål.
+
+64
+00:04:35.928 --> 00:04:39.398
+Det er stivheden mod vrid, ligesom E er stivheden mod træk.
+
+65
+00:04:39.608 --> 00:04:42.658
+Og her er pointen: alt stål har næsten samme G.
+
+66
+00:04:42.988 --> 00:04:45.458
+Så et stærkere stål gør ikke fjederen stivere.
+
+67
+00:04:46.348 --> 00:04:48.498
+Tråddiameteren står i fjerde potens.
+
+68
+00:04:48.688 --> 00:04:51.978
+Ti procent tykkere tråd giver seksogfyrre procent stivere fjeder.
+
+69
+00:04:52.908 --> 00:04:55.698
+Middeldiameteren står i tredje potens under brøkstregen.
+
+70
+00:04:56.048 --> 00:04:57.858
+En stor spiral er meget blødere.
+
+71
+00:04:58.008 --> 00:04:59.978
+Det er derfor, fjedrene i en madras er bløde.
+
+72
+00:05:00.768 --> 00:05:03.018
+Og N a er antallet af aktive vindinger.
+
+73
+00:05:03.288 --> 00:05:05.858
+Hver vinding giver lidt efter, og det lægges sammen.
+
+74
+00:05:06.228 --> 00:05:09.019
+Klipper du fjederen over på midten, får du dobbelt så stiv en fjeder.
+
+75
+00:05:10.169 --> 00:05:15.279
+Fjederen er lineær: dobbelt kraft giver dobbelt sammentrykning, så længe vindingerne ikke rører hinanden.
+
+76
+00:05:15.289 --> 00:05:18.879
+Det er Hookes lov for en fjeder, F er lig k gange delta.
+
+77
+00:05:19.809 --> 00:05:21.819
+Til højre er en tredimensionel fjeder.
+
+78
+00:05:22.149 --> 00:05:26.259
+Gør jeg tråden tykkere, bliver fjederen meget stivere, og udbøjningen falder kraftigt.
+
+79
+00:05:26.969 --> 00:05:27.959
+Bemærk forskellen.
+
+80
+00:05:28.269 --> 00:05:32.139
+Lille d står i tredje potens i spændingen, men i fjerde i stivheden.
+
+81
+00:05:32.509 --> 00:05:36.439
+Og stort D står i første potens i spændingen, men i tredje i stivheden.
+
+82
+00:05:37.189 --> 00:05:40.899
+Derfor kan man gøre en fjeder meget blødere uden at øge spændingen ret meget.
+
+83
+00:05:41.249 --> 00:05:45.120
+Skruer jeg på forskydningsmodulet G i stedet, ændrer stivheden sig.
+
+84
+00:05:45.770 --> 00:05:48.680
+Men se spændingen tau nederst: den flytter sig ikke.
+
+85
+00:05:49.270 --> 00:05:51.620
+G står kun i k, ikke i tau.
+
+86
+00:05:52.770 --> 00:05:55.660
+Sig det sådan her: G står kun i k, ikke i tau.
+
+87
+00:05:56.290 --> 00:05:58.680
+G afgør, hvor meget fjederen giver efter.
+
+88
+00:05:59.030 --> 00:06:01.780
+Stålets styrke afgør, hvor meget spænding den tåler.
+
+89
+00:06:03.270 --> 00:06:03.740
+Del b.
+
+90
+00:06:04.650 --> 00:06:10.200
+Tråden er fire millimeter, middeldiameteren er toogtredive millimeter, og der er ti aktive vindinger.
+
+91
+00:06:10.671 --> 00:06:12.841
+Stålet har G lig firs gigapascal.
+
+92
+00:06:13.511 --> 00:06:18.741
+Kraften er to hundrede newton, cirka tyve kilo, og Wahl-faktoren er opgivet til en komma atten.
+
+93
+00:06:19.711 --> 00:06:22.681
+Trin et: fjederindekset og et tjek af Wahl.
+
+94
+00:06:23.531 --> 00:06:28.522
+C er D divideret med lille d, toogtredive divideret med fire, altså otte.
+
+95
+00:06:29.092 --> 00:06:32.622
+Sætter vi otte ind i Wahl-formlen, får vi en komma et otte fire.
+
+96
+00:06:32.852 --> 00:06:35.122
+Det passer med de en komma atten, opgaven giver.
+
+97
+00:06:35.672 --> 00:06:39.222
+Og C lig otte ligger midt i det normale område fra fire til tolv.
+
+98
+00:06:39.612 --> 00:06:41.843
+Fjederen er hverken for tæt eller for løst viklet.
+
+99
+00:06:42.913 --> 00:06:45.523
+Trin to: vridningsmomentet i tråden.
+
+100
+00:06:46.313 --> 00:06:52.283
+Kraften gange armen, to hundrede newton gange seksten millimeter, giver tre tusind to hundrede newtonmillimeter.
+
+101
+00:06:53.373 --> 00:06:54.883
+Trin tre: spændingen.
+
+102
+00:06:55.674 --> 00:07:00.524
+Otte gange to hundrede gange toogtredive, divideret med pi gange fire i tredje.
+
+103
+00:07:00.794 --> 00:07:04.284
+Det giver to hundrede og femoghalvtreds megapascal for ren vridning.
+
+104
+00:07:04.894 --> 00:07:08.524
+Gange Wahl-faktoren en komma atten giver det tre hundrede megapascal.
+
+105
+00:07:09.414 --> 00:07:10.845
+Regn brøken i to skridt.
+
+106
+00:07:11.535 --> 00:07:15.985
+Otte gange to hundrede gange toogtredive er enoghalvtreds tusind to hundrede.
+
+107
+00:07:16.375 --> 00:07:18.845
+Pi gange fireogtres er to hundrede og en.
+
+108
+00:07:19.215 --> 00:07:21.125
+Det giver to hundrede og femoghalvtreds.
+
+109
+00:07:21.915 --> 00:07:26.746
+Tre hundrede megapascal betyder, at hver kvadratmillimeter af tråden bærer tre hundrede newton.
+
+110
+00:07:27.016 --> 00:07:29.246
+Og husk, at det er på indersiden af vindingen.
+
+111
+00:07:29.696 --> 00:07:31.706
+Til højre kan du se, hvor tallet kommer fra.
+
+112
+00:07:32.136 --> 00:07:34.606
+Ren vridning giver to hundrede og femoghalvtreds.
+
+113
+00:07:35.016 --> 00:07:37.126
+Den direkte forskydning lægger seksten til.
+
+114
+00:07:37.416 --> 00:07:39.086
+Og krumningen lægger tredive til.
+
+115
+00:07:39.396 --> 00:07:41.327
+I alt tre hundrede megapascal.
+
+116
+00:07:41.817 --> 00:07:42.547
+Er det rimeligt?
+
+117
+00:07:43.137 --> 00:07:45.427
+Tre hundrede megapascal lyder højt.
+
+118
+00:07:45.597 --> 00:07:48.427
+Men fjedertråd er noget af det stærkeste stål, der findes.
+
+119
+00:07:48.977 --> 00:07:58.308
+Pianotråd på fire millimeter har en brudstyrke omkring sytten hundrede megapascal, og den tilladte forskydningsspænding er cirka fyrrefem procent af det, altså omkring syv hundrede og femogtres.
+
+120
+00:07:58.878 --> 00:08:00.648
+Det giver en sikkerhed på cirka to en halv.
+
+121
+00:08:01.118 --> 00:08:02.468
+De tal står ikke i opgaven.
+
+122
+00:08:02.618 --> 00:08:04.968
+Det er en vurdering, så sig det højt, hvis du bruger dem.
+
+123
+00:08:05.458 --> 00:08:11.649
+Sig det sådan her: Uden Wahl to hundrede og femoghalvtreds megapascal, med Wahl tre hundrede.
+
+124
+00:08:11.399 --> 00:08:14.069
+Atten procent mere fra direkte forskydning og krumning.
+
+125
+00:08:14.219 --> 00:08:17.149
+Højt, men fjedertråd er noget af det stærkeste stål, der findes.
+
+126
+00:08:17.819 --> 00:08:19.669
+Trin fire: udbøjningen.
+
+127
+00:08:20.019 --> 00:08:25.050
+Delta er otte F D i tredje gange N a divideret med G d i fjerde.
+
+128
+00:08:25.840 --> 00:08:32.170
+Otte gange to hundrede gange toogtredive i tredje gange ti, divideret med firs tusind gange fire i fjerde.
+
+129
+00:08:32.520 --> 00:08:34.550
+Det giver femogtyve komma seks millimeter.
+
+130
+00:08:35.320 --> 00:08:39.551
+Husk at skrive G i megapascal, firs tusind, når du regner i millimeter og newton.
+
+131
+00:08:39.901 --> 00:08:41.051
+Ellers går enhederne ikke op.
+
+132
+00:08:41.541 --> 00:08:48.531
+Og i to skridt: toogtredive i tredje er toogtredive tusind syv hundrede og otteogtres, og fire i fjerde er to hundrede og seksoghalvtreds.
+
+133
+00:08:49.101 --> 00:08:50.991
+Trin fem: fjederkonstanten.
+
+134
+00:08:51.481 --> 00:08:56.112
+To hundrede divideret med femogtyve komma seks giver syv komma otte en newton pr.
+
+135
+00:08:55.882 --> 00:08:56.532
+millimeter.
+
+136
+00:08:56.962 --> 00:08:59.732
+Et kilo trykker altså fjederen godt en millimeter sammen.
+
+137
+00:09:00.202 --> 00:09:01.892
+Trin seks: er det rimeligt?
+
+138
+00:09:02.382 --> 00:09:04.752
+Tyve kilo giver to komma seks centimeter.
+
+139
+00:09:04.902 --> 00:09:06.232
+Det er en helt almindelig fjeder.
+
+140
+00:09:06.842 --> 00:09:07.852
+Men der skal være plads.
+
+141
+00:09:08.202 --> 00:09:13.433
+Når fjederen er trykket helt sammen, er højden cirka antal vindinger plus to, gange tråddiameteren.
+
+142
+00:09:13.603 --> 00:09:15.053
+Det er otteogfyrre millimeter.
+
+143
+00:09:15.383 --> 00:09:19.953
+Så den ubelastede længde skal være over treoghalvfjerds komma seks millimeter, ellers bunder fjederen.
+
+144
+00:09:20.243 --> 00:09:24.614
+Og bunder fjederen, stiger spændingen til den værdi, der svarer til at trykke den helt sammen.
+
+145
+00:09:24.964 --> 00:09:27.454
+Derfor tjekker man ofte spændingen ved blokhøjden også.
+
+146
+00:09:28.064 --> 00:09:33.294
+Sidder fjederen i en ventil, hvor lasten går op og ned millioner af gange, skal man også regne udmattelse.
+
+147
+00:09:33.624 --> 00:09:35.214
+Det er en anden opgave, men nævn det.
+
+148
+00:09:36.104 --> 00:09:38.515
+Til højre kan vi lege med hvad nu hvis.
+
+149
+00:09:39.025 --> 00:09:41.935
+Den ubelastede længde er her antaget til firs millimeter.
+
+150
+00:09:42.245 --> 00:09:47.555
+Halverer vi antallet af vindinger til fem, bliver fjederen dobbelt så stiv, og udbøjningen halveres.
+
+151
+00:09:47.765 --> 00:09:51.035
+Men spændingen er uændret, for N a står ikke i formlen for tau.
+
+152
+00:09:51.825 --> 00:09:58.536
+Med fem millimeter tråd i stedet for fire bliver fjederen næsten to en halv gange så stiv, og spændingen falder til hundrede og enogtres megapascal.
+
+153
+00:09:58.826 --> 00:10:01.296
+Tråddiameteren er det kraftigste greb, man har.
+
+154
+00:10:02.146 --> 00:10:07.396
+Gør vi spiralen større, fyrre millimeter i stedet for toogtredive, bliver fjederen meget blødere.
+
+155
+00:10:07.667 --> 00:10:10.717
+Udbøjningen bliver halvtreds millimeter, og nu bunder fjederen.
+
+156
+00:10:11.027 --> 00:10:13.557
+Vindingerne ligger an mod hinanden, før kraften er nået.
+
+157
+00:10:14.247 --> 00:10:18.557
+Og dobbelt kraft, fire hundrede newton, giver dobbelt spænding og dobbelt udbøjning.
+
+158
+00:10:18.747 --> 00:10:19.877
+Også her bunder fjederen.
+
+159
+00:10:20.007 --> 00:10:23.038
+Vindingerne ligger an allerede ved cirka to hundrede og halvtreds newton.
+
+160
+00:10:23.808 --> 00:10:29.258
+Sig det sådan her: Halveres antallet af vindinger, halveres udbøjningen, men spændingen er uændret.
+
+161
+00:10:29.868 --> 00:10:33.418
+Tråden står i fjerde potens i udbøjningen, spiralen i tredje.
+
+162
+00:10:34.448 --> 00:10:36.058
+Lad os samle det i tre sætninger.
+
+163
+00:10:36.828 --> 00:10:41.119
+Et: en fjeder er en oprullet torsionsstang, så tråden bliver vredet og ikke bøjet.
+
+164
+00:10:41.649 --> 00:10:47.119
+To: Wahl-faktoren lægger direkte forskydning og krumning oveni, og spændingen er størst på indersiden.
+
+165
+00:10:47.549 --> 00:10:55.880
+Tre: med vores tal er spændingen tre hundrede megapascal, udbøjningen femogtyve komma seks millimeter, og fjederkonstanten syv komma otte newton pr.
+
+166
+00:10:55.670 --> 00:10:56.340
+millimeter.
+
+167
+00:10:56.810 --> 00:10:57.780
+Det var spørgsmål syv.
+
+168
+00:10:58.050 --> 00:10:59.280
+Held og lykke med fremlæggelsen.

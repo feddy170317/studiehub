@@ -1,0 +1,673 @@
+WEBVTT
+
+1
+00:00:00.880 --> 00:00:01.190
+Hej.
+
+2
+00:00:02.240 --> 00:00:09.750
+I den her video gennemgår vi spørgsmål fire, rullelejer, levetid og bæreevne, sådan som du ville fremlægge det til eksamen.
+
+3
+00:00:10.481 --> 00:00:14.031
+Først del a, teorien, og så del b, beregningen.
+
+4
+00:00:14.681 --> 00:00:17.251
+Til sammen svarer det til det kvarter, du har til spørgsmålet.
+
+5
+00:00:18.581 --> 00:00:25.671
+Del a beder dig forklare levetidsligningen: L ti er lig C divideret med P, opløftet i p.
+
+6
+00:00:26.621 --> 00:00:32.852
+Du skal forklare eksponenten p for kugle- og rullelejer, og du skal definere den dynamiske bæreevne C.
+
+7
+00:00:34.242 --> 00:00:42.532
+Del b er et sporkugleleje med en ækvivalent last på fem kilonewton og en dynamisk bæreevne på halvtreds kilonewton.
+
+8
+00:00:43.322 --> 00:00:50.193
+Du skal finde L ti i millioner omdrejninger og i timer, når akslen drejer femten hundrede omdrejninger i minuttet.
+
+9
+00:00:52.063 --> 00:00:54.213
+Lad os starte med, hvordan et leje dør.
+
+10
+00:00:55.503 --> 00:00:58.753
+Lasten går fra akslen gennem kuglerne og ud i huset.
+
+11
+00:00:59.323 --> 00:01:01.633
+De røde kugler i bunden er dem, der bærer lige nu.
+
+12
+00:01:02.703 --> 00:01:08.934
+Hver gang en kugle ruller hen over det belastede sted, bliver materialet lige under overfladen klemt og sluppet igen.
+
+13
+00:01:09.744 --> 00:01:11.194
+Det sker millioner af gange.
+
+14
+00:01:11.884 --> 00:01:15.854
+Til sidst opstår der små revner under overfladen, og et lille stykke skaller af.
+
+15
+00:01:16.444 --> 00:01:18.794
+Det hedder afskalning, og det er udmattelse.
+
+16
+00:01:19.704 --> 00:01:22.035
+Lejet bliver ikke slidt op som en bremseklods.
+
+17
+00:01:22.245 --> 00:01:23.075
+Det bliver træt.
+
+18
+00:01:24.085 --> 00:01:25.575
+Det kender du måske fra en cykel.
+
+19
+00:01:26.005 --> 00:01:30.375
+Et gammelt hjulleje knaser, og hvis man skiller det ad, er der små huller i løbebanen.
+
+20
+00:01:30.805 --> 00:01:31.755
+Det er afskalning.
+
+21
+00:01:33.125 --> 00:01:38.035
+Levetidsligningen siger: L ti er lig C divideret med P, opløftet i p.
+
+22
+00:01:38.745 --> 00:01:42.176
+Jo større C er i forhold til lasten P, jo længere holder lejet.
+
+23
+00:01:42.506 --> 00:01:45.356
+Og fordi der står en potens, er sammenhængen meget stærk.
+
+24
+00:01:46.466 --> 00:01:48.996
+L ti er levetiden i millioner omdrejninger.
+
+25
+00:01:49.346 --> 00:01:50.976
+Titallet betyder ti procent.
+
+26
+00:01:51.386 --> 00:01:54.856
+Det er den levetid, som halvfems procent af en stor gruppe ens lejer når.
+
+27
+00:01:55.166 --> 00:01:56.556
+Ti procent af dem svigter før.
+
+28
+00:01:57.066 --> 00:01:58.437
+Hvorfor netop ti procent?
+
+29
+00:01:58.747 --> 00:01:59.517
+Det er en aftale.
+
+30
+00:01:59.947 --> 00:02:03.837
+Man kunne godt angive den levetid, halvdelen af lejerne når, og den er flere gange længere.
+
+31
+00:02:04.407 --> 00:02:07.557
+Men en konstruktør vil hellere vide, hvornår de første lejer begynder at gå.
+
+32
+00:02:08.247 --> 00:02:09.177
+Hvorfor så mærkeligt?
+
+33
+00:02:09.687 --> 00:02:11.697
+Fordi ens lejer ikke dør samtidig.
+
+34
+00:02:12.007 --> 00:02:14.997
+Se til højre: hundrede ens lejer kører med samme last.
+
+35
+00:02:15.267 --> 00:02:18.998
+Når jeg skruer tiden op, begynder de at svigte, et efter et, helt tilfældigt.
+
+36
+00:02:19.428 --> 00:02:21.518
+Ved L ti er præcis ti af dem gået.
+
+37
+00:02:22.028 --> 00:02:25.158
+Kører vi videre til fire gange L ti, er over halvdelen gået.
+
+38
+00:02:25.548 --> 00:02:26.518
+Spredningen er stor.
+
+39
+00:02:26.868 --> 00:02:29.378
+Derfor kan man ikke sige, hvornår ét bestemt leje går i stykker.
+
+40
+00:02:29.428 --> 00:02:30.718
+Man kan kun sige noget om en gruppe.
+
+41
+00:02:31.508 --> 00:02:33.398
+C er den dynamiske bæreevne.
+
+42
+00:02:33.809 --> 00:02:38.359
+Det er den last, lejet kan bære i netop en million omdrejninger, med halvfems procent overlevelse.
+
+43
+00:02:39.189 --> 00:02:41.059
+Den står i lejekataloget for hvert leje.
+
+44
+00:02:41.709 --> 00:02:43.999
+Det er altså ikke en last, lejet går i stykker ved med det samme.
+
+45
+00:02:44.149 --> 00:02:45.079
+Det er en reference.
+
+46
+00:02:45.449 --> 00:02:47.379
+Tjek det selv: sæt P lig C.
+
+47
+00:02:47.789 --> 00:02:52.260
+Så er C over P lig en, og en i en hvilken som helst potens er en.
+
+48
+00:02:53.050 --> 00:02:55.040
+L ti bliver en million omdrejninger.
+
+49
+00:02:55.250 --> 00:02:56.620
+Det er præcis definitionen af C.
+
+50
+00:02:57.490 --> 00:02:59.280
+P er den ækvivalente last.
+
+51
+00:02:59.770 --> 00:03:03.880
+Et leje får ofte både en radial last på tværs og en aksial last på langs.
+
+52
+00:03:04.490 --> 00:03:08.660
+P er én tænkt radial last, der belaster lejet lige så meget som de to tilsammen.
+
+53
+00:03:09.110 --> 00:03:10.861
+Den regnes med faktorer fra kataloget.
+
+54
+00:03:11.471 --> 00:03:15.261
+Et eksempel: et rillekugleleje med både radial og aksial last.
+
+55
+00:03:15.791 --> 00:03:21.981
+Så er P lig X gange den radiale last plus Y gange den aksiale, hvor X og Y slås op i kataloget.
+
+56
+00:03:22.431 --> 00:03:25.221
+I vores opgave er P allerede givet, så det slipper vi for.
+
+57
+00:03:25.771 --> 00:03:27.661
+Og p er levetidseksponenten.
+
+58
+00:03:28.112 --> 00:03:31.322
+Den er tre for kuglelejer og ti tredjedele for rullelejer.
+
+59
+00:03:31.532 --> 00:03:33.802
+Det ser vi på næste slide.
+
+60
+00:03:35.152 --> 00:03:38.542
+Sig det sådan her: Ens lejer dør tilfældigt.
+
+61
+00:03:38.792 --> 00:03:41.602
+L ti er tidspunktet, hvor ti af hundrede er gået.
+
+62
+00:03:41.852 --> 00:03:45.082
+Og C er den last, der giver præcis en million omdrejninger.
+
+63
+00:03:46.053 --> 00:03:47.803
+Hvorfor er der forskellige eksponenter?
+
+64
+00:03:48.413 --> 00:03:50.623
+Det handler om, hvordan lasten kommer ind i ringene.
+
+65
+00:03:51.073 --> 00:03:53.323
+En kugle rører ringen i et lille punkt.
+
+66
+00:03:53.513 --> 00:03:58.643
+Når lasten stiger, bliver kontaktfladen kun lidt større, så trykket i kontakten stiger meget.
+
+67
+00:03:59.653 --> 00:04:03.663
+En rulle rører ringen langs en linje, så lasten fordeles på en smal stribe.
+
+68
+00:04:04.054 --> 00:04:09.324
+Kontakten opfører sig anderledes, og det giver eksponenten ti tredjedele for ruller mod tre for kugler.
+
+69
+00:04:10.514 --> 00:04:12.224
+Hvad betyder eksponenten i praksis?
+
+70
+00:04:12.914 --> 00:04:17.964
+Fordobler du lasten på et kugleleje, bliver levetiden to i tredje gange kortere, altså en ottendedel.
+
+71
+00:04:18.474 --> 00:04:22.285
+På et rulleleje er det to i ti tredjedele, cirka en tiendedel.
+
+72
+00:04:22.835 --> 00:04:25.565
+Levetiden er altså ekstremt følsom over for lasten.
+
+73
+00:04:26.675 --> 00:04:28.865
+Formlen er i øvrigt ikke udledt fra bunden.
+
+74
+00:04:29.155 --> 00:04:34.805
+Lejeproducenterne har testet tusindvis af lejer og fundet, at levetiden følger en potenslov i lasten.
+
+75
+00:04:34.895 --> 00:04:36.265
+Den er altså empirisk.
+
+76
+00:04:37.375 --> 00:04:39.645
+Grafen viser det med logaritmiske akser.
+
+77
+00:04:39.956 --> 00:04:43.186
+En potenslov bliver en ret linje, og hældningen er eksponenten.
+
+78
+00:04:43.516 --> 00:04:46.126
+Den blå linje er kugler, den røde stiplede er ruller.
+
+79
+00:04:46.416 --> 00:04:52.446
+Begge går gennem punktet en, en: når P er lig C, er levetiden en million omdrejninger, uanset type.
+
+80
+00:04:53.016 --> 00:04:56.066
+Den orange prik er vores opgave, hvor C over P er ti.
+
+81
+00:04:57.236 --> 00:04:59.407
+Til højre er en tredimensionel model af lejet.
+
+82
+00:04:59.717 --> 00:05:05.887
+Skruer jeg lasten op fra fem til ti kilonewton, falder levetiden fra tusind til hundrede og femogtyve millioner omdrejninger.
+
+83
+00:05:06.317 --> 00:05:08.287
+En ottendedel, præcis som formlen siger.
+
+84
+00:05:09.417 --> 00:05:15.627
+Skifter vi til et rulleleje med samme C og opgavens last, stiger levetiden til over to tusind millioner omdrejninger.
+
+85
+00:05:16.078 --> 00:05:19.828
+C over P er større end en, så den større eksponent giver mere levetid.
+
+86
+00:05:20.578 --> 00:05:21.708
+Hvornår vælger man hvad?
+
+87
+00:05:22.638 --> 00:05:25.948
+Kuglelejer er gode til høje omdrejningstal og moderate laster.
+
+88
+00:05:26.278 --> 00:05:28.168
+Rullelejer tåler større laster og stød.
+
+89
+00:05:28.598 --> 00:05:33.328
+Til gengæld har de mere friktion, og cylindriske rullelejer kan næsten ikke tage aksial last.
+
+90
+00:05:33.699 --> 00:05:37.629
+En typisk fejl er at tro, at omdrejningstallet står i formlen for L ti.
+
+91
+00:05:37.799 --> 00:05:38.549
+Det gør det ikke.
+
+92
+00:05:39.019 --> 00:05:40.969
+L ti afhænger kun af lasten.
+
+93
+00:05:41.239 --> 00:05:44.249
+Omdrejningstallet bruges først, når man regner om til timer.
+
+94
+00:05:44.659 --> 00:05:49.929
+Og svinger lasten, regner man en ækvivalent last, et gennemsnit vægtet med tredje potens.
+
+95
+00:05:50.519 --> 00:05:54.330
+Sig det sådan her: Levetiden er ekstremt følsom over for lasten.
+
+96
+00:05:54.560 --> 00:05:56.790
+Dobbelt last giver en ottendedel af levetiden.
+
+97
+00:05:57.100 --> 00:06:00.510
+Ruller har linjekontakt og eksponenten ti tredjedele.
+
+98
+00:06:02.000 --> 00:06:02.530
+Del b.
+
+99
+00:06:03.560 --> 00:06:09.511
+Vi har et sporkugleleje, altså et almindeligt kugleleje, så eksponenten er tre.
+
+100
+00:06:10.161 --> 00:06:20.211
+Den ækvivalente last er fem kilonewton, den dynamiske bæreevne er halvtreds kilonewton, og akslen drejer femten hundrede omdrejninger i minuttet.
+
+101
+00:06:21.341 --> 00:06:24.452
+Fem kilonewton svarer til cirka et halvt ton på lejet.
+
+102
+00:06:24.902 --> 00:06:28.312
+Halvtreds kilonewton er katalogværdien for et mellemstort leje.
+
+103
+00:06:28.782 --> 00:06:31.812
+Lejet er altså belastet med en tiendedel af sin bæreevne.
+
+104
+00:06:32.822 --> 00:06:35.372
+Trin et: forholdet C over P.
+
+105
+00:06:36.142 --> 00:06:37.893
+Halvtreds divideret med fem er ti.
+
+106
+00:06:38.423 --> 00:06:44.813
+Enhederne går ud, så det er lige meget, om du regner i kilonewton eller newton, bare det er det samme over og under brøkstregen.
+
+107
+00:06:45.343 --> 00:06:47.193
+Det er bare et forhold mellem to kræfter.
+
+108
+00:06:47.443 --> 00:06:50.193
+Det fortæller, hvor mange gange lejet er stærkere end lasten.
+
+109
+00:06:51.023 --> 00:06:53.554
+Trin to: levetiden i omdrejninger.
+
+110
+00:06:54.264 --> 00:06:55.714
+Ti i tredje er tusind.
+
+111
+00:06:55.884 --> 00:07:00.534
+Så L ti er tusind millioner omdrejninger, altså en milliard omdrejninger.
+
+112
+00:07:01.204 --> 00:07:02.074
+Husk enheden.
+
+113
+00:07:02.224 --> 00:07:05.534
+Formlen giver millioner omdrejninger, ikke omdrejninger.
+
+114
+00:07:05.865 --> 00:07:10.795
+Det er den mest almindelige fejl i den her opgave, og den giver et svar, der er en million gange forkert.
+
+115
+00:07:11.665 --> 00:07:13.875
+Trin tre: omregning til timer.
+
+116
+00:07:14.465 --> 00:07:20.256
+Vi ganger med en million for at få omdrejninger, og dividerer med tres gange omdrejningstallet for at få timer.
+
+117
+00:07:20.746 --> 00:07:24.336
+Tres gange femten hundrede er halvfems tusind omdrejninger i timen.
+
+118
+00:07:24.806 --> 00:07:29.996
+En milliard divideret med halvfems tusind giver elleve tusind et hundrede og elleve timer.
+
+119
+00:07:30.326 --> 00:07:31.076
+Hvor længe er det?
+
+120
+00:07:31.466 --> 00:07:34.757
+Kører maskinen døgnet rundt, holder lejet kun godt et år.
+
+121
+00:07:35.067 --> 00:07:36.857
+Med to skift er det knap tre år.
+
+122
+00:07:37.047 --> 00:07:40.197
+Og med ét skift på otte timer om dagen er det cirka fem et halvt år.
+
+123
+00:07:40.627 --> 00:07:43.337
+Det er en god måde at gøre tallet levende på til eksamen.
+
+124
+00:07:43.587 --> 00:07:48.277
+Elleve tusind timer lyder af meget, men i en fabrik, der kører døgnet rundt, er det kort tid.
+
+125
+00:07:48.728 --> 00:07:51.798
+Man kan også regne baglæns, og det er sådan, man vælger et leje i praksis.
+
+126
+00:07:52.108 --> 00:08:01.138
+Skal lejet holde tyve tusind timer, er L ti lig tyve tusind gange halvfems tusind divideret med en million, altså atten hundrede millioner omdrejninger.
+
+127
+00:08:01.488 --> 00:08:04.379
+Tredje rod af atten hundrede er cirka tolv komma to.
+
+128
+00:08:04.629 --> 00:08:09.399
+Så C skal være tolv komma to gange P, altså cirka enogtres kilonewton.
+
+129
+00:08:09.929 --> 00:08:15.419
+Sig det sådan her: C over P er ti, og ti i tredje giver tusind millioner omdrejninger.
+
+130
+00:08:15.589 --> 00:08:19.440
+Med halvfems tusind omdrejninger i timen bliver det godt elleve tusind timer.
+
+131
+00:08:19.930 --> 00:08:20.540
+Er det nok?
+
+132
+00:08:21.050 --> 00:08:24.680
+Trin fire: vi sammenligner med typiske krav fra lejekataloger.
+
+133
+00:08:25.090 --> 00:08:30.800
+En maskine, der kører otte timer om dagen og ikke er fuldt udnyttet, skal typisk have ti til femogtyve tusind timer.
+
+134
+00:08:31.051 --> 00:08:33.681
+Er den fuldt udnyttet, tyve til tredive tusind.
+
+135
+00:08:33.851 --> 00:08:36.181
+Og ved døgndrift fyrre til halvtreds tusind.
+
+136
+00:08:36.751 --> 00:08:38.181
+De tal står ikke i opgaven.
+
+137
+00:08:38.291 --> 00:08:40.961
+Det er vejledende værdier, så sig det højt, hvis du bruger dem.
+
+138
+00:08:41.451 --> 00:08:46.742
+Trin fem: vores elleve tusind timer ligger i den lave ende for en maskine på otte timer om dagen.
+
+139
+00:08:46.992 --> 00:08:49.042
+Til døgndrift er lejet alt for lille.
+
+140
+00:08:48.792 --> 00:08:52.642
+Trin seks: husk, at det er en halvfems procents værdi.
+
+141
+00:08:52.952 --> 00:08:54.702
+Hver tiende leje kan svigte før.
+
+142
+00:08:54.992 --> 00:08:58.782
+Og den reelle levetid afhænger af smøring, renhed og temperatur.
+
+143
+00:08:59.192 --> 00:09:01.743
+Moderne kataloger har justeringsfaktorer for netop det.
+
+144
+00:09:02.073 --> 00:09:07.183
+Står lejet stille under last eller får det stød, skal man også tjekke den statiske bæreevne, C nul.
+
+145
+00:09:07.493 --> 00:09:09.023
+Det er et andet tal i kataloget.
+
+146
+00:09:09.393 --> 00:09:10.683
+Lad os prøve hvad nu hvis.
+
+147
+00:09:10.973 --> 00:09:16.684
+Fordobler vi lasten til ti kilonewton, falder levetiden til tusind tre hundrede og niogfirs timer.
+
+148
+00:09:16.834 --> 00:09:17.724
+En ottendedel.
+
+149
+00:09:18.114 --> 00:09:20.784
+Det er under et års drift på ét skift.
+
+150
+00:09:22.174 --> 00:09:27.704
+Skifter vi til et rulleleje med samme bæreevne, stiger levetiden til knap fireogtyve tusind timer.
+
+151
+00:09:28.035 --> 00:09:29.865
+Det er den større eksponent, der virker.
+
+152
+00:09:31.195 --> 00:09:36.885
+Dobbelt omdrejningstal, tre tusind omdrejninger i minuttet, halverer timerne til fem tusind fem hundrede.
+
+153
+00:09:37.375 --> 00:09:39.165
+Men antallet af omdrejninger er det samme.
+
+154
+00:09:39.715 --> 00:09:41.445
+Lejet holder lige mange omdrejninger.
+
+155
+00:09:41.395 --> 00:09:42.526
+De kommer bare hurtigere.
+
+156
+00:09:43.516 --> 00:09:49.566
+Og vælger vi et leje med en bæreevne på tres i stedet for halvtreds, stiger levetiden til nitten tusind to hundrede timer.
+
+157
+00:09:49.976 --> 00:09:53.746
+Tyve procent større C giver tooghalvfjerds procent længere levetid.
+
+158
+00:09:54.456 --> 00:09:57.587
+Det er den nemmeste vej til mere levetid: vælg et lidt større leje.
+
+159
+00:09:58.817 --> 00:10:05.007
+Det passer med regnestykket baglæns fra før: med cirka enogtres kilonewton når vi de tyve tusind timer.
+
+160
+00:10:06.157 --> 00:10:09.447
+Sig det sådan her: Dobbelt last giver en ottendedel.
+
+161
+00:10:09.697 --> 00:10:13.048
+Dobbelt omdrejningstal halverer timerne, men ikke omdrejningerne.
+
+162
+00:10:13.518 --> 00:10:15.288
+Lidt større C hjælper meget.
+
+163
+00:10:16.618 --> 00:10:18.208
+Lad os samle det i tre sætninger.
+
+164
+00:10:18.858 --> 00:10:25.869
+Et: lejer dør af udmattelse, og ens lejer dør tilfældigt, så L ti er levetiden, som halvfems procent når.
+
+165
+00:10:26.659 --> 00:10:33.189
+To: C er lasten, der giver en million omdrejninger, og eksponenten er tre for kugler og ti tredjedele for ruller.
+
+166
+00:10:33.979 --> 00:10:41.970
+Tre: med vores tal er L ti tusind millioner omdrejninger, eller godt elleve tusind timer ved femten hundrede omdrejninger i minuttet.
+
+167
+00:10:43.040 --> 00:10:44.090
+Det var spørgsmål fire.
+
+168
+00:10:44.400 --> 00:10:45.630
+Held og lykke med fremlæggelsen.

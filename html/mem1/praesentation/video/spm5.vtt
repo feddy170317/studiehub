@@ -1,0 +1,657 @@
+WEBVTT
+
+1
+00:00:00.920 --> 00:00:01.330
+Hej.
+
+2
+00:00:01.960 --> 00:00:08.190
+I den her video gennemgår vi spørgsmål fem, tandhjul og Lewis-ligningen, sådan som du ville fremlægge det til eksamen.
+
+3
+00:00:08.720 --> 00:00:12.230
+Først del a, teorien, og så del b, beregningen.
+
+4
+00:00:12.720 --> 00:00:15.070
+Til sammen svarer det til det kvarter, du har til spørgsmålet.
+
+5
+00:00:16.160 --> 00:00:17.510
+Del a har to dele.
+
+6
+00:00:17.901 --> 00:00:22.871
+Først geometrien: modulet m, delediameteren d og trykvinklen fi.
+
+7
+00:00:23.581 --> 00:00:32.251
+Så Lewis-ligningen for bøjespændingen i tandfoden, sigma b lig F t divideret med b gange m gange Y, og hvad formfaktoren Y er.
+
+8
+00:00:33.101 --> 00:00:39.011
+Del b er et lige tandhjul med tyve tænder, modul fire millimeter og en tandbredde på fyrre millimeter.
+
+9
+00:00:39.621 --> 00:00:44.311
+Tangentialkraften er seksten hundrede newton, og formfaktoren er nul komma toogtredive.
+
+10
+00:00:44.721 --> 00:00:46.071
+Du skal finde bøjespændingen.
+
+11
+00:00:47.141 --> 00:00:50.231
+Lad os starte med to tandhjul, der griber ind i hinanden, som på tegningen.
+
+12
+00:00:50.901 --> 00:00:53.192
+Det store har tyve tænder, det lille har ti.
+
+13
+00:00:54.002 --> 00:00:58.032
+Forestil dig to cirkler, en på hvert hjul, der ruller på hinanden uden at glide.
+
+14
+00:00:58.442 --> 00:01:00.672
+Det er delecirklerne, de stiplede linjer.
+
+15
+00:01:01.542 --> 00:01:04.372
+Alt i tandhjulsgeometri er bygget op om de to cirkler.
+
+16
+00:01:04.702 --> 00:01:08.292
+Når hjulene drejer, ruller delecirklerne på hinanden som to hjul på en vej.
+
+17
+00:01:08.542 --> 00:01:10.232
+Og tænderne sørger for, at de ikke glider.
+
+18
+00:01:11.302 --> 00:01:14.112
+Udvekslingen mellem to hjul er forholdet mellem tandtallene.
+
+19
+00:01:14.442 --> 00:01:16.952
+Tyve tænder mod ti giver en udveksling på to.
+
+20
+00:01:17.482 --> 00:01:20.412
+Det lille hjul drejer dobbelt så hurtigt, men med det halve moment.
+
+21
+00:01:20.842 --> 00:01:26.073
+Den første formel: delediameteren d er lig modulet m gange antal tænder N.
+
+22
+00:01:26.283 --> 00:01:30.293
+Og delingen p, afstanden fra tand til tand, er pi gange m.
+
+23
+00:01:30.923 --> 00:01:34.673
+Modulet er tandens størrelse i millimeter, og det er det vigtigste tal.
+
+24
+00:01:34.923 --> 00:01:40.053
+To hjul skal have samme modul for at kunne gå i indgreb, ellers passer tænderne ikke i hinandens huller.
+
+25
+00:01:40.203 --> 00:01:42.933
+Lidt ligesom en skrue og en møtrik skal have samme gevind.
+
+26
+00:01:43.383 --> 00:01:51.633
+Et eksempel: et modul på fire millimeter betyder, at hver tand er cirka ni millimeter høj, fordi tandhøjden er to komma to fem gange modulet.
+
+27
+00:01:51.803 --> 00:01:57.073
+Toppen stikker et modul ud over delecirklen, og foden går en komma to fem modul ned under den.
+
+28
+00:01:57.723 --> 00:02:00.514
+Delediameteren er de to cirkler, der ruller på hinanden.
+
+29
+00:02:00.624 --> 00:02:05.414
+Den bruges til at finde kraften: momentet divideret med radius giver tangentialkraften.
+
+30
+00:02:05.604 --> 00:02:08.274
+F t er lig to gange T divideret med d.
+
+31
+00:02:09.004 --> 00:02:12.654
+Delingen er afstanden fra en tand til den næste, målt på delecirklen.
+
+32
+00:02:12.784 --> 00:02:16.314
+Omkredsen er pi gange d, og den deles ud på N tænder.
+
+33
+00:02:16.384 --> 00:02:18.534
+Derfor er delingen pi gange modulet.
+
+34
+00:02:19.004 --> 00:02:21.474
+Trykvinklen fi er typisk tyve grader.
+
+35
+00:02:21.584 --> 00:02:23.334
+Kraften mellem tænderne går ikke vandret.
+
+36
+00:02:23.184 --> 00:02:26.914
+Den går skråt, langs den grønne linje på tegningen, som hedder indgrebslinjen.
+
+37
+00:02:27.384 --> 00:02:32.755
+Så kraften kan deles i to: F t, der drejer hjulet, og F r, der skubber akslerne fra hinanden.
+
+38
+00:02:33.105 --> 00:02:35.695
+F r er F t gange tangens til fi.
+
+39
+00:02:36.245 --> 00:02:37.135
+Hvorfor tyve grader?
+
+40
+00:02:37.425 --> 00:02:38.255
+Det er et kompromis.
+
+41
+00:02:38.365 --> 00:02:41.935
+En større vinkel giver kraftigere tænder, men større radialkraft på lejerne.
+
+42
+00:02:42.085 --> 00:02:45.055
+En mindre vinkel giver roligere gang, men svagere tænder.
+
+43
+00:02:45.545 --> 00:02:53.535
+Med tallene fra del b: et moment på fireogtres newtonmeter på et hjul med en delediameter på firs millimeter giver seksten hundrede newton i tangentialkraft.
+
+44
+00:02:53.925 --> 00:02:58.915
+Radialkraften er seksten hundrede gange tangens til tyve grader, altså fem hundrede og toogfirs newton.
+
+45
+00:02:59.185 --> 00:03:00.535
+Den skal lejerne også bære.
+
+46
+00:03:00.945 --> 00:03:02.435
+Til højre kan du skrue på modulet.
+
+47
+00:03:02.505 --> 00:03:07.116
+Når modulet bliver mindre, bliver tænderne mindre, og hjulet bliver mindre med det samme antal tænder.
+
+48
+00:03:06.886 --> 00:03:09.436
+Og flere tænder med samme modul giver et større hjul.
+
+49
+00:03:09.466 --> 00:03:10.636
+Tænderne er lige store.
+
+50
+00:03:10.726 --> 00:03:11.696
+Der er bare flere af dem.
+
+51
+00:03:12.126 --> 00:03:16.316
+Sig det sådan her: Modulet er tandens størrelse i millimeter.
+
+52
+00:03:16.546 --> 00:03:19.116
+Delediameteren er modul gange tandtal.
+
+53
+00:03:19.446 --> 00:03:22.116
+Og trykvinklen siger, hvor skråt kraften går.
+
+54
+00:03:23.006 --> 00:03:23.896
+Nu til styrken.
+
+55
+00:03:24.426 --> 00:03:29.276
+Wilfred Lewis kiggede på en enkelt tand og sagde: den er en lille udkraget bjælke.
+
+56
+00:03:29.466 --> 00:03:32.896
+Den sidder fast i hjulet i bunden, og kraften trykker på den i toppen.
+
+57
+00:03:33.266 --> 00:03:34.656
+Ligesom vippen i en svømmehal.
+
+58
+00:03:35.106 --> 00:03:36.356
+Så hvor knækker den?
+
+59
+00:03:36.826 --> 00:03:39.436
+I tandfoden, hvor bøjningsmomentet er størst.
+
+60
+00:03:40.347 --> 00:03:47.857
+Lewis-ligningen giver bøjespændingen dér: sigma b er lig F t divideret med b gange m gange Y.
+
+61
+00:03:48.787 --> 00:03:50.877
+Tænk på en planke, der stikker ud fra en mur.
+
+62
+00:03:51.147 --> 00:03:54.457
+Bøjningsmomentet er størst ved muren, og det er dér, den knækker.
+
+63
+00:03:54.727 --> 00:03:57.957
+Tanden sidder fast i hjulkransen, så tandfoden er muren.
+
+64
+00:03:58.847 --> 00:04:01.797
+F t er tangentialkraften på delecirklen.
+
+65
+00:04:02.247 --> 00:04:05.777
+Lewis antager, at hele kraften sidder yderst på spidsen af én tand.
+
+66
+00:04:06.087 --> 00:04:08.377
+Det er det værst tænkelige, for så er armen længst.
+
+67
+00:04:09.107 --> 00:04:13.198
+B er tandbredden, altså hvor bred tanden er på langs ad akslen.
+
+68
+00:04:13.428 --> 00:04:17.238
+En bredere tand fordeler kraften over mere materiale.
+
+69
+00:04:17.048 --> 00:04:18.438
+M er modulet igen.
+
+70
+00:04:18.808 --> 00:04:22.918
+Et større modul giver en større tand med en tykkere tandfod, og den er stærkere.
+
+71
+00:04:23.668 --> 00:04:25.638
+Og Y er Lewis' formfaktor.
+
+72
+00:04:25.888 --> 00:04:28.998
+Den samler hele tandens form i ét tal uden enhed.
+
+73
+00:04:29.668 --> 00:04:34.278
+Lewis tegnede en parabel ind i tanden, en form med samme spænding hele vejen ned.
+
+74
+00:04:34.608 --> 00:04:37.558
+Hvor parablen rører tandfoden, sidder det farlige snit.
+
+75
+00:04:38.108 --> 00:04:40.678
+Y slås op i en tabel ud fra antallet af tænder.
+
+76
+00:04:41.508 --> 00:04:42.938
+Grafen nederst viser Y.
+
+77
+00:04:43.328 --> 00:04:44.858
+Flere tænder giver større Y.
+
+78
+00:04:45.328 --> 00:04:51.219
+Et hjul med mange tænder har tænder med en bred fod, mens et lille drev med få tænder har spidse og svagere tænder.
+
+79
+00:04:52.049 --> 00:04:54.879
+Til højre er en tredimensionel model af to tandhjul.
+
+80
+00:04:55.209 --> 00:05:06.779
+Skruer jeg antallet af tænder op fra tyve til tres med samme kraft, stiger Y fra nul komma toogtredive til nul komma toogfyrre, og spændingen falder fra enogtredive til fireogtyve megapascal.
+
+81
+00:05:07.529 --> 00:05:10.279
+Det er derfor, man altid regner på det mindste hjul i et gear.
+
+82
+00:05:10.609 --> 00:05:15.679
+Kraften er den samme på begge hjul, men det lille har færrest tænder og dermed den mindste formfaktor.
+
+83
+00:05:15.869 --> 00:05:17.639
+Det er dér, en tand knækker først.
+
+84
+00:05:18.029 --> 00:05:21.340
+En typisk fejl er at tro, at kraften er forskellig på de to hjul.
+
+85
+00:05:21.570 --> 00:05:23.860
+Kraften mellem tænderne er den samme på begge.
+
+86
+00:05:24.470 --> 00:05:27.500
+Det er momentet, der er forskelligt, fordi radierne er forskellige.
+
+87
+00:05:28.190 --> 00:05:32.260
+Sig det sådan her: Flere tænder giver bredere tandfod og større Y.
+
+88
+00:05:32.750 --> 00:05:37.060
+Små drev med få tænder er de svage, så vi regner på det mindste hjul.
+
+89
+00:05:38.290 --> 00:05:39.000
+Del b.
+
+90
+00:05:40.350 --> 00:05:45.140
+Vi har et lige tandhjul med tyve tænder og modul fire millimeter.
+
+91
+00:05:45.810 --> 00:05:47.781
+Tandbredden er fyrre millimeter.
+
+92
+00:05:48.331 --> 00:05:53.481
+Tangentialkraften er seksten hundrede newton, hvilket svarer til cirka hundrede og tres kilo.
+
+93
+00:05:54.391 --> 00:05:57.441
+Formfaktoren er givet: nul komma toogtredive.
+
+94
+00:05:58.951 --> 00:06:01.521
+Bemærk, at Y er givet i opgaven.
+
+95
+00:06:01.992 --> 00:06:05.462
+Den svarer til tyve graders trykvinkel og fuld tandhøjde.
+
+96
+00:06:06.212 --> 00:06:11.362
+Bogens tabel er lavet for fjorten en halv grad, så brug altid den værdi, opgaven giver.
+
+97
+00:06:12.292 --> 00:06:13.982
+Trin et: geometrien.
+
+98
+00:06:14.872 --> 00:06:20.583
+Delediameteren er modul gange tandtal, fire gange tyve, altså firs millimeter.
+
+99
+00:06:21.473 --> 00:06:25.623
+Delingen er pi gange fire, cirka tolv komma seks millimeter.
+
+100
+00:06:26.753 --> 00:06:31.063
+Vi skal faktisk ikke bruge delediameteren til selve spændingen, men den er god at have med.
+
+101
+00:06:31.593 --> 00:06:35.444
+Den fortæller, hvor stort hjulet er, og vi skal bruge den om lidt til at finde momentet.
+
+102
+00:06:36.234 --> 00:06:37.844
+Trin to: Lewis.
+
+103
+00:06:37.634 --> 00:06:43.964
+Seksten hundrede divideret med fyrre gange fire gange nul komma toogtredive.
+
+104
+00:06:44.914 --> 00:06:46.124
+Regn nævneren først.
+
+105
+00:06:46.754 --> 00:06:48.684
+Fyrre gange fire er hundrede og tres.
+
+106
+00:06:49.114 --> 00:06:52.605
+Gange nul komma toogtredive giver enoghalvtreds komma to.
+
+107
+00:06:53.555 --> 00:06:58.725
+Seksten hundrede divideret med enoghalvtreds komma to giver enogtredive komma tre megapascal.
+
+108
+00:06:59.335 --> 00:07:01.105
+Det er bøjespændingen i tandfoden.
+
+109
+00:07:02.135 --> 00:07:07.446
+Enhederne går op: newton divideret med millimeter gange millimeter giver newton pr.
+
+110
+00:07:07.216 --> 00:07:09.786
+kvadratmillimeter, og det er megapascal.
+
+111
+00:07:10.656 --> 00:07:12.006
+Y har ingen enhed.
+
+112
+00:07:13.076 --> 00:07:14.786
+Hvorfor står modulet i nævneren?
+
+113
+00:07:15.296 --> 00:07:18.346
+Bøjespændingen er moment divideret med modstandsmoment.
+
+114
+00:07:18.836 --> 00:07:24.847
+Tandens tykkelse og højde er begge proportionale med modulet, så når man forkorter, bliver der ét m tilbage.
+
+115
+00:07:25.037 --> 00:07:26.247
+Resten af formen ligger i Y.
+
+116
+00:07:27.457 --> 00:07:29.467
+Til højre er tanden tegnet som en bjælke.
+
+117
+00:07:29.817 --> 00:07:33.787
+Kraften sidder yderst, og den røde stiplede kurve er Lewis' parabel.
+
+118
+00:07:34.077 --> 00:07:36.407
+Hvor den rører tandfoden, er det farlige snit.
+
+119
+00:07:37.098 --> 00:07:43.588
+Produktet b gange m gange Y, enoghalvtreds komma to kvadratmillimeter, kan du tænke på som et effektivt areal.
+
+120
+00:07:43.878 --> 00:07:46.008
+Kraften divideret med det giver spændingen.
+
+121
+00:07:46.998 --> 00:07:49.448
+Trin tre: hvilket moment svarer det til?
+
+122
+00:07:49.918 --> 00:07:55.409
+Kraften gange radius, seksten hundrede newton gange fyrre millimeter, altså nul komma nul fire meter.
+
+123
+00:07:55.779 --> 00:07:57.649
+Det giver fireogtres newtonmeter.
+
+124
+00:07:57.899 --> 00:08:00.569
+Omtrent som en kraftig skruemaskine i lavt gear.
+
+125
+00:08:01.279 --> 00:08:02.389
+Du kan også regne baglæns.
+
+126
+00:08:02.559 --> 00:08:06.489
+Hvis den tilladte spænding var hundrede megapascal, hvor stor kraft kunne tanden så tage?
+
+127
+00:08:06.719 --> 00:08:10.850
+Hundrede gange enoghalvtreds komma to giver fem tusind et hundrede og tyve newton.
+
+128
+00:08:11.100 --> 00:08:12.910
+Mere end tre gange opgavens kraft.
+
+129
+00:08:13.560 --> 00:08:22.970
+Sig det sådan her: Seksten hundrede newton fordelt på fyrre millimeters bredde, modul fire og formfaktor nul komma toogtredive giver enogtredive megapascal i tandfoden.
+
+130
+00:08:23.580 --> 00:08:24.231
+Er det meget?
+
+131
+00:08:24.821 --> 00:08:31.871
+Trin fire: den tilladte bøjespænding for stål ligger typisk mellem hundrede og to hundrede megapascal, afhængigt af stål og hærdning.
+
+132
+00:08:32.181 --> 00:08:34.591
+Enogtredive er lavt, så tanden er rigeligt stærk.
+
+133
+00:08:35.101 --> 00:08:37.551
+Det tal står ikke i opgaven, så sig det som en vurdering.
+
+134
+00:08:38.221 --> 00:08:42.612
+Sikkerheden er altså cirka tre med hundrede megapascal og over seks med to hundrede.
+
+135
+00:08:42.802 --> 00:08:43.872
+Begge dele er rigeligt.
+
+136
+00:08:44.742 --> 00:08:49.232
+Trin fem: Lewis er en simpel model, og det er godt at kunne sige hvorfor.
+
+137
+00:08:49.742 --> 00:08:52.092
+Kraften antages at sidde på spidsen af én tand.
+
+138
+00:08:52.362 --> 00:08:54.832
+I virkeligheden deler en til to tænder ofte lasten.
+
+139
+00:08:55.342 --> 00:08:57.773
+Lewis tager heller ikke højde for stød fra hastigheden.
+
+140
+00:08:58.103 --> 00:09:04.313
+Ved høj omkredshastighed slår tænderne mod hinanden, og man ganger kraften med en dynamisk faktor K v, der er større end en.
+
+141
+00:09:04.823 --> 00:09:08.593
+Og der er hverken kærvvirkning i tandfoden eller kontakttryk på flanken med.
+
+142
+00:09:08.963 --> 00:09:16.034
+Et eksempel: kører hjulet femten hundrede omdrejninger i minuttet, er omkredshastigheden på delecirklen cirka seks meter i sekundet.
+
+143
+00:09:16.544 --> 00:09:20.494
+Ved den hastighed er stødtillægget mærkbart, og spændingen kan nemt blive dobbelt så stor.
+
+144
+00:09:21.504 --> 00:09:27.355
+Kontakttrykket er vigtigt, fordi tænderne også kan gå i stykker på flanken, ved såkaldt pitting, ligesom i et kugleleje.
+
+145
+00:09:27.645 --> 00:09:29.955
+Det er et andet tjek, som Lewis ikke dækker.
+
+146
+00:09:30.945 --> 00:09:33.855
+Trin seks: hvorfor regner vi på det lille hjul?
+
+147
+00:09:34.285 --> 00:09:36.995
+Kraften er den samme på begge hjul, fordi de skubber på hinanden.
+
+148
+00:09:37.245 --> 00:09:41.275
+Men det lille hjul har færrest tænder, mindst Y og dermed størst spænding.
+
+149
+00:09:42.385 --> 00:09:43.996
+Lad os prøve hvad nu hvis.
+
+150
+00:09:45.026 --> 00:09:49.996
+Halverer vi modulet til to millimeter, fordobles spændingen til toogtres komma fem megapascal.
+
+151
+00:09:50.186 --> 00:09:51.256
+Tanden er blevet mindre.
+
+152
+00:09:52.026 --> 00:09:55.056
+Halverer vi tandbredden til tyve millimeter, sker præcis det samme.
+
+153
+00:09:55.266 --> 00:09:57.596
+Bredde og modul står på samme måde i nævneren.
+
+154
+00:09:58.987 --> 00:10:05.397
+Med fyrre tænder og samme kraft stiger Y til cirka nul komma niogtredive, og spændingen falder til seksogtyve megapascal.
+
+155
+00:10:06.387 --> 00:10:10.757
+Men med fyrre tænder og samme moment bliver hjulet dobbelt så stort, så kraften halveres.
+
+156
+00:10:11.447 --> 00:10:16.078
+Både Y stiger og F t falder, og spændingen falder til knap tretten megapascal.
+
+157
+00:10:16.888 --> 00:10:20.918
+Sig det sådan her: Halvt modul eller halv bredde fordobler spændingen.
+
+158
+00:10:21.168 --> 00:10:25.178
+Flere tænder med samme moment får både Y til at stige og F t til at falde.
+
+159
+00:10:25.908 --> 00:10:27.318
+Lad os samle det i tre sætninger.
+
+160
+00:10:27.828 --> 00:10:35.679
+Et: modulet er tandens størrelse, delediameteren er modul gange tandtal, og trykvinklen deler kraften i en drejende og en radial del.
+
+161
+00:10:36.369 --> 00:10:43.559
+To: Lewis ser tanden som en udkraget bjælke, og formfaktoren Y samler tandens form, så færre tænder giver svagere tænder.
+
+162
+00:10:44.329 --> 00:10:49.860
+Tre: med vores tal er bøjespændingen enogtredive komma tre megapascal, langt under det tilladte.
+
+163
+00:10:51.070 --> 00:10:51.980
+Det var spørgsmål fem.
+
+164
+00:10:52.430 --> 00:10:53.620
+Held og lykke med fremlæggelsen.

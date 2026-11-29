@@ -1,0 +1,629 @@
+WEBVTT
+
+1
+00:00:00.860 --> 00:00:01.250
+Hej.
+
+2
+00:00:01.840 --> 00:00:08.210
+I den her video gennemgår vi spørgsmål ni, fladremme og remfriktion, sådan som du ville fremlægge det til eksamen.
+
+3
+00:00:09.140 --> 00:00:13.150
+Først del a, teorien, og så del b, beregningen.
+
+4
+00:00:13.640 --> 00:00:16.310
+Til sammen svarer det til det kvarter, du har til spørgsmålet.
+
+5
+00:00:18.041 --> 00:00:28.151
+Del a handler om remfriktionsligningen: F et minus F c, divideret med F to minus F c, er lig e i mu fi.
+
+6
+00:00:29.641 --> 00:00:38.651
+Du skal forklare kræfterne i den stramme og den slappe part, friktionskoefficienten mu, omslutningsvinklen fi og centrifugalkraften F c.
+
+7
+00:00:39.521 --> 00:00:42.691
+Og så hvordan F c påvirker kapaciteten ved høj hastighed.
+
+8
+00:00:44.421 --> 00:00:47.611
+Del b er ved lav hastighed, så F c er cirka nul.
+
+9
+00:00:48.181 --> 00:00:56.352
+Omslutningen er pi, altså hundrede og firs grader, mu er nul komma femogtredive, og e i mu fi er givet til tre.
+
+10
+00:00:57.162 --> 00:01:02.212
+Den stramme part trækker med tre tusind newton, og skiven har en radius på nul komma to meter.
+
+11
+00:01:02.702 --> 00:01:04.932
+Du skal finde F to og momentet.
+
+12
+00:01:06.662 --> 00:01:08.232
+Lad os starte med et billede fra havnen.
+
+13
+00:01:08.682 --> 00:01:09.932
+Et skib skal fortøjes.
+
+14
+00:01:10.642 --> 00:01:15.472
+Sømanden slår tovet et par gange rundt om en pullert, og så kan han holde et helt skib med én hånd.
+
+15
+00:01:16.102 --> 00:01:20.172
+Det virker, fordi friktionen mellem tov og pullert vokser hele vejen rundt.
+
+16
+00:01:20.762 --> 00:01:25.672
+Hvert lille stykke tov, der ligger an, kan holde lidt mere, jo hårdere tovet trækker lige dér.
+
+17
+00:01:26.342 --> 00:01:28.713
+Så kraften bliver ganget op for hver omgang.
+
+18
+00:01:29.403 --> 00:01:30.773
+Det er en eksponentialfunktion.
+
+19
+00:01:31.803 --> 00:01:32.553
+Lad os tage et tal.
+
+20
+00:01:33.003 --> 00:01:40.393
+Med mu lig nul komma tre og én hel omgang om pullerten er forholdet e i nul komma tre gange to pi, cirka seks en halv.
+
+21
+00:01:41.043 --> 00:01:42.573
+To omgange giver over fyrre.
+
+22
+00:01:42.943 --> 00:01:45.133
+Derfor kan en enkelt person holde et skib.
+
+23
+00:01:46.443 --> 00:01:48.893
+En rem om en remskive er præcis det samme.
+
+24
+00:01:49.083 --> 00:01:53.913
+Den ene part trækker hårdt, den anden let, og friktionen rundt om skiven bærer forskellen.
+
+25
+00:01:54.623 --> 00:02:00.953
+Formlen siger: F et minus F c, divideret med F to minus F c, er lig e i mu fi.
+
+26
+00:02:01.664 --> 00:02:06.834
+Hvis vi glemmer F c et øjeblik, står der bare, at F et divideret med F to er e i mu fi.
+
+27
+00:02:07.984 --> 00:02:08.814
+Hvor kommer den fra?
+
+28
+00:02:09.524 --> 00:02:11.854
+Tag et lille stykke rem med vinklen d fi.
+
+29
+00:02:12.404 --> 00:02:15.994
+Trækket er F i den ene ende og F plus d F i den anden.
+
+30
+00:02:16.604 --> 00:02:21.214
+Remmen trykker på skiven med F gange d fi, og friktionen er mu gange det.
+
+31
+00:02:21.764 --> 00:02:26.794
+Så d F er lig mu F d fi, og den ligning har løsningen e i mu fi.
+
+32
+00:02:27.924 --> 00:02:30.634
+F et er den stramme part, den der trækker skiven rundt.
+
+33
+00:02:31.264 --> 00:02:32.534
+F to er den slappe part.
+
+34
+00:02:33.024 --> 00:02:36.235
+Remmen løber altså ind på skiven med den ene kraft og ud med den anden.
+
+35
+00:02:37.485 --> 00:02:40.155
+Mu er friktionskoefficienten mellem rem og skive.
+
+36
+00:02:40.465 --> 00:02:43.895
+Jo større friktion, jo større forhold kan remmen klare, før den glider.
+
+37
+00:02:45.005 --> 00:02:49.195
+Fi er omslutningsvinklen, altså hvor meget af skiven remmen ligger an på.
+
+38
+00:02:49.445 --> 00:02:50.475
+Den skal være i radianer.
+
+39
+00:02:51.185 --> 00:02:55.855
+Og det er den mindste skive, der tæller, for dér er omslutningen mindst, og dér glider remmen først.
+
+40
+00:02:56.605 --> 00:03:02.855
+Har de to skiver forskellig størrelse, ligger remmen an på mere end halvdelen af den store og mindre end halvdelen af den lille.
+
+41
+00:03:03.165 --> 00:03:04.515
+Derfor er det den lille, der bestemmer.
+
+42
+00:03:05.945 --> 00:03:07.715
+F c er centrifugalkraften.
+
+43
+00:03:08.125 --> 00:03:09.315
+Den er remmens masse pr.
+
+44
+00:03:09.085 --> 00:03:10.756
+meter gange hastigheden i anden.
+
+45
+00:03:11.386 --> 00:03:16.136
+Ved høj fart vil remmen gerne flyve væk fra skiven, og den del af trækket presser ikke remmen mod skiven.
+
+46
+00:03:16.526 --> 00:03:18.036
+Derfor trækkes den fra begge parter.
+
+47
+00:03:18.686 --> 00:03:21.596
+Og momentet er forskellen mellem de to parter gange radius.
+
+48
+00:03:21.986 --> 00:03:23.796
+Det er kun forskellen, der trækker skiven rundt.
+
+49
+00:03:24.486 --> 00:03:26.496
+Til højre kan vi se trækket hele vejen rundt.
+
+50
+00:03:26.986 --> 00:03:28.776
+Remmen bliver tykkere, hvor trækket er størst.
+
+51
+00:03:29.526 --> 00:03:33.316
+Når jeg øger omslutningen, vokser forholdet mellem F et og F to hurtigt.
+
+52
+00:03:33.846 --> 00:03:35.596
+Ved tre hundrede grader er det over seks.
+
+53
+00:03:35.606 --> 00:03:37.636
+Og med lille omslutning falder forholdet.
+
+54
+00:03:37.766 --> 00:03:42.136
+Ved halvfems grader er det kun en komma syv, og remmen kan overføre meget mindre moment.
+
+55
+00:03:42.546 --> 00:03:44.136
+Mere friktion virker på samme måde.
+
+56
+00:03:44.447 --> 00:03:50.297
+Derfor er kileremme så gode: kilen presses ned i rillen, og det svarer til en meget større friktionskoefficient.
+
+57
+00:03:50.967 --> 00:03:54.877
+Sig det sådan her: Trækket vokser eksponentielt rundt om skiven.
+
+58
+00:03:55.187 --> 00:03:59.117
+Mere omslutning eller mere friktion giver et større forhold mellem F et og F to.
+
+59
+00:04:00.027 --> 00:04:01.377
+Hvad sker der ved høj hastighed?
+
+60
+00:04:01.827 --> 00:04:09.637
+Omskriver vi formlen, får vi: F et minus F to er lig F et minus F c, gange en minus e i minus mu fi.
+
+61
+00:04:10.467 --> 00:04:12.157
+F c trækkes fra begge parter.
+
+62
+00:04:12.367 --> 00:04:17.117
+Den del af trækket bruges bare på at holde remmen på skiven, ligesom en kæde, man svinger rundt i luften.
+
+63
+00:04:17.507 --> 00:04:19.038
+Den kan ikke overføre moment.
+
+64
+00:04:19.668 --> 00:04:20.858
+Og F et har et loft.
+
+65
+00:04:21.008 --> 00:04:22.038
+Det er remmens styrke.
+
+66
+00:04:22.328 --> 00:04:27.898
+Så når hastigheden stiger, vokser F c, og den brugbare forskel F et minus F to bliver mindre.
+
+67
+00:04:28.628 --> 00:04:32.478
+Konkret: ved tyve meter i sekundet og en rem på et halvt kilo pr.
+
+68
+00:04:32.268 --> 00:04:34.838
+meter er F c to hundrede newton.
+
+69
+00:04:35.228 --> 00:04:39.338
+Det er næsten syv procent af remmens styrke, som bare går til at holde remmen på skiven.
+
+70
+00:04:39.968 --> 00:04:41.978
+Effekten er forskellen gange hastigheden.
+
+71
+00:04:42.268 --> 00:04:44.338
+Ved lav fart stiger effekten med hastigheden.
+
+72
+00:04:44.528 --> 00:04:47.578
+Men ved høj fart æder centrifugalkraften kapaciteten.
+
+73
+00:04:48.008 --> 00:04:54.019
+Effekten har et maksimum ved v stjerne, kvadratroden af F et divideret med tre gange m mærke.
+
+74
+00:04:54.489 --> 00:04:57.019
+Med vores tal er det omkring femogfyrre meter i sekundet.
+
+75
+00:04:57.609 --> 00:04:58.499
+Grafen viser det.
+
+76
+00:04:58.689 --> 00:05:01.319
+Den stiplede linje er effekten uden centrifugalkraft.
+
+77
+00:05:01.529 --> 00:05:02.659
+Den blå kurve er med.
+
+78
+00:05:02.909 --> 00:05:04.859
+Den bøjer af og vender ved v stjerne.
+
+79
+00:05:05.349 --> 00:05:07.459
+Derfor findes der en bedste hastighed for en rem.
+
+80
+00:05:07.869 --> 00:05:11.139
+Kører den for langsomt, skal kræfterne være store for at overføre effekten.
+
+81
+00:05:11.429 --> 00:05:14.559
+Kører den for hurtigt, æder centrifugalkraften kapaciteten.
+
+82
+00:05:15.149 --> 00:05:16.899
+Til højre er en tredimensionel model.
+
+83
+00:05:17.369 --> 00:05:19.779
+Lasten trækker med tre hundrede og firs newtonmeter.
+
+84
+00:05:20.169 --> 00:05:25.079
+Når jeg skruer hastigheden op, vokser centrifugalkraften, og det moment, remmen kan overføre, falder.
+
+85
+00:05:25.669 --> 00:05:28.100
+Omkring sytten meter i sekundet glider remmen.
+
+86
+00:05:28.350 --> 00:05:32.340
+En tungere rem gør det værre, for F c er proportional med massen.
+
+87
+00:05:32.410 --> 00:05:35.280
+Derfor bruger man lette, tynde remme ved høje hastigheder.
+
+88
+00:05:35.690 --> 00:05:40.300
+Sig det sådan her: Ved høj fart løfter centrifugalkraften remmen fra skiven.
+
+89
+00:05:40.590 --> 00:05:44.360
+Effekten har et maksimum, og over det giver mere fart mindre.
+
+90
+00:05:45.930 --> 00:05:46.760
+Del b.
+
+91
+00:05:47.470 --> 00:05:50.260
+Hastigheden er lav, så F c er cirka nul.
+
+92
+00:05:50.710 --> 00:05:57.441
+Omslutningen er pi radianer, altså hundrede og firs grader, og friktionskoefficienten er nul komma femogtredive.
+
+93
+00:05:58.051 --> 00:06:00.441
+Opgaven giver e i mu fi som tre.
+
+94
+00:06:00.951 --> 00:06:05.421
+Den stramme part trækker med tre tusind newton, og radius er nul komma to meter.
+
+95
+00:06:06.252 --> 00:06:13.562
+Når F c er nul, forsvinder den fra både tæller og nævner, og formlen bliver bare: F et divideret med F to er lig e i mu fi.
+
+96
+00:06:14.472 --> 00:06:16.602
+Trin et: den slappe part.
+
+97
+00:06:17.292 --> 00:06:21.303
+F to er F et divideret med tre, altså tre tusind divideret med tre.
+
+98
+00:06:21.633 --> 00:06:22.783
+Det giver tusind newton.
+
+99
+00:06:23.493 --> 00:06:25.083
+Trin to: momentet.
+
+100
+00:06:25.773 --> 00:06:29.183
+Forskellen, tre tusind minus tusind, er to tusind newton.
+
+101
+00:06:29.473 --> 00:06:33.244
+Gange radius nul komma to meter giver fire hundrede newtonmeter.
+
+102
+00:06:34.074 --> 00:06:36.524
+Trin tre: et tjek af e i mu fi.
+
+103
+00:06:37.394 --> 00:06:41.204
+Mu gange fi er nul komma femogtredive gange pi, altså en komma en.
+
+104
+00:06:41.634 --> 00:06:43.984
+Og e i en komma en er tre komma nul.
+
+105
+00:06:44.355 --> 00:06:44.945
+Det passer.
+
+106
+00:06:45.515 --> 00:06:47.305
+Husk, at fi skal være i radianer.
+
+107
+00:06:47.495 --> 00:06:49.405
+Sætter du hundrede og firs ind, går det helt galt.
+
+108
+00:06:50.655 --> 00:06:53.605
+Opgaven giver e i mu fi lig tre, afrundet.
+
+109
+00:06:53.955 --> 00:06:58.446
+Regner du præcist, er det tre komma nul nul tre, så afrundingen betyder ingenting her.
+
+110
+00:06:59.256 --> 00:07:00.506
+Til højre er det tegnet.
+
+111
+00:07:01.016 --> 00:07:05.786
+Den stramme part foroven trækker med tre tusind newton, den slappe forneden med tusind.
+
+112
+00:07:06.196 --> 00:07:08.266
+Remmen ligger an på halvdelen af hver skive.
+
+113
+00:07:08.976 --> 00:07:11.607
+Kun forskellen, to tusind newton, trækker skiven rundt.
+
+114
+00:07:11.877 --> 00:07:13.407
+Men den slappe part er ikke spild.
+
+115
+00:07:13.677 --> 00:07:17.887
+Den er nødvendig, for uden træk i den slappe part kan friktionen slet ikke virke.
+
+116
+00:07:17.937 --> 00:07:20.227
+Derfor strammer man en rem op, før den kører.
+
+117
+00:07:21.097 --> 00:07:24.268
+Ved stilstand fordeler trækket sig ligeligt mellem de to parter.
+
+118
+00:07:24.458 --> 00:07:29.848
+Så forspændingen skal være cirka middelværdien af tre tusind og tusind, altså to tusind newton i hver part.
+
+119
+00:07:30.698 --> 00:07:35.488
+Sig det sådan her: F to er en tredjedel af F et, altså tusind newton.
+
+120
+00:07:35.719 --> 00:07:41.289
+Forskellen, to tusind newton, gange radius nul komma to meter giver fire hundrede newtonmeter.
+
+121
+00:07:41.939 --> 00:07:42.609
+Er det rimeligt?
+
+122
+00:07:43.199 --> 00:07:48.429
+Trin fire: forholdet tre betyder, at den stramme part trækker tre gange så hårdt som den slappe.
+
+123
+00:07:48.700 --> 00:07:50.890
+Og tre tusind newton er remmens grænse.
+
+124
+00:07:51.340 --> 00:07:53.210
+Alt moment skal komme fra forskellen.
+
+125
+00:07:53.860 --> 00:07:56.350
+Trin fem: hvad svarer det til i effekt?
+
+126
+00:07:56.900 --> 00:08:02.371
+Hvis skiven drejer tusind omdrejninger i minuttet, er vinkelhastigheden cirka hundrede og fem radianer i sekundet.
+
+127
+00:08:02.841 --> 00:08:06.371
+Fire hundrede newtonmeter gange det giver omkring toogfyrre kilowatt.
+
+128
+00:08:06.481 --> 00:08:07.791
+Det er en ordentlig maskine.
+
+129
+00:08:08.501 --> 00:08:12.151
+Moment er det, remmen kan trække, og effekt er moment gange hvor hurtigt.
+
+130
+00:08:12.401 --> 00:08:17.112
+Derfor afhænger effekten af omdrejningstallet, men momentet gør ikke, så længe F c er nul.
+
+131
+00:08:17.782 --> 00:08:19.792
+Trin seks: holder antagelsen?
+
+132
+00:08:20.382 --> 00:08:26.392
+Ved tusind omdrejninger i minuttet er remhastigheden vinkelhastigheden gange radius, cirka enogtyve meter i sekundet.
+
+133
+00:08:26.842 --> 00:08:29.713
+Så er F c lig nul ikke rimeligt.
+
+134
+00:08:30.003 --> 00:08:31.533
+Med en rem på et halvt kilo pr.
+
+135
+00:08:31.323 --> 00:08:33.933
+meter er F c over to hundrede newton.
+
+136
+00:08:34.543 --> 00:08:38.153
+Pointen er, at lav hastighed er en vigtig antagelse i opgaven.
+
+137
+00:08:38.343 --> 00:08:40.914
+Det er værd at sige højt, for det viser, at du har forstået del a.
+
+138
+00:08:42.304 --> 00:08:44.074
+Lad os prøve hvad nu hvis.
+
+139
+00:08:44.744 --> 00:08:49.294
+Med en omslutning på hundrede og halvtreds grader, som på en lille skive, falder forholdet til to en halv.
+
+140
+00:08:49.684 --> 00:08:53.175
+F to bliver tolv hundrede newton, og momentet falder til tre hundrede og tres.
+
+141
+00:08:53.745 --> 00:08:58.515
+Med et strammehjul, der giver to hundrede og halvfjerds graders omslutning, stiger forholdet til over fem.
+
+142
+00:08:58.805 --> 00:09:01.955
+Momentet bliver fire hundrede og femogfirs newtonmeter med samme rem.
+
+143
+00:09:02.585 --> 00:09:07.156
+Et strammehjul er en lille ekstra skive, der trykker på den slappe part og giver mere omslutning.
+
+144
+00:09:07.406 --> 00:09:09.696
+Det er derfor, de sidder på mange bilmotorer.
+
+145
+00:09:10.226 --> 00:09:15.956
+Er remmen våd, og friktionen falder til nul komma femogtyve, falder momentet til tre hundrede og seksogtyve.
+
+146
+00:09:16.546 --> 00:09:19.757
+Og ved tyve meter i sekundet med en rem på et halvt kilo pr.
+
+147
+00:09:19.547 --> 00:09:22.557
+meter er F c to hundrede newton.
+
+148
+00:09:22.927 --> 00:09:25.357
+Momentet falder til tre hundrede og treoghalvfjerds.
+
+149
+00:09:26.007 --> 00:09:29.437
+Det er centrifugalkraften fra del a, der æder kapaciteten.
+
+150
+00:09:30.187 --> 00:09:34.658
+Sig det sådan her: Større omslutning eller mere friktion giver mere moment.
+
+151
+00:09:34.988 --> 00:09:38.618
+Ved høj fart skal F c med, ellers overvurderer man kapaciteten.
+
+152
+00:09:39.148 --> 00:09:40.638
+Lad os samle det i tre sætninger.
+
+153
+00:09:40.968 --> 00:09:48.739
+Et: trækket i remmen vokser eksponentielt rundt om skiven, som et tov om en pullert, så F et over F to er e i mu fi.
+
+154
+00:09:49.309 --> 00:09:55.219
+To: ved høj hastighed trækkes centrifugalkraften fra begge parter, og den brugbare forskel falder.
+
+155
+00:09:55.689 --> 00:10:00.560
+Tre: med vores tal er F to tusind newton, og momentet er fire hundrede newtonmeter.
+
+156
+00:10:00.870 --> 00:10:01.780
+Det var spørgsmål ni.
+
+157
+00:10:02.050 --> 00:10:03.340
+Held og lykke med fremlæggelsen.

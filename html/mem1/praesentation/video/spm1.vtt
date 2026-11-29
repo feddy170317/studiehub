@@ -1,0 +1,797 @@
+WEBVTT
+
+1
+00:00:00.820 --> 00:00:01.210
+Hej.
+
+2
+00:00:01.640 --> 00:00:07.210
+I den her video gennemgår vi spørgsmål et, søjleknækning, sådan som du ville fremlægge det til eksamen.
+
+3
+00:00:07.760 --> 00:00:11.350
+Først del a, teorien, og så del b, beregningen.
+
+4
+00:00:11.600 --> 00:00:14.350
+Til sammen svarer det til det kvarter, du har til spørgsmålet.
+
+5
+00:00:15.160 --> 00:00:23.831
+Del a beder dig forklare Eulers knæklast: P c r er lig pi i anden gange E gange I, divideret med L e i anden.
+
+6
+00:00:24.381 --> 00:00:28.531
+Du skal sige, hvad E, I og den effektive længde L e betyder.
+
+7
+00:00:28.841 --> 00:00:34.451
+Og så skal du forklare overgangen: hvornår holder Euler op med at gælde, og hvad er det kritiske slankhedsforhold?
+
+8
+00:00:35.341 --> 00:00:38.791
+Del b er en rund stålsøjle, der er leddet i begge ender.
+
+9
+00:00:39.081 --> 00:00:42.971
+Diameteren er tyve millimeter, og den effektive længde er en meter.
+
+10
+00:00:43.281 --> 00:00:48.831
+Du skal finde knæklasten og den kritiske spænding, og afgøre, om det er Euler eller Johnson, der gælder.
+
+11
+00:00:49.701 --> 00:00:52.111
+Lad os starte med et billede, du kan tage med ind til eksamen.
+
+12
+00:00:52.661 --> 00:00:56.791
+Tag en tynd plastiklineal, og pres den sammen fra enderne mellem to fingre.
+
+13
+00:00:57.301 --> 00:00:58.611
+I starten sker der ingenting.
+
+14
+00:00:58.761 --> 00:01:00.791
+Linealen står lige og tager trykket.
+
+15
+00:01:01.261 --> 00:01:04.452
+Så, ved en bestemt kraft, bøjer den pludselig ud til siden.
+
+16
+00:01:04.742 --> 00:01:05.692
+Den brækker ikke.
+
+17
+00:01:05.802 --> 00:01:06.812
+Den knækker ud.
+
+18
+00:01:07.122 --> 00:01:09.412
+Materialet er slet ikke i nærheden af at gå i stykker.
+
+19
+00:01:09.542 --> 00:01:11.132
+Det er formen, der bliver ustabil.
+
+20
+00:01:11.422 --> 00:01:15.072
+Det kalder vi knækning, og kraften, hvor det sker, er knæklasten.
+
+21
+00:01:15.662 --> 00:01:16.672
+Tegningen viser det.
+
+22
+00:01:16.922 --> 00:01:21.212
+Til venstre står søjlen lige og bliver kun trykket sammen.
+
+23
+00:01:22.222 --> 00:01:25.212
+Til højre er lasten nået op på P c r.
+
+24
+00:01:25.802 --> 00:01:30.992
+Nu er den bøjede form lige så god som den lige, og et lille skub til siden får den til at springe ud.
+
+25
+00:01:31.562 --> 00:01:33.832
+Euler regnede ud, hvor stor den kraft er.
+
+26
+00:01:34.042 --> 00:01:41.392
+Knæklasten P c r er pi i anden gange E gange I, divideret med den effektive længde L e i anden.
+
+27
+00:01:41.842 --> 00:01:47.813
+Læs den som en sætning: jo stivere materialet er, og jo bredere tværsnittet er, jo mere kan søjlen bære.
+
+28
+00:01:48.003 --> 00:01:52.053
+Og jo længere den er, jo mindre kan den bære, og det i anden potens.
+
+29
+00:01:53.423 --> 00:01:55.393
+E er elasticitetsmodulet.
+
+30
+00:01:55.463 --> 00:01:59.533
+Det fortæller, hvor stift materialet er, altså hvor meget det giver sig, når man trykker på det.
+
+31
+00:01:59.643 --> 00:02:01.113
+Det fortæller ikke, hvor stærkt det er.
+
+32
+00:02:01.623 --> 00:02:03.733
+Og her kommer en pointe, censor elsker.
+
+33
+00:02:03.923 --> 00:02:07.593
+Alt stål har næsten samme E, cirka to hundrede gigapascal.
+
+34
+00:02:07.883 --> 00:02:12.533
+Så skifter du til et dyrt højstyrkestål, knækker søjlen ved præcis samme last.
+
+35
+00:02:12.703 --> 00:02:14.653
+Styrken står slet ikke i formlen.
+
+36
+00:02:15.223 --> 00:02:16.773
+I er inertimomentet.
+
+37
+00:02:16.963 --> 00:02:19.653
+Det fortæller, hvor godt tværsnittet modstår at bøje ud.
+
+38
+00:02:19.923 --> 00:02:21.133
+Tænk igen på linealen.
+
+39
+00:02:21.303 --> 00:02:25.414
+Den er nem at bøje den flade vej og næsten umulig at bøje på højkant.
+
+40
+00:02:25.824 --> 00:02:29.414
+Samme materiale, samme areal, men et helt andet I.
+
+41
+00:02:31.064 --> 00:02:36.454
+For en massiv rund stang er I lig pi gange d i fjerde, divideret med fireogtres.
+
+42
+00:02:37.124 --> 00:02:38.974
+Diameteren står i fjerde potens.
+
+43
+00:02:39.224 --> 00:02:43.014
+Gør du stangen dobbelt så tyk, bliver den seksten gange stærkere mod knækning.
+
+44
+00:02:43.464 --> 00:02:48.594
+Og derfor er et rør bedre end en massiv stang: materialet sidder langt fra midten, hvor det gør mest gavn.
+
+45
+00:02:49.424 --> 00:02:51.074
+L e er den effektive længde.
+
+46
+00:02:51.164 --> 00:02:56.634
+Det er længden af den bue, søjlen bøjer ud i, altså afstanden mellem de to punkter, hvor bøjningen er nul.
+
+47
+00:02:57.104 --> 00:03:01.174
+Den står i anden potens: en dobbelt så lang søjle kan kun bære en fjerdedel.
+
+48
+00:03:01.844 --> 00:03:02.814
+Og pi i anden?
+
+49
+00:03:03.124 --> 00:03:04.215
+Den kommer fra formen.
+
+50
+00:03:04.385 --> 00:03:08.555
+Den knækkede søjle bøjer ud som en halv sinusbue, og pi kommer fra sinus.
+
+51
+00:03:08.845 --> 00:03:11.415
+Det skal du ikke udlede, men det er rart at kunne sige, hvor den kommer fra.
+
+52
+00:03:12.165 --> 00:03:14.615
+Til højre kan du se, hvorfor enderne betyder så meget.
+
+53
+00:03:15.025 --> 00:03:20.515
+Leddet i begge ender, som en stempelstang med et hængsel i hver ende, bøjer ud i én hel halvbue.
+
+54
+00:03:20.745 --> 00:03:23.555
+Så er den effektive længde lig med den rigtige længde.
+
+55
+00:03:24.525 --> 00:03:27.295
+En flagstang er støbt fast i bunden og fri i toppen.
+
+56
+00:03:27.925 --> 00:03:31.895
+Den laver kun en kvart bue, så den opfører sig som en dobbelt så lang søjle.
+
+57
+00:03:32.465 --> 00:03:35.895
+L e er to gange L, og lasten falder til en fjerdedel.
+
+58
+00:03:36.885 --> 00:03:40.755
+Fast i den ene ende og leddet i den anden giver nul komma syv gange L.
+
+59
+00:03:41.205 --> 00:03:44.376
+Det er cirka dobbelt så stor last som leddet i begge ender.
+
+60
+00:03:45.206 --> 00:03:49.476
+Og fast i begge ender giver den halve længde og fire gange så stor last.
+
+61
+00:03:50.646 --> 00:03:56.056
+Fra flagstangen til fast i begge ender er der altså en faktor seksten, med præcis samme stang.
+
+62
+00:03:56.306 --> 00:03:58.196
+Kun fordi enderne er holdt forskelligt.
+
+63
+00:03:59.546 --> 00:04:02.636
+Sig det sådan her: Euler gælder for slanke søjler.
+
+64
+00:04:03.046 --> 00:04:05.356
+Kun stivheden E tæller, ikke styrken.
+
+65
+00:04:05.746 --> 00:04:09.496
+Og L e står i anden, så enderne kan ændre lasten seksten gange.
+
+66
+00:04:11.206 --> 00:04:13.316
+Nu deler vi knæklasten med arealet.
+
+67
+00:04:13.586 --> 00:04:15.516
+Så får vi en spænding i stedet for en kraft.
+
+68
+00:04:16.086 --> 00:04:23.196
+Den kritiske spænding, sigma c r, er pi i anden gange E, divideret med L e over k, i anden.
+
+69
+00:04:24.106 --> 00:04:26.777
+Det nye symbol er k, inertiradius.
+
+70
+00:04:27.187 --> 00:04:29.817
+Det er kvadratroden af I divideret med A.
+
+71
+00:04:30.647 --> 00:04:34.377
+Tænk på det som: hvor langt ude sidder materialet i gennemsnit fra midten.
+
+72
+00:04:35.327 --> 00:04:38.537
+For en massiv rund stang er k lig d over fire.
+
+73
+00:04:39.007 --> 00:04:40.097
+Ikke d over to.
+
+74
+00:04:40.507 --> 00:04:43.317
+Den fejl er nem at lave, og den ændrer hele konklusionen.
+
+75
+00:04:44.487 --> 00:04:47.057
+L e over k kalder vi slankhedsforholdet.
+
+76
+00:04:47.507 --> 00:04:50.717
+Det er ét tal for, hvor tynd søjlen er i forhold til sin længde.
+
+77
+00:04:51.267 --> 00:04:53.157
+En kort, tyk søjle har et lille tal.
+
+78
+00:04:53.307 --> 00:04:55.137
+En lang, tynd søjle har et stort tal.
+
+79
+00:04:55.527 --> 00:04:58.697
+Og jo større tal, jo mindre spænding skal der til, før den knækker.
+
+80
+00:04:59.827 --> 00:05:00.777
+Grafen viser det.
+
+81
+00:05:01.087 --> 00:05:02.417
+Den blå kurve er Euler.
+
+82
+00:05:02.827 --> 00:05:05.317
+Til højre, ved de slanke søjler, er spændingen lille.
+
+83
+00:05:05.768 --> 00:05:08.358
+Men følg kurven mod venstre, mod de korte søjler.
+
+84
+00:05:08.508 --> 00:05:11.118
+Så skyder den til vejrs, langt over flydespændingen.
+
+85
+00:05:11.708 --> 00:05:12.478
+Det kan ikke passe.
+
+86
+00:05:13.008 --> 00:05:15.938
+En kort, tyk klods kan ikke tåle mere tryk, end materialet kan.
+
+87
+00:05:16.268 --> 00:05:17.798
+Den flyder, før den knækker.
+
+88
+00:05:18.968 --> 00:05:21.638
+Når jeg trækker slankheden ned, flytter punktet mod venstre.
+
+89
+00:05:22.128 --> 00:05:23.998
+Ved den orange prik skifter vi kurve.
+
+90
+00:05:24.328 --> 00:05:30.538
+Herfra og til venstre bruger vi Johnson-parablen, den orange kurve, som ender i S y for en helt kort søjle.
+
+91
+00:05:31.208 --> 00:05:32.138
+Hvor ligger skiftet?
+
+92
+00:05:32.668 --> 00:05:35.778
+Spørgsmålet giver kriteriet: ved halvdelen af flydespændingen.
+
+93
+00:05:36.448 --> 00:05:39.118
+Over S y halve passer Euler ikke længere.
+
+94
+00:05:39.268 --> 00:05:43.198
+Rigtige søjler er aldrig helt lige, og lasten sidder aldrig helt i midten.
+
+95
+00:05:43.508 --> 00:05:47.279
+Så tæt på flydning begynder materialet at give efter, før Euler-lasten er nået.
+
+96
+00:05:48.169 --> 00:05:57.599
+Sætter vi sigma c r lig S y halve og isolerer slankheden, får vi det kritiske slankhedsforhold: kvadratroden af to pi i anden gange E, divideret med S y.
+
+97
+00:05:58.529 --> 00:06:01.819
+For vores stål med fire hundrede megapascal giver det nioghalvfems komma tre.
+
+98
+00:06:02.249 --> 00:06:04.319
+Er søjlen slankere end det, bruger vi Euler.
+
+99
+00:06:04.409 --> 00:06:05.859
+Er den kortere, bruger vi Johnson.
+
+100
+00:06:06.709 --> 00:06:09.299
+Se nu, hvad der sker, når jeg skruer op for flydespændingen.
+
+101
+00:06:09.549 --> 00:06:12.119
+Grænsen flytter mod venstre, mod kortere søjler.
+
+102
+00:06:12.249 --> 00:06:15.959
+Johnson-delen bliver mindre, men Euler-kurven flytter sig ikke en millimeter.
+
+103
+00:06:16.809 --> 00:06:19.259
+Stærkere stål hjælper altså kun de korte søjler.
+
+104
+00:06:19.429 --> 00:06:22.679
+En slank søjle får intet ud af det, fordi E er den samme.
+
+105
+00:06:23.489 --> 00:06:24.559
+En ting mere til eksamen.
+
+106
+00:06:24.909 --> 00:06:30.420
+Underviserens slides bruger kvadratroden af pi i anden gange E over S y, og det giver halvfjerds komma to.
+
+107
+00:06:31.030 --> 00:06:34.880
+Det er overgangen, hvis man sætter grænsen ved S y i stedet for S y halve.
+
+108
+00:06:35.170 --> 00:06:38.560
+Spørgsmålet og bogen bruger S y halve, så vi bruger nioghalvfems komma tre.
+
+109
+00:06:39.170 --> 00:06:43.240
+Sig det sådan her: Overgangen ligger, hvor Euler giver halvdelen af S y.
+
+110
+00:06:43.670 --> 00:06:46.580
+Stærkere stål flytter kun grænsen mod kortere søjler.
+
+111
+00:06:47.970 --> 00:06:48.440
+Del b.
+
+112
+00:06:49.350 --> 00:06:51.380
+Vi har en massiv rund stålsøjle.
+
+113
+00:06:51.730 --> 00:07:00.240
+E er to hundrede gigapascal, S y er fire hundrede megapascal, diameteren er tyve millimeter, og den effektive længde er en meter.
+
+114
+00:07:00.810 --> 00:07:03.260
+Søjlen er leddet i begge ender, så K er en.
+
+115
+00:07:03.910 --> 00:07:09.141
+Et lille trick, inden vi regner: brug millimeter, newton og megapascal hele vejen.
+
+116
+00:07:09.611 --> 00:07:12.101
+En megapascal er nemlig en newton pr.
+
+117
+00:07:11.911 --> 00:07:13.021
+kvadratmillimeter.
+
+118
+00:07:13.391 --> 00:07:20.001
+Så skal du bare huske at skrive en meter som tusind millimeter, og to hundrede gigapascal som to hundrede tusind megapascal.
+
+119
+00:07:20.711 --> 00:07:22.481
+Trin et: inertimomentet.
+
+120
+00:07:22.931 --> 00:07:25.121
+Pi over fireogtres gange tyve i fjerde.
+
+121
+00:07:25.491 --> 00:07:32.141
+Tyve i fjerde er hundrede og tres tusind, og det giver syv tusind otte hundrede og fireoghalvtreds millimeter i fjerde.
+
+122
+00:07:32.931 --> 00:07:34.681
+Trin to: Eulers formel.
+
+123
+00:07:35.051 --> 00:07:41.381
+Pi i anden gange to hundrede tusind gange syv tusind otte hundrede og fireoghalvtreds, divideret med tusind i anden.
+
+124
+00:07:41.792 --> 00:07:46.542
+Det giver femten tusind fem hundrede newton, altså femten komma fem kilonewton.
+
+125
+00:07:47.192 --> 00:07:47.942
+Hvad betyder det?
+
+126
+00:07:48.592 --> 00:07:52.422
+Femten komma fem kilonewton svarer til vægten af godt halvanden ton.
+
+127
+00:07:52.692 --> 00:07:56.062
+Det er en mellemstor bil, der står oven på en tynd stang på en meter.
+
+128
+00:07:56.352 --> 00:07:58.922
+Det lyder af meget, men husk, at stangen er af stål.
+
+129
+00:07:59.712 --> 00:08:01.202
+Trin tre: spændingen.
+
+130
+00:08:01.852 --> 00:08:07.182
+Arealet er pi over fire gange tyve i anden, tre hundrede og fjorten kvadratmillimeter.
+
+131
+00:08:07.792 --> 00:08:14.362
+Femten tusind fem hundrede newton divideret med tre hundrede og fjorten giver niogfyrre komma tre megapascal.
+
+132
+00:08:14.772 --> 00:08:17.363
+Læg mærke til, at vi får spændingen på to måder.
+
+133
+00:08:17.913 --> 00:08:20.863
+Enten som kraften divideret med arealet, som her.
+
+134
+00:08:21.553 --> 00:08:27.603
+Eller direkte fra formlen fra del a, pi i anden gange E divideret med slankheden i anden.
+
+135
+00:08:28.013 --> 00:08:33.663
+Pi i anden gange to hundrede tusind divideret med to hundrede i anden giver også niogfyrre komma tre.
+
+136
+00:08:34.013 --> 00:08:35.723
+Det er en god kontrol at vise.
+
+137
+00:08:36.233 --> 00:08:37.943
+Og her er pointen med tallet.
+
+138
+00:08:38.573 --> 00:08:43.863
+Søjlen knækker ved niogfyrre megapascal, men materialet kunne tåle fire hundrede.
+
+139
+00:08:44.353 --> 00:08:47.983
+Den knækker altså ved kun tolv procent af det, stålet kan holde til.
+
+140
+00:08:48.613 --> 00:08:51.443
+Det er formen, ikke materialet, der sætter grænsen.
+
+141
+00:08:51.933 --> 00:08:54.204
+Den nederste bjælke siger det samme med kræfter.
+
+142
+00:08:54.734 --> 00:08:59.284
+Skulle stangen trykkes sammen, til den flyder, skulle der hundrede og seksogtyve kilonewton til.
+
+143
+00:08:59.694 --> 00:09:02.264
+Den knækker allerede ved femten og en halv.
+
+144
+00:09:02.554 --> 00:09:06.644
+Og husk, at femten komma fem kilonewton er lasten, hvor søjlen knækker.
+
+145
+00:09:07.014 --> 00:09:09.424
+Det er ikke en last, man må belaste den med.
+
+146
+00:09:09.834 --> 00:09:16.324
+I en rigtig konstruktion deler man med en sikkerhedsfaktor, fordi søjler er følsomme over for skævheder og skæve laster.
+
+147
+00:09:16.674 --> 00:09:19.024
+Opgaven spørger kun efter selve knæklasten.
+
+148
+00:09:19.454 --> 00:09:22.604
+Det nederste diagram viser, hvad der flytter knæklasten.
+
+149
+00:09:23.054 --> 00:09:27.444
+Gør diameteren dobbelt så stor, og lasten bliver seksten gange større.
+
+150
+00:09:27.895 --> 00:09:29.705
+Dobbelt E giver dobbelt last.
+
+151
+00:09:30.015 --> 00:09:33.965
+Dobbelt S y giver ingenting, for S y står slet ikke i Eulers formel.
+
+152
+00:09:34.315 --> 00:09:36.425
+Og dobbelt længde giver en fjerdedel.
+
+153
+00:09:37.015 --> 00:09:42.385
+Sig det sådan her: Femten komma fem kilonewton svarer til godt halvanden ton.
+
+154
+00:09:42.915 --> 00:09:46.745
+Spændingen er kun niogfyrre megapascal, langt under S y på fire hundrede.
+
+155
+00:09:47.075 --> 00:09:48.905
+Den knækker, længe før den flyder.
+
+156
+00:09:49.415 --> 00:09:51.245
+Men må vi overhovedet bruge Euler?
+
+157
+00:09:51.575 --> 00:09:53.045
+Det er sidste del af spørgsmålet.
+
+158
+00:09:53.735 --> 00:09:59.085
+Trin fire: inertiradius k er d over fire, altså fem millimeter.
+
+159
+00:09:59.655 --> 00:10:03.305
+Slankheden er tusind divideret med fem, altså to hundrede.
+
+160
+00:10:03.816 --> 00:10:05.826
+Trin fem: grænsen fra del a.
+
+161
+00:10:06.356 --> 00:10:13.446
+Kvadratroden af to pi i anden gange to hundrede tusind, divideret med fire hundrede, giver nioghalvfems komma tre.
+
+162
+00:10:14.116 --> 00:10:19.486
+Trin seks: to hundrede er større end nioghalvfems komma tre, så det er en Euler-søjle.
+
+163
+00:10:19.796 --> 00:10:26.546
+Og vi kan kontrollere det: spændingen på niogfyrre megapascal er under S y halve, som er to hundrede.
+
+164
+00:10:27.216 --> 00:10:28.846
+Begge tjek siger det samme.
+
+165
+00:10:29.296 --> 00:10:32.346
+Selv med slidesenes grænse på halvfjerds er svaret Euler.
+
+166
+00:10:33.816 --> 00:10:36.466
+Til højre er en tredimensionel model af søjlen.
+
+167
+00:10:36.596 --> 00:10:40.887
+Når jeg skruer lasten op mod knæklasten, ser du den bøje mere og mere ud til siden.
+
+168
+00:10:41.057 --> 00:10:42.947
+Ved hundrede procent er den ustabil.
+
+169
+00:10:43.857 --> 00:10:45.667
+Lad os lege lidt med hvad nu hvis.
+
+170
+00:10:46.377 --> 00:10:49.767
+Halverer vi længden til en halv meter, bliver slankheden hundrede.
+
+171
+00:10:50.177 --> 00:10:51.287
+Det er lige på grænsen.
+
+172
+00:10:51.617 --> 00:10:55.167
+Knæklasten bliver fire gange så stor, fordi længden står i anden.
+
+173
+00:10:55.777 --> 00:10:59.587
+Ved tredive centimeter er slankheden tres, og nu er det en Johnson-søjle.
+
+174
+00:11:00.157 --> 00:11:03.327
+Euler ville give en spænding over flydespændingen, og det kan ikke passe.
+
+175
+00:11:03.477 --> 00:11:05.227
+Her skal Johnson-parablen bruges.
+
+176
+00:11:05.917 --> 00:11:07.587
+Lad os lige regne den, hvis censor spørger.
+
+177
+00:11:07.957 --> 00:11:15.388
+Johnson siger: S y minus en over E gange parentesen S y over to pi gange slankheden, i anden.
+
+178
+00:11:16.498 --> 00:11:21.188
+Fire hundrede over to pi gange tres er cirka tre tusind otte hundrede og tyve.
+
+179
+00:11:21.638 --> 00:11:25.508
+I anden og divideret med to hundrede tusind giver det treoghalvfjerds.
+
+180
+00:11:25.798 --> 00:11:31.268
+Så den kritiske spænding er fire hundrede minus treoghalvfjerds, altså tre hundrede og syvogtyve megapascal.
+
+181
+00:11:31.818 --> 00:11:36.628
+Gange arealet på tre hundrede og fjorten giver det en knæklast på cirka hundrede og tre kilonewton.
+
+182
+00:11:37.098 --> 00:11:40.888
+Nu er vi tæt på flydning, og det er netop derfor, Euler ikke må bruges længere.
+
+183
+00:11:41.638 --> 00:11:46.248
+Gør vi stangen dobbelt så tyk, fyrre millimeter, bliver knæklasten seksten gange så stor.
+
+184
+00:11:46.478 --> 00:11:48.008
+Det er d i fjerde, der virker.
+
+185
+00:11:48.318 --> 00:11:51.589
+Og slankheden falder til hundrede, så vi er igen tæt på grænsen.
+
+186
+00:11:52.519 --> 00:11:57.169
+Og som flagstang, fast i bunden og fri i toppen, falder knæklasten til en fjerdedel.
+
+187
+00:11:57.459 --> 00:11:58.949
+Slankheden bliver fire hundrede.
+
+188
+00:11:59.379 --> 00:12:00.209
+Det er samme stang.
+
+189
+00:12:00.439 --> 00:12:02.109
+Kun enderne er anderledes.
+
+190
+00:12:03.039 --> 00:12:07.909
+Sig det sådan her: Slankheden er to hundrede, dobbelt så meget som grænsen på nioghalvfems.
+
+191
+00:12:08.199 --> 00:12:09.349
+Det er en Euler-søjle.
+
+192
+00:12:09.919 --> 00:12:12.429
+Var den under en halv meter lang, skulle Johnson bruges.
+
+193
+00:12:13.259 --> 00:12:15.369
+Lad os samle det i tre sætninger, du kan huske.
+
+194
+00:12:15.859 --> 00:12:21.989
+Et: knækning er et stabilitetssvigt, ikke et styrkesvigt, så kun E, I og længden tæller.
+
+195
+00:12:22.499 --> 00:12:28.110
+To: overgangen ligger ved S y halve, og for vores stål ved en slankhed på nioghalvfems.
+
+196
+00:12:28.820 --> 00:12:36.070
+Tre: vores søjle har slankhed to hundrede og knækker ved femten komma fem kilonewton, ved kun niogfyrre megapascal.
+
+197
+00:12:36.700 --> 00:12:37.610
+Det var spørgsmål et.
+
+198
+00:12:37.820 --> 00:12:42.350
+Brug siden med djævlens advokat til at øve de svære spørgsmål, censor kan finde på.
+
+199
+00:12:42.540 --> 00:12:43.150
+Held og lykke.

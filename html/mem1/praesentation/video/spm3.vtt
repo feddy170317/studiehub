@@ -1,0 +1,689 @@
+WEBVTT
+
+1
+00:00:00.880 --> 00:00:01.290
+Hej.
+
+2
+00:00:02.260 --> 00:00:09.950
+I den her video gennemgår vi spørgsmål tre, aksler, der både bøjes og vrides, sådan som du ville fremlægge det til eksamen.
+
+3
+00:00:10.721 --> 00:00:14.171
+Først del a, teorien, og så del b, beregningen.
+
+4
+00:00:14.681 --> 00:00:17.571
+Til sammen svarer det til det kvarter, du har til spørgsmålet.
+
+5
+00:00:18.521 --> 00:00:21.351
+Del a handler om to ækvivalente momenter.
+
+6
+00:00:22.041 --> 00:00:28.052
+Det ækvivalente torsionsmoment T e er kvadratroden af M i anden plus T i anden.
+
+7
+00:00:28.862 --> 00:00:34.492
+Og det ækvivalente bøjningsmoment M e er en halv gange M plus den samme kvadratrod.
+
+8
+00:00:35.182 --> 00:00:37.792
+Du skal forklare, hvad de er, og hvorfor de er nyttige.
+
+9
+00:00:38.762 --> 00:00:41.472
+Del b er en massiv aksel af sejt stål.
+
+10
+00:00:42.042 --> 00:00:49.493
+Vridningsmomentet er tre hundrede newtonmeter, bøjningsmomentet er fire hundrede, og den tilladte forskydningsspænding er halvtreds megapascal.
+
+11
+00:00:50.023 --> 00:00:51.813
+Du skal finde den mindste diameter.
+
+12
+00:00:52.843 --> 00:00:54.733
+Lad os starte med et billede.
+
+13
+00:00:54.503 --> 00:00:56.473
+Tænk på en aksel i en gearkasse.
+
+14
+00:00:57.043 --> 00:01:01.133
+Et tandhjul trykker på den, så den bliver bøjet som en planke mellem to bukke.
+
+15
+00:01:01.623 --> 00:01:06.474
+Og samtidig skal den overføre et moment, så den bliver vredet som en håndklæde, man vrider vandet ud af.
+
+16
+00:01:07.604 --> 00:01:10.134
+Bøjningen giver en normalspænding, sigma.
+
+17
+00:01:10.624 --> 00:01:15.134
+Den er størst øverst og nederst på akslen, hvor fibrene bliver strakt og trykket mest.
+
+18
+00:01:15.864 --> 00:01:18.014
+Vridningen giver en forskydningsspænding, tau.
+
+19
+00:01:18.384 --> 00:01:20.514
+Den er størst ude på hele overfladen.
+
+20
+00:01:21.365 --> 00:01:23.295
+Hvorfor ikke et punkt inde i midten af akslen?
+
+21
+00:01:23.945 --> 00:01:26.935
+Fordi både sigma og tau er nul i centrum.
+
+22
+00:01:27.205 --> 00:01:29.295
+De vokser lineært ud mod overfladen.
+
+23
+00:01:29.645 --> 00:01:31.755
+Derfor er det altid overfladen, man regner på.
+
+24
+00:01:32.325 --> 00:01:35.675
+Så det farlige punkt er på overfladen, øverst eller nederst.
+
+25
+00:01:36.185 --> 00:01:38.255
+Dér er der både sigma og tau på samme tid.
+
+26
+00:01:38.705 --> 00:01:40.996
+Tegningen viser et lille element fra det punkt.
+
+27
+00:01:41.486 --> 00:01:45.316
+De orange pile er sigma fra bøjningen, de blå er tau fra vridningen.
+
+28
+00:01:45.746 --> 00:01:48.076
+Formlerne kender du fra bøjning og vridning hver for sig.
+
+29
+00:01:48.486 --> 00:01:51.616
+Sigma er toogtredive gange M divideret med pi d i tredje.
+
+30
+00:01:52.146 --> 00:01:55.156
+Tau er seksten gange T divideret med pi d i tredje.
+
+31
+00:01:56.086 --> 00:01:57.697
+Men hvordan kombinerer man dem?
+
+32
+00:01:58.007 --> 00:01:59.317
+Man kan ikke bare lægge dem sammen.
+
+33
+00:01:59.807 --> 00:02:01.137
+Her hjælper Mohrs cirkel.
+
+34
+00:02:01.767 --> 00:02:04.437
+Til højre har jeg tegnet den for en aksel på fyrre millimeter.
+
+35
+00:02:04.747 --> 00:02:08.697
+Punktet øverst til højre er vores element, med sigma vandret og tau lodret.
+
+36
+00:02:09.247 --> 00:02:12.197
+Cirklens radius er den største forskydningsspænding, tau max.
+
+37
+00:02:12.887 --> 00:02:16.178
+Den er kvadratroden af sigma halve i anden plus tau i anden.
+
+38
+00:02:16.588 --> 00:02:19.818
+Og cirklens højre kant er den største normalspænding, sigma et.
+
+39
+00:02:20.568 --> 00:02:27.878
+Med opgavens tal og fyrre millimeter giver bøjningen en sigma på treogtres komma syv megapascal, og vridningen en tau på treogtyve komma ni.
+
+40
+00:02:28.408 --> 00:02:33.279
+Cirklens radius bliver niogtredive komma otte, og den største normalspænding enoghalvfjerds komma seks.
+
+41
+00:02:33.609 --> 00:02:34.979
+Det er de tal, du ser på tegningen.
+
+42
+00:02:36.169 --> 00:02:37.139
+Nu sker der noget smart.
+
+43
+00:02:37.609 --> 00:02:43.379
+Sætter vi formlerne for sigma og tau ind i tau max, kan vi sætte seksten over pi d i tredje uden for parentes.
+
+44
+00:02:43.669 --> 00:02:46.619
+Tilbage står kvadratroden af M i anden plus T i anden.
+
+45
+00:02:46.989 --> 00:02:47.799
+Det er T e.
+
+46
+00:02:48.589 --> 00:02:53.060
+Så tau max er præcis den samme formel som ren vridning, bare med T e i stedet for T.
+
+47
+00:02:53.870 --> 00:02:57.200
+T e er altså cirklens radius, skrevet som et rent vridningsmoment.
+
+48
+00:02:57.990 --> 00:02:59.200
+Det samme gælder sigma et.
+
+49
+00:02:59.710 --> 00:03:01.520
+Den er sigma halve plus tau max.
+
+50
+00:03:02.030 --> 00:03:07.600
+Sætter vi formlerne ind, får vi toogtredive over pi d i tredje gange en halv gange M plus kvadratroden.
+
+51
+00:03:08.210 --> 00:03:12.001
+Det er M e, cirklens højre kant skrevet som et rent bøjningsmoment.
+
+52
+00:03:12.651 --> 00:03:13.701
+Bemærk kvadratroden.
+
+53
+00:03:14.331 --> 00:03:18.361
+M og T står vinkelret på hinanden i Mohrs cirkel, så de lægges sammen med Pythagoras.
+
+54
+00:03:18.891 --> 00:03:21.761
+Fire hundrede og tre hundrede giver ikke syv hundrede, men fem hundrede.
+
+55
+00:03:22.171 --> 00:03:27.422
+Og det virker kun, fordi sigma og tau har den samme faktor, seksten over pi d i tredje.
+
+56
+00:03:27.792 --> 00:03:29.622
+Toogtredive er bare to gange seksten.
+
+57
+00:03:29.892 --> 00:03:32.122
+Derfor kan alt samles i ét moment.
+
+58
+00:03:32.672 --> 00:03:36.442
+Censor spørger ofte: hvorfor ikke bare regne sigma og tau hver for sig?
+
+59
+00:03:36.972 --> 00:03:39.962
+Svaret er, at materialet ikke mærker dem hver for sig.
+
+60
+00:03:40.352 --> 00:03:44.362
+Det mærker den samlede spændingstilstand, og det er den, Mohrs cirkel beskriver.
+
+61
+00:03:44.913 --> 00:03:47.223
+Se, hvad der sker, når jeg skruer op for bøjningen.
+
+62
+00:03:47.373 --> 00:03:49.683
+Cirklen flytter sig mod højre og bliver større.
+
+63
+00:03:50.053 --> 00:03:52.123
+Både T e og M e vokser.
+
+64
+00:03:52.613 --> 00:03:55.843
+Og skruer jeg bøjningen helt ned, sidder cirklen med centrum i nul.
+
+65
+00:03:56.113 --> 00:03:58.223
+Så er det ren vridning, og T e er lig T.
+
+66
+00:03:59.233 --> 00:04:02.383
+Sig det sådan her: Sigma og tau i samme punkt.
+
+67
+00:04:02.614 --> 00:04:08.344
+Den største forskydning er cirklens radius, og den svarer præcis til et rent vridningsmoment T e.
+
+68
+00:04:09.734 --> 00:04:11.644
+Hvad betyder de så, og hvorfor er de smarte?
+
+69
+00:04:12.354 --> 00:04:15.004
+T e er et tænkt rent vridningsmoment.
+
+70
+00:04:15.374 --> 00:04:21.125
+Det er det vridningsmoment, der alene ville give samme største forskydningsspænding som M og T tilsammen.
+
+71
+00:04:22.155 --> 00:04:24.405
+M e er et tænkt rent bøjningsmoment.
+
+72
+00:04:24.635 --> 00:04:29.105
+Det er det bøjningsmoment, der alene ville give samme største normalspænding, sigma et.
+
+73
+00:04:29.775 --> 00:04:32.045
+Det smarte er, at to laster bliver til én.
+
+74
+00:04:32.335 --> 00:04:35.705
+Så kan vi bruge en formel, vi allerede kender fra ren vridning eller ren bøjning.
+
+75
+00:04:36.515 --> 00:04:37.705
+Hvilken af dem skal man bruge?
+
+76
+00:04:37.975 --> 00:04:39.166
+Det afhænger af materialet.
+
+77
+00:04:39.596 --> 00:04:43.126
+Et sejt materiale som stål flyder, når forskydningsspændingen bliver for stor.
+
+78
+00:04:43.176 --> 00:04:44.366
+Det er Tresca-tanken.
+
+79
+00:04:44.736 --> 00:04:50.466
+Så bruger man T e, og diameteren er tredje rod af seksten T e divideret med pi gange tau tilladt.
+
+80
+00:04:51.416 --> 00:04:55.926
+Et sprødt materiale som støbejern brister i træk, når den største normalspænding bliver for stor.
+
+81
+00:04:56.317 --> 00:05:02.327
+Så bruger man M e, og diameteren er tredje rod af toogtredive M e divideret med pi gange sigma tilladt.
+
+82
+00:05:03.277 --> 00:05:06.927
+Det er i virkeligheden de to brudkriterier fra kapitlet om statisk styrke.
+
+83
+00:05:07.157 --> 00:05:10.047
+Tresca, største forskydningsspænding, for sejt materiale.
+
+84
+00:05:10.217 --> 00:05:12.367
+Og største normalspænding for sprødt materiale.
+
+85
+00:05:12.777 --> 00:05:18.448
+T e og M e er bare de to kriterier skrevet om til momenter, så de passer direkte ind i akselformlen.
+
+86
+00:05:18.558 --> 00:05:21.408
+Og pas på med at sammenligne T e og M e direkte.
+
+87
+00:05:21.818 --> 00:05:24.508
+M e er altid mindre end T e, når der er vridning.
+
+88
+00:05:24.778 --> 00:05:28.848
+Men formlen for bøjning har toogtredive, hvor formlen for vridning har seksten.
+
+89
+00:05:29.138 --> 00:05:32.389
+Det er spændingerne, man sammenligner med materialet, ikke momenterne.
+
+90
+00:05:33.319 --> 00:05:36.009
+Til højre er en tredimensionel model af akslen.
+
+91
+00:05:36.279 --> 00:05:39.909
+Skruer jeg op for bøjningen, vokser den mindste diameter, akslen skal have.
+
+92
+00:05:40.259 --> 00:05:44.309
+Men ikke så meget, som man skulle tro, for diameteren står under en tredje rod.
+
+93
+00:05:44.739 --> 00:05:47.229
+Og skruer jeg op for vridningen i stedet, sker det samme.
+
+94
+00:05:47.639 --> 00:05:49.449
+Det er summen i Pythagoras, der tæller.
+
+95
+00:05:50.020 --> 00:05:55.670
+Sig det sådan her: T e er et tænkt rent vridningsmoment, lige så farligt som M og T sammen.
+
+96
+00:05:55.940 --> 00:05:58.550
+Så kan akselformlen for ren vridning bruges direkte.
+
+97
+00:05:59.940 --> 00:06:00.590
+Del b.
+
+98
+00:06:01.160 --> 00:06:04.130
+Vi har en massiv aksel af sejt stål.
+
+99
+00:06:04.540 --> 00:06:10.591
+Vridningsmomentet T er tre hundrede newtonmeter, og bøjningsmomentet M er fire hundrede.
+
+100
+00:06:11.161 --> 00:06:14.311
+Den tilladte forskydningsspænding er halvtreds megapascal.
+
+101
+00:06:14.981 --> 00:06:16.971
+Vi skal finde den mindste diameter.
+
+102
+00:06:18.001 --> 00:06:22.171
+Fordi stålet er sejt, bruger vi forskydningsspændingen og dermed T e.
+
+103
+00:06:22.822 --> 00:06:26.672
+Det er det første, du skal sige højt, for valget af kriterium er en del af svaret.
+
+104
+00:06:27.342 --> 00:06:30.492
+Trin et: det ækvivalente torsionsmoment.
+
+105
+00:06:31.082 --> 00:06:35.212
+Kvadratroden af fire hundrede i anden plus tre hundrede i anden.
+
+106
+00:06:35.862 --> 00:06:40.793
+Det er kvadratroden af to hundrede og halvtreds tusind, og det giver fem hundrede newtonmeter.
+
+107
+00:06:41.603 --> 00:06:45.713
+Det er den klassiske tre, fire, fem trekant fra skolen, bare ganget med hundrede.
+
+108
+00:06:46.403 --> 00:06:47.773
+Til højre er den tegnet.
+
+109
+00:06:48.323 --> 00:06:52.134
+M og T er kateterne, og T e er hypotenusen.
+
+110
+00:06:53.024 --> 00:06:57.914
+Trin to: nu bruger vi formlen for ren vridning med T e i stedet for T.
+
+111
+00:06:58.864 --> 00:07:03.574
+Tau tilladt er lig seksten T e divideret med pi d i tredje.
+
+112
+00:07:04.224 --> 00:07:10.955
+Vi isolerer d i tredje: seksten gange fem hundrede gange tusind, divideret med pi gange halvtreds.
+
+113
+00:07:11.805 --> 00:07:12.895
+Hvorfor gange tusind?
+
+114
+00:07:13.365 --> 00:07:18.615
+Fordi momentet er i newtonmeter, og spændingen er i megapascal, altså newton pr.
+
+115
+00:07:18.385 --> 00:07:19.375
+kvadratmillimeter.
+
+116
+00:07:19.825 --> 00:07:21.836
+Så momentet skal i newtonmillimeter.
+
+117
+00:07:22.326 --> 00:07:23.876
+Det er den fejl, flest laver.
+
+118
+00:07:24.526 --> 00:07:28.816
+Resultatet er halvtreds tusind ni hundrede og tredive kubikmillimeter.
+
+119
+00:07:29.386 --> 00:07:32.016
+Regn det i to skridt, så du ikke laver fejl på lommeregneren.
+
+120
+00:07:32.506 --> 00:07:35.116
+Seksten gange fem hundrede tusind er otte millioner.
+
+121
+00:07:35.286 --> 00:07:37.737
+Pi gange halvtreds er hundrede og syvoghalvtreds.
+
+122
+00:07:38.167 --> 00:07:42.617
+Otte millioner divideret med hundrede og syvoghalvtreds giver halvtreds tusind ni hundrede og tredive.
+
+123
+00:07:43.087 --> 00:07:44.717
+Trin tre: diameteren.
+
+124
+00:07:45.327 --> 00:07:50.077
+Tredje rod af halvtreds tusind ni hundrede og tredive giver syvogtredive komma en millimeter.
+
+125
+00:07:50.828 --> 00:07:52.598
+Og så vælger vi en standarddiameter.
+
+126
+00:07:52.648 --> 00:07:54.438
+Man runder altid op, aldrig ned.
+
+127
+00:07:54.448 --> 00:07:55.718
+Det bliver fyrre millimeter.
+
+128
+00:07:56.228 --> 00:08:03.578
+Lejer, tandhjul og koblinger findes med faste huldiametre, typisk i spring på fem millimeter i det her område, så fyrre er et naturligt valg.
+
+129
+00:08:04.088 --> 00:08:08.419
+Havde vi brugt von Mises i stedet for Tresca, ville diameteren blive en lille smule mindre.
+
+130
+00:08:08.529 --> 00:08:10.139
+Tresca er den forsigtige af de to.
+
+131
+00:08:10.429 --> 00:08:12.859
+Det er en god detalje at nævne, hvis censor spørger til valget.
+
+132
+00:08:13.189 --> 00:08:18.379
+Sig det sådan her: M og T er kateter, T e er hypotenusen.
+
+133
+00:08:18.909 --> 00:08:23.840
+Fem hundrede newtonmeter i akselformlen giver cirka syvogtredive millimeter, og så rundes op til fyrre.
+
+134
+00:08:24.430 --> 00:08:25.260
+Lad os kontrollere.
+
+135
+00:08:25.730 --> 00:08:33.560
+Trin fire: med fyrre millimeter bliver tau max seksten gange fem hundrede tusind divideret med pi gange fyrre i tredje.
+
+136
+00:08:33.910 --> 00:08:36.321
+Det giver niogtredive komma otte megapascal.
+
+137
+00:08:36.491 --> 00:08:38.081
+Det er under de halvtreds, der er tilladt.
+
+138
+00:08:38.291 --> 00:08:40.321
+Fyrre millimeter har altså tyve procents luft.
+
+139
+00:08:40.951 --> 00:08:47.101
+Sikkerheden i forhold til den tilladte spænding er halvtreds divideret med niogtredive komma otte, altså en komma to fem.
+
+140
+00:08:47.351 --> 00:08:51.162
+Og den tilladte spænding har i forvejen en sikkerhed bygget ind i forhold til flydespændingen.
+
+141
+00:08:51.912 --> 00:08:54.042
+Trin fem: til sammenligning M e.
+
+142
+00:08:54.652 --> 00:08:59.522
+En halv gange fire hundrede plus fem hundrede giver fire hundrede og halvtreds newtonmeter.
+
+143
+00:08:59.832 --> 00:09:04.762
+Det skulle vi bruge, hvis akslen var af et sprødt materiale som støbejern, og så skulle vi have en tilladt normalspænding.
+
+144
+00:09:05.733 --> 00:09:07.283
+Trin seks: er det rimeligt?
+
+145
+00:09:07.613 --> 00:09:12.763
+En aksel på fyrre millimeter, der overfører tre hundrede newtonmeter, svarer til en mellemstor gearmotor.
+
+146
+00:09:12.833 --> 00:09:13.723
+Det lyder fornuftigt.
+
+147
+00:09:14.093 --> 00:09:15.223
+Og husk antagelsen.
+
+148
+00:09:15.233 --> 00:09:16.423
+Vi har regnet statisk.
+
+149
+00:09:16.813 --> 00:09:22.864
+En aksel, der roterer, bliver bøjet frem og tilbage ved hver omgang, så i virkeligheden skal den også tjekkes for udmattelse.
+
+150
+00:09:23.294 --> 00:09:25.504
+Det er en god ting at nævne, før censor gør det.
+
+151
+00:09:26.434 --> 00:09:27.864
+Lad os prøve hvad nu hvis.
+
+152
+00:09:28.634 --> 00:09:31.824
+Uden vridning er T e bare M, altså fire hundrede.
+
+153
+00:09:32.134 --> 00:09:34.925
+Diameteren falder til fireogtredive komma fire millimeter.
+
+154
+00:09:35.475 --> 00:09:38.425
+Uden bøjning er T e lig vridningen, tre hundrede.
+
+155
+00:09:38.735 --> 00:09:41.985
+Så er det ren vridning, og diameteren bliver enogtredive komma tre.
+
+156
+00:09:42.635 --> 00:09:47.025
+Fordobler vi bøjningen til otte hundrede, bliver T e otte hundrede og fireoghalvtreds.
+
+157
+00:09:47.275 --> 00:09:50.566
+Men diameteren vokser kun til fireogfyrre komma tre millimeter.
+
+158
+00:09:50.816 --> 00:09:52.246
+Det er tredje roden, der dæmper.
+
+159
+00:09:52.836 --> 00:09:59.206
+Og bruger vi et stærkere stål med dobbelt så høj tilladt spænding, falder diameteren til niogtyve komma fire.
+
+160
+00:09:59.556 --> 00:10:02.386
+Igen ikke halvdelen, men en faktor tredje rod af to.
+
+161
+00:10:02.936 --> 00:10:07.807
+Tommelfingerreglen er: dobbelt så stort moment giver kun seksogtyve procent tykkere aksel.
+
+162
+00:10:08.077 --> 00:10:09.347
+Den er god at have i baghånden.
+
+163
+00:10:09.937 --> 00:10:18.848
+De tre klassiske fejl i den her opgave er: at lægge M og T sammen i stedet for at bruge Pythagoras, at glemme at gange med tusind, og at runde ned til en standarddiameter.
+
+164
+00:10:19.218 --> 00:10:20.968
+Undgår du de tre, er du godt hjemme.
+
+165
+00:10:21.538 --> 00:10:24.868
+Sig det sådan her: Uden vridning er T e bare M.
+
+166
+00:10:25.178 --> 00:10:30.068
+Diameteren følger tredje roden, så store ændringer i lasten flytter diameteren mindre, end man tror.
+
+167
+00:10:30.898 --> 00:10:32.628
+Lad os samle det i tre sætninger.
+
+168
+00:10:33.058 --> 00:10:37.969
+Et: bøjning giver sigma og vridning giver tau i samme punkt, og Mohrs cirkel samler dem.
+
+169
+00:10:38.339 --> 00:10:44.349
+To: T e er cirklens radius skrevet som et rent vridningsmoment, så formlen for ren vridning kan bruges.
+
+170
+00:10:44.999 --> 00:10:52.230
+Tre: med vores tal er T e fem hundrede newtonmeter, og den mindste diameter er syvogtredive komma en millimeter, rundet op til fyrre.
+
+171
+00:10:52.800 --> 00:10:53.790
+Det var spørgsmål tre.
+
+172
+00:10:54.000 --> 00:10:55.290
+Held og lykke med fremlæggelsen.
