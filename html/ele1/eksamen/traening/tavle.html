@@ -311,7 +311,8 @@ function aabnTekst(eks, p) {
   red = eks ? { k: eks.k, fra: klon(eks), x: eks.x, y: eks.y, c: eks.c, sz: eks.sz }
             : { k: nyK(), fra: null, x: p[0], y: Math.max(0, p[1] - SZ[bredde] * T.LH / 2), c: farve, sz: SZ[bredde] };
   ta.value = eks ? eks.txt : ''; ta.hidden = false; tekstFelt(); tegn();
-  setTimeout(function () { ta.focus(); var n = ta.value.length; ta.setSelectionRange(n, n); }, 0);
+  var fokus = function () { if (!red) return; ta.focus(); var n = ta.value.length; ta.setSelectionRange(n, n); };
+  fokus(); setTimeout(fokus, 0);
 }
 function lukTekst() {
   if (!red) return;
