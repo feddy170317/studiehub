@@ -18,6 +18,6 @@ og uploades automatisk, første gang tavlen eller biblioteket åbnes, efter regl
 ## Data
 
 - `tavle/ele1/idx/t<tema>/o<opg>/<id>`: navn, note, tidspunkt, miniature (JPEG), antal streger
-- `tavle/ele1/data/<id>`: stregerne som JSON-tekst (vektor, så de kan afspilles)
+- `tavle/ele1/data/<id>`: stregerne som JSON-tekst (vektor), plus billeder og tekster
 
 Skrivning er åben ligesom `bordfodbold`, så alle med linket kan gemme og slette.

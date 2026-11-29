@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ELE1 tavle-bibliotek</title>
-<meta name="description" content="Holdets håndregnede løsninger til ELE1-træningsopgaverne, gemt fra tavlen. Se dem som billede eller afspil, hvordan de blev skrevet.">
+<meta name="description" content="Holdets håndregnede løsninger til ELE1-træningsopgaverne, gemt fra tavlen. Tryk på en tavle for at se den i fuld størrelse.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <style>
@@ -61,7 +61,6 @@ dialog::backdrop{background:rgba(20,32,45,.5)}
 .vh .ti{flex:1;min-width:200px}
 .vh .ti b{display:block;font-size:16px}
 .vh .ti span{font-size:13px;color:var(--mut)}
-.vh input[type=range]{flex:1 1 160px;min-width:120px;accent-color:var(--cy)}
 .vn{padding:8px 14px 0;font-size:14.5px}
 .vc{padding:10px 14px 14px}
 .vc canvas{display:block;width:100%;border:1px solid var(--line);border-radius:8px}
@@ -76,7 +75,7 @@ dialog#bek .rk{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 <body>
 <div class="wrap">
   <div class="top"><a class="crumb" href="index.html">← ELE1 · TRÆNING</a><span class="tag">TAVLE-BIBLIOTEK</span></div>
-  <h1>Tavle-biblioteket<small>Holdets håndregnede løsninger til de 80 træningsopgaver. Tryk på en tavle for at se den, eller afspil den og se, hvordan løsningen blev skrevet trin for trin.</small></h1>
+  <h1>Tavle-biblioteket<small>Holdets håndregnede løsninger til de 80 træningsopgaver. Tryk på en tavle for at se den i fuld størrelse eller regne videre på den.</small></h1>
   <nav class="tabs" id="tabs"></nav>
   <div class="filt" id="filt"></div>
   <div class="ban" id="ban"></div>
@@ -86,9 +85,6 @@ dialog#bek .rk{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 <dialog id="vis">
   <div class="vh">
     <div class="ti"><b id="vt"></b><span id="vm"></span></div>
-    <button class="pri" id="play">▶ Afspil</button>
-    <button id="fart" title="Afspilningshastighed">1×</button>
-    <input type="range" id="skub" min="0" max="1000" value="1000" aria-label="Position i afspilningen">
     <button id="luk" aria-label="Luk">✕</button>
   </div>
   <div class="vn" id="vnote"></div>
@@ -105,7 +101,7 @@ dialog#bek .rk{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="../assets/ele.js"></script>
 <script src="opgaver.js"></script>
-<script src="tavle.js?v=20261129c"></script>
+<script src="tavle.js?v=20261129d"></script>
 <script>
 (function () {
 'use strict';
@@ -144,7 +140,7 @@ function liste() {
     if (its.length) html += '<div class="kort">' + its.map(function (x) {
       var src = /^data:image\/(jpeg|png|webp);base64,/.test(x.thumb || '') ? x.thumb : '';
       return '<button class="k" data-id="' + esc(x.id) + '"><div class="im">' + (src ? '<img alt="Tavle af ' + esc(x.navn) + '" src="' + src + '">' : '') + '</div>' +
-        '<div class="meta"><b>' + esc(x.navn) + '</b><span>' + T.dato(x.tid) + (x.dur ? ' · ' + Math.max(1, Math.round(x.dur)) + ' s afspilning' : '') + '</span>' +
+        '<div class="meta"><b>' + esc(x.navn) + '</b><span>' + T.dato(x.tid) + '</span>' +
         (x.note ? '<em title="' + esc(x.note) + '">' + esc(x.note) + '</em>' : '') + (x.lokal ? '<span class="lok">KUN I DENNE BROWSER · VENTER PÅ UPLOAD</span>' : '') + '</div></button>';
     }).join('') + '</div>';
     else html += '<p class="tom">Ingen tavler endnu.</p>';
@@ -169,26 +165,26 @@ function hent() {
   });
 }
 
-/* ---------- visning og afspilning ---------- */
+/* ---------- visning ---------- */
 var dlg = document.getElementById('vis'), vcv = document.getElementById('vcv'), vctx = vcv.getContext('2d');
-var cur = null, strokes = [], vimgs = [], vx = [], tp = null, h = 1400, sk = 1, pos = 0, spiller = false, fart = 1, sidst = 0, raf = 0;
+var cur = null, strokes = [], vimgs = [], vx = [], h = 1400, sk = 1;
 function aabn(id) {
   var x = alleItems.filter(function (y) { return y.id === id; })[0]; if (!x) return;
-  cur = x; stop();
+  cur = x;
   var o = TEMA[x.t - 1].opg[x.o - 1];
   document.getElementById('vt').innerHTML = esc(TEMA[x.t - 1].kort) + ' · opg. ' + x.o + ': ' + titel(o);
   document.getElementById('vm').textContent = x.navn + ' · ' + T.dato(x.tid);
   document.getElementById('vnote').textContent = x.note || '';
   document.getElementById('vnote').hidden = !x.note;
   document.getElementById('fort').href = 'tavle.html?t=' + x.t + '&o=' + x.o + '&id=' + encodeURIComponent(x.id);
-  strokes = []; vimgs = []; vx = []; tp = T.tidsplan([]); dlg.showModal(); stoerrelse();
+  strokes = []; vimgs = []; vx = []; dlg.showModal(); stoerrelse();
   T.hent(id).then(function (d) {
     if (cur !== x) return;
     try { strokes = JSON.parse(d.s || '[]'); } catch (e) { strokes = []; }
     try { vimgs = JSON.parse(d.i || '[]'); } catch (e) { vimgs = []; }
     try { vx = JSON.parse(d.x || '[]'); } catch (e) { vx = []; }
     h = Math.min(Math.max(T.bund(strokes, vimgs, vx) + 60, 600), d.h || 99999);
-    tp = T.tidsplan(strokes, vx); pos = tp.total; stoerrelse();
+    stoerrelse();
   }, function (e) { document.getElementById('vnote').hidden = false; document.getElementById('vnote').textContent = 'Kunne ikke hente tavlen: ' + e.message; });
 }
 function stoerrelse() {
@@ -197,20 +193,8 @@ function stoerrelse() {
   tegn();
 }
 T.onBillede = function () { if (dlg.open) tegn(); };
-function tegn() { T.tegnTil(vctx, tp, pos, h, sk * (window.devicePixelRatio || 1), vimgs); document.getElementById('skub').value = tp.total ? Math.round(pos / tp.total * 1000) : 1000; }
-function trin(ts) {
-  if (!spiller) return;
-  pos += (ts - sidst) * fart; sidst = ts;
-  if (pos >= tp.total) { pos = tp.total; tegn(); stop(); return; }
-  tegn(); raf = requestAnimationFrame(trin);
-}
-function start() { if (!tp || !tp.total) return; if (pos >= tp.total) pos = 0; spiller = true; document.getElementById('play').textContent = '❚❚ Pause'; sidst = performance.now(); raf = requestAnimationFrame(trin); }
-function stop() { spiller = false; cancelAnimationFrame(raf); document.getElementById('play').textContent = '▶ Afspil'; }
-document.getElementById('play').onclick = function () { spiller ? stop() : start(); };
-document.getElementById('fart').onclick = function () { fart = fart === 1 ? 2 : fart === 2 ? 4 : 1; this.textContent = fart + '×'; };
-document.getElementById('skub').oninput = function () { stop(); pos = tp.total * this.value / 1000; tegn(); };
-document.getElementById('luk').onclick = function () { stop(); dlg.close(); };
-dlg.addEventListener('close', stop);
+function tegn() { T.alle(vctx, strokes, h, sk * (window.devicePixelRatio || 1), vimgs, vx); }
+document.getElementById('luk').onclick = function () { dlg.close(); };
 addEventListener('resize', function () { if (dlg.open) stoerrelse(); });
 
 var bek = document.getElementById('bek');
