@@ -1718,6 +1718,11 @@
           },
           {
            "type": "interactive",
+           "title": "📚 Tavle-bibliotek: holdets håndregnede løsninger (afspil hvordan de blev skrevet)",
+           "url": "html/ele1/eksamen/traening/bibliotek.html"
+          },
+          {
+           "type": "interactive",
            "title": "🎬 Gennemgangsvideoer: del A + B helt fra bunden (lægges op løbende)",
            "url": "html/ele1/eksamen/video/index.html"
           },

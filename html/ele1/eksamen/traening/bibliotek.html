@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE1 tavle-bibliotek</title>
+<meta name="description" content="Holdets håndregnede løsninger til ELE1-træningsopgaverne, gemt fra tavlen. Se dem som billede eller afspil, hvordan de blev skrevet.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+:root{--bg:#ffffff;--panel:#f6f9fc;--panel2:#ebf1f7;--line:#d3dde8;--ink:#14202d;--mut:#5a6b7d;
+  --cy:#0a7fc2;--gr:#0a9a5c;--rd:#d63a3a;--l1:#0a9a5c;--l2:#d97a00;--l3:#d63a3a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;
+  background-image:radial-gradient(1200px 500px at 90% -10%,#e6f1fa 0%,transparent 60%);background-repeat:no-repeat}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 16px 80px}
+a{color:var(--cy)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.crumb{font:700 13px ui-monospace,Consolas,monospace;letter-spacing:.08em;color:var(--mut);text-decoration:none}
+.tag{font:700 13px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#fff;background:var(--cy);padding:6px 9px;border-radius:6px}
+h1{font-size:32px;line-height:1.15;letter-spacing:-.01em}
+h1 small{display:block;font-size:16.5px;color:var(--mut);font-weight:500;margin-top:6px;max-width:66ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 10px}
+.tabs a{text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.tabs a.on{background:var(--cy);color:#fff;border-color:var(--cy)}
+.tabs a .dn{font:700 11px ui-monospace,monospace;margin-left:4px;opacity:.75}
+.filt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 6px;font-size:13px;color:var(--mut)}
+.filt button{font:600 13px system-ui,sans-serif;padding:4px 10px;border-radius:999px;min-height:0}
+.ban{display:none;margin:10px 0;padding:9px 12px;border-radius:10px;font-size:14.5px;background:#fff8e8;border:1px solid #f0d9a8}
+.ban.vis{display:block}
+.sec{font:700 12.5px ui-monospace,Consolas,monospace;letter-spacing:.12em;color:var(--mut);margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.opg{background:#fff;border:1px solid var(--line);border-left:6px solid var(--l1);border-radius:14px;padding:14px 18px;margin-bottom:12px;scroll-margin-top:12px}
+.opg.l2{border-left-color:var(--l2)}.opg.l3{border-left-color:var(--l3)}
+.opg.fremh{box-shadow:0 0 0 3px #bfe0f5}
+.oh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.oh .nr{font:800 14px ui-monospace,Consolas,monospace;color:var(--mut)}
+.lv{font:800 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;color:#fff;padding:5px 8px;border-radius:5px;background:var(--l1)}
+.lv.l2{background:var(--l2)}.lv.l3{background:var(--l3)}
+.oh h2{font-size:17.5px;flex:1;min-width:180px}
+.oh a.ny{font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.kort{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px}
+.k{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit}
+.k:hover{border-color:var(--cy)}
+.k:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.k .im{height:150px;overflow:hidden;background:#fff;border-bottom:1px solid var(--line)}
+.k .im img{display:block;width:100%;height:auto}
+.k .meta{padding:8px 10px;display:grid;gap:2px;min-width:0}
+.k .meta b{font-size:14.5px}
+.k .meta span{font-size:12.5px;color:var(--mut)}
+.k .meta em{font-size:13px;font-style:normal;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lok{font:700 10.5px ui-monospace,monospace;letter-spacing:.06em;color:#a86b00}
+.tom{font-size:14px;color:var(--mut);margin-top:6px}
+button{font:650 14px system-ui,sans-serif;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:7px 12px;border-radius:9px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--cy)}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.pri{background:var(--cy);border-color:var(--cy);color:#fff}
+dialog#vis{border:0;border-radius:14px;padding:0;width:min(1000px,calc(100% - 24px));max-height:calc(100% - 24px);color:var(--ink)}
+dialog::backdrop{background:rgba(20,32,45,.5)}
+.vh{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.vh .ti{flex:1;min-width:200px}
+.vh .ti b{display:block;font-size:16px}
+.vh .ti span{font-size:13px;color:var(--mut)}
+.vh input[type=range]{flex:1 1 160px;min-width:120px;accent-color:var(--cy)}
+.vn{padding:8px 14px 0;font-size:14.5px}
+.vc{padding:10px 14px 14px}
+.vc canvas{display:block;width:100%;border:1px solid var(--line);border-radius:8px}
+.fort{display:inline-flex;align-items:center;font:650 14px system-ui,sans-serif;background:var(--cy);color:#fff;padding:7px 12px;border-radius:9px;text-decoration:none;min-height:36px}
+.vf{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding:0 14px 14px}
+dialog#bek{border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-width:400px;width:calc(100% - 32px)}
+dialog#bek .rk{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.katex{font-size:1.04em}
+@media (prefers-reduced-motion: reduce){.opg.fremh{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="crumb" href="index.html">← ELE1 · TRÆNING</a><span class="tag">TAVLE-BIBLIOTEK</span></div>
+  <h1>Tavle-biblioteket<small>Holdets håndregnede løsninger til de 80 træningsopgaver. Tryk på en tavle for at se den, eller afspil den og se, hvordan løsningen blev skrevet trin for trin.</small></h1>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="filt" id="filt"></div>
+  <div class="ban" id="ban"></div>
+  <div id="list"></div>
+</div>
+
+<dialog id="vis">
+  <div class="vh">
+    <div class="ti"><b id="vt"></b><span id="vm"></span></div>
+    <button class="pri" id="play">▶ Afspil</button>
+    <button id="fart" title="Afspilningshastighed">1×</button>
+    <input type="range" id="skub" min="0" max="1000" value="1000" aria-label="Position i afspilningen">
+    <button id="luk" aria-label="Luk">✕</button>
+  </div>
+  <div class="vn" id="vnote"></div>
+  <div class="vc"><canvas id="vcv"></canvas></div>
+  <div class="vf"><button id="slet" style="color:var(--rd)">Slet</button><a id="fort" class="fort" href="#">✎ Fortsæt på tavlen</a></div>
+</dialog>
+<dialog id="bek">
+  <h2 style="font-size:18px">Slet tavlen?</h2>
+  <p style="font-size:15px;margin-top:6px" id="bektxt"></p>
+  <div class="rk"><button id="beknej">Behold</button><button class="pri" id="bekja" style="background:var(--rd);border-color:var(--rd)">Slet</button></div>
+</dialog>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="../assets/ele.js"></script>
+<script src="opgaver.js"></script>
+<script src="tavle.js"></script>
+<script>
+(function () {
+'use strict';
+var TEMA = window.TEMA, T = window.Tavle, esc = T.esc;
+var LV = ['', 'LET', 'MELLEM', 'SVÆR'];
+function tex(s) { try { return katex.renderToString(s, { throwOnError: false }); } catch (e) { return s; } }
+function titel(o) { var R = {}; try { R = o.calc ? o.calc() : {}; } catch (e) {} return String(o.titel).split(/(\$[^$]+\$)/).map(function (p) { return /^\$/.test(p) ? tex(p.slice(1, -1)) : esc(p); }).join(''); }
+function parseHash() { var m = location.hash.match(/(\d+)(?:-o(\d+))?/); return { t: m ? Math.max(1, Math.min(TEMA.length, +m[1])) : 1, o: m && m[2] ? +m[2] : 0 }; }
+var H = parseHash(), ti = H.t, alleItems = [], filter = '';
+
+function banner(t) { var b = document.getElementById('ban'); b.textContent = t; b.classList.toggle('vis', !!t); }
+
+function tabs() {
+  document.getElementById('tabs').innerHTML = TEMA.map(function (t, i) {
+    var n = alleItems.filter(function (x) { return x.t === i + 1; }).length;
+    return '<a href="#' + (i + 1) + '" class="' + (i + 1 === ti ? 'on' : '') + '">' + (i + 1) + '. ' + esc(t.kort) + (n ? '<span class="dn">' + n + '</span>' : '') + '</a>';
+  }).join('');
+}
+function filt() {
+  var navne = {}; alleItems.filter(function (x) { return x.t === ti; }).forEach(function (x) { navne[x.navn] = 1; });
+  var ns = Object.keys(navne).sort(function (a, b) { return a.localeCompare(b, 'da'); });
+  if (filter && !navne[filter]) filter = '';
+  document.getElementById('filt').innerHTML = ns.length > 1 ? 'Vis: <button data-n="" class="' + (filter ? '' : 'on') + '">Alle</button>' +
+    ns.map(function (n) { return '<button data-n="' + esc(n) + '" class="' + (filter === n ? 'on' : '') + '">' + esc(n) + '</button>'; }).join('') : '';
+}
+document.getElementById('filt').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; filter = b.dataset.n; filt(); liste(); });
+
+function liste() {
+  var TM = TEMA[ti - 1], el = document.getElementById('list'), html = '', last = 0;
+  var mine = alleItems.filter(function (x) { return x.t === ti && (!filter || x.navn === filter); });
+  TM.opg.forEach(function (o, i) {
+    var nr = i + 1, its = mine.filter(function (x) { return x.o === nr; }).sort(function (a, b) { return b.tid - a.tid; });
+    if (o.lvl !== last) { html += '<div class="sec">' + ['', 'LET', 'MELLEM', 'SVÆR · SOM TIL EKSAMEN'][o.lvl] + '</div>'; last = o.lvl; }
+    html += '<section class="opg l' + o.lvl + '" id="o' + nr + '"><div class="oh"><span class="nr">' + nr + '/10</span><span class="lv l' + o.lvl + '">' + LV[o.lvl] + '</span><h2>' + titel(o) + '</h2>' +
+      '<a class="ny" href="tavle.html?t=' + ti + '&o=' + nr + '">✎ Regn den på tavlen</a></div>';
+    if (its.length) html += '<div class="kort">' + its.map(function (x) {
+      var src = /^data:image\/(jpeg|png|webp);base64,/.test(x.thumb || '') ? x.thumb : '';
+      return '<button class="k" data-id="' + esc(x.id) + '"><div class="im">' + (src ? '<img alt="Tavle af ' + esc(x.navn) + '" src="' + src + '">' : '') + '</div>' +
+        '<div class="meta"><b>' + esc(x.navn) + '</b><span>' + T.dato(x.tid) + (x.dur ? ' · ' + Math.max(1, Math.round(x.dur)) + ' s afspilning' : '') + '</span>' +
+        (x.note ? '<em title="' + esc(x.note) + '">' + esc(x.note) + '</em>' : '') + (x.lokal ? '<span class="lok">KUN I DENNE BROWSER · VENTER PÅ UPLOAD</span>' : '') + '</div></button>';
+    }).join('') + '</div>';
+    else html += '<p class="tom">Ingen tavler endnu.</p>';
+    html += '</section>';
+  });
+  el.innerHTML = html;
+}
+document.getElementById('list').addEventListener('click', function (e) { var k = e.target.closest('.k'); if (k) aabn(k.dataset.id); });
+
+function vis() {
+  tabs(); filt(); liste();
+  if (H.o) { var s = document.getElementById('o' + H.o); if (s) { s.classList.add('fremh'); s.scrollIntoView({ block: 'start' }); setTimeout(function () { s.classList.remove('fremh'); }, 2500); } }
+}
+addEventListener('hashchange', function () { H = parseHash(); ti = H.t; filter = ''; vis(); });
+
+function hent() {
+  document.getElementById('list').innerHTML = '<p class="tom">Henter tavler …</p>';
+  T.synk().then(function () { return T.liste(); }).then(function (r) {
+    alleItems = r.items;
+    banner(r.sky ? '' : 'Databasen svarer ikke lige nu, så kun tavler gemt i denne browser vises. Prøv igen om lidt.');
+    vis();
+  });
+}
+
+/* ---------- visning og afspilning ---------- */
+var dlg = document.getElementById('vis'), vcv = document.getElementById('vcv'), vctx = vcv.getContext('2d');
+var cur = null, strokes = [], tp = null, h = 1400, sk = 1, pos = 0, spiller = false, fart = 1, sidst = 0, raf = 0;
+function aabn(id) {
+  var x = alleItems.filter(function (y) { return y.id === id; })[0]; if (!x) return;
+  cur = x; stop();
+  var o = TEMA[x.t - 1].opg[x.o - 1];
+  document.getElementById('vt').innerHTML = esc(TEMA[x.t - 1].kort) + ' · opg. ' + x.o + ': ' + titel(o);
+  document.getElementById('vm').textContent = x.navn + ' · ' + T.dato(x.tid);
+  document.getElementById('vnote').textContent = x.note || '';
+  document.getElementById('vnote').hidden = !x.note;
+  document.getElementById('fort').href = 'tavle.html?t=' + x.t + '&o=' + x.o + '&id=' + encodeURIComponent(x.id);
+  strokes = []; tp = T.tidsplan([]); dlg.showModal(); stoerrelse();
+  T.hent(id).then(function (d) {
+    if (cur !== x) return;
+    try { strokes = JSON.parse(d.s || '[]'); } catch (e) { strokes = []; }
+    h = Math.min(Math.max(T.bund(strokes) + 60, 600), d.h || 99999);
+    tp = T.tidsplan(strokes); pos = tp.total; stoerrelse();
+  }, function (e) { document.getElementById('vnote').hidden = false; document.getElementById('vnote').textContent = 'Kunne ikke hente tavlen: ' + e.message; });
+}
+function stoerrelse() {
+  var dpr = window.devicePixelRatio || 1, cw = vcv.parentNode.clientWidth - 28; if (cw < 100) cw = 600;
+  sk = cw / T.W; vcv.style.height = Math.round(h * sk) + 'px'; vcv.width = Math.round(cw * dpr); vcv.height = Math.round(h * sk * dpr);
+  tegn();
+}
+function tegn() { T.tegnTil(vctx, tp, pos, h, sk * (window.devicePixelRatio || 1)); document.getElementById('skub').value = tp.total ? Math.round(pos / tp.total * 1000) : 1000; }
+function trin(ts) {
+  if (!spiller) return;
+  pos += (ts - sidst) * fart; sidst = ts;
+  if (pos >= tp.total) { pos = tp.total; tegn(); stop(); return; }
+  tegn(); raf = requestAnimationFrame(trin);
+}
+function start() { if (!tp || !tp.total) return; if (pos >= tp.total) pos = 0; spiller = true; document.getElementById('play').textContent = '❚❚ Pause'; sidst = performance.now(); raf = requestAnimationFrame(trin); }
+function stop() { spiller = false; cancelAnimationFrame(raf); document.getElementById('play').textContent = '▶ Afspil'; }
+document.getElementById('play').onclick = function () { spiller ? stop() : start(); };
+document.getElementById('fart').onclick = function () { fart = fart === 1 ? 2 : fart === 2 ? 4 : 1; this.textContent = fart + '×'; };
+document.getElementById('skub').oninput = function () { stop(); pos = tp.total * this.value / 1000; tegn(); };
+document.getElementById('luk').onclick = function () { stop(); dlg.close(); };
+dlg.addEventListener('close', stop);
+addEventListener('resize', function () { if (dlg.open) stoerrelse(); });
+
+var bek = document.getElementById('bek');
+document.getElementById('slet').onclick = function () { document.getElementById('bektxt').textContent = 'Tavlen af ' + cur.navn + ' til opgave ' + cur.o + ' slettes for hele holdet. Det kan ikke fortrydes.'; bek.showModal(); };
+document.getElementById('beknej').onclick = function () { bek.close(); };
+document.getElementById('bekja').onclick = function () {
+  var x = cur; this.disabled = true;
+  T.slet(x.id, x.t, x.o).then(function () {
+    alleItems = alleItems.filter(function (y) { return y.id !== x.id; });
+    document.getElementById('bekja').disabled = false; bek.close(); dlg.close(); vis();
+  }, function () { document.getElementById('bekja').disabled = false; document.getElementById('bektxt').textContent = 'Kunne ikke slette lige nu. Prøv igen om lidt.'; });
+};
+
+vis(); hent();
+})();
+</script>
+</body>
+</html>

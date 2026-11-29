@@ -1,0 +1,156 @@
+/* tavle.js · fælles motor til ELE1-tavlen (tavle.html) og tavle-biblioteket (bibliotek.html).
+   Gemmer håndskrevne løsninger som vektor-streger i Firebase RTDB (projekt via-quiz) under tavle/ele1/.
+     tavle/ele1/idx/t<tema>/o<opg>/<id> = { navn, note, tid, thumb, n, h, dur }   (let liste til biblioteket)
+     tavle/ele1/data/<id>              = { t, o, w, h, s }                        (s = streger som JSON-tekst)
+   Kan Firebase ikke nås (fx manglende regel), gemmes sessionen i browseren og uploades ved næste besøg. */
+(function () {
+'use strict';
+var FAG = 'ele1';
+var W = 1000, GRID = 25, MARGIN = 70;
+var FARVER = ['#1d2a3a', '#0a6fc2', '#cf3434', '#0a8a50'];
+var BREDDER = [2.4, 5];
+var NAVNE = ['Frederik', 'Alexandre', 'Jacob H', 'Jacob Ø', 'Jimmy', 'Jonas', 'Lukas', 'Nicolai', 'Simon', 'Thomas'];
+var CFG = {
+  apiKey: 'AIzaSyBuFcg_sdmqAhvRAsV7qRaIUG7PnaRI9N8',
+  authDomain: 'via-quiz.firebaseapp.com',
+  databaseURL: 'https://via-quiz-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'via-quiz',
+  storageBucket: 'via-quiz.firebasestorage.app',
+  messagingSenderId: '709086104953',
+  appId: '1:709086104953:web:3eebfcef36a263857273a8'
+};
+var db = null;
+try { if (window.firebase) { if (!firebase.apps.length) firebase.initializeApp(CFG); db = firebase.database(); } } catch (e) { db = null; }
+
+var LKEY = 'tavle_lokal_v1';
+function lget() { try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch (e) { return {}; } }
+function lset(o) { try { localStorage.setItem(LKEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+function nyId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function tid(p, ms) { return new Promise(function (ok, fejl) { var h = setTimeout(function () { fejl(new Error('timeout')); }, ms || 9000); p.then(function (v) { clearTimeout(h); ok(v); }, function (e) { clearTimeout(h); fejl(e); }); }); }
+function ref(p) { return db.ref('tavle/' + FAG + (p ? '/' + p : '')); }
+function idxSti(t, o, id) { return 'idx/t' + t + '/o' + o + '/' + id; }
+
+/* rec = { id?, t, o, navn, note, thumb, h, n, dur, s } → { id, hvor: 'sky' | 'lokal' } */
+function gem(rec) {
+  var id = rec.id || nyId();
+  var idx = { navn: rec.navn, note: rec.note || '', tid: Date.now(), thumb: rec.thumb, n: rec.n, h: rec.h, dur: rec.dur || 0 };
+  var data = { t: rec.t, o: rec.o, w: W, h: rec.h, s: rec.s };
+  function lokalt() {
+    var L = lget(); L[id] = { t: rec.t, o: rec.o, idx: idx, data: data };
+    if (!lset(L)) throw new Error('Browserens lager er fuldt, så tavlen kunne ikke gemmes.');
+    return { id: id, hvor: 'lokal' };
+  }
+  if (!db) return Promise.resolve().then(lokalt);
+  var up = {}; up[idxSti(rec.t, rec.o, id)] = idx; up['data/' + id] = data;
+  return tid(ref().update(up)).then(function () {
+    var L = lget(); if (L[id]) { delete L[id]; lset(L); }
+    return { id: id, hvor: 'sky' };
+  }, lokalt);
+}
+
+/* Upload sessioner, der kun ligger i browseren. */
+function synk() {
+  var L = lget(), ids = Object.keys(L);
+  if (!db || !ids.length) return Promise.resolve(0);
+  var up = {};
+  ids.forEach(function (id) { var r = L[id]; up[idxSti(r.t, r.o, id)] = r.idx; up['data/' + id] = r.data; });
+  return tid(ref().update(up)).then(function () { lset({}); return ids.length; }, function () { return 0; });
+}
+
+/* Alle sessioner som flad liste [{ id, t, o, navn, note, tid, thumb, n, h, dur, lokal }]; sky: false hvis Firebase ikke svarede. */
+function liste(tema) {
+  var ud = [], L = lget();
+  Object.keys(L).forEach(function (id) { var r = L[id]; if (tema && r.t !== tema) return; ud.push(Object.assign({ id: id, t: r.t, o: r.o, lokal: true }, r.idx)); });
+  if (!db) return Promise.resolve({ items: ud, sky: false });
+  return tid(ref('idx' + (tema ? '/t' + tema : '')).once('value')).then(function (snap) {
+    var v = snap.val() || {};
+    var tree = tema ? (function () { var o = {}; o['t' + tema] = v; return o; })() : v;
+    Object.keys(tree).forEach(function (tk) {
+      Object.keys(tree[tk] || {}).forEach(function (ok) {
+        var g = tree[tk][ok] || {};
+        Object.keys(g).forEach(function (id) { ud.push(Object.assign({ id: id, t: +tk.slice(1), o: +ok.slice(1), lokal: false }, g[id])); });
+      });
+    });
+    return { items: ud, sky: true };
+  }, function () { return { items: ud, sky: false }; });
+}
+
+function hent(id) {
+  var L = lget();
+  if (L[id]) return Promise.resolve(Object.assign({ navn: L[id].idx.navn, note: L[id].idx.note }, L[id].data));
+  if (!db) return Promise.reject(new Error('Ingen forbindelse til databasen.'));
+  return tid(ref('data/' + id).once('value')).then(function (s) { var v = s.val(); if (!v) throw new Error('Tavlen findes ikke længere.'); return v; });
+}
+
+function slet(id, t, o) {
+  var L = lget(); if (L[id]) { delete L[id]; lset(L); }
+  if (!db) return Promise.resolve();
+  var up = {}; up[idxSti(t, o, id)] = null; up['data/' + id] = null;
+  return tid(ref().update(up));
+}
+
+/* ---------- tegning ---------- */
+/* streg = { c: farveindeks, w: breddeindeks, t: start (1/10 s), d: varighed (1/10 s), p: [x0, y0, x1, y1, …] } */
+function papir(ctx, h, sk) {
+  ctx.save(); ctx.setTransform(sk, 0, 0, sk, 0, 0);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, h);
+  ctx.lineWidth = 1 / sk; ctx.strokeStyle = '#dfe8f2'; ctx.beginPath();
+  for (var x = GRID; x < W; x += GRID) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+  for (var y = GRID; y < h; y += GRID) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+  ctx.stroke();
+  ctx.strokeStyle = '#f2b8b8'; ctx.lineWidth = 1.5 / sk; ctx.beginPath(); ctx.moveTo(MARGIN, 0); ctx.lineTo(MARGIN, h); ctx.stroke();
+  ctx.restore();
+}
+function streg(ctx, s, sk, upto) {
+  var p = s.p, n = upto == null ? p.length : Math.max(2, upto - (upto % 2));
+  if (n < 2) return;
+  ctx.save(); ctx.setTransform(sk, 0, 0, sk, 0, 0);
+  ctx.strokeStyle = FARVER[s.c] || FARVER[0]; ctx.lineWidth = BREDDER[s.w] || BREDDER[0];
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(p[0], p[1]);
+  if (n === 2) ctx.lineTo(p[0] + 0.01, p[1]);
+  else {
+    for (var i = 2; i < n - 2; i += 2) ctx.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2);
+    ctx.lineTo(p[n - 2], p[n - 1]);
+  }
+  ctx.stroke(); ctx.restore();
+}
+function alle(ctx, strokes, h, sk) { papir(ctx, h, sk); strokes.forEach(function (s) { streg(ctx, s, sk); }); }
+function bund(strokes) { var m = 0; strokes.forEach(function (s) { for (var i = 1; i < s.p.length; i += 2) if (s.p[i] > m) m = s.p[i]; }); return m; }
+
+/* Miniature (JPEG) af den del af tavlen, der er skrevet på. */
+function miniature(strokes) {
+  var h = Math.min(Math.max(bund(strokes) + 50, 520), 2400), bw = 360, sk = bw / W;
+  var c = document.createElement('canvas'); c.width = bw; c.height = Math.round(h * sk);
+  alle(c.getContext('2d'), strokes, h, sk);
+  return c.toDataURL('image/jpeg', 0.72);
+}
+
+/* Afspilning: en tidsplan, hvor pauser er kortet ned, så man ser løsningen blive skrevet. */
+function tidsplan(strokes) {
+  var ord = strokes.map(function (s, i) { return { s: s, i: i }; }).sort(function (a, b) { return (a.s.t || 0) - (b.s.t || 0) || a.i - b.i; });
+  var cur = 0, prevEnd = null, plan = [];
+  ord.forEach(function (x) {
+    var s = x.s, t0 = (s.t || 0) * 100, d = Math.min(Math.max((s.d || 1) * 100, 90), 1600);
+    if (prevEnd != null) cur += Math.min(Math.max(t0 - prevEnd, 0), 350);
+    plan.push({ s: s, a: cur, b: cur + d }); cur += d; prevEnd = t0 + (s.d || 1) * 100;
+  });
+  return { plan: plan, total: cur };
+}
+function tegnTil(ctx, tp, ms, h, sk) {
+  papir(ctx, h, sk);
+  for (var i = 0; i < tp.plan.length; i++) {
+    var x = tp.plan[i];
+    if (ms >= x.b) streg(ctx, x.s, sk);
+    else if (ms > x.a) { var f = (ms - x.a) / (x.b - x.a); streg(ctx, x.s, sk, Math.round(x.s.p.length * f)); }
+  }
+}
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function dato(ms) { var d = new Date(ms); return d.toLocaleDateString('da-DK', { day: 'numeric', month: 'short' }) + ' kl. ' + d.toLocaleTimeString('da-DK', { hour: '2-digit', minute: '2-digit' }); }
+
+window.Tavle = { W: W, FARVER: FARVER, BREDDER: BREDDER, NAVNE: NAVNE, online: !!db,
+  gem: gem, synk: synk, liste: liste, hent: hent, slet: slet,
+  papir: papir, streg: streg, alle: alle, bund: bund, miniature: miniature, tidsplan: tidsplan, tegnTil: tegnTil,
+  esc: esc, dato: dato };
+})();

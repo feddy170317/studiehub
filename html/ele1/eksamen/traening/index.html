@@ -91,13 +91,17 @@ button.pri{background:var(--cy);border-color:var(--cy);color:#fff}
 .st .so{margin:6px 0;overflow-x:auto}
 .st .rr .katex,.st .hv .katex,.st .nt .katex{font-size:1.14em}
 .lb{display:flex;gap:8px;margin-top:6px}
+a.tv{display:inline-flex;align-items:center;font:650 14.5px system-ui,sans-serif;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:9px;text-decoration:none}
+a.tv:hover{border-color:var(--cy)}
+a.tv.n{color:var(--cy);font-weight:700}
+a.tv[hidden]{display:none}
 .tip{font-size:13px;color:var(--mut);margin-top:30px;text-align:center}
 .katex{font-size:1.06em}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a class="crumb" href="../index.html">← ELE1 · EKSAMENSOVERBLIK</a><span class="tag">TRÆNING · 80 OPGAVER</span></div>
+  <div class="top"><a class="crumb" href="../index.html">← ELE1 · EKSAMENSOVERBLIK</a><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="tag" href="bibliotek.html" style="text-decoration:none;background:var(--ink)">📚 TAVLE-BIBLIOTEK</a><span class="tag">TRÆNING · 80 OPGAVER</span></span></div>
   <nav class="tabs" id="tabs"></nav>
   <h1 id="h1"></h1>
   <div class="intro">
@@ -109,6 +113,9 @@ button.pri{background:var(--cy);border-color:var(--cy);color:#fff}
   <div id="list"></div>
   <p class="tip">Skriv decimaltal med komma eller punktum. Svaret godkendes inden for ±1,5 % (vinkler ±1°). Fremgangen gemmes kun i denne browser.</p>
 </div>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="tavle.js"></script>
 <script src="../assets/ele.js"></script>
 <script src="opgaver.js"></script>
 <script src="los_1.js"></script>
@@ -194,7 +201,7 @@ T.opg.forEach(function (o, i) {
   html += '<div class="ans">' + o.svar.map(function (a, j) {
     return '<div class="arow"><span>' + rich(a.lbl, R) + ' =</span><input inputmode="decimal" autocomplete="off" data-j="' + j + '" aria-label="svar"><span class="u">' + (a.u || '') + '</span><span class="fb"></span></div>';
   }).join('') + '</div>';
-  html += '<div class="btns"><button class="pri" data-a="chk">Tjek svar</button><button data-a="hint">Hint</button><button data-a="los">Vis løsning</button></div>';
+  html += '<div class="btns"><button class="pri" data-a="chk">Tjek svar</button><button data-a="hint">Hint</button><button data-a="los">Vis løsning</button><a class="tv" href="tavle.html?t=' + ti + '&o=' + (i + 1) + '">✎ Regn på tavlen</a><a class="tv n" data-tv="' + (i + 1) + '" href="bibliotek.html#' + ti + '-o' + (i + 1) + '" hidden></a></div>';
   html += '<div class="hint"><b class="k">HINT</b>' + rich(o.hint, R) + '</div>';
   html += '<div class="los">' + o.los.map(function (s, j) { return '<div class="st"><span class="n">' + (j + 1) + '</span><div>' + step(s, R) + '</div></div>'; }).join('') +
     '<div class="lb"><button data-a="next">Næste trin ▸</button><button data-a="all">Vis alle trin</button></div></div>';
@@ -242,6 +249,13 @@ function bar() {
 }
 document.getElementById('bar').addEventListener('click', function (e) { var i = e.target.dataset && e.target.dataset.i; if (i) document.getElementById('o' + i).scrollIntoView({ behavior: 'smooth' }); });
 bar();
+var hm = location.hash.match(/-o(\d+)/);
+if (hm && document.getElementById('o' + hm[1])) document.getElementById('o' + hm[1]).scrollIntoView();
+/* antal gemte tavler pr. opgave */
+if (window.Tavle) Tavle.liste(ti).then(function (r) {
+  var n = {}; r.items.forEach(function (x) { n[x.o] = (n[x.o] || 0) + 1; });
+  document.querySelectorAll('[data-tv]').forEach(function (a) { var k = n[a.dataset.tv]; if (k) { a.hidden = false; a.textContent = '📚 ' + k + (k === 1 ? ' gemt tavle' : ' gemte tavler'); } });
+});
 })();
 </script>
 </body>

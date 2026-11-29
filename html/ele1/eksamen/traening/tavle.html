@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELE1 tavle</title>
+<meta name="description" content="Regn en ELE1-træningsopgave i hånden på kvadreret papir og gem løsningen i holdets tavle-bibliotek.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+:root{--bg:#ffffff;--panel:#f6f9fc;--panel2:#ebf1f7;--line:#d3dde8;--ink:#14202d;--mut:#5a6b7d;
+  --cy:#0a7fc2;--gr:#0a9a5c;--rd:#d63a3a;--l1:#0a9a5c;--l2:#d97a00;--l3:#d63a3a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 60px}
+a{color:var(--cy)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.crumb{font:700 13px ui-monospace,Consolas,monospace;letter-spacing:.08em;color:var(--mut);text-decoration:none}
+.tag{font:700 13px/1 ui-monospace,Consolas,monospace;letter-spacing:.08em;color:#fff;background:var(--cy);padding:6px 9px;border-radius:6px;text-decoration:none}
+.opg{background:#fff;border:1px solid var(--line);border-left:6px solid var(--l1);border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.opg.l2{border-left-color:var(--l2)}.opg.l3{border-left-color:var(--l3)}
+.oh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.oh .nr{font:800 14px ui-monospace,Consolas,monospace;color:var(--mut)}
+.lv{font:800 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;color:#fff;padding:5px 8px;border-radius:5px;background:var(--l1)}
+.lv.l2{background:var(--l2)}.lv.l3{background:var(--l3)}
+.oh h1{font-size:19px;flex:1;min-width:180px}
+.oh button{margin-left:auto}
+.txt{font-size:16px;margin-top:8px}.txt p+p{margin-top:6px}
+.fig{margin:10px 0 2px;display:flex;justify-content:center}
+.fig svg{width:100%;max-width:520px;height:auto}
+.opg.lukket .txt,.opg.lukket .fig{display:none}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:rgba(255,255,255,.96);
+  border:1px solid var(--line);border-radius:12px;padding:7px 8px;margin-bottom:8px;box-shadow:0 2px 8px rgba(20,32,45,.06)}
+.grp{display:flex;gap:4px;align-items:center;padding-right:6px;border-right:1px solid var(--line)}
+.grp:last-child{border-right:0}
+button{font:650 14px system-ui,sans-serif;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:7px 11px;border-radius:9px;cursor:pointer;min-height:36px}
+button:hover{border-color:var(--cy)}
+button:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.pri{background:var(--cy);border-color:var(--cy);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+.dot{width:36px;padding:0;display:grid;place-items:center}
+.dot i{display:block;width:16px;height:16px;border-radius:50%}
+.dot.on{background:#fff;border:2px solid var(--ink)}
+.sp{flex:1}
+.st{font-size:13px;color:var(--mut);white-space:nowrap}
+.ark{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(20,32,45,.06)}
+canvas#cv{display:block;width:100%;touch-action:none;cursor:crosshair}
+canvas#cv.visk{cursor:cell}
+canvas#cv.haand{touch-action:pan-x pan-y pinch-zoom;cursor:grab}
+.mere{display:block;width:100%;margin-top:8px;border-style:dashed;background:#fff;color:var(--mut)}
+.tip{font-size:13px;color:var(--mut);margin-top:10px}
+.ban{display:none;margin-bottom:8px;padding:9px 12px;border-radius:10px;font-size:14.5px;background:#fff8e8;border:1px solid #f0d9a8}
+.ban.ok{background:#ecf8f2;border-color:#bfe5d2}
+.ban.vis{display:block}
+dialog{border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-width:420px;width:calc(100% - 32px);color:var(--ink)}
+dialog::backdrop{background:rgba(20,32,45,.35)}
+dialog h2{font-size:18px;margin-bottom:12px}
+dialog label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:10px 0 4px;letter-spacing:.02em}
+dialog select,dialog input,dialog textarea{width:100%;font:15px system-ui,sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
+dialog textarea{min-height:64px;resize:vertical}
+dialog .rk{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+dialog .fejl{color:var(--rd);font-size:14px;margin-top:8px;min-height:1em}
+.katex{font-size:1.05em}
+@media (max-width:620px){.grp{border-right:0;padding-right:0}.st{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="crumb" id="tilbage" href="index.html">← TRÆNING</a><a class="tag" href="bibliotek.html">📚 TAVLE-BIBLIOTEK</a></div>
+  <section class="opg" id="opg"></section>
+  <div class="ban" id="ban"></div>
+  <div class="bar" id="bar">
+    <div class="grp" id="farver"></div>
+    <div class="grp"><button id="tynd" class="on" title="Tynd pen">Tynd</button><button id="tyk" title="Tyk pen">Tyk</button></div>
+    <div class="grp"><button id="visk" title="Viskelæder: stryg over en streg for at fjerne den">Viskelæder</button><button id="haand" title="Rul med fingeren i stedet for at tegne" hidden>✋ Rul</button></div>
+    <div class="grp"><button id="fortryd" title="Fortryd (Ctrl+Z)">↶</button><button id="gentag" title="Gentag (Ctrl+Y)">↷</button><button id="ryd">Ryd</button></div>
+    <span class="sp"></span><span class="st" id="st"></span>
+    <button class="pri" id="gemknap">Gem i biblioteket</button>
+  </div>
+  <div class="ark"><canvas id="cv"></canvas></div>
+  <button class="mere" id="mere">+ Mere papir</button>
+  <p class="tip">Skriv med pen, mus eller finger. Med pen kan du rulle med fingeren, mens pennen skriver. Kladden gemmes løbende i denne browser, indtil du gemmer den i biblioteket.</p>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dlgh">Gem i tavle-biblioteket</h2>
+  <label for="navn">Hvem har regnet den?</label>
+  <select id="navn"></select>
+  <input id="andet" placeholder="Skriv navn" hidden>
+  <label for="note">Note (valgfri)</label>
+  <textarea id="note" placeholder="Fx: løst med nodeanalyse i knude B"></textarea>
+  <div class="fejl" id="fejl"></div>
+  <div class="rk"><button id="annuller">Annuller</button><button id="somny" hidden>Gem som ny</button><button class="pri" id="gemok">Gem</button></div>
+</dialog>
+
+<dialog id="ryddlg">
+  <h2>Ryd hele tavlen?</h2>
+  <p style="font-size:15px">Alle streger fjernes. Du kan fortryde bagefter med ↶.</p>
+  <div class="rk"><button id="rydnej">Behold</button><button class="pri" id="rydja" style="background:var(--rd);border-color:var(--rd)">Ryd tavlen</button></div>
+</dialog>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="../assets/ele.js"></script>
+<script src="opgaver.js"></script>
+<script src="tavle.js"></script>
+<script>
+(function () {
+'use strict';
+var TEMA = window.TEMA, T = window.Tavle, W = T.W;
+var q = new URLSearchParams(location.search);
+var ti = Math.max(1, Math.min(TEMA.length, parseInt(q.get('t'), 10) || 1));
+var oi = Math.max(1, Math.min(10, parseInt(q.get('o'), 10) || 1));
+var editId = q.get('id') || null, editNavn = null;
+var TM = TEMA[ti - 1], O = TM.opg[oi - 1];
+var LV = ['', 'LET', 'MELLEM', 'SVÆR'];
+var UNIT = { '': 1, 'V': 1, 'A': 1, 'Ω': 1, 'W': 1, 'VA': 1, 'var': 1, 'F': 1, 'H': 1, 's': 1, 'C': 1, 'J': 1, 'Hz': 1, '°': 1, 'rad': 1, 'rad/s': 1,
+  'mA': 1e-3, 'µA': 1e-6, 'mV': 1e-3, 'kΩ': 1e3, 'MΩ': 1e6, 'µF': 1e-6, 'nF': 1e-9, 'mF': 1e-3, 'mH': 1e-3, 'ms': 1e-3, 'µs': 1e-6, 'mC': 1e-3, 'µC': 1e-6, 'mJ': 1e-3,
+  'kW': 1e3, 'kVA': 1e3, 'kvar': 1e3, 'kHz': 1e3 };
+
+/* ---------- opgaveteksten (samme gengivelse som træningssiden) ---------- */
+function tex(s, d) { try { return katex.renderToString(s, { throwOnError: false, displayMode: d }); } catch (e) { return s; } }
+function fill(s, R, math) {
+  return s.replace(/«([\w]+)(?:\|([^»]*))?»/g, function (_, k, u) {
+    var v = R[k]; if (v == null) return '??'; if (typeof v === 'string') return v;
+    var sc = 1, sig = 4; if (u) { var p = u.split(':'); if (p[0] in UNIT) sc = UNIT[p[0]]; if (p[1]) sig = +p[1]; }
+    var t = num(v / sc, sig); return math ? t.replace(/,/g, '{,}').replace(/ /g, '\\,').replace('−', '-') : t;
+  });
+}
+function rich(s, R) {
+  return String(s).split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map(function (p) {
+    if (/^\$\$/.test(p)) return tex(fill(p.slice(2, -2), R, true), true);
+    if (/^\$/.test(p)) return tex(fill(p.slice(1, -1), R, true), false);
+    return fill(p, R, false);
+  }).join('');
+}
+var R = O.calc ? O.calc() : {};
+var box = document.getElementById('opg');
+box.className = 'opg l' + O.lvl;
+box.innerHTML = '<div class="oh"><span class="nr">' + TM.kort + ' · ' + oi + '/10</span><span class="lv l' + O.lvl + '">' + LV[O.lvl] + '</span><h1>' + rich(O.titel, R) + '</h1><button id="fold">Skjul opgaven</button></div>' +
+  '<div class="txt">' + [].concat(O.tekst).map(function (p) { return '<p>' + rich(p, R) + '</p>'; }).join('') + '</div>' + (O.fig ? '<div class="fig"></div>' : '');
+if (O.fig) { try { var f = typeof O.fig === 'function' ? O.fig(R) : O.fig; box.querySelector('.fig').appendChild(Ckt.make(f, O.figH || 260).el); } catch (e) {} }
+document.getElementById('fold').onclick = function () { var l = box.classList.toggle('lukket'); this.textContent = l ? 'Vis opgaven' : 'Skjul opgaven'; };
+document.title = 'Tavle · ' + TM.kort + ' opg. ' + oi;
+document.getElementById('tilbage').href = 'index.html#' + ti + '-o' + oi;
+document.getElementById('tilbage').textContent = '← TRÆNING · ' + TM.kort.toUpperCase();
+
+/* ---------- tilstand ---------- */
+var strokes = [], hist = [], redo = [], H = 1400, sk = 1, farve = 0, bredde = 0, mode = 'pen', haand = false, penSet = false;
+var t0 = Date.now(), tOff = 0, dirty = false;
+var KLADDE = 'tavle_kladde_ele1_t' + ti + '_o' + oi + (editId ? '_' + editId : '');
+function nu() { return tOff + Math.round((Date.now() - t0) / 100); }
+function gemKladde() { try { localStorage.setItem(KLADDE, JSON.stringify({ s: strokes, h: H })); } catch (e) {} }
+function sletKladde() { try { localStorage.removeItem(KLADDE); } catch (e) {} }
+
+var cv = document.getElementById('cv'), ctx = cv.getContext('2d'), dpr = 1;
+function maal() {
+  dpr = window.devicePixelRatio || 1;
+  var cw = cv.parentNode.clientWidth; sk = cw / W;
+  cv.style.height = Math.round(H * sk) + 'px';
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(H * sk * dpr);
+  tegn();
+}
+function tegn() { T.alle(ctx, strokes, H, sk * dpr); knapper(); }
+function knapper() {
+  document.getElementById('fortryd').disabled = !hist.length;
+  document.getElementById('gentag').disabled = !redo.length;
+  document.getElementById('st').textContent = strokes.length ? strokes.length + ' streger' + (dirty ? ' · ikke gemt' : ' · gemt') : 'Tom tavle';
+}
+function aendr() { hist.push(strokes.slice()); if (hist.length > 200) hist.shift(); redo = []; }
+function efter() { dirty = true; gemKladde(); knapper(); }
+
+/* ---------- værktøjslinje ---------- */
+var fBox = document.getElementById('farver');
+['Sort', 'Blå', 'Rød', 'Grøn'].forEach(function (n, i) {
+  var b = document.createElement('button'); b.className = 'dot' + (i === 0 ? ' on' : ''); b.title = n; b.setAttribute('aria-label', n + ' pen');
+  b.innerHTML = '<i style="background:' + T.FARVER[i] + '"></i>';
+  b.onclick = function () { farve = i; saetMode('pen'); fBox.querySelectorAll('.dot').forEach(function (x, j) { x.classList.toggle('on', j === i); }); };
+  fBox.appendChild(b);
+});
+function saetMode(m) { mode = m; document.getElementById('visk').classList.toggle('on', m === 'visk'); cv.classList.toggle('visk', m === 'visk'); }
+document.getElementById('tynd').onclick = function () { bredde = 0; this.classList.add('on'); document.getElementById('tyk').classList.remove('on'); saetMode('pen'); };
+document.getElementById('tyk').onclick = function () { bredde = 1; this.classList.add('on'); document.getElementById('tynd').classList.remove('on'); saetMode('pen'); };
+document.getElementById('visk').onclick = function () { saetMode(mode === 'visk' ? 'pen' : 'visk'); };
+var hBtn = document.getElementById('haand');
+if (matchMedia('(pointer: coarse)').matches) hBtn.hidden = false;
+hBtn.onclick = function () { haand = !haand; hBtn.classList.toggle('on', haand); cv.classList.toggle('haand', haand || penSet); };
+document.getElementById('fortryd').onclick = fortryd;
+document.getElementById('gentag').onclick = gentag;
+function fortryd() { if (!hist.length) return; redo.push(strokes); strokes = hist.pop(); dirty = true; gemKladde(); tegn(); }
+function gentag() { if (!redo.length) return; hist.push(strokes); strokes = redo.pop(); dirty = true; gemKladde(); tegn(); }
+document.getElementById('ryd').onclick = function () { if (strokes.length) document.getElementById('ryddlg').showModal(); };
+document.getElementById('rydnej').onclick = function () { document.getElementById('ryddlg').close(); };
+document.getElementById('rydja').onclick = function () { aendr(); strokes = []; efter(); tegn(); document.getElementById('ryddlg').close(); };
+document.getElementById('mere').onclick = function () { H += 700; maal(); gemKladde(); };
+addEventListener('keydown', function (e) {
+  if (!(e.ctrlKey || e.metaKey) || document.querySelector('dialog[open]')) return;
+  var k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) { e.preventDefault(); fortryd(); }
+  if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); gentag(); }
+});
+
+/* ---------- tegning med pointer ---------- */
+var aktiv = null, sletIdag = null;
+function pos(e) { var r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / sk * 10) / 10, Math.round((e.clientY - r.top) / sk * 10) / 10]; }
+function skalIgnorere(e) {
+  if (e.pointerType === 'pen' && !penSet) { penSet = true; cv.classList.add('haand'); }
+  if (e.pointerType === 'touch' && (penSet || haand)) return true;
+  if (e.pointerType === 'mouse' && e.button !== 0) return true;
+  return false;
+}
+function viskVed(p) {
+  var r = 12, hit = false;
+  var keep = strokes.filter(function (s) {
+    for (var i = 0; i < s.p.length; i += 2) { var dx = s.p[i] - p[0], dy = s.p[i + 1] - p[1]; if (dx * dx + dy * dy < r * r) { hit = true; return false; } }
+    if (s.p.length >= 4) for (var j = 0; j < s.p.length - 2; j += 2) { if (segDist(p, s.p[j], s.p[j + 1], s.p[j + 2], s.p[j + 3]) < r) { hit = true; return false; } }
+    return true;
+  });
+  if (hit) { if (!sletIdag) { aendr(); sletIdag = true; } strokes = keep; tegn(); }
+}
+function segDist(p, x1, y1, x2, y2) {
+  var dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy, u = L ? ((p[0] - x1) * dx + (p[1] - y1) * dy) / L : 0;
+  u = Math.max(0, Math.min(1, u)); var ex = x1 + u * dx - p[0], ey = y1 + u * dy - p[1]; return Math.sqrt(ex * ex + ey * ey);
+}
+cv.addEventListener('pointerdown', function (e) {
+  if (skalIgnorere(e)) return;
+  e.preventDefault(); cv.setPointerCapture(e.pointerId);
+  var p = pos(e);
+  if (mode === 'visk' || e.button === 5 || (e.buttons & 32)) { aktiv = { visk: true, id: e.pointerId }; sletIdag = null; viskVed(p); return; }
+  aktiv = { id: e.pointerId, s: { c: farve, w: bredde, t: nu(), d: 0, p: [p[0], p[1]] } };
+  T.streg(ctx, aktiv.s, sk * dpr);
+});
+cv.addEventListener('pointermove', function (e) {
+  if (!aktiv || e.pointerId !== aktiv.id) return;
+  var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
+  if (aktiv.visk) { evs.forEach(function (ev) { viskVed(pos(ev)); }); return; }
+  var s = aktiv.s, p = s.p;
+  evs.forEach(function (ev) {
+    var q2 = pos(ev), lx = p[p.length - 2], ly = p[p.length - 1];
+    if ((q2[0] - lx) * (q2[0] - lx) + (q2[1] - ly) * (q2[1] - ly) < 1.2) return;
+    p.push(q2[0], q2[1]);
+  });
+  var n = p.length; if (n < 4) return;
+  /* tegn kun det sidste stykke live; hele stregen glattes ved næste fulde gentegning */
+  var seg = { c: s.c, w: s.w, p: p.slice(Math.max(0, n - 6)) };
+  T.streg(ctx, seg, sk * dpr);
+});
+function slut(e) {
+  if (!aktiv || e.pointerId !== aktiv.id) return;
+  if (aktiv.visk) { if (sletIdag) efter(); aktiv = null; sletIdag = null; return; }
+  var s = aktiv.s; s.d = Math.max(1, nu() - s.t); aktiv = null;
+  aendr(); strokes = strokes.concat([s]);
+  if (s.p[s.p.length - 1] > H - 120) H += 500, maal(); else tegn();
+  efter();
+}
+cv.addEventListener('pointerup', slut);
+cv.addEventListener('pointercancel', slut);
+addEventListener('resize', function () { clearTimeout(maal.h); maal.h = setTimeout(maal, 120); });
+
+/* ---------- gem ---------- */
+var dlg = document.getElementById('dlg'), selN = document.getElementById('navn'), andet = document.getElementById('andet');
+selN.innerHTML = T.NAVNE.map(function (n) { return '<option>' + T.esc(n) + '</option>'; }).join('') + '<option value="__andet">Andet navn …</option>';
+var husk = ''; try { husk = localStorage.getItem('tavle_navn') || ''; } catch (e) {}
+function saetNavn(n) { if (!n) return; if (T.NAVNE.indexOf(n) >= 0) { selN.value = n; andet.hidden = true; } else { selN.value = '__andet'; andet.hidden = false; andet.value = n; } }
+saetNavn(husk || 'Frederik');
+selN.onchange = function () { andet.hidden = selN.value !== '__andet'; if (!andet.hidden) andet.focus(); };
+document.getElementById('gemknap').onclick = function () {
+  if (!strokes.length) { banner('Tavlen er tom. Skriv din løsning først.', false); return; }
+  document.getElementById('fejl').textContent = '';
+  document.getElementById('somny').hidden = !editId;
+  document.getElementById('gemok').textContent = editId ? 'Gem ændringer' : 'Gem';
+  dlg.showModal();
+};
+document.getElementById('annuller').onclick = function () { dlg.close(); };
+document.getElementById('gemok').onclick = function () { gem(editId); };
+document.getElementById('somny').onclick = function () { gem(null); };
+function gem(id) {
+  var navn = selN.value === '__andet' ? andet.value.trim() : selN.value;
+  if (!navn) { document.getElementById('fejl').textContent = 'Skriv et navn, så holdet kan se, hvis løsning det er.'; return; }
+  try { localStorage.setItem('tavle_navn', navn); } catch (e) {}
+  var b = document.getElementById('gemok'); b.disabled = true; b.textContent = 'Gemmer …';
+  var tp = T.tidsplan(strokes);
+  T.gem({ id: id, t: ti, o: oi, navn: navn.slice(0, 40), note: document.getElementById('note').value.trim().slice(0, 300),
+    thumb: T.miniature(strokes), h: Math.max(H, Math.ceil(T.bund(strokes) + 60)), n: strokes.length, dur: Math.round(tp.total / 1000), s: JSON.stringify(strokes) })
+  .then(function (r) {
+    b.disabled = false; dlg.close(); dirty = false; sletKladde();
+    if (!editId || id !== editId) { editId = r.id; KLADDE = 'tavle_kladde_ele1_t' + ti + '_o' + oi + '_' + editId; history.replaceState(null, '', '?t=' + ti + '&o=' + oi + '&id=' + editId); }
+    knapper();
+    if (r.hvor === 'sky') banner('Gemt i tavle-biblioteket. <a href="bibliotek.html#' + ti + '-o' + oi + '">Se den i biblioteket</a>', true);
+    else banner('Gemt i denne browser, fordi databasen ikke svarede. Den uploades automatisk, næste gang du åbner tavlen eller biblioteket med forbindelse.', false);
+  }, function (err) { b.disabled = false; b.textContent = 'Gem'; document.getElementById('fejl').textContent = err.message || 'Kunne ikke gemme.'; });
+}
+function banner(html, ok) { var el = document.getElementById('ban'); el.innerHTML = html; el.className = 'ban vis' + (ok ? ' ok' : ''); }
+
+/* ---------- start: åbn gemt tavle, ellers kladden ---------- */
+function brug(s, h) { strokes = s || []; H = Math.max(1400, h || 0, Math.ceil(T.bund(strokes) + 400)); tOff = strokes.reduce(function (m, x) { return Math.max(m, (x.t || 0) + (x.d || 0)); }, 0) + 20; t0 = Date.now(); maal(); }
+var kl = null; try { kl = JSON.parse(localStorage.getItem(KLADDE) || 'null'); } catch (e) {}
+T.synk();
+if (editId) {
+  T.hent(editId).then(function (d) {
+    editNavn = d.navn || null;
+    var s = []; try { s = JSON.parse(d.s || '[]'); } catch (e) {}
+    if (kl && kl.s && kl.s.length) { brug(kl.s, kl.h); dirty = true; knapper(); banner('Du har ændringer, der ikke er gemt endnu. De er hentet frem igen.', false); }
+    else brug(s, d.h);
+    if (d.note) document.getElementById('note').value = d.note;
+    if (d.navn) saetNavn(d.navn);
+  }, function (e) { brug([], 0); banner('Den gemte tavle kunne ikke hentes: ' + T.esc(e.message), false); });
+} else if (kl && kl.s && kl.s.length) { brug(kl.s, kl.h); dirty = true; knapper(); banner('Din kladde til opgaven er hentet frem igen.', false); }
+else brug([], 0);
+})();
+</script>
+</body>
+</html>
