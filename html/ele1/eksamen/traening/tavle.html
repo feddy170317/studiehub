@@ -144,7 +144,7 @@ canvas#cv.tekst{cursor:text}
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="../assets/ele.js"></script>
 <script src="opgaver.js"></script>
-<script src="tavle.js"></script>
+<script src="tavle.js?v=20261129c"></script>
 <script>
 (function () {
 'use strict';
@@ -349,7 +349,7 @@ pop.querySelectorAll('.fo').forEach(function (b) {
   if (f === 'rekt' || f === 'cirkel') { a = [10, 3]; z = [34, 19]; }
   if (f === 'knude') { a = z = [22, 11]; }
   if (f === 'jord') { a = [22, 1]; z = [22, 8]; }
-  T.form(f, a, z).forEach(function (s) { s.c = 0; s.w = 0; if (f === 'jord') s.p = s.p.map(function (v, i) { return i % 2 ? v * 0.9 : (v - 22) * 0.55 + 22; }); T.streg(g, s, 2); });
+  try { T.form(f, a, z).forEach(function (s) { s.c = 0; s.w = 0; if (f === 'jord') s.p = s.p.map(function (v, i) { return i % 2 ? v * 0.9 : (v - 22) * 0.55 + 22; }); T.streg(g, s, 2); }); } catch (err) {}
   b.onclick = function () { formType = f; pop.hidden = true; fknap.setAttribute('aria-expanded', 'false'); saetMode('form'); markerForm(); };
 });
 function markerForm() { pop.querySelectorAll('.fo').forEach(function (b) { b.classList.toggle('on', mode === 'form' && b.dataset.f === formType); }); }
