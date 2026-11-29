@@ -188,5 +188,6 @@ window.Tavle = { W: W, FARVER: FARVER, BREDDER: BREDDER, NAVNE: NAVNE, online: !
   gem: gem, synk: synk, liste: liste, hent: hent, slet: slet,
   papir: papir, streg: streg, alle: alle, bund: bund, miniature: miniature, tidsplan: tidsplan, tegnTil: tegnTil,
   bild: bild, laesBillede: laesBillede, onBillede: null,
+  ref: function (p) { return db ? ref(p) : null; }, db: db,
   esc: esc, dato: dato };
 })();

@@ -65,12 +65,26 @@ dialog .rk{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wr
 dialog .fejl{color:var(--rd);font-size:14px;margin-top:8px;min-height:1em}
 .katex{font-size:1.05em}
 @media (max-width:620px){.grp{border-right:0;padding-right:0}.st{display:none}}
+.rum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:14px}
+.rum .mut{color:var(--mut)}
+.rum a.gaa{font-weight:700;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 10px}
+.rum a.gaa:hover{border-color:var(--cy)}
+.rum .live{font:800 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;color:#fff;background:var(--gr);padding:5px 7px;border-radius:5px}
+.rum .kode{font:800 14px ui-monospace,Consolas,monospace;letter-spacing:.14em;background:#fff;border:1px dashed var(--line);border-radius:7px;padding:3px 8px}
+.rum .her{display:flex;gap:5px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:650;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.chip i{width:9px;height:9px;border-radius:50%}
+.ark{position:relative}
+#mark{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cur{position:absolute;font:700 11.5px/1.3 system-ui,sans-serif;color:#fff;padding:2px 7px 3px;border-radius:0 8px 8px 8px;white-space:nowrap;transition:left .12s linear,top .12s linear;box-shadow:0 1px 3px rgba(20,32,45,.25)}
+@media (prefers-reduced-motion: reduce){.cur{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top"><a class="crumb" id="tilbage" href="index.html">← TRÆNING</a><a class="tag" href="bibliotek.html">📚 TAVLE-BIBLIOTEK</a></div>
   <section class="opg" id="opg"></section>
+  <div class="rum" id="rumbar"></div>
   <div class="ban" id="ban"></div>
   <div class="bar" id="bar">
     <div class="grp" id="farver"></div>
@@ -78,18 +92,18 @@ dialog .fejl{color:var(--rd);font-size:14px;margin-top:8px;min-height:1em}
     <div class="grp"><button id="visk" title="Viskelæder: stryg over en streg for at fjerne den">Viskelæder</button><button id="haand" title="Rul med fingeren i stedet for at tegne" hidden>✋ Rul</button></div>
     <div class="grp"><button id="bilknap" title="Indsæt et billede fra en fil. Du kan også trykke Ctrl+V eller trække et billede ind på papiret">🖼 Billede</button><input type="file" id="bilfil" accept="image/*" hidden>
       <button id="flyt" title="Flyt eller skalér et billede: træk i billedet, eller i det blå hjørne for at ændre størrelsen">Flyt</button><button id="bilslet" title="Slet det valgte billede (Delete)" hidden>Slet billede</button></div>
-    <div class="grp"><button id="fortryd" title="Fortryd (Ctrl+Z)">↶</button><button id="gentag" title="Gentag (Ctrl+Y)">↷</button><button id="ryd">Ryd</button></div>
+    <div class="grp"><button id="fortryd" title="Fortryd din seneste ændring (Ctrl+Z)">↶</button><button id="gentag" title="Gentag (Ctrl+Y)">↷</button><button id="ryd">Ryd</button></div>
     <span class="sp"></span><span class="st" id="st"></span>
     <button class="pri" id="gemknap">Gem i biblioteket</button>
   </div>
-  <div class="ark"><canvas id="cv"></canvas></div>
+  <div class="ark"><canvas id="cv"></canvas><div id="mark"></div></div>
   <button class="mere" id="mere">+ Mere papir</button>
-  <p class="tip">Skriv med pen, mus eller finger. Med pen kan du rulle med fingeren, mens pennen skriver. Sæt et billede ind med Ctrl+V, ved at trække det ind på papiret eller med 🖼 Billede, og flyt det med Flyt. Kladden gemmes løbende i denne browser, indtil du gemmer den i biblioteket.</p>
+  <p class="tip" id="tip"></p>
 </div>
 
 <dialog id="dlg">
   <h2 id="dlgh">Gem i tavle-biblioteket</h2>
-  <label for="navn">Hvem har regnet den?</label>
+  <label for="navn" id="navnlbl">Hvem har regnet den?</label>
   <select id="navn"></select>
   <input id="andet" placeholder="Skriv navn" hidden>
   <label for="note">Note (valgfri)</label>
@@ -98,10 +112,20 @@ dialog .fejl{color:var(--rd);font-size:14px;margin-top:8px;min-height:1em}
   <div class="rk"><button id="annuller">Annuller</button><button id="somny" hidden>Gem som ny</button><button class="pri" id="gemok">Gem</button></div>
 </dialog>
 
-<dialog id="ryddlg">
-  <h2>Ryd hele tavlen?</h2>
-  <p style="font-size:15px">Alle streger fjernes. Du kan fortryde bagefter med ↶.</p>
-  <div class="rk"><button id="rydnej">Behold</button><button class="pri" id="rydja" style="background:var(--rd);border-color:var(--rd)">Ryd tavlen</button></div>
+<dialog id="hvem">
+  <h2>Hvem er du?</h2>
+  <p style="font-size:15px">Navnet står ved din markør, så de andre på tavlen kan se, hvem der skriver.</p>
+  <label for="hvemsel">Navn</label>
+  <select id="hvemsel"></select>
+  <input id="hvemandet" placeholder="Skriv navn" hidden>
+  <div class="fejl" id="hvemfejl"></div>
+  <div class="rk"><button id="hvemnej">Annuller</button><button class="pri" id="hvemok">Fortsæt</button></div>
+</dialog>
+
+<dialog id="bekr">
+  <h2 id="bh"></h2>
+  <p style="font-size:15px" id="bp"></p>
+  <div class="rk"><button id="bnej">Annuller</button><button class="pri" id="bja" style="background:var(--rd);border-color:var(--rd)"></button></div>
 </dialog>
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -112,12 +136,15 @@ dialog .fejl{color:var(--rd);font-size:14px;margin-top:8px;min-height:1em}
 <script>
 (function () {
 'use strict';
-var TEMA = window.TEMA, T = window.Tavle, W = T.W;
+var TEMA = window.TEMA, T = window.Tavle, W = T.W, esc = T.esc;
 var q = new URLSearchParams(location.search);
 var ti = Math.max(1, Math.min(TEMA.length, parseInt(q.get('t'), 10) || 1));
 var oi = Math.max(1, Math.min(10, parseInt(q.get('o'), 10) || 1));
-var editId = q.get('id') || null, editNavn = null;
-var TM = TEMA[ti - 1], O = TM.opg[oi - 1];
+var rum = (q.get('rum') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8) || null;
+var live = !!(rum && T.db);
+var editId = rum ? null : (q.get('id') || null);
+var TM = TEMA[ti - 1], O = TM.opg[oi - 1], RK = 't' + ti + 'o' + oi;
+var EGEN = 'tavle.html?t=' + ti + '&o=' + oi;
 var LV = ['', 'LET', 'MELLEM', 'SVÆR'];
 var UNIT = { '': 1, 'V': 1, 'A': 1, 'Ω': 1, 'W': 1, 'VA': 1, 'var': 1, 'F': 1, 'H': 1, 's': 1, 'C': 1, 'J': 1, 'Hz': 1, '°': 1, 'rad': 1, 'rad/s': 1,
   'mA': 1e-3, 'µA': 1e-6, 'mV': 1e-3, 'kΩ': 1e3, 'MΩ': 1e6, 'µF': 1e-6, 'nF': 1e-9, 'mF': 1e-3, 'mH': 1e-3, 'ms': 1e-3, 'µs': 1e-6, 'mC': 1e-3, 'µC': 1e-6, 'mJ': 1e-3,
@@ -146,31 +173,70 @@ box.innerHTML = '<div class="oh"><span class="nr">' + TM.kort + ' · ' + oi + '/
   '<div class="txt">' + [].concat(O.tekst).map(function (p) { return '<p>' + rich(p, R) + '</p>'; }).join('') + '</div>' + (O.fig ? '<div class="fig"></div>' : '');
 if (O.fig) { try { var f = typeof O.fig === 'function' ? O.fig(R) : O.fig; box.querySelector('.fig').appendChild(Ckt.make(f, O.figH || 260).el); } catch (e) {} }
 document.getElementById('fold').onclick = function () { var l = box.classList.toggle('lukket'); this.textContent = l ? 'Vis opgaven' : 'Skjul opgaven'; };
-document.title = 'Tavle · ' + TM.kort + ' opg. ' + oi;
+document.title = (rum ? 'Fælles tavle · ' : 'Tavle · ') + TM.kort + ' opg. ' + oi;
 document.getElementById('tilbage').href = 'index.html#' + ti + '-o' + oi;
 document.getElementById('tilbage').textContent = '← TRÆNING · ' + TM.kort.toUpperCase();
+document.getElementById('tip').textContent = rum
+  ? 'Alle i rummet skriver på den samme tavle, og alt gemmes løbende. Fortryd (↶) fortryder kun dine egne ændringer. Gem i biblioteket gemmer tavlen med alles navne, og Tag en kopi til mig selv giver dig din egen udgave at regne videre på.'
+  : 'Skriv med pen, mus eller finger. Med pen kan du rulle med fingeren, mens pennen skriver. Sæt et billede ind med Ctrl+V, ved at trække det ind på papiret eller med 🖼 Billede, og flyt det med Flyt. Kladden gemmes løbende i denne browser, indtil du gemmer den i biblioteket.';
 
-/* ---------- tilstand ---------- */
-var strokes = [], imgs = [], valgt = null, hist = [], redo = [], H = 1400, sk = 1, farve = 0, bredde = 0, mode = 'pen', haand = false, penSet = false;
-var t0 = Date.now(), tOff = 0, dirty = false;
-var KLADDE = 'tavle_kladde_ele1_t' + ti + '_o' + oi + (editId ? '_' + editId : '');
+/* ---------- tilstand ----------
+   strokes og imgs har hver en nøgle k. Hver ændring er en liste af { type: 's'|'i', k, fra, til },
+   så fortryd kun ruller ens egne ændringer tilbage, også når andre skriver på tavlen samtidig. */
+var strokes = [], imgs = [], valgtK = null, hist = [], redo = [], H = 1400, sk = 1, farve = 0, bredde = 0, mode = 'pen', haand = false, penSet = false;
+var t0 = Date.now(), tOff = 0, dirty = false, aktiv = null;
+var KLADDE_EGEN = 'tavle_kladde_ele1_t' + ti + '_o' + oi;
+var KLADDE = KLADDE_EGEN + (editId ? '_' + editId : '');
+var mitNavn = ''; try { mitNavn = localStorage.getItem('tavle_navn') || ''; } catch (e) {}
+var RUM = null, LIVE = null, MIG = null, CID = Math.random().toString(36).slice(2, 10), folk = {}, rumGemt = null;
 function nu() { return tOff + Math.round((Date.now() - t0) / 100); }
-function gemKladde() { try { localStorage.setItem(KLADDE, JSON.stringify({ s: strokes, i: imgs, h: H })); } catch (e) { try { localStorage.removeItem(KLADDE); } catch (e2) {} } }
-function sletKladde() { try { localStorage.removeItem(KLADDE); } catch (e) {} }
+function gemKladde() { if (rum) return; try { localStorage.setItem(KLADDE, JSON.stringify({ s: strokes, i: imgs, h: H })); } catch (e) { try { localStorage.removeItem(KLADDE); } catch (e2) {} } }
+function sletKladde() { if (rum) return; try { localStorage.removeItem(KLADDE); } catch (e) {} }
+function nyK() { return Date.now().toString(36).slice(-6) + Math.random().toString(36).slice(2, 6); }
+function klon(o) { return o ? JSON.parse(JSON.stringify(o)) : null; }
+function arr(type) { return type === 's' ? strokes : imgs; }
+function findI(type, k) { var a = arr(type); for (var i = 0; i < a.length; i++) if (a[i].k === k) return i; return -1; }
+function saet(type, k, obj) {
+  var a = arr(type), i = findI(type, k);
+  if (obj) { obj.k = k; if (i >= 0) a[i] = obj; else a.push(obj); }
+  else if (i >= 0) a.splice(i, 1);
+  if (type === 'i' && !obj && valgtK === k) valgtK = null;
+}
+function vb() { var i = valgtK ? findI('i', valgtK) : -1; return i >= 0 ? imgs[i] : null; }
+function udenK(o) { if (!o) return null; var c = klon(o); delete c.k; return c; }
+function fejlLive() { banner('Forbindelsen til den fælles tavle svigtede. Genindlæs siden, hvis dine ændringer ikke dukker op hos de andre.', false); }
+function skriv(ch, felt) {
+  if (!live || !LIVE) return;
+  var up = {}; ch.forEach(function (c) { up[c.type + '/' + c.k] = udenK(c[felt]); });
+  LIVE.update(up).catch(fejlLive);
+}
+function goer(ch, alleredeSkrevet) {
+  if (!ch.length) return;
+  ch.forEach(function (c) { saet(c.type, c.k, klon(c.til)); });
+  if (!alleredeSkrevet) skriv(ch, 'til');
+  hist.push(ch); if (hist.length > 200) hist.shift(); redo = [];
+  efter(); tegn();
+}
+function fortryd() { var ch = hist.pop(); if (!ch) return; ch.slice().reverse().forEach(function (c) { saet(c.type, c.k, klon(c.fra)); }); skriv(ch, 'fra'); redo.push(ch); efter(); tegn(); }
+function gentag() { var ch = redo.pop(); if (!ch) return; ch.forEach(function (c) { saet(c.type, c.k, klon(c.til)); }); skriv(ch, 'til'); hist.push(ch); efter(); tegn(); }
+function efter() { dirty = true; gemKladde(); knapper(); }
 
-var cv = document.getElementById('cv'), ctx = cv.getContext('2d'), dpr = 1;
+var cv = document.getElementById('cv'), ctx = cv.getContext('2d'), dpr = 1, markLag = document.getElementById('mark');
 function maal() {
   dpr = window.devicePixelRatio || 1;
   var cw = cv.parentNode.clientWidth; sk = cw / W;
   cv.style.height = Math.round(H * sk) + 'px';
   cv.width = Math.round(cw * dpr); cv.height = Math.round(H * sk * dpr);
-  tegn();
+  tegn(); markoerer();
 }
 function tegn() {
-  T.alle(ctx, strokes, H, sk * dpr, imgs);
-  var b = mode === 'flyt' && valgt != null ? imgs[valgt] : null;
+  var k = sk * dpr;
+  T.alle(ctx, strokes, H, k, imgs);
+  Object.keys(folk).forEach(function (cid) { var f = folk[cid]; if (cid !== CID && f && f.a && f.a.p && f.a.p.length >= 2) T.streg(ctx, f.a, k); });
+  if (aktiv && aktiv.s) T.streg(ctx, aktiv.s, k);
+  var b = mode === 'flyt' ? vb() : null;
   if (b) {
-    var k = sk * dpr, hs = 16 / sk;
+    var hs = 16 / sk;
     ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.strokeStyle = '#0a7fc2'; ctx.lineWidth = 2 / sk; ctx.setLineDash([6 / sk, 4 / sk]); ctx.strokeRect(b.x, b.y, b.w, b.h);
     ctx.setLineDash([]); ctx.fillStyle = '#0a7fc2'; ctx.fillRect(b.x + b.w - hs / 2, b.y + b.h - hs / 2, hs, hs);
@@ -178,18 +244,22 @@ function tegn() {
   }
   knapper();
 }
-T.onBillede = function () { tegn(); };
+var planlagt = 0;
+function planTegn() {
+  if (planlagt) return;
+  planlagt = requestAnimationFrame(function () {
+    planlagt = 0; var bn = T.bund(strokes, imgs);
+    if (bn > H - 120) { H = Math.ceil(bn + 500); maal(); } else tegn();
+  });
+}
+T.onBillede = function () { planTegn(); };
 function knapper() {
   document.getElementById('fortryd').disabled = !hist.length;
   document.getElementById('gentag').disabled = !redo.length;
-  document.getElementById('bilslet').hidden = !(mode === 'flyt' && valgt != null);
+  document.getElementById('bilslet').hidden = !(mode === 'flyt' && valgtK && vb());
   var dele = []; if (strokes.length) dele.push(strokes.length + ' streger'); if (imgs.length) dele.push(imgs.length + (imgs.length === 1 ? ' billede' : ' billeder'));
-  document.getElementById('st').textContent = dele.length ? dele.join(', ') + (dirty ? ' · ikke gemt' : ' · gemt') : 'Tom tavle';
+  document.getElementById('st').textContent = !dele.length ? 'Tom tavle' : dele.join(', ') + (rum ? '' : (dirty ? ' · ikke gemt' : ' · gemt'));
 }
-function kopiB(a) { return a.map(function (b) { return { src: b.src, x: b.x, y: b.y, w: b.w, h: b.h, t: b.t }; }); }
-function snap() { return { s: strokes.slice(), i: kopiB(imgs) }; }
-function aendr() { hist.push(snap()); if (hist.length > 200) hist.shift(); redo = []; }
-function efter() { dirty = true; gemKladde(); knapper(); }
 
 /* ---------- værktøjslinje ---------- */
 var fBox = document.getElementById('farver');
@@ -200,7 +270,7 @@ var fBox = document.getElementById('farver');
   fBox.appendChild(b);
 });
 function saetMode(m) {
-  mode = m; if (m !== 'flyt') valgt = null;
+  mode = m; if (m !== 'flyt') valgtK = null;
   document.getElementById('visk').classList.toggle('on', m === 'visk'); cv.classList.toggle('visk', m === 'visk');
   document.getElementById('flyt').classList.toggle('on', m === 'flyt'); cv.classList.toggle('flyt', m === 'flyt');
   tegn();
@@ -215,12 +285,13 @@ function indsaet(fil) {
   return T.laesBillede(fil).then(function (r) {
     var w = Math.min(r.w, 640), h = r.h * w / r.w;
     var rect = cv.getBoundingClientRect(), synligTop = Math.max(0, -rect.top / sk);
-    var y = Math.round(synligTop + 40), x = 90;
-    aendr(); imgs.push({ src: r.src, x: x, y: y, w: Math.round(w), h: Math.round(h), t: nu() });
+    var y = Math.round(synligTop + 40), x = 90, k = nyK();
     if (y + h > H - 100) { H = Math.ceil(y + h + 400); maal(); }
-    saetMode('flyt'); valgt = imgs.length - 1; efter(); tegn();
+    saetMode('flyt');
+    goer([{ type: 'i', k: k, fra: null, til: { src: r.src, x: x, y: y, w: Math.round(w), h: Math.round(h), t: nu(), by: mitNavn || '' } }]);
+    valgtK = k; tegn();
     banner('Billedet er sat ind. Træk i det for at flytte det, eller i det blå hjørne for at ændre størrelsen. Vælg en farve for at skrive igen.', true);
-  }, function (e) { banner(T.esc(e.message), false); });
+  }, function (e) { banner(esc(e.message), false); });
 }
 document.addEventListener('paste', function (e) {
   if (document.querySelector('dialog[open]')) return;
@@ -237,21 +308,23 @@ ark.addEventListener('drop', function (e) {
 });
 document.getElementById('bilknap').onclick = function () { document.getElementById('bilfil').click(); };
 document.getElementById('bilfil').onchange = function () { if (this.files[0]) indsaet(this.files[0]); this.value = ''; };
-function sletBillede() { if (valgt == null) return; aendr(); imgs.splice(valgt, 1); valgt = null; efter(); tegn(); }
+function sletBillede() { var b = vb(); if (!b) return; goer([{ type: 'i', k: b.k, fra: klon(b), til: null }]); }
 document.getElementById('bilslet').onclick = sletBillede;
 addEventListener('keydown', function (e) {
-  if ((e.key === 'Delete' || e.key === 'Backspace') && mode === 'flyt' && valgt != null && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); sletBillede(); }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && mode === 'flyt' && valgtK && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); sletBillede(); }
 });
 var hBtn = document.getElementById('haand');
 if (matchMedia('(pointer: coarse)').matches) hBtn.hidden = false;
 hBtn.onclick = function () { haand = !haand; hBtn.classList.toggle('on', haand); cv.classList.toggle('haand', haand || penSet); };
 document.getElementById('fortryd').onclick = fortryd;
 document.getElementById('gentag').onclick = gentag;
-function fortryd() { if (!hist.length) return; redo.push(snap()); var x = hist.pop(); strokes = x.s; imgs = x.i; valgt = null; dirty = true; gemKladde(); tegn(); }
-function gentag() { if (!redo.length) return; hist.push(snap()); var x = redo.pop(); strokes = x.s; imgs = x.i; valgt = null; dirty = true; gemKladde(); tegn(); }
-document.getElementById('ryd').onclick = function () { if (strokes.length || imgs.length) document.getElementById('ryddlg').showModal(); };
-document.getElementById('rydnej').onclick = function () { document.getElementById('ryddlg').close(); };
-document.getElementById('rydja').onclick = function () { aendr(); strokes = []; imgs = []; valgt = null; efter(); tegn(); document.getElementById('ryddlg').close(); };
+document.getElementById('ryd').onclick = function () {
+  if (!strokes.length && !imgs.length) return;
+  bekraeft('Ryd hele tavlen?', (rum ? 'Alle streger og billeder fjernes for alle på den fælles tavle.' : 'Alle streger og billeder fjernes.') + ' Du kan fortryde bagefter med ↶.', 'Ryd tavlen', function () {
+    var ch = strokes.map(function (s) { return { type: 's', k: s.k, fra: klon(s), til: null }; }).concat(imgs.map(function (b) { return { type: 'i', k: b.k, fra: klon(b), til: null }; }));
+    goer(ch);
+  });
+};
 document.getElementById('mere').onclick = function () { H += 700; maal(); gemKladde(); };
 addEventListener('keydown', function (e) {
   if (!(e.ctrlKey || e.metaKey) || document.querySelector('dialog[open]')) return;
@@ -260,8 +333,22 @@ addEventListener('keydown', function (e) {
   if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); gentag(); }
 });
 
+/* ---------- egen markør og igangværende streg til de andre ---------- */
+var ud = {}, udT = 0, udH = 0;
+function send(obj, straks) {
+  if (!MIG) return;
+  Object.assign(ud, obj);
+  if (straks || Date.now() - udT > 110) flush(); else if (!udH) udH = setTimeout(flush, 110);
+}
+function flush() {
+  clearTimeout(udH); udH = 0; udT = Date.now();
+  var u = ud; ud = {};
+  if (u.a) u.a = { c: u.a.c, w: u.a.w, p: u.a.p.slice() };
+  if (MIG && Object.keys(u).length) MIG.update(u).catch(function () {});
+}
+
 /* ---------- tegning med pointer ---------- */
-var aktiv = null, sletIdag = null;
+var visket = null;
 function pos(e) { var r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / sk * 10) / 10, Math.round((e.clientY - r.top) / sk * 10) / 10]; }
 function skalIgnorere(e) {
   if (e.pointerType === 'pen' && !penSet) { penSet = true; cv.classList.add('haand'); }
@@ -270,13 +357,15 @@ function skalIgnorere(e) {
   return false;
 }
 function viskVed(p) {
-  var r = 12, hit = false;
-  var keep = strokes.filter(function (s) {
-    for (var i = 0; i < s.p.length; i += 2) { var dx = s.p[i] - p[0], dy = s.p[i + 1] - p[1]; if (dx * dx + dy * dy < r * r) { hit = true; return false; } }
-    if (s.p.length >= 4) for (var j = 0; j < s.p.length - 2; j += 2) { if (segDist(p, s.p[j], s.p[j + 1], s.p[j + 2], s.p[j + 3]) < r) { hit = true; return false; } }
-    return true;
+  var r = 12, fjern = [];
+  strokes.forEach(function (s) {
+    for (var i = 0; i < s.p.length; i += 2) { var dx = s.p[i] - p[0], dy = s.p[i + 1] - p[1]; if (dx * dx + dy * dy < r * r) { fjern.push(s); return; } }
+    if (s.p.length >= 4) for (var j = 0; j < s.p.length - 2; j += 2) { if (segDist(p, s.p[j], s.p[j + 1], s.p[j + 2], s.p[j + 3]) < r) { fjern.push(s); return; } }
   });
-  if (hit) { if (!sletIdag) { aendr(); sletIdag = true; } strokes = keep; tegn(); }
+  if (!fjern.length) return;
+  var ch = fjern.map(function (s) { return { type: 's', k: s.k, fra: klon(s), til: null }; });
+  ch.forEach(function (c) { saet('s', c.k, null); });
+  skriv(ch, 'til'); visket = visket.concat(ch); tegn();
 }
 function segDist(p, x1, y1, x2, y2) {
   var dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy, u = L ? ((p[0] - x1) * dx + (p[1] - y1) * dy) / L : 0;
@@ -287,106 +376,264 @@ cv.addEventListener('pointerdown', function (e) {
   e.preventDefault(); cv.setPointerCapture(e.pointerId);
   var p = pos(e);
   if (mode === 'flyt') {
-    var hs = 16 / sk, hit = null, resize = false;
-    if (valgt != null) { var v = imgs[valgt]; if (Math.abs(p[0] - (v.x + v.w)) < hs && Math.abs(p[1] - (v.y + v.h)) < hs) { hit = valgt; resize = true; } }
-    if (hit == null) for (var k = imgs.length - 1; k >= 0; k--) { var b = imgs[k]; if (p[0] >= b.x && p[0] <= b.x + b.w && p[1] >= b.y && p[1] <= b.y + b.h) { hit = k; break; } }
-    valgt = hit;
-    if (hit != null) { aendr(); var o = imgs[hit]; aktiv = { flyt: true, id: e.pointerId, p0: p, o: { x: o.x, y: o.y, w: o.w, h: o.h }, resize: resize, flyttet: false }; }
+    var hs = 16 / sk, hit = null, resize = false, v = vb();
+    if (v && Math.abs(p[0] - (v.x + v.w)) < hs && Math.abs(p[1] - (v.y + v.h)) < hs) { hit = v; resize = true; }
+    if (!hit) for (var k = imgs.length - 1; k >= 0; k--) { var b = imgs[k]; if (p[0] >= b.x && p[0] <= b.x + b.w && p[1] >= b.y && p[1] <= b.y + b.h) { hit = b; break; } }
+    valgtK = hit ? hit.k : null;
+    if (hit) aktiv = { flyt: true, id: e.pointerId, p0: p, fra: klon(hit), resize: resize, flyttet: false };
     tegn(); return;
   }
-  if (mode === 'visk' || e.button === 5 || (e.buttons & 32)) { aktiv = { visk: true, id: e.pointerId }; sletIdag = null; viskVed(p); return; }
-  aktiv = { id: e.pointerId, s: { c: farve, w: bredde, t: nu(), d: 0, p: [p[0], p[1]] } };
+  if (mode === 'visk' || e.button === 5 || (e.buttons & 32)) { aktiv = { visk: true, id: e.pointerId }; visket = []; viskVed(p); return; }
+  aktiv = { id: e.pointerId, s: { c: farve, w: bredde, t: nu(), d: 0, p: [p[0], p[1]], by: mitNavn || '' } };
   T.streg(ctx, aktiv.s, sk * dpr);
 });
 cv.addEventListener('pointermove', function (e) {
+  if (MIG && (!aktiv || !aktiv.s)) { var mp = pos(e); send({ x: mp[0], y: mp[1] }); }
   if (!aktiv || e.pointerId !== aktiv.id) return;
   var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
   if (aktiv.visk) { evs.forEach(function (ev) { viskVed(pos(ev)); }); return; }
   if (aktiv.flyt) {
-    var q = pos(e), b = imgs[valgt], o = aktiv.o, dx = q[0] - aktiv.p0[0], dy = q[1] - aktiv.p0[1];
+    var q2 = pos(e), b = vb(), o = aktiv.fra, dx = q2[0] - aktiv.p0[0], dy = q2[1] - aktiv.p0[1];
+    if (!b) { aktiv = null; return; }
     if (aktiv.resize) { var nw = Math.max(40, o.w + dx); b.w = Math.round(nw); b.h = Math.round(o.h * nw / o.w); }
     else { b.x = Math.round(Math.max(-b.w + 40, Math.min(W - 40, o.x + dx))); b.y = Math.round(Math.max(0, o.y + dy)); }
-    aktiv.flyttet = true; tegn(); return;
+    aktiv.flyttet = true; tegn();
+    if (live && Date.now() - (aktiv.sendt || 0) > 150) { aktiv.sendt = Date.now(); var up = {}; up['i/' + b.k] = udenK(b); LIVE.update(up).catch(fejlLive); }
+    return;
   }
   var s = aktiv.s, p = s.p;
   evs.forEach(function (ev) {
-    var q2 = pos(ev), lx = p[p.length - 2], ly = p[p.length - 1];
-    if ((q2[0] - lx) * (q2[0] - lx) + (q2[1] - ly) * (q2[1] - ly) < 1.2) return;
-    p.push(q2[0], q2[1]);
+    var q3 = pos(ev), lx = p[p.length - 2], ly = p[p.length - 1];
+    if ((q3[0] - lx) * (q3[0] - lx) + (q3[1] - ly) * (q3[1] - ly) < 1.2) return;
+    p.push(q3[0], q3[1]);
   });
   var n = p.length; if (n < 4) return;
   /* tegn kun det sidste stykke live; hele stregen glattes ved næste fulde gentegning */
-  var seg = { c: s.c, w: s.w, p: p.slice(Math.max(0, n - 6)) };
-  T.streg(ctx, seg, sk * dpr);
+  T.streg(ctx, { c: s.c, w: s.w, p: p.slice(Math.max(0, n - 6)) }, sk * dpr);
+  if (MIG) send({ x: p[n - 2], y: p[n - 1], a: s });
 });
+cv.addEventListener('pointerleave', function () { if (MIG && !aktiv) send({ x: -1, y: -1 }, true); });
 function slut(e) {
   if (!aktiv || e.pointerId !== aktiv.id) return;
-  if (aktiv.visk) { if (sletIdag) efter(); aktiv = null; sletIdag = null; return; }
+  if (aktiv.visk) { aktiv = null; if (visket.length) goer(visket, true); visket = null; return; }
   if (aktiv.flyt) {
-    if (aktiv.flyttet) { var b = imgs[valgt]; if (b.y + b.h > H - 100) { H = Math.ceil(b.y + b.h + 400); maal(); } efter(); }
-    else hist.pop();
-    aktiv = null; return;
+    var b = vb(), a = aktiv; aktiv = null;
+    if (a.flyttet && b) {
+      if (b.y + b.h > H - 100) { H = Math.ceil(b.y + b.h + 400); maal(); }
+      goer([{ type: 'i', k: b.k, fra: a.fra, til: klon(b) }]);
+    }
+    return;
   }
   var s = aktiv.s; s.d = Math.max(1, nu() - s.t); aktiv = null;
-  aendr(); strokes = strokes.concat([s]);
-  if (s.p[s.p.length - 1] > H - 120) H += 500, maal(); else tegn();
-  efter();
+  if (MIG) send({ a: null }, true);
+  goer([{ type: 's', k: nyK(), fra: null, til: s }]);
+  if (s.p[s.p.length - 1] > H - 120) { H += 500; maal(); }
 }
 cv.addEventListener('pointerup', slut);
 cv.addEventListener('pointercancel', slut);
 addEventListener('resize', function () { clearTimeout(maal.h); maal.h = setTimeout(maal, 120); });
 
-/* ---------- gem ---------- */
+/* ---------- dialoger ---------- */
+function banner(html, ok) { var el = document.getElementById('ban'); el.innerHTML = html; el.className = 'ban vis' + (ok ? ' ok' : ''); }
+var bekrCb = null;
+function bekraeft(titel, tekst, ja, cb) {
+  document.getElementById('bh').textContent = titel; document.getElementById('bp').textContent = tekst;
+  document.getElementById('bja').textContent = ja; bekrCb = cb; document.getElementById('bekr').showModal();
+}
+document.getElementById('bnej').onclick = function () { document.getElementById('bekr').close(); };
+document.getElementById('bja').onclick = function () { document.getElementById('bekr').close(); if (bekrCb) bekrCb(); };
+
+function navneliste(sel, inp, valgt) {
+  sel.innerHTML = T.NAVNE.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '<option value="__andet">Andet navn …</option>';
+  if (valgt && T.NAVNE.indexOf(valgt) >= 0) { sel.value = valgt; inp.hidden = true; }
+  else if (valgt) { sel.value = '__andet'; inp.hidden = false; inp.value = valgt; }
+  sel.onchange = function () { inp.hidden = sel.value !== '__andet'; if (!inp.hidden) inp.focus(); };
+}
+function laesNavn(sel, inp) { return (sel.value === '__andet' ? inp.value.trim() : sel.value).slice(0, 40); }
+function husk(n) { mitNavn = n; try { localStorage.setItem('tavle_navn', n); } catch (e) {} }
+var hvemCb = null, hvem = document.getElementById('hvem');
+function kraevNavn(cb) {
+  if (mitNavn) { cb(mitNavn); return; }
+  navneliste(document.getElementById('hvemsel'), document.getElementById('hvemandet'), 'Frederik');
+  hvemCb = cb; document.getElementById('hvemfejl').textContent = ''; hvem.showModal();
+}
+document.getElementById('hvemnej').onclick = function () { hvem.close(); if (rum && !MIG) location.href = EGEN; };
+document.getElementById('hvemok').onclick = function () {
+  var n = laesNavn(document.getElementById('hvemsel'), document.getElementById('hvemandet'));
+  if (!n) { document.getElementById('hvemfejl').textContent = 'Skriv et navn.'; return; }
+  husk(n); hvem.close(); if (hvemCb) hvemCb(n);
+};
+
+/* ---------- gem i biblioteket ---------- */
 var dlg = document.getElementById('dlg'), selN = document.getElementById('navn'), andet = document.getElementById('andet');
-selN.innerHTML = T.NAVNE.map(function (n) { return '<option>' + T.esc(n) + '</option>'; }).join('') + '<option value="__andet">Andet navn …</option>';
-var husk = ''; try { husk = localStorage.getItem('tavle_navn') || ''; } catch (e) {}
-function saetNavn(n) { if (!n) return; if (T.NAVNE.indexOf(n) >= 0) { selN.value = n; andet.hidden = true; } else { selN.value = '__andet'; andet.hidden = false; andet.value = n; } }
-saetNavn(husk || 'Frederik');
-selN.onchange = function () { andet.hidden = selN.value !== '__andet'; if (!andet.hidden) andet.focus(); };
+function deltagere() {
+  var n = {};
+  strokes.concat(imgs).forEach(function (x) { if (x.by) n[x.by] = 1; });
+  Object.keys(folk).forEach(function (c) { if (folk[c] && folk[c].navn) n[folk[c].navn] = 1; });
+  return Object.keys(n);
+}
 document.getElementById('gemknap').onclick = function () {
-  if (!strokes.length && !imgs.length) { banner('Tavlen er tom. Skriv din løsning først.', false); return; }
+  if (!strokes.length && !imgs.length) { banner('Tavlen er tom. Skriv løsningen først.', false); return; }
   document.getElementById('fejl').textContent = '';
-  document.getElementById('somny').hidden = !editId;
-  document.getElementById('gemok').textContent = editId ? 'Gem ændringer' : 'Gem';
+  if (rum) {
+    document.getElementById('navnlbl').textContent = 'Hvem har regnet den?';
+    selN.hidden = true; andet.hidden = false; andet.value = deltagere().join(', ') || mitNavn;
+  } else navneliste(selN, andet, mitNavn || 'Frederik');
+  var id = rum ? rumGemt : editId;
+  document.getElementById('somny').hidden = !id;
+  document.getElementById('gemok').textContent = id ? 'Gem ændringer' : 'Gem';
   dlg.showModal();
 };
 document.getElementById('annuller').onclick = function () { dlg.close(); };
-document.getElementById('gemok').onclick = function () { gem(editId); };
+document.getElementById('gemok').onclick = function () { gem(rum ? rumGemt : editId); };
 document.getElementById('somny').onclick = function () { gem(null); };
 function gem(id) {
-  var navn = selN.value === '__andet' ? andet.value.trim() : selN.value;
+  var navn = rum ? andet.value.trim().slice(0, 80) : laesNavn(selN, andet);
   if (!navn) { document.getElementById('fejl').textContent = 'Skriv et navn, så holdet kan se, hvis løsning det er.'; return; }
-  try { localStorage.setItem('tavle_navn', navn); } catch (e) {}
+  if (!rum) husk(navn);
   var b = document.getElementById('gemok'); b.disabled = true; b.textContent = 'Gemmer …';
-  var tp = T.tidsplan(strokes);
-  T.gem({ id: id, t: ti, o: oi, navn: navn.slice(0, 40), note: document.getElementById('note').value.trim().slice(0, 300),
-    thumb: T.miniature(strokes, imgs), h: Math.max(H, Math.ceil(T.bund(strokes, imgs) + 60)), n: strokes.length, dur: Math.round(tp.total / 1000), s: JSON.stringify(strokes),
-    i: imgs.length ? JSON.stringify(imgs) : null })
+  var s = strokes.map(udenK), im = imgs.map(udenK), tp = T.tidsplan(s);
+  T.gem({ id: id, t: ti, o: oi, navn: navn, note: document.getElementById('note').value.trim().slice(0, 300),
+    thumb: T.miniature(s, im), h: Math.max(H, Math.ceil(T.bund(s, im) + 60)), n: s.length, dur: Math.round(tp.total / 1000), s: JSON.stringify(s),
+    i: im.length ? JSON.stringify(im) : null })
   .then(function (r) {
     b.disabled = false; dlg.close(); dirty = false; sletKladde();
-    if (!editId || id !== editId) { editId = r.id; KLADDE = 'tavle_kladde_ele1_t' + ti + '_o' + oi + '_' + editId; history.replaceState(null, '', '?t=' + ti + '&o=' + oi + '&id=' + editId); }
+    if (rum) { if (r.hvor === 'sky' && RUM) { rumGemt = r.id; RUM.child('gemt').set(r.id).catch(function () {}); } }
+    else if (!editId || id !== editId) { editId = r.id; KLADDE = KLADDE_EGEN + '_' + editId; history.replaceState(null, '', EGEN + '&id=' + editId); }
     knapper();
     if (r.hvor === 'sky') banner('Gemt i tavle-biblioteket. <a href="bibliotek.html#' + ti + '-o' + oi + '">Se den i biblioteket</a>', true);
     else banner('Gemt i denne browser, fordi databasen ikke svarede. Den uploades automatisk, næste gang du åbner tavlen eller biblioteket med forbindelse.', false);
   }, function (err) { b.disabled = false; b.textContent = 'Gem'; document.getElementById('fejl').textContent = err.message || 'Kunne ikke gemme.'; });
 }
-function banner(html, ok) { var el = document.getElementById('ban'); el.innerHTML = html; el.className = 'ban vis' + (ok ? ' ok' : ''); }
 
-/* ---------- start: åbn gemt tavle, ellers kladden ---------- */
-function brug(s, h, i) { strokes = s || []; imgs = i || []; valgt = null; H = Math.max(1400, h || 0, Math.ceil(T.bund(strokes, imgs) + 400)); tOff = strokes.reduce(function (m, x) { return Math.max(m, (x.t || 0) + (x.d || 0)); }, 0) + 20; t0 = Date.now(); maal(); }
-var kl = null; try { kl = JSON.parse(localStorage.getItem(KLADDE) || 'null'); } catch (e) {}
+/* ---------- fælles tavle ---------- */
+var PAL = ['#0a7fc2', '#d97a00', '#7a4fc2', '#0a9a5c', '#cf3434', '#0f766e', '#be185d', '#a86b00'];
+function farveFor(n) { var h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0; return PAL[h % PAL.length]; }
+var rumbar = document.getElementById('rumbar');
+function startRum() {
+  if (!T.db) { banner('Fælles tavle kræver forbindelse til databasen. Prøv igen om lidt.', false); return; }
+  kraevNavn(function (navn) {
+    var A = 'abcdefghjkmnpqrstuvwxyz23456789', kode = '';
+    for (var i = 0; i < 5; i++) kode += A[Math.floor(Math.random() * A.length)];
+    T.ref('rum/' + RK + '/' + kode).set({ oprettet: firebase.database.ServerValue.TIMESTAMP, af: navn })
+      .then(function () { location.href = EGEN + '&rum=' + kode; }, function () { banner('Den fælles tavle kunne ikke startes. Prøv igen om lidt.', false); });
+  });
+}
+function visRumListe(rooms) {
+  var nuT = Date.now();
+  var akt = Object.keys(rooms || {}).map(function (k) { return { k: k, m: rooms[k] || {} }; })
+    .filter(function (x) { return x.m.oprettet && (x.m.folk || nuT - x.m.oprettet < 12 * 3600e3); })
+    .sort(function (a, b) { return (b.m.folk ? 1 : 0) - (a.m.folk ? 1 : 0) || b.m.oprettet - a.m.oprettet; }).slice(0, 4);
+  var html = '<b>👥 Fælles tavle</b>';
+  if (akt.length) html += akt.map(function (x) {
+    var nv = {}; Object.keys(x.m.folk || {}).forEach(function (c) { var f = x.m.folk[c]; if (f && f.navn) nv[f.navn] = 1; });
+    var ns = Object.keys(nv);
+    return '<a class="gaa" href="' + EGEN + '&rum=' + encodeURIComponent(x.k) + '">' + (ns.length ? esc(ns.join(', ')) + ' er i gang' : 'Startet af ' + esc(x.m.af || '?') + ', ingen inde lige nu') + ' · Gå med</a>';
+  }).join('');
+  else html += '<span class="mut">Regn opgaven sammen: alle skriver på den samme tavle på samme tid.</span>';
+  html += '<span class="sp"></span><button id="startrum">Start fælles tavle</button>';
+  rumbar.innerHTML = html;
+  document.getElementById('startrum').onclick = startRum;
+}
+function visRumbar() {
+  rumbar.innerHTML = '<span class="live">LIVE</span><b>Fælles tavle</b><span class="kode" title="Koden til rummet">' + esc(rum.toUpperCase()) + '</span>' +
+    '<span class="her" id="her"></span><span class="sp"></span>' +
+    '<button id="kopilink">Kopiér link</button><button id="kopimig">Tag en kopi til mig selv</button><button id="forlad">Forlad</button>';
+  document.getElementById('kopilink').onclick = function () {
+    var url = location.origin + location.pathname + '?t=' + ti + '&o=' + oi + '&rum=' + rum, btn = this;
+    var ok = function () { btn.textContent = 'Link kopieret'; setTimeout(function () { btn.textContent = 'Kopiér link'; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () { banner('Del dette link: <input readonly style="width:100%;font:14px ui-monospace,monospace" value="' + esc(url) + '" onclick="this.select()">', true); });
+    else banner('Del dette link: <input readonly style="width:100%;font:14px ui-monospace,monospace" value="' + esc(url) + '" onclick="this.select()">', true);
+  };
+  document.getElementById('kopimig').onclick = kopiTilMig;
+  document.getElementById('forlad').onclick = function () { var g = function () { location.href = EGEN; }; if (MIG) MIG.remove().then(g, g); else g(); };
+  visHer();
+}
+function visHer() {
+  var el = document.getElementById('her'); if (!el) return;
+  var nv = {}; Object.keys(folk).forEach(function (c) { var f = folk[c]; if (f && f.navn) nv[f.navn] = f.farve || farveFor(f.navn); });
+  el.innerHTML = Object.keys(nv).map(function (n) { return '<span class="chip"><i style="background:' + nv[n] + '"></i>' + esc(n) + '</span>'; }).join('');
+}
+function markoerer() {
+  var set = {};
+  Object.keys(folk).forEach(function (c) {
+    var f = folk[c]; if (c === CID || !f || f.x == null || f.x < 0) return;
+    var d = document.getElementById('cur-' + c);
+    if (!d) { d = document.createElement('div'); d.className = 'cur'; d.id = 'cur-' + c; markLag.appendChild(d); }
+    d.textContent = f.navn || '?'; d.style.background = f.farve || '#14202d';
+    d.style.left = (f.x * sk) + 'px'; d.style.top = (f.y * sk) + 'px'; set[d.id] = 1;
+  });
+  [].slice.call(markLag.children).forEach(function (d) { if (!set[d.id]) d.remove(); });
+}
+function kopiTilMig() {
+  var data = { s: strokes.map(klon), i: imgs.map(klon), h: H };
+  var eks = null; try { eks = JSON.parse(localStorage.getItem(KLADDE_EGEN) || 'null'); } catch (e) {}
+  var gaa = function () {
+    try { localStorage.setItem(KLADDE_EGEN, JSON.stringify(data)); }
+    catch (e) { banner('Kopien er for stor til browserens lager. Gem den fælles tavle i biblioteket, og tryk Fortsæt på tavlen derfra.', false); return; }
+    var g = function () { location.href = EGEN; }; if (MIG) MIG.remove().then(g, g); else g();
+  };
+  if (eks && ((eks.s && eks.s.length) || (eks.i && eks.i.length))) bekraeft('Erstat din egen kladde?', 'Du har allerede en kladde til opgave ' + oi + ' på din egen tavle. Kopien af den fælles tavle erstatter den.', 'Erstat kladden', gaa);
+  else gaa();
+}
+function forbind(m, offset) {
+  t0 = m.oprettet - offset; tOff = 0;
+  visRumbar();
+  MIG = RUM.child('folk/' + CID);
+  MIG.onDisconnect().remove();
+  MIG.set({ navn: mitNavn, farve: farveFor(mitNavn), x: -1, y: -1 });
+  addEventListener('pagehide', function () { if (MIG) MIG.remove(); });
+  ['s', 'i'].forEach(function (type) {
+    var r = LIVE.child(type);
+    var opd = function (snap) {
+      var v = snap.val(); if (!v) return;
+      if (type === 'i' && aktiv && aktiv.flyt && valgtK === snap.key) return;
+      saet(type, snap.key, v); planTegn();
+    };
+    r.on('child_added', opd); r.on('child_changed', opd);
+    r.on('child_removed', function (snap) { saet(type, snap.key, null); planTegn(); });
+  });
+  RUM.child('folk').on('value', function (snap) { folk = snap.val() || {}; visHer(); markoerer(); planTegn(); });
+  RUM.child('gemt').on('value', function (snap) { rumGemt = snap.val() || null; });
+}
+
+/* ---------- start ---------- */
+function brug(s, h, i) {
+  strokes = s || []; imgs = i || []; valgtK = null;
+  strokes.concat(imgs).forEach(function (x) { if (!x.k) x.k = nyK(); });
+  H = Math.max(1400, h || 0, Math.ceil(T.bund(strokes, imgs) + 400));
+  tOff = strokes.reduce(function (m, x) { return Math.max(m, (x.t || 0) + (x.d || 0)); }, 0) + 20; t0 = Date.now(); maal();
+}
 T.synk();
-if (editId) {
-  T.hent(editId).then(function (d) {
-    editNavn = d.navn || null;
-    var s = [], im = []; try { s = JSON.parse(d.s || '[]'); im = JSON.parse(d.i || '[]'); } catch (e) {}
-    if (kl && ((kl.s && kl.s.length) || (kl.i && kl.i.length))) { brug(kl.s, kl.h, kl.i); dirty = true; knapper(); banner('Du har ændringer, der ikke er gemt endnu. De er hentet frem igen.', false); }
-    else brug(s, d.h, im);
-    if (d.note) document.getElementById('note').value = d.note;
-    if (d.navn) saetNavn(d.navn);
-  }, function (e) { brug([], 0); banner('Den gemte tavle kunne ikke hentes: ' + T.esc(e.message), false); });
-} else if (kl && ((kl.s && kl.s.length) || (kl.i && kl.i.length))) { brug(kl.s, kl.h, kl.i); dirty = true; knapper(); banner('Din kladde til opgaven er hentet frem igen.', false); }
-else brug([], 0);
+if (rum) {
+  brug([], 0);
+  if (!live) { banner('Den fælles tavle kræver forbindelse til databasen. <a href="' + EGEN + '">Regn på din egen tavle i stedet</a>', false); rumbar.hidden = true; }
+  else {
+    RUM = T.ref('rum/' + RK + '/' + rum); LIVE = T.ref('live/' + rum);
+    rumbar.innerHTML = '<span class="mut">Forbinder til den fælles tavle …</span>';
+    Promise.all([RUM.once('value'), firebase.database().ref('.info/serverTimeOffset').once('value')]).then(function (r) {
+      var m = r[0].val();
+      if (!m || !m.oprettet) { live = false; rumbar.hidden = true; banner('Der findes ingen fælles tavle med koden ' + esc(rum.toUpperCase()) + ' på denne opgave. <a href="' + EGEN + '">Gå til din egen tavle</a>', false); return; }
+      kraevNavn(function () { forbind(m, r[1].val() || 0); });
+    }, function () { live = false; rumbar.hidden = true; banner('Den fælles tavle kunne ikke hentes. <a href="' + EGEN + '">Regn på din egen tavle i stedet</a>', false); });
+  }
+} else {
+  if (T.db) T.ref('rum/' + RK).on('value', function (snap) { visRumListe(snap.val()); }, function () { rumbar.hidden = true; });
+  else rumbar.hidden = true;
+  visRumListe(null);
+  var kl = null; try { kl = JSON.parse(localStorage.getItem(KLADDE) || 'null'); } catch (e) {}
+  var harKl = kl && ((kl.s && kl.s.length) || (kl.i && kl.i.length));
+  if (editId) {
+    T.hent(editId).then(function (d) {
+      var s = [], im = []; try { s = JSON.parse(d.s || '[]'); im = JSON.parse(d.i || '[]'); } catch (e) {}
+      if (harKl) { brug(kl.s, kl.h, kl.i); dirty = true; knapper(); banner('Du har ændringer, der ikke er gemt endnu. De er hentet frem igen.', false); }
+      else brug(s, d.h, im);
+      if (d.note) document.getElementById('note').value = d.note;
+      if (d.navn && !mitNavn) mitNavn = d.navn;
+    }, function (e) { brug([], 0); banner('Den gemte tavle kunne ikke hentes: ' + esc(e.message), false); });
+  } else if (harKl) { brug(kl.s, kl.h, kl.i); dirty = true; knapper(); banner('Din kladde til opgaven er hentet frem igen.', false); }
+  else brug([], 0);
+}
 })();
 </script>
 </body>
