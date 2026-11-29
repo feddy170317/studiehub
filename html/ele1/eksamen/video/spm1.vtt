@@ -1,0 +1,825 @@
+WEBVTT
+
+1
+00:00:00.840 --> 00:00:01.290
+Hej.
+
+2
+00:00:01.680 --> 00:00:07.310
+I den her video gennemgår vi eksamensspørgsmål et i elektronik: Kirchhoffs strømlov.
+
+3
+00:00:07.780 --> 00:00:10.750
+Vi starter helt fra bunden, så du kan følge hvert eneste skridt.
+
+4
+00:00:11.320 --> 00:00:12.930
+Først del a, teorien.
+
+5
+00:00:13.100 --> 00:00:15.330
+Bagefter del b, hvor vi regner opgaven.
+
+6
+00:00:16.260 --> 00:00:22.751
+Del a beder dig forklare, hvad Kirchhoffs strømlov siger, hvorfor den gælder, og hvordan man bruger den til at finde spændinger.
+
+7
+00:00:23.441 --> 00:00:27.671
+Og så skal du forklare, hvorfor en spole bare er en ledning, når kredsløbet kører med jævnstrøm.
+
+8
+00:00:28.581 --> 00:00:30.271
+Del b er kredsløbet her.
+
+9
+00:00:30.621 --> 00:00:33.291
+To strømkilder, fire modstande og to spoler.
+
+10
+00:00:33.901 --> 00:00:37.171
+Du skal finde spændingen i de to knuder og strømmen i hver gren.
+
+11
+00:00:38.261 --> 00:00:43.251
+Før vi kan tale om Kirchhoff, skal vi have tre ord på plads: strøm, spænding og modstand.
+
+12
+00:00:43.761 --> 00:00:45.531
+Det letteste er at tænke på vand i rør.
+
+13
+00:00:46.681 --> 00:00:48.951
+Strøm er, hvor meget der løber forbi pr.
+
+14
+00:00:48.741 --> 00:00:49.251
+sekund.
+
+15
+00:00:49.681 --> 00:00:51.251
+I et vandrør er det liter pr.
+
+16
+00:00:51.021 --> 00:00:51.491
+minut.
+
+17
+00:00:51.821 --> 00:00:53.892
+I en ledning er det elektrisk ladning pr.
+
+18
+00:00:53.662 --> 00:00:55.772
+sekund, og enheden hedder ampere.
+
+19
+00:00:56.262 --> 00:00:58.572
+En milliampere er en tusindedel ampere.
+
+20
+00:00:59.802 --> 00:01:01.332
+Spænding er trykket, der skubber.
+
+21
+00:01:01.642 --> 00:01:03.132
+Tænk på højden af en vandtank.
+
+22
+00:01:03.302 --> 00:01:05.972
+Jo højere tanken står, jo hårdere presser vandet.
+
+23
+00:01:06.642 --> 00:01:10.452
+Spænding måles i volt, og den måles altid i forhold til et nulpunkt.
+
+24
+00:01:10.802 --> 00:01:12.172
+Det nulpunkt kalder vi jord.
+
+25
+00:01:12.482 --> 00:01:17.792
+Det er symbolet i bunden af kredsløbet, og det ligger på nul volt, ligesom havoverfladen er nul meter.
+
+26
+00:01:18.942 --> 00:01:20.272
+Modstand er et smalt rør.
+
+27
+00:01:20.522 --> 00:01:21.492
+Det bremser strømmen.
+
+28
+00:01:21.942 --> 00:01:25.832
+Ohms lov siger, at spændingen over en modstand er strømmen gange modstanden.
+
+29
+00:01:26.303 --> 00:01:29.453
+Vender vi den om, er strømmen spændingen divideret med modstanden.
+
+30
+00:01:30.023 --> 00:01:31.613
+Mere tryk giver mere strøm.
+
+31
+00:01:31.903 --> 00:01:33.953
+Et smallere rør giver mindre strøm.
+
+32
+00:01:34.703 --> 00:01:35.513
+Så til knuden.
+
+33
+00:01:36.103 --> 00:01:38.753
+En knude er et samlingspunkt, hvor ledninger mødes.
+
+34
+00:01:38.863 --> 00:01:43.473
+Og alt, der er forbundet med ren ledning, er den samme knude, fordi en ledning ikke har nogen modstand.
+
+35
+00:01:44.283 --> 00:01:45.673
+Se på rørkrydset til venstre.
+
+36
+00:01:46.003 --> 00:01:47.593
+Der løber fem liter ind pr.
+
+37
+00:01:47.363 --> 00:01:47.873
+minut.
+
+38
+00:01:48.323 --> 00:01:50.413
+Ud løber to, en og to.
+
+39
+00:01:50.703 --> 00:01:51.533
+Det er fem i alt.
+
+40
+00:01:51.703 --> 00:01:54.173
+Det skal passe, for krydset kan ikke gemme vand.
+
+41
+00:01:54.223 --> 00:01:56.153
+Det kan ikke hobe sig op, og det kan ikke forsvinde.
+
+42
+00:01:56.583 --> 00:01:58.693
+Det er præcis Kirchhoffs strømlov.
+
+43
+00:01:59.043 --> 00:02:02.314
+Summen af strømme ind i en knude er lig summen af strømme ud.
+
+44
+00:02:02.744 --> 00:02:04.774
+Det står i bogen som ligning et komma seks.
+
+45
+00:02:05.724 --> 00:02:06.614
+Hvorfor gælder den?
+
+46
+00:02:06.924 --> 00:02:08.354
+Fordi ladning bevares.
+
+47
+00:02:08.704 --> 00:02:10.974
+Ladning kan hverken skabes eller forsvinde i et punkt.
+
+48
+00:02:11.104 --> 00:02:14.194
+Så det, der kommer ind hvert sekund, må ud igen samme sekund.
+
+49
+00:02:15.144 --> 00:02:17.694
+Retningen af strømmen vælger du selv, når du tegner pilen.
+
+50
+00:02:17.724 --> 00:02:20.234
+Hvis svaret bliver negativt, løber strømmen bare den anden vej.
+
+51
+00:02:20.284 --> 00:02:21.074
+Det er ikke en fejl.
+
+52
+00:02:21.864 --> 00:02:27.734
+Og strømmen gennem en modstand fra knude a til knude b er spændingsforskellen mellem dem divideret med modstanden.
+
+53
+00:02:27.904 --> 00:02:28.914
+Det er Ohms lov igen.
+
+54
+00:02:29.324 --> 00:02:32.854
+Det er kun forskellen, der tæller, ligesom vand kun løber, når der er en højdeforskel.
+
+55
+00:02:33.924 --> 00:02:34.675
+Prøv selv her.
+
+56
+00:02:35.025 --> 00:02:36.495
+Knuden har fire grene.
+
+57
+00:02:36.945 --> 00:02:39.475
+Gren et sender otteogfyrre milliampere ind.
+
+58
+00:02:39.725 --> 00:02:42.155
+Gren to og tre sender tredive og tolv ud.
+
+59
+00:02:42.605 --> 00:02:48.015
+Så skal den fjerde gren sende seks ud, for otteogfyrre ind skal være lig tredive plus tolv plus seks ud.
+
+60
+00:02:48.965 --> 00:02:51.655
+Når jeg skruer op for strømmen ind, ser du søjlerne til højre.
+
+61
+00:02:51.905 --> 00:02:54.135
+Den blå søjle er ind, og den orange er ud.
+
+62
+00:02:54.345 --> 00:02:55.555
+De er altid lige høje.
+
+63
+00:02:55.765 --> 00:02:56.575
+Det er Kirchhoff.
+
+64
+00:02:57.725 --> 00:02:59.455
+Nu til metoden, vi bruger i del b.
+
+65
+00:02:59.965 --> 00:03:02.915
+Den hedder nodespændingsmetoden, og den har fem trin.
+
+66
+00:03:03.745 --> 00:03:06.075
+Trin et: vælg jord, altså nul volt.
+
+67
+00:03:06.465 --> 00:03:09.196
+Opgaven har allerede jordsymbolet i bunden, så det er givet.
+
+68
+00:03:09.926 --> 00:03:13.676
+Trin to: giv de ukendte knuder navne, V a og V b.
+
+69
+00:03:14.266 --> 00:03:16.636
+To ubekendte betyder, at vi skal bruge to ligninger.
+
+70
+00:03:18.686 --> 00:03:54.717
+Trin tre: forenkl for jævnstrøm.
+
+71
+00:03:54.707 --> 00:03:55.957
+Og her kommer spolen ind.
+
+72
+00:03:56.407 --> 00:03:59.017
+En spole er en ledning viklet op i en rulle.
+
+73
+00:03:59.127 --> 00:04:03.297
+Når strømmen gennem den ændrer sig, laver den et magnetfelt, og det modarbejder ændringen.
+
+74
+00:04:03.667 --> 00:04:05.197
+Tænk på et tungt svinghjul.
+
+75
+00:04:05.287 --> 00:04:10.297
+Det er svært at sætte i gang, men når det først kører med konstant fart, kræver det ingen kraft at holde det kørende.
+
+76
+00:04:10.727 --> 00:04:15.057
+Formlen er: spændingen over spolen er L gange di divideret med dt.
+
+77
+00:04:15.607 --> 00:04:18.838
+Di divideret med dt betyder, hvor hurtigt strømmen ændrer sig.
+
+78
+00:04:18.828 --> 00:04:20.698
+Det står i bogen som tre komma elleve.
+
+79
+00:04:21.208 --> 00:04:24.358
+Med jævnstrøm, når alt har lagt sig, ændrer strømmen sig ikke.
+
+80
+00:04:24.508 --> 00:04:28.438
+Så di divideret med dt er nul, og spændingen over spolen er nul.
+
+81
+00:04:28.808 --> 00:04:31.538
+Nul volt over noget, der fører strøm, det er en ledning.
+
+82
+00:04:32.428 --> 00:04:34.618
+Til sammenligning er en kondensator det modsatte.
+
+83
+00:04:34.748 --> 00:04:38.018
+Dens strøm er C gange dv divideret med dt.
+
+84
+00:04:38.448 --> 00:04:41.138
+Med jævnstrøm er det nul, så den lukker ingen strøm igennem.
+
+85
+00:04:41.308 --> 00:04:42.378
+Den er en afbrydelse.
+
+86
+00:04:42.648 --> 00:04:45.278
+Den har vi ikke i den her opgave, men den kommer i spørgsmål to.
+
+87
+00:04:46.008 --> 00:04:48.738
+Grafen viser, hvad der sker lige efter, at strømmen slås til.
+
+88
+00:04:48.848 --> 00:04:50.779
+Den blå kurve er strømmen i spolen.
+
+89
+00:04:50.849 --> 00:04:52.479
+Den røde er spændingen over den.
+
+90
+00:04:52.909 --> 00:04:55.779
+I starten bremser spolen, og hele spændingen ligger over den.
+
+91
+00:04:55.949 --> 00:04:58.739
+Men efter kort tid er strømmen fuld, og spændingen er nul.
+
+92
+00:04:59.429 --> 00:05:00.179
+Hvor kort tid?
+
+93
+00:05:00.669 --> 00:05:05.419
+Tidskonstanten er L divideret med R, altså nul komma fem divideret med tre tusind.
+
+94
+00:05:05.589 --> 00:05:08.099
+Det er nul komma sytten millisekunder.
+
+95
+00:05:08.569 --> 00:05:12.479
+Efter fem tidskonstanter, under en millisekund, er spolen en ledning.
+
+96
+00:05:12.689 --> 00:05:15.019
+Derfor er steady state det rigtige at regne med.
+
+97
+00:05:15.969 --> 00:05:18.839
+Trin fire: skriv Kirchhoffs strømlov i hver knude.
+
+98
+00:05:19.029 --> 00:05:22.919
+Hver gren skrives med Ohms lov: spændingsforskellen divideret med modstanden.
+
+99
+00:05:23.349 --> 00:05:28.300
+Og trin fem: løs ligningerne, find hver grenstrøm med Ohms lov, og kontrollér med Kirchhoff.
+
+100
+00:05:28.610 --> 00:05:29.620
+Det sidste er vigtigt.
+
+101
+00:05:29.730 --> 00:05:31.820
+Kontrollen viser censor, at du har styr på det.
+
+102
+00:05:32.550 --> 00:05:35.740
+Sig det sådan her til eksamen: En knude kan ikke gemme ladning.
+
+103
+00:05:35.870 --> 00:05:38.080
+Derfor er strømmen ind lig strømmen ud.
+
+104
+00:05:38.550 --> 00:05:41.520
+I steady state er spolen en ledning, fordi strømmen ikke ændrer sig.
+
+105
+00:05:43.050 --> 00:05:44.340
+Så regner vi del b.
+
+106
+00:05:44.990 --> 00:05:45.840
+Her er tallene.
+
+107
+00:05:46.310 --> 00:05:50.520
+Strømkilden I et sender otteogfyrre milliampere ind i knude a.
+
+108
+00:05:51.090 --> 00:05:54.960
+Strømkilden I to trækker otte milliampere ud af knude b.
+
+109
+00:05:55.790 --> 00:05:58.640
+R et og R fire er tre kilo-ohm.
+
+110
+00:05:59.070 --> 00:06:02.821
+R to er ti kilo-ohm, og R tre er fem kilo-ohm.
+
+111
+00:06:03.371 --> 00:06:05.421
+Spolerne er nul komma fem henry.
+
+112
+00:06:06.531 --> 00:06:08.741
+Første skridt er at tegne kredsløbet om.
+
+113
+00:06:09.311 --> 00:06:11.761
+Her er det, som det ser ud i opgaven, med spolerne.
+
+114
+00:06:12.691 --> 00:06:14.801
+Og her med jævnstrøm.
+
+115
+00:06:14.991 --> 00:06:16.561
+Spolerne er blevet til ledninger.
+
+116
+00:06:16.891 --> 00:06:19.461
+Tilbage er kun modstandene og de to kilder.
+
+117
+00:06:20.451 --> 00:06:22.641
+Se på R to og R tre.
+
+118
+00:06:23.231 --> 00:06:25.981
+De sidder begge mellem knude a og knude b.
+
+119
+00:06:26.531 --> 00:06:30.161
+De har altså de samme to ender og den samme spænding over sig.
+
+120
+00:06:30.331 --> 00:06:32.321
+Det er definitionen på parallel.
+
+121
+00:06:33.032 --> 00:06:36.182
+Og to modstande i parallel kan erstattes af én.
+
+122
+00:06:36.972 --> 00:06:42.982
+Formlen er produkt over sum: ti gange fem, divideret med ti plus fem.
+
+123
+00:06:43.672 --> 00:06:48.902
+Det er halvtreds divideret med femten, og det giver tre komma tre tre kilo-ohm.
+
+124
+00:06:49.532 --> 00:06:57.062
+Den kommer fra bogens ligning et komma tyve, en over R er en over R et plus en over R to.
+
+125
+00:06:57.712 --> 00:07:01.162
+Man lægger brøkerne sammen med fællesnævner og vender resultatet på hovedet.
+
+126
+00:07:02.092 --> 00:07:06.283
+Tjek: tre komma tre er mindre end den mindste af de to, fem.
+
+127
+00:07:06.733 --> 00:07:09.403
+Det skal det være, for strømmen har nu to veje at vælge imellem.
+
+128
+00:07:10.353 --> 00:07:12.043
+Nu Kirchhoff i knude a.
+
+129
+00:07:12.753 --> 00:07:15.123
+Ind kommer otteogfyrre milliampere fra kilden.
+
+130
+00:07:15.613 --> 00:07:21.003
+Det skal vi skrive i ampere, fordi modstandene står i ohm: nul komma nul otteogfyrre.
+
+131
+00:07:21.353 --> 00:07:23.643
+Ud går strømmen gennem R et ned til jord.
+
+132
+00:07:24.153 --> 00:07:27.363
+R et går fra a, som ligger på V a, ned til nul volt.
+
+133
+00:07:27.833 --> 00:07:29.683
+Spændingen over den er derfor V a.
+
+134
+00:07:30.193 --> 00:07:33.163
+Ohms lov giver strømmen V a divideret med tre tusind.
+
+135
+00:07:33.973 --> 00:07:36.623
+Og ud går strømmen gennem de parallelle modstande over til b.
+
+136
+00:07:37.433 --> 00:07:40.104
+Her er spændingen forskellen V a minus V b.
+
+137
+00:07:40.754 --> 00:07:45.024
+Strømmen er V a minus V b divideret med tre tusind tre hundrede og treogtredive.
+
+138
+00:07:45.874 --> 00:07:47.244
+Det er derfor, der står to brøker.
+
+139
+00:07:47.694 --> 00:07:49.844
+Hver brøk er en gren, skrevet med Ohms lov.
+
+140
+00:07:50.974 --> 00:07:52.264
+Knude b på samme måde.
+
+141
+00:07:52.954 --> 00:07:57.824
+Ind kommer strømmen fra a, V a minus V b divideret med tre tusind tre hundrede og treogtredive.
+
+142
+00:07:58.514 --> 00:08:04.864
+Ud går V b divideret med tre tusind gennem R fire, og de otte milliampere, som kilden I to trækker.
+
+143
+00:08:05.774 --> 00:08:07.744
+Nu har vi to ligninger med to ubekendte.
+
+144
+00:08:08.714 --> 00:08:10.464
+Brøkerne er besværlige, så vi fjerner dem.
+
+145
+00:08:11.014 --> 00:08:14.345
+Regnereglen er: man må gange alle led på begge sider med det samme tal.
+
+146
+00:08:14.615 --> 00:08:16.085
+Så holder lighedstegnet stadig.
+
+147
+00:08:16.855 --> 00:08:18.125
+Vi vælger tredive tusind.
+
+148
+00:08:18.515 --> 00:08:20.825
+Tredive tusind divideret med tre tusind er ti.
+
+149
+00:08:21.295 --> 00:08:24.345
+Tredive tusind divideret med tre tusind tre hundrede og treogtredive er ni.
+
+150
+00:08:24.735 --> 00:08:28.765
+Og nul komma nul otteogfyrre gange tredive tusind er et tusind fire hundrede og fyrre.
+
+151
+00:08:29.755 --> 00:08:36.185
+Første ligning bliver: et tusind fire hundrede og fyrre er lig ti V a plus ni gange parentesen V a minus V b.
+
+152
+00:08:37.095 --> 00:08:39.405
+Gang parentesen ud, og saml de ens led.
+
+153
+00:08:40.075 --> 00:08:44.326
+Det giver nitten V a minus ni V b er lig et tusind fire hundrede og fyrre.
+
+154
+00:08:45.256 --> 00:08:50.046
+Anden ligning bliver på samme måde ni V a minus nitten V b er lig to hundrede og fyrre.
+
+155
+00:08:50.776 --> 00:08:52.646
+Her har vi flyttet led over lighedstegnet.
+
+156
+00:08:52.876 --> 00:08:54.826
+Når et led flyttes over, skifter det fortegn.
+
+157
+00:08:55.556 --> 00:08:56.486
+Og nu et lille trick.
+
+158
+00:08:56.956 --> 00:08:58.206
+Læg de to ligninger sammen.
+
+159
+00:08:58.876 --> 00:09:03.806
+Så får vi otteogtyve V a minus otteogtyve V b er lig et tusind seks hundrede og firs.
+
+160
+00:09:04.496 --> 00:09:07.646
+Del med otteogtyve: V a minus V b er tres.
+
+161
+00:09:08.716 --> 00:09:09.886
+Træk dem fra hinanden i stedet.
+
+162
+00:09:10.516 --> 00:09:15.426
+Så får vi ti V a plus ti V b er lig et tusind to hundrede.
+
+163
+00:09:15.176 --> 00:09:18.407
+Del med ti: V a plus V b er et hundrede og tyve.
+
+164
+00:09:19.377 --> 00:09:21.667
+Summen er et hundrede og tyve, og forskellen er tres.
+
+165
+00:09:22.257 --> 00:09:25.167
+Så er V a halvfems volt, og V b er tredive volt.
+
+166
+00:09:26.017 --> 00:09:26.907
+Nu grenstrømmene.
+
+167
+00:09:27.437 --> 00:09:29.267
+Det er Ohms lov på hver gren.
+
+168
+00:09:29.617 --> 00:09:33.307
+Strømmen i R et er halvfems volt divideret med tre tusind ohm.
+
+169
+00:09:33.457 --> 00:09:35.067
+Det er tredive milliampere.
+
+170
+00:09:35.397 --> 00:09:38.607
+Den samme strøm løber gennem spolen L et, fordi de sidder i serie.
+
+171
+00:09:39.297 --> 00:09:42.747
+Strømmen i R fire er tredive volt divideret med tre tusind.
+
+172
+00:09:42.837 --> 00:09:44.387
+Det er ti milliampere.
+
+173
+00:09:45.057 --> 00:09:48.267
+R to har tres volt over sig, forskellen mellem a og b.
+
+174
+00:09:48.817 --> 00:09:51.608
+Tres divideret med ti tusind er seks milliampere.
+
+175
+00:09:51.878 --> 00:09:56.048
+Og R tre: tres divideret med fem tusind er tolv milliampere.
+
+176
+00:09:56.838 --> 00:09:57.688
+Og så kontrollen.
+
+177
+00:09:57.938 --> 00:09:59.968
+I knude a går otteogfyrre ind.
+
+178
+00:10:00.218 --> 00:10:02.448
+Ud går tredive plus seks plus tolv.
+
+179
+00:10:02.778 --> 00:10:03.548
+Det er otteogfyrre.
+
+180
+00:10:03.678 --> 00:10:04.288
+Det passer.
+
+181
+00:10:04.698 --> 00:10:06.768
+I knude b kommer seks plus tolv ind.
+
+182
+00:10:07.038 --> 00:10:07.648
+Det er atten.
+
+183
+00:10:07.978 --> 00:10:09.368
+Ud går ti plus otte.
+
+184
+00:10:09.698 --> 00:10:10.288
+Også atten.
+
+185
+00:10:10.478 --> 00:10:11.088
+Det passer.
+
+186
+00:10:11.578 --> 00:10:12.708
+Søjlerne viser det samme.
+
+187
+00:10:12.958 --> 00:10:15.348
+Ind og ud er lige lange i begge knuder.
+
+188
+00:10:16.218 --> 00:10:16.968
+Lad os lege lidt.
+
+189
+00:10:17.318 --> 00:10:19.628
+Hvad hvis kilden I to ikke trækker noget?
+
+190
+00:10:19.978 --> 00:10:23.109
+Så stiger begge spændinger, fordi der er mindre strøm, der forsvinder ud af b.
+
+191
+00:10:24.179 --> 00:10:25.529
+Hvad hvis vi fjerner R to?
+
+192
+00:10:26.199 --> 00:10:29.109
+Så skal al strømmen fra a til b gennem R tre alene.
+
+193
+00:10:29.279 --> 00:10:32.669
+Det er en sværere vej, så V a stiger, og V b falder.
+
+194
+00:10:33.679 --> 00:10:35.989
+Og hvis I to trækker fyrre milliampere?
+
+195
+00:10:36.559 --> 00:10:40.209
+Så kan a ikke levere nok, og strømmen gennem R fire løber den anden vej.
+
+196
+00:10:40.299 --> 00:10:41.849
+V b bliver negativ.
+
+197
+00:10:42.039 --> 00:10:42.829
+Det er ikke en fejl.
+
+198
+00:10:42.859 --> 00:10:45.229
+Strømmen løber bare modsat den pil, vi tegnede.
+
+199
+00:10:46.079 --> 00:10:46.929
+Tilbage til opgaven.
+
+200
+00:10:47.859 --> 00:10:49.089
+Tre sætninger, du skal huske.
+
+201
+00:10:49.599 --> 00:10:54.329
+Et: Strømmen ind i en knude er lig strømmen ud, fordi ladning ikke kan hobe sig op.
+
+202
+00:10:55.159 --> 00:11:00.950
+To: I steady state er spolen en ledning, fordi strømmen ikke ændrer sig, og L gange nul er nul.
+
+203
+00:11:01.780 --> 00:11:04.250
+Tre: Skriv én Kirchhoff-ligning pr.
+
+204
+00:11:04.140 --> 00:11:08.950
+ukendt knude, hver gren med Ohms lov, løs, og kontrollér bagefter med Kirchhoff.
+
+205
+00:11:09.760 --> 00:11:10.630
+Det var spørgsmål et.
+
+206
+00:11:11.020 --> 00:11:12.050
+Held og lykke til eksamen.
