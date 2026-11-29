@@ -1,0 +1,561 @@
+WEBVTT
+
+1
+00:00:00.860 --> 00:00:01.250
+Hej.
+
+2
+00:00:01.380 --> 00:00:05.590
+I den her video gennemgår vi eksamensspørgsmål fem i elektronik: impedans.
+
+3
+00:00:05.920 --> 00:00:07.030
+Vi starter helt fra bunden.
+
+4
+00:00:07.421 --> 00:00:11.271
+Først del a, teorien, og bagefter del b, hvor vi regner opgaven.
+
+5
+00:00:12.381 --> 00:00:21.612
+Del a beder dig forklare impedansen af en modstand, en kondensator og en spole, og hvad det betyder, at et kredsløb er induktivt eller kapacitivt.
+
+6
+00:00:23.242 --> 00:00:29.472
+Del b er kredsløbet her: en spole og en modstand i parallel, i serie med en kondensator.
+
+7
+00:00:30.242 --> 00:00:35.993
+Du skal finde den samlede impedans ved fem kilohertz og afgøre, om den er induktiv eller kapacitiv.
+
+8
+00:00:37.403 --> 00:00:39.193
+Først: hvad er impedans?
+
+9
+00:00:40.043 --> 00:00:42.393
+Med jævnstrøm havde vi modstand og Ohms lov.
+
+10
+00:00:43.183 --> 00:00:50.334
+Med vekselstrøm opfører spoler og kondensatorer sig også som en slags modstand, men den afhænger af, hvor hurtigt strømmen skifter retning.
+
+11
+00:00:50.884 --> 00:00:54.434
+Den frekvensafhængige modstand kalder vi impedans, og vi skriver den med Z.
+
+12
+00:00:54.304 --> 00:00:56.854
+Tre hverdagsbilleder.
+
+13
+00:00:57.724 --> 00:00:59.235
+Modstanden er et smalt rør.
+
+14
+00:00:59.665 --> 00:01:02.495
+Den er ligeglad med, om vandet skubbes langsomt eller hurtigt.
+
+15
+00:01:03.365 --> 00:01:04.755
+Spolen er en tung dør.
+
+16
+00:01:05.325 --> 00:01:07.615
+Du kan godt skubbe den langsomt frem og tilbage.
+
+17
+00:01:07.985 --> 00:01:11.015
+Men prøver du at gøre det hurtigt, er den næsten umulig at flytte.
+
+18
+00:01:11.446 --> 00:01:13.236
+Høj frekvens giver stor impedans.
+
+19
+00:01:14.466 --> 00:01:16.396
+Kondensatoren er en ballon i røret.
+
+20
+00:01:16.986 --> 00:01:19.976
+Konstant tryk kommer ikke igennem, ballonen spænder bare op.
+
+21
+00:01:20.386 --> 00:01:23.296
+Men skubber du hurtigt frem og tilbage, går bevægelsen fint igennem.
+
+22
+00:01:23.626 --> 00:01:25.577
+Høj frekvens giver lille impedans.
+
+23
+00:01:25.907 --> 00:01:32.317
+Formlen er Ohms lov, bare med komplekse tal: spændingsviseren er impedansen gange strømviseren.
+
+24
+00:01:32.607 --> 00:01:34.617
+Det er bogens ligning tre komma seksogfyrre.
+
+25
+00:01:35.387 --> 00:01:37.698
+For en modstand er impedansen bare R.
+
+26
+00:01:38.168 --> 00:01:40.778
+Strøm og spænding er i fase, de topper samtidig.
+
+27
+00:01:41.068 --> 00:01:42.778
+Det er ligning tre komma enoghalvtreds.
+
+28
+00:01:43.588 --> 00:01:48.558
+For en spole er impedansen j gange omega gange L, ligning tre komma seksoghalvtreds.
+
+29
+00:01:49.368 --> 00:01:51.559
+Den vokser med omega, altså med frekvensen.
+
+30
+00:01:51.969 --> 00:01:52.839
+Det er den tunge dør.
+
+31
+00:01:53.509 --> 00:01:58.059
+For en kondensator er den en divideret med j omega C, ligning tre komma enogtres.
+
+32
+00:01:58.569 --> 00:02:01.599
+Omega står i nævneren, så den falder, når frekvensen stiger.
+
+33
+00:02:01.749 --> 00:02:02.419
+Det er ballonen.
+
+34
+00:02:03.350 --> 00:02:03.960
+Og hvad er j?
+
+35
+00:02:04.570 --> 00:02:08.200
+I spørgsmål fire så vi, at j markerer det lodrette stykke af en pil.
+
+36
+00:02:08.510 --> 00:02:11.220
+At gange med j betyder at dreje pilen halvfems grader op.
+
+37
+00:02:11.750 --> 00:02:16.381
+Derfor betyder j omega L, at spændingen over spolen ligger halvfems grader foran strømmen.
+
+38
+00:02:17.431 --> 00:02:19.261
+En divideret med j er minus j.
+
+39
+00:02:19.831 --> 00:02:24.281
+Det kan man se ved at gange med j over j: en gange j divideret med j gange j.
+
+40
+00:02:24.791 --> 00:02:26.361
+Og j gange j er minus en.
+
+41
+00:02:26.891 --> 00:02:30.242
+Så kondensatorens impedans er minus j divideret med omega C.
+
+42
+00:02:30.932 --> 00:02:33.962
+Den peger nedad, og strømmen kommer halvfems grader før spændingen.
+
+43
+00:02:34.932 --> 00:02:39.182
+Grafen viser størrelsen af de tre impedanser for opgavens komponenter, når frekvensen ændres.
+
+44
+00:02:39.652 --> 00:02:41.283
+Modstanden er vandret, halvtreds ohm.
+
+45
+00:02:41.693 --> 00:02:42.643
+Spolen stiger.
+
+46
+00:02:43.093 --> 00:02:44.183
+Kondensatoren falder.
+
+47
+00:02:45.093 --> 00:02:50.863
+Ved fem kilohertz er spolen tre tusind et hundrede og toogfyrre ohm, og kondensatoren er kun seksten ohm.
+
+48
+00:02:52.013 --> 00:02:54.024
+Så til induktiv og kapacitiv.
+
+49
+00:02:54.894 --> 00:02:57.284
+En impedans er generelt R plus j X.
+
+50
+00:02:58.034 --> 00:03:01.304
+R er realdelen, den del der bruger energi og bliver til varme.
+
+51
+00:03:02.054 --> 00:03:04.524
+X er imaginærdelen, reaktansen.
+
+52
+00:03:04.694 --> 00:03:06.084
+Den flytter bare strømmen i tid.
+
+53
+00:03:06.575 --> 00:03:08.585
+Det står i bogen som ligning tre komma toogtres.
+
+54
+00:03:09.435 --> 00:03:12.725
+Er X positiv, peger impedansen opad, ligesom en spole.
+
+55
+00:03:13.095 --> 00:03:16.165
+Kredsløbet kaldes induktivt, og strømmen kommer efter spændingen.
+
+56
+00:03:16.555 --> 00:03:18.165
+Motorer er typisk induktive.
+
+57
+00:03:18.815 --> 00:03:22.006
+Er X negativ, peger den nedad, ligesom en kondensator.
+
+58
+00:03:22.496 --> 00:03:25.146
+Kredsløbet er kapacitivt, og strømmen kommer før spændingen.
+
+59
+00:03:25.636 --> 00:03:27.366
+Impedanser kombineres som modstande.
+
+60
+00:03:27.836 --> 00:03:29.166
+I serie lægger man dem sammen.
+
+61
+00:03:29.456 --> 00:03:31.966
+I parallel bruger man produkt over sum.
+
+62
+00:03:32.337 --> 00:03:36.687
+Når nævneren er et komplekst tal, ganger man tæller og nævner med den konjugerede.
+
+63
+00:03:36.837 --> 00:03:38.927
+Det er samme tal med modsat fortegn på j.
+
+64
+00:03:39.357 --> 00:03:41.047
+Så bliver nævneren et almindeligt tal.
+
+65
+00:03:42.397 --> 00:03:47.968
+Og strømmen findes med Ohms lov: amplituden er spændingens amplitude divideret med størrelsen af Z.
+
+66
+00:03:48.678 --> 00:03:52.068
+Strømmens vinkel er spændingens vinkel minus impedansens vinkel.
+
+67
+00:03:52.358 --> 00:03:54.668
+Ved division trækker man vinklerne fra hinanden.
+
+68
+00:03:55.278 --> 00:03:55.888
+Prøv selv.
+
+69
+00:03:56.218 --> 00:04:00.609
+Når jeg drejer impedansen op over vandret, bliver den induktiv, og strømmen kommer efter.
+
+70
+00:04:00.859 --> 00:04:04.169
+Drejer jeg den ned, bliver den kapacitiv, og strømmen kommer før.
+
+71
+00:04:05.039 --> 00:04:08.949
+Sig det sådan her til eksamen: Impedans er modstand for vekselstrøm.
+
+72
+00:04:09.239 --> 00:04:12.190
+Spolen vokser med frekvensen, og kondensatoren falder.
+
+73
+00:04:12.620 --> 00:04:16.690
+Positiv imaginærdel er induktiv, negativ er kapacitiv.
+
+74
+00:04:18.240 --> 00:04:19.430
+Så regner vi del b.
+
+75
+00:04:20.020 --> 00:04:21.990
+Frekvensen er fem kilohertz.
+
+76
+00:04:22.280 --> 00:04:30.590
+Spolen L et er hundrede millihenry, modstanden R et er halvtreds ohm, og kondensatoren C et er to mikrofarad.
+
+77
+00:04:31.200 --> 00:04:35.231
+L et og R et sidder i parallel, og det hele sidder i serie med C et.
+
+78
+00:04:35.961 --> 00:04:36.791
+Først omega.
+
+79
+00:04:37.101 --> 00:04:44.171
+Omega er to pi gange frekvensen: to pi gange fem tusind er enogtredive tusind fire hundrede og seksten radianer pr.
+
+80
+00:04:43.961 --> 00:04:44.551
+sekund.
+
+81
+00:04:44.981 --> 00:04:46.311
+Spolen: j omega L.
+
+82
+00:04:46.061 --> 00:04:52.691
+Enogtredive tusind fire hundrede og seksten gange nul komma en, for hundrede millihenry er nul komma en henry.
+
+83
+00:04:53.101 --> 00:04:56.031
+Det giver j tre tusind et hundrede og toogfyrre ohm.
+
+84
+00:04:56.621 --> 00:04:59.692
+Kondensatoren: minus j divideret med omega C.
+
+85
+00:05:00.262 --> 00:05:08.112
+Omega gange C er enogtredive tusind fire hundrede og seksten gange to milliontedele, nul komma nul seks to otte.
+
+86
+00:05:07.922 --> 00:05:10.192
+En divideret med det er femten komma ni to.
+
+87
+00:05:10.602 --> 00:05:13.792
+Så Z C er minus j femten komma ni to ohm.
+
+88
+00:05:14.482 --> 00:05:16.932
+Trin to: spolen parallelt med modstanden.
+
+89
+00:05:17.242 --> 00:05:25.573
+Produkt over sum: j tre tusind et hundrede og toogfyrre gange halvtreds, divideret med halvtreds plus j tre tusind et hundrede og toogfyrre.
+
+90
+00:05:26.343 --> 00:05:33.633
+Nævneren er kompleks, så vi ganger tæller og nævner med den konjugerede, halvtreds minus j tre tusind et hundrede og toogfyrre.
+
+91
+00:05:33.383 --> 00:05:40.153
+I nævneren giver det halvtreds i anden plus tre tusind et hundrede og toogfyrre i anden, fordi j gange minus j er plus en.
+
+92
+00:05:40.403 --> 00:05:42.013
+Og nu er nævneren et almindeligt tal.
+
+93
+00:05:42.403 --> 00:05:49.033
+Når man regner tælleren ud og dividerer, får man niogfyrre komma ni ni plus j nul komma otte nul ohm.
+
+94
+00:05:49.624 --> 00:05:50.494
+Det giver mening.
+
+95
+00:05:50.724 --> 00:05:55.414
+Ved fem kilohertz er spolen over tre tusind ohm, og modstanden er kun halvtreds.
+
+96
+00:05:55.764 --> 00:05:59.914
+Den tunge dør er næsten lukket, så næsten al strømmen går gennem modstanden.
+
+97
+00:06:00.004 --> 00:06:02.134
+Parallellen er næsten bare halvtreds ohm.
+
+98
+00:06:02.984 --> 00:06:05.634
+Trin tre: i serie med kondensatoren.
+
+99
+00:06:06.104 --> 00:06:07.334
+Serie lægges sammen.
+
+100
+00:06:07.784 --> 00:06:10.194
+Realdelen er niogfyrre komma ni ni.
+
+101
+00:06:10.664 --> 00:06:16.695
+Imaginærdelen er nul komma otte nul minus femten komma ni to, altså minus femten komma et to.
+
+102
+00:06:17.485 --> 00:06:22.635
+Z E Q er niogfyrre komma ni ni minus j femten komma et to ohm.
+
+103
+00:06:23.445 --> 00:06:30.035
+Til polær form med Pythagoras: kvadratroden af niogfyrre komma ni ni i anden plus femten komma et to i anden.
+
+104
+00:06:30.445 --> 00:06:32.295
+Det giver toogtres komma to ohm.
+
+105
+00:06:32.965 --> 00:06:40.735
+Vinklen er arcus tangens til minus femten komma et to divideret med niogfyrre komma ni ni, minus seksten komma otte grader.
+
+106
+00:06:41.485 --> 00:06:43.236
+Trin fire: fortegnet.
+
+107
+00:06:43.886 --> 00:06:46.516
+Imaginærdelen er minus femten komma et to.
+
+108
+00:06:46.966 --> 00:06:49.476
+Den er negativ, så kredsløbet er kapacitivt.
+
+109
+00:06:49.726 --> 00:06:51.356
+Det ses også i den komplekse plan.
+
+110
+00:06:51.466 --> 00:06:52.776
+Pilen peger lidt nedad.
+
+111
+00:06:53.546 --> 00:06:54.396
+Nu strømmen.
+
+112
+00:06:54.926 --> 00:06:57.676
+Spændingen er hundrede og tyve gange sinus til omega t.
+
+113
+00:06:58.306 --> 00:07:01.876
+Amplituden af strømmen er hundrede og tyve divideret med toogtres komma to.
+
+114
+00:07:02.106 --> 00:07:03.896
+Det er to komma tre nul ampere.
+
+115
+00:07:04.566 --> 00:07:05.256
+Og fasen.
+
+116
+00:07:05.786 --> 00:07:07.216
+Spændingens vinkel er nul.
+
+117
+00:07:07.626 --> 00:07:14.457
+Strømmens vinkel er spændingens vinkel minus impedansens vinkel: nul minus minus seksten komma otte.
+
+118
+00:07:14.967 --> 00:07:16.997
+Minus et negativt tal giver plus.
+
+119
+00:07:17.447 --> 00:07:20.377
+Strømmen har vinklen plus seksten komma otte grader.
+
+120
+00:07:21.007 --> 00:07:26.197
+Så strømmen er to komma tre nul gange sinus til omega t plus seksten komma otte grader.
+
+121
+00:07:26.807 --> 00:07:29.637
+Den topper seksten komma otte grader før spændingen.
+
+122
+00:07:30.227 --> 00:07:36.358
+En hel periode ved fem kilohertz er to hundrede mikrosekunder, så det er ni komma tre mikrosekunder før.
+
+123
+00:07:37.288 --> 00:07:38.218
+Se det i plottet.
+
+124
+00:07:38.528 --> 00:07:41.238
+Den grønne strømkurve topper lidt før spændingen.
+
+125
+00:07:41.748 --> 00:07:45.018
+Det er kapacitivt: kondensatoren trækker strømmen frem.
+
+126
+00:07:46.228 --> 00:07:48.298
+Hvad nu hvis kondensatoren gøres større?
+
+127
+00:07:48.868 --> 00:07:51.778
+Så bliver dens impedans mindre, og den trækker mindre ned.
+
+128
+00:07:52.388 --> 00:07:56.078
+Over cirka fyrre mikrofarad bliver kredsløbet faktisk induktivt.
+
+129
+00:07:56.288 --> 00:08:00.338
+Og med opgavens kondensator er kredsløbet kapacitivt ved alle frekvenser.
+
+130
+00:08:00.969 --> 00:08:07.459
+Ved lave frekvenser dominerer kondensatoren, og ved høje frekvenser lukker spolen af, så der kun er modstanden og kondensatoren tilbage.
+
+131
+00:08:08.469 --> 00:08:09.739
+Tre sætninger, du skal huske.
+
+132
+00:08:10.229 --> 00:08:12.759
+Et: Impedans er modstand for vekselstrøm.
+
+133
+00:08:13.049 --> 00:08:15.959
+Spolen er j omega L og vokser med frekvensen.
+
+134
+00:08:16.349 --> 00:08:19.839
+Kondensatoren er minus j divideret med omega C og falder.
+
+135
+00:08:20.449 --> 00:08:24.279
+To: Positiv imaginærdel er induktiv, og strømmen kommer efter.
+
+136
+00:08:24.729 --> 00:08:27.120
+Negativ er kapacitiv, og strømmen kommer før.
+
+137
+00:08:27.610 --> 00:08:33.020
+Tre: Opgavens kredsløb er niogfyrre komma ni ni minus j femten komma et to ohm.
+
+138
+00:08:33.270 --> 00:08:36.400
+Det er kapacitivt, og strømmen er to komma tre nul ampere.
+
+139
+00:08:37.070 --> 00:08:37.980
+Det var spørgsmål fem.
+
+140
+00:08:38.210 --> 00:08:39.340
+Held og lykke til eksamen.
