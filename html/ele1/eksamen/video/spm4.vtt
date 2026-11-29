@@ -1,0 +1,605 @@
+WEBVTT
+
+1
+00:00:00.820 --> 00:00:01.250
+Hej.
+
+2
+00:00:01.760 --> 00:00:08.091
+I den her video gennemgår vi eksamensspørgsmål fire i elektronik: visere og sinussignaler.
+
+3
+00:00:08.681 --> 00:00:09.911
+Vi starter helt fra bunden.
+
+4
+00:00:10.081 --> 00:00:14.191
+Først del a, teorien, og bagefter del b, hvor vi regner opgaven.
+
+5
+00:00:14.821 --> 00:00:20.851
+Del a beder dig forklare, hvad en viser er, og hvorfor den gør regning med vekselstrøm til almindelig regning med pile.
+
+6
+00:00:21.462 --> 00:00:25.832
+Del b har to spændingskilder i serie, begge på tolv volt og halvtreds hertz.
+
+7
+00:00:26.282 --> 00:00:28.332
+Den ene er forskudt en kvart omgang.
+
+8
+00:00:28.722 --> 00:00:34.573
+Du skal finde den samlede spænding V s med visere og tegne alle tre kurver i samme diagram.
+
+9
+00:00:35.463 --> 00:00:37.293
+Først: hvad er vekselstrøm?
+
+10
+00:00:37.743 --> 00:00:40.573
+I spørgsmål et og to var spændingen konstant.
+
+11
+00:00:40.863 --> 00:00:43.013
+Det kaldes jævnstrøm, som fra et batteri.
+
+12
+00:00:43.683 --> 00:00:48.834
+I stikkontakten skifter spændingen derimod retning, frem og tilbage, halvtreds gange i sekundet.
+
+13
+00:00:49.264 --> 00:00:51.014
+Kurven ser ud som en bølge.
+
+14
+00:00:51.344 --> 00:00:52.934
+Den kaldes en sinuskurve.
+
+15
+00:00:53.884 --> 00:00:55.874
+Sådan en bølge beskrives med tre tal.
+
+16
+00:00:56.344 --> 00:01:01.855
+Formlen er v af t er lig V m gange cosinus til omega t plus fi.
+
+17
+00:01:02.305 --> 00:01:04.595
+Det står i bogen som ligning tre komma atten.
+
+18
+00:01:05.385 --> 00:01:06.895
+V m er amplituden.
+
+19
+00:01:07.205 --> 00:01:10.335
+Det er den største værdi, bølgen når, toppen af bølgen.
+
+20
+00:01:11.245 --> 00:01:13.035
+Omega er vinkelfrekvensen.
+
+21
+00:01:13.405 --> 00:01:18.036
+Den er to pi gange frekvensen f, bogens ligning tre komma enogtyve.
+
+22
+00:01:18.626 --> 00:01:21.456
+Frekvensen er, hvor mange hele svingninger der er pr.
+
+23
+00:01:21.266 --> 00:01:21.836
+sekund.
+
+24
+00:01:22.206 --> 00:01:25.736
+Ved halvtreds hertz er omega tre hundrede og fjorten radianer pr.
+
+25
+00:01:25.526 --> 00:01:26.056
+sekund.
+
+26
+00:01:26.846 --> 00:01:28.577
+Og fi er fasevinklen.
+
+27
+00:01:28.887 --> 00:01:31.937
+Den fortæller, hvor langt bølgen er nået, når uret starter.
+
+28
+00:01:32.527 --> 00:01:36.217
+To bølger med forskellig fi har deres toppe på forskellige tidspunkter.
+
+29
+00:01:36.427 --> 00:01:37.837
+Den ene kommer først.
+
+30
+00:01:38.547 --> 00:01:39.397
+Nu viseren.
+
+31
+00:01:40.267 --> 00:01:44.638
+Forestil dig et pariserhjul med en pil fra midten ud til en gondol.
+
+32
+00:01:45.068 --> 00:01:46.938
+Hjulet drejer rundt med konstant fart.
+
+33
+00:01:47.508 --> 00:01:50.118
+Ser du på gondolen fra siden, går den op og ned.
+
+34
+00:01:50.228 --> 00:01:53.879
+Og tegner du dens højde over tid, får du præcis en sinuskurve.
+
+35
+00:01:54.389 --> 00:01:55.659
+Det er det, du ser her.
+
+36
+00:01:55.969 --> 00:01:57.559
+Den orange pil drejer rundt.
+
+37
+00:01:57.649 --> 00:02:02.539
+Den blå prik er pilens skygge, og kurven til højre er skyggen tegnet over tid.
+
+38
+00:02:02.809 --> 00:02:04.379
+Pilen hedder en viser.
+
+39
+00:02:04.909 --> 00:02:06.859
+Pilens længde er amplituden.
+
+40
+00:02:07.110 --> 00:02:10.820
+Og den vinkel, pilen står i, når uret starter, er fasevinklen.
+
+41
+00:02:11.150 --> 00:02:14.240
+Skruer jeg på startvinklen, flytter hele kurven sig til siden.
+
+42
+00:02:15.570 --> 00:02:19.700
+Alle signaler i kredsløbet drejer med den samme fart, halvtreds gange i sekundet.
+
+43
+00:02:20.030 --> 00:02:21.881
+Så farten behøver vi ikke skrive med.
+
+44
+00:02:22.291 --> 00:02:25.881
+En viser er derfor bare to tal: længden og startvinklen.
+
+45
+00:02:26.271 --> 00:02:28.421
+Vi skriver V m vinkel fi.
+
+46
+00:02:28.711 --> 00:02:30.761
+Det er bogens ligning tre komma enogfyrre.
+
+47
+00:02:31.851 --> 00:02:33.341
+Og hvorfor er det smart?
+
+48
+00:02:33.892 --> 00:02:37.162
+At lægge to sinuskurver sammen kræver svær trigonometri.
+
+49
+00:02:37.452 --> 00:02:40.542
+Men to pile kan bare lægges sammen, en pil efter den anden.
+
+50
+00:02:40.952 --> 00:02:42.362
+Det er hele idéen med visere.
+
+51
+00:02:42.972 --> 00:02:44.462
+Sådan gør man, i seks trin.
+
+52
+00:02:45.132 --> 00:02:47.543
+Trin et: skriv alt som cosinus.
+
+53
+00:02:48.033 --> 00:02:50.563
+Viserne i bogen er defineret ud fra cosinus.
+
+54
+00:02:50.733 --> 00:02:55.963
+Står der sinus, skriver du om: sinus til x er lig cosinus til x minus halvfems grader.
+
+55
+00:02:56.213 --> 00:02:57.423
+Det er ligning tre komma tyve.
+
+56
+00:02:57.813 --> 00:03:00.844
+Sinuskurven er den samme kurve, bare en kvart omgang forsinket.
+
+57
+00:03:01.514 --> 00:03:03.344
+Trin to: aflæs viseren.
+
+58
+00:03:03.654 --> 00:03:05.604
+Tallet foran cosinus er længden.
+
+59
+00:03:05.954 --> 00:03:09.524
+Vinklen inde i parentesen, ud over omega t, er startvinklen.
+
+60
+00:03:10.434 --> 00:03:13.385
+Trin tre: skriv pilen om til rektangulær form.
+
+61
+00:03:13.715 --> 00:03:16.885
+Det betyder: hvor langt går pilen vandret, og hvor langt går den lodret.
+
+62
+00:03:17.295 --> 00:03:19.925
+Det vandrette stykke er længden gange cosinus til vinklen.
+
+63
+00:03:19.935 --> 00:03:22.365
+Det lodrette er længden gange sinus til vinklen.
+
+64
+00:03:22.835 --> 00:03:24.885
+Det lodrette stykke markerer vi med bogstavet j.
+
+65
+00:03:25.275 --> 00:03:26.886
+Det er ligning tre komma otteogtredive.
+
+66
+00:03:27.736 --> 00:03:29.386
+Trin fire: læg sammen.
+
+67
+00:03:29.616 --> 00:03:31.686
+Vandret med vandret, og lodret med lodret.
+
+68
+00:03:31.956 --> 00:03:33.726
+Det er bogens ligning A femten.
+
+69
+00:03:34.376 --> 00:03:36.726
+Trin fem: tilbage til længde og vinkel.
+
+70
+00:03:37.036 --> 00:03:42.047
+Det vandrette og det lodrette stykke danner en retvinklet trekant, og pilen er hypotenusen.
+
+71
+00:03:42.157 --> 00:03:46.407
+Så længden findes med Pythagoras: kvadratroden af a i anden plus b i anden.
+
+72
+00:03:47.017 --> 00:03:50.367
+Vinklen findes med arcus tangens til b divideret med a.
+
+73
+00:03:50.757 --> 00:03:51.887
+Det er ligning A tolv.
+
+74
+00:03:52.457 --> 00:03:59.148
+Og trin seks: skriv resultatet tilbage som en tidsfunktion, længden gange cosinus til omega t plus vinklen.
+
+75
+00:03:59.798 --> 00:04:00.428
+Prøv selv.
+
+76
+00:04:00.698 --> 00:04:02.088
+To pile på tolv volt.
+
+77
+00:04:02.398 --> 00:04:04.268
+Står de i samme retning, giver de fireogtyve.
+
+78
+00:04:04.458 --> 00:04:07.649
+Men står de vinkelret på hinanden, som i opgaven, giver de kun sytten.
+
+79
+00:04:08.359 --> 00:04:10.669
+Når jeg drejer den ene pil, ændrer summen sig.
+
+80
+00:04:10.859 --> 00:04:12.729
+I fase giver det fireogtyve volt.
+
+81
+00:04:13.019 --> 00:04:14.529
+Modsat hinanden giver det nul.
+
+82
+00:04:14.559 --> 00:04:15.649
+De ophæver hinanden.
+
+83
+00:04:16.519 --> 00:04:22.650
+Sig det sådan her til eksamen: En viser er en pil med amplituden som længde og fasevinklen som retning.
+
+84
+00:04:22.980 --> 00:04:26.150
+Med samme frekvens lægges sinussignaler sammen som pile.
+
+85
+00:04:27.560 --> 00:04:28.890
+Så regner vi del b.
+
+86
+00:04:29.620 --> 00:04:37.151
+Frekvensen er halvtreds hertz, så omega er to pi gange halvtreds, tre hundrede og fjorten komma et seks radianer pr.
+
+87
+00:04:36.941 --> 00:04:37.511
+sekund.
+
+88
+00:04:38.141 --> 00:04:40.631
+V et er tolv gange cosinus til omega t.
+
+89
+00:04:41.221 --> 00:04:45.071
+V to er tolv gange cosinus til omega t minus pi halve.
+
+90
+00:04:45.742 --> 00:04:47.672
+Og R et er hundrede megaohm.
+
+91
+00:04:48.242 --> 00:04:50.572
+Det er så stor en modstand, at den virker som et voltmeter.
+
+92
+00:04:50.782 --> 00:04:51.952
+Der løber næsten ingen strøm.
+
+93
+00:04:53.302 --> 00:04:54.952
+Trin et er spændingsloven.
+
+94
+00:04:55.282 --> 00:04:58.353
+De to kilder sidder i serie, og der løber ingen strøm i R et.
+
+95
+00:04:58.663 --> 00:05:03.573
+Så er der heller intet spændingsfald over den, for Ohms lov siger nul strøm gange R er nul.
+
+96
+00:05:04.423 --> 00:05:08.454
+Den samlede spænding er bare summen: V s er V et plus V to.
+
+97
+00:05:09.684 --> 00:05:11.234
+Trin to: viserne.
+
+98
+00:05:12.164 --> 00:05:16.414
+V et er tolv gange cosinus til omega t, uden noget ekstra i parentesen.
+
+99
+00:05:16.804 --> 00:05:17.954
+Startvinklen er nul.
+
+100
+00:05:18.524 --> 00:05:20.395
+Viseren er tolv vinkel nul.
+
+101
+00:05:20.965 --> 00:05:24.195
+Den peger vandret, så på rektangulær form er den bare tolv.
+
+102
+00:05:25.305 --> 00:05:27.935
+V to har minus pi halve i parentesen.
+
+103
+00:05:28.425 --> 00:05:32.416
+Pi radianer er hundrede og firs grader, så pi halve er halvfems grader.
+
+104
+00:05:33.146 --> 00:05:35.876
+Viseren er tolv vinkel minus halvfems grader.
+
+105
+00:05:36.126 --> 00:05:37.336
+Den peger lige nedad.
+
+106
+00:05:38.226 --> 00:05:44.457
+På rektangulær form: vandret er tolv gange cosinus til minus halvfems, og cosinus til halvfems er nul.
+
+107
+00:05:45.367 --> 00:05:48.957
+Lodret er tolv gange sinus til minus halvfems, og det er minus en.
+
+108
+00:05:49.547 --> 00:05:51.617
+Så V to er minus j tolv.
+
+109
+00:05:52.747 --> 00:05:54.177
+Trin tre: læg sammen.
+
+110
+00:05:54.768 --> 00:05:56.918
+Vandret: tolv plus nul er tolv.
+
+111
+00:05:57.368 --> 00:06:00.618
+Lodret: nul plus minus tolv er minus tolv.
+
+112
+00:06:01.148 --> 00:06:03.358
+V s er tolv minus j tolv.
+
+113
+00:06:03.828 --> 00:06:07.779
+Længden med Pythagoras: tolv i anden er et hundrede og fireogfyrre.
+
+114
+00:06:08.089 --> 00:06:10.159
+To gange det er to hundrede og otteogfirs.
+
+115
+00:06:10.569 --> 00:06:13.119
+Kvadratroden er seksten komma ni syv volt.
+
+116
+00:06:13.409 --> 00:06:15.379
+Det samme som tolv gange kvadratroden af to.
+
+117
+00:06:16.429 --> 00:06:20.900
+Vinklen med arcus tangens: minus tolv divideret med tolv er minus en.
+
+118
+00:06:21.450 --> 00:06:24.480
+Arcus tangens til minus en er minus femogfyrre grader.
+
+119
+00:06:24.850 --> 00:06:28.560
+Realdelen er positiv, så vi er i den rigtige kvadrant, og vi skal ikke lægge noget til.
+
+120
+00:06:29.310 --> 00:06:30.821
+Se det i viserdiagrammet.
+
+121
+00:06:31.371 --> 00:06:33.621
+Den blå pil, V et, peger vandret.
+
+122
+00:06:33.931 --> 00:06:36.001
+Den orange, V to, peger nedad.
+
+123
+00:06:36.311 --> 00:06:37.341
+Den grønne er summen.
+
+124
+00:06:37.811 --> 00:06:43.162
+Den ligger præcis midt imellem, ved minus femogfyrre grader, fordi de to pile er lige lange.
+
+125
+00:06:44.012 --> 00:06:45.662
+Trin fire: tilbage til tid.
+
+126
+00:06:46.472 --> 00:06:52.903
+V s af t er seksten komma ni syv gange cosinus til tre hundrede og fjorten komma et seks t minus pi fjerdedele.
+
+127
+00:06:53.313 --> 00:06:55.563
+Pi fjerdedele er femogfyrre grader i radianer.
+
+128
+00:06:56.493 --> 00:06:57.163
+Nu plottet.
+
+129
+00:06:57.793 --> 00:07:01.663
+Den blå kurve er V et, den orange er V to, og den grønne er V s.
+
+130
+00:07:02.373 --> 00:07:06.404
+Alle tre svinger med halvtreds hertz, så en hel periode tager tyve millisekunder.
+
+131
+00:07:07.094 --> 00:07:09.664
+Til tiden nul er V et på toppen, tolv volt.
+
+132
+00:07:09.974 --> 00:07:10.884
+V to er på nul.
+
+133
+00:07:11.194 --> 00:07:12.104
+Og V s er tolv.
+
+134
+00:07:12.594 --> 00:07:13.604
+Tolv plus nul er tolv.
+
+135
+00:07:13.514 --> 00:07:14.084
+Det passer.
+
+136
+00:07:14.874 --> 00:07:18.405
+Efter to komma fem millisekunder har pilene drejet femogfyrre grader.
+
+137
+00:07:18.875 --> 00:07:21.445
+Nu er V et og V to begge otte komma fem volt.
+
+138
+00:07:21.775 --> 00:07:24.645
+Og V s er på sin top, seksten komma ni syv volt.
+
+139
+00:07:25.575 --> 00:07:29.746
+Efter fem millisekunder er V et på nul, og V to har sin top på tolv volt.
+
+140
+00:07:30.156 --> 00:07:31.446
+V s er igen tolv volt.
+
+141
+00:07:32.316 --> 00:07:37.066
+Så V s topper ved to komma fem millisekunder, midt mellem V et's top og V to's top.
+
+142
+00:07:37.556 --> 00:07:40.747
+Og i hvert eneste øjeblik er V s lig V et plus V to.
+
+143
+00:07:41.157 --> 00:07:42.747
+Det kan man se ved at trække i tiden.
+
+144
+00:07:43.337 --> 00:07:48.607
+Og det er vigtigt at forstå: amplituden af summen er kun seksten komma ni syv, ikke fireogtyve.
+
+145
+00:07:49.037 --> 00:07:51.468
+Det skyldes, at de to kilder ikke topper på samme tid.
+
+146
+00:07:52.478 --> 00:07:53.668
+Tre sætninger, du skal huske.
+
+147
+00:07:54.238 --> 00:07:59.488
+Et: En viser er en pil, hvor længden er amplituden, og retningen er fasevinklen.
+
+148
+00:08:00.058 --> 00:08:08.969
+To: Skriv alt som cosinus, gå over på rektangulær form, læg vandret og lodret sammen hver for sig, og gå tilbage med Pythagoras og arcus tangens.
+
+149
+00:08:09.539 --> 00:08:16.530
+Tre: To signaler på tolv volt, en kvart periode fra hinanden, giver seksten komma ni syv volt, midt imellem.
+
+150
+00:08:16.920 --> 00:08:18.030
+Det var spørgsmål fire.
+
+151
+00:08:18.180 --> 00:08:19.490
+Held og lykke til eksamen.
