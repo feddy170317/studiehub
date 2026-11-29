@@ -1,0 +1,589 @@
+WEBVTT
+
+1
+00:00:00.860 --> 00:00:01.250
+Hej.
+
+2
+00:00:02.220 --> 00:00:08.290
+I den her video gennemgår vi eksamensspørgsmål seks i elektronik: øjebliks-effekt og middeleffekt.
+
+3
+00:00:08.920 --> 00:00:09.990
+Vi starter helt fra bunden.
+
+4
+00:00:10.260 --> 00:00:14.371
+Først del a, teorien, og bagefter del b, hvor vi regner opgaven.
+
+5
+00:00:15.561 --> 00:00:20.531
+Del a beder dig forklare øjebliks-effekten p af t og middeleffekten P a v.
+
+6
+00:00:21.261 --> 00:00:26.811
+Og du skal forklare, hvorfor en faseforskydning mellem strøm og spænding koster, og hvad effektfaktoren er.
+
+7
+00:00:27.741 --> 00:00:34.191
+Del b er en forenklet vekselstrømsmaskine: en modstand og en spole i serie, med en kondensator parallelt.
+
+8
+00:00:34.921 --> 00:00:39.291
+Spændingen er to hundrede og tredive gange sinus til omega t ved halvtreds hertz.
+
+9
+00:00:40.061 --> 00:00:43.572
+Du skal finde middeleffekten, øjebliks-effekten og effektfaktoren.
+
+10
+00:00:44.742 --> 00:00:46.392
+Først: hvad er effekt?
+
+11
+00:00:47.242 --> 00:00:48.552
+Effekt er energi pr.
+
+12
+00:00:48.322 --> 00:00:48.872
+sekund.
+
+13
+00:00:49.102 --> 00:00:49.892
+Den måles i watt.
+
+14
+00:00:50.502 --> 00:00:54.392
+En elkedel på to tusind watt bruger to tusind joule hvert sekund.
+
+15
+00:00:55.122 --> 00:00:59.412
+Bogens ligning et komma elleve siger, at effekten er spændingen gange strømmen.
+
+16
+00:01:00.542 --> 00:01:05.052
+Med jævnstrøm er både spænding og strøm konstante, så effekten er også konstant.
+
+17
+00:01:05.622 --> 00:01:09.213
+Men med vekselstrøm svinger begge op og ned halvtreds gange i sekundet.
+
+18
+00:01:09.743 --> 00:01:12.013
+Så effekten ændrer sig fra øjeblik til øjeblik.
+
+19
+00:01:12.583 --> 00:01:14.993
+Den kalder vi øjebliks-effekten, p af t.
+
+20
+00:01:15.803 --> 00:01:18.513
+Den er spændingen gange strømmen i hvert øjeblik.
+
+21
+00:01:19.223 --> 00:01:20.253
+Tænk på en cyklist.
+
+22
+00:01:20.783 --> 00:01:24.093
+Kraften på pedalen svinger op og ned, hver gang benet går rundt.
+
+23
+00:01:24.303 --> 00:01:26.073
+Men cyklen kører med en jævn fart.
+
+24
+00:01:26.343 --> 00:01:27.953
+Det, der tæller, er gennemsnittet.
+
+25
+00:01:28.183 --> 00:01:33.054
+På samme måde er det middeleffekten, der bliver til varme og arbejde, og det er den, elmåleren tæller.
+
+26
+00:01:33.744 --> 00:01:34.654
+Prøv at se grafen.
+
+27
+00:01:35.444 --> 00:01:38.554
+Den blå kurve er spændingen, og den orange er strømmen.
+
+28
+00:01:38.924 --> 00:01:41.134
+Den røde er effekten, produktet af de to.
+
+29
+00:01:41.584 --> 00:01:44.354
+Når de to er i fase, er effekten altid positiv.
+
+30
+00:01:44.684 --> 00:01:46.714
+Minus gange minus giver jo plus.
+
+31
+00:01:47.364 --> 00:01:51.294
+Bemærk, at den røde kurve svinger dobbelt så hurtigt, med hundrede hertz.
+
+32
+00:01:51.504 --> 00:01:55.594
+Det er fordi både den positive og den negative halvbølge giver positiv effekt.
+
+33
+00:01:56.264 --> 00:01:58.554
+Den stiplede grønne linje er middelværdien.
+
+34
+00:01:58.825 --> 00:02:01.295
+For en ren modstand er den præcis halvdelen af toppen.
+
+35
+00:02:01.345 --> 00:02:08.415
+Derfor står der en halv i formlen: middeleffekten er en halv gange V m gange I m gange cosinus til theta.
+
+36
+00:02:08.625 --> 00:02:10.235
+Det er bogens ligning seks komma syv.
+
+37
+00:02:11.165 --> 00:02:12.275
+Hvor kommer den halve fra?
+
+38
+00:02:13.025 --> 00:02:18.575
+Når man ganger to cosinus-funktioner, kan produktet skrives som en konstant plus en ny cosinus med dobbelt frekvens.
+
+39
+00:02:18.745 --> 00:02:20.255
+Det er bogens ligning seks komma tre.
+
+40
+00:02:20.765 --> 00:02:23.575
+Den svingende del har middelværdien nul over en periode.
+
+41
+00:02:23.925 --> 00:02:27.276
+Tilbage bliver kun den konstante del, og den har en halv foran.
+
+42
+00:02:28.166 --> 00:02:30.916
+Theta er faseforskydningen mellem spænding og strøm.
+
+43
+00:02:31.206 --> 00:02:33.756
+Det er præcis impedansens vinkel fra spørgsmål fem.
+
+44
+00:02:34.486 --> 00:02:36.176
+Nu skubber jeg strømmen i tid.
+
+45
+00:02:36.606 --> 00:02:38.416
+Så kommer der røde stykker under nul.
+
+46
+00:02:38.686 --> 00:02:42.696
+Det er øjeblikke, hvor spændingen og strømmen har modsat fortegn, og effekten er negativ.
+
+47
+00:02:43.086 --> 00:02:44.316
+Middelværdien falder.
+
+48
+00:02:45.006 --> 00:02:47.456
+Ved halvfems grader er der lige meget over og under.
+
+49
+00:02:47.566 --> 00:02:48.796
+Middeleffekten er nul.
+
+50
+00:02:49.126 --> 00:02:50.936
+Cosinus til halvfems er nul.
+
+51
+00:02:52.167 --> 00:02:54.397
+Effektfaktoren er cosinus til theta.
+
+52
+00:02:54.887 --> 00:02:58.397
+Er den en, er det en ren modstand, og al strømmen gør nyttigt arbejde.
+
+53
+00:02:58.607 --> 00:03:01.377
+Er den nul, er det en ren spole eller kondensator.
+
+54
+00:03:02.127 --> 00:03:03.497
+Hvad betyder negativ effekt?
+
+55
+00:03:03.687 --> 00:03:04.477
+Lad os se på det.
+
+56
+00:03:05.127 --> 00:03:11.797
+Trin et og to: effekten består af en konstant del, som er middeleffekten, og en svingende del, som har middelværdien nul.
+
+57
+00:03:12.347 --> 00:03:18.078
+Trin tre: negativ effekt betyder, at energien løber baglæns, fra kredsløbet tilbage til nettet.
+
+58
+00:03:18.608 --> 00:03:23.198
+En spole gemmer energi i sit magnetfelt, og en kondensator gemmer den i sit elektriske felt.
+
+59
+00:03:23.588 --> 00:03:24.678
+Det er ligesom en fjeder.
+
+60
+00:03:24.848 --> 00:03:27.018
+Du trykker den sammen, og den skubber tilbage igen.
+
+61
+00:03:27.408 --> 00:03:29.518
+Energien lånes ud og leveres tilbage.
+
+62
+00:03:30.288 --> 00:03:31.078
+Se graferne.
+
+63
+00:03:31.408 --> 00:03:33.438
+Med en modstand er der ingen røde stykker.
+
+64
+00:03:33.788 --> 00:03:34.598
+Alt bruges.
+
+65
+00:03:34.988 --> 00:03:37.438
+Med en ren spole er der lige meget grønt og rødt.
+
+66
+00:03:37.728 --> 00:03:39.598
+Alt, hvad den låner, giver den tilbage.
+
+67
+00:03:39.768 --> 00:03:40.938
+Middeleffekten er nul.
+
+68
+00:03:41.608 --> 00:03:44.239
+En kondensator er det samme, bare forskudt den anden vej.
+
+69
+00:03:44.889 --> 00:03:46.199
+En motor er en blanding.
+
+70
+00:03:46.349 --> 00:03:48.279
+Den bruger det meste, men giver noget tilbage.
+
+71
+00:03:48.989 --> 00:03:51.959
+Trin fire: hvorfor koster lav effektfaktor?
+
+72
+00:03:52.649 --> 00:03:56.379
+Fordi den lånte energi stadig skal transporteres frem og tilbage i ledningerne.
+
+73
+00:03:56.589 --> 00:03:57.379
+Det kræver strøm.
+
+74
+00:03:58.049 --> 00:04:03.059
+Samme nyttige effekt kræver altså en større strøm, og så skal ledninger og transformere være større.
+
+75
+00:04:03.589 --> 00:04:06.059
+Derfor straffer elselskabet lav effektfaktor.
+
+76
+00:04:06.749 --> 00:04:12.300
+Sig det sådan her til eksamen: Øjebliks-effekten er v gange i og svinger med dobbelt frekvens.
+
+77
+00:04:12.950 --> 00:04:17.100
+Middeleffekten er en halv gange V m gange I m gange cosinus theta.
+
+78
+00:04:17.610 --> 00:04:22.520
+Effektfaktoren cosinus theta fortæller, hvor stor en del af strømmen der laver nyttigt arbejde.
+
+79
+00:04:24.050 --> 00:04:25.160
+Så regner vi del b.
+
+80
+00:04:25.590 --> 00:04:32.821
+Spændingen har amplituden to hundrede og tredive volt ved halvtreds hertz, så omega er tre hundrede og fjorten komma et seks.
+
+81
+00:04:33.331 --> 00:04:38.981
+Motorgrenen er R m, halvtreds ohm, i serie med L m, hundrede millihenry.
+
+82
+00:04:39.411 --> 00:04:44.021
+Og kondensatoren C m på femoghalvfjerds mikrofarad sidder parallelt.
+
+83
+00:04:44.871 --> 00:04:47.082
+Trin et: impedansen af hver gren.
+
+84
+00:04:47.692 --> 00:04:51.922
+I motorgrenen sidder R m og L m i serie, så de lægges sammen.
+
+85
+00:04:52.352 --> 00:05:00.163
+Spolen er j omega L: tre hundrede og fjorten komma et seks gange nul komma en er enogtredive komma fire to.
+
+86
+00:05:01.033 --> 00:05:05.223
+Z et er halvtreds plus j enogtredive komma fire to ohm.
+
+87
+00:05:06.033 --> 00:05:12.963
+På polær form: Pythagoras giver niogtres komma nul fem ohm, og arcus tangens giver toogtredive komma en grader.
+
+88
+00:05:13.214 --> 00:05:14.184
+Positiv vinkel.
+
+89
+00:05:14.434 --> 00:05:16.484
+Motorgrenen alene er induktiv.
+
+90
+00:05:17.174 --> 00:05:20.644
+Kondensatoren: minus j divideret med omega C.
+
+91
+00:05:20.434 --> 00:05:27.965
+Tre hundrede og fjorten komma et seks gange femoghalvfjerds milliontedele er nul komma nul to tre seks.
+
+92
+00:05:28.475 --> 00:05:32.245
+En divideret med det er toogfyrre komma fire fire.
+
+93
+00:05:31.995 --> 00:05:35.185
+Z to er minus j toogfyrre komma fire fire ohm.
+
+94
+00:05:36.055 --> 00:05:39.265
+Trin to: de to grene sidder parallelt over kilden.
+
+95
+00:05:39.455 --> 00:05:40.605
+Produkt over sum.
+
+96
+00:05:41.056 --> 00:05:43.206
+I tælleren ganger vi Z et med Z to.
+
+97
+00:05:43.556 --> 00:05:49.766
+Hvert led i parentesen ganges med minus j toogfyrre komma fire fire, og j gange minus j giver plus en.
+
+98
+00:05:50.376 --> 00:05:57.607
+I nævneren lægger vi sammen: halvtreds plus j enogtredive komma fire to minus j toogfyrre komma fire fire.
+
+99
+00:05:57.917 --> 00:06:01.047
+Det er halvtreds minus j elleve komma nul to.
+
+100
+00:06:01.397 --> 00:06:03.267
+Divisionen er lettest på polær form.
+
+101
+00:06:03.797 --> 00:06:06.647
+Man dividerer længderne og trækker vinklerne fra hinanden.
+
+102
+00:06:06.937 --> 00:06:12.448
+Resultatet er Z lig otteogfyrre komma ni fem ohm med vinklen minus femogfyrre komma fire grader.
+
+103
+00:06:13.118 --> 00:06:13.668
+Se på det.
+
+104
+00:06:14.098 --> 00:06:19.108
+Motorgrenen var induktiv, men kondensatoren trækker så meget, at det hele bliver kapacitivt.
+
+105
+00:06:19.678 --> 00:06:21.248
+Det ses i viserdiagrammet.
+
+106
+00:06:22.018 --> 00:06:26.069
+Kondensatorstrømmen peger opad og er større end motorstrømmens lodrette del.
+
+107
+00:06:26.759 --> 00:06:28.529
+Trin tre: strømmen fra kilden.
+
+108
+00:06:29.159 --> 00:06:32.489
+Amplituden er to hundrede og tredive divideret med otteogfyrre komma ni fem.
+
+109
+00:06:32.659 --> 00:06:34.669
+Det er fire komma syv nul ampere.
+
+110
+00:06:35.459 --> 00:06:40.810
+Vinklen er spændingens vinkel minus impedansens: nul minus minus femogfyrre komma fire.
+
+111
+00:06:41.120 --> 00:06:42.970
+Det giver plus femogfyrre komma fire grader.
+
+112
+00:06:43.420 --> 00:06:44.730
+Strømmen kommer før spændingen.
+
+113
+00:06:45.780 --> 00:06:49.910
+Trin fire: effektfaktoren er cosinus til femogfyrre komma fire grader.
+
+114
+00:06:50.380 --> 00:06:54.051
+Det er nul komma syv nul, foranløbende, altså kapacitiv.
+
+115
+00:06:55.341 --> 00:06:56.351
+Nu middeleffekten.
+
+116
+00:06:57.081 --> 00:07:00.811
+Formlen er en halv gange V m gange I m gange cosinus theta.
+
+117
+00:07:01.481 --> 00:07:05.432
+En halv gange to hundrede og tredive gange fire komma syv nul gange nul komma syv nul.
+
+118
+00:07:05.802 --> 00:07:07.732
+Det giver tre hundrede og niogtres watt.
+
+119
+00:07:09.102 --> 00:07:09.992
+Kontrollen er smart.
+
+120
+00:07:10.522 --> 00:07:11.972
+Kun modstanden bruger effekt.
+
+121
+00:07:12.182 --> 00:07:14.632
+Spolen og kondensatoren låner og giver tilbage.
+
+122
+00:07:15.362 --> 00:07:20.913
+Strømmen i motorgrenen er to hundrede og tredive divideret med niogtres komma nul fem, tre komma ni nul ampere.
+
+123
+00:07:21.623 --> 00:07:26.233
+En halv gange tre komma ni nul i anden gange halvtreds er tre hundrede og niogtres watt.
+
+124
+00:07:26.623 --> 00:07:27.213
+Det passer.
+
+125
+00:07:28.803 --> 00:07:31.653
+Øjebliks-effekten er middeleffekten plus en svingende del.
+
+126
+00:07:32.143 --> 00:07:37.394
+Den svingende del har amplituden en halv gange V m gange I m, altså fem hundrede og fyrre watt.
+
+127
+00:07:38.024 --> 00:07:45.514
+Så p af t er tre hundrede og niogtres minus fem hundrede og fyrre gange cosinus til to omega t plus femogfyrre komma fire grader.
+
+128
+00:07:47.064 --> 00:07:56.295
+Den svinger mellem tre hundrede og niogtres plus fem hundrede og fyrre, ni hundrede og tyve watt, og tre hundrede og niogtres minus fem hundrede og fyrre, minus et hundrede og enogtres watt.
+
+129
+00:07:56.825 --> 00:07:58.635
+Og den gør det hundrede gange i sekundet.
+
+130
+00:07:59.405 --> 00:08:01.456
+Plottet viser spænding, strøm og effekt.
+
+131
+00:08:02.066 --> 00:08:04.796
+Den røde effektkurve går under nul i korte stykker.
+
+132
+00:08:05.246 --> 00:08:07.756
+Dér sender maskinen energi tilbage til nettet.
+
+133
+00:08:09.226 --> 00:08:11.276
+Hvad nu hvis vi ændrer kondensatoren?
+
+134
+00:08:11.606 --> 00:08:14.356
+Middeleffekten bliver ved med at være tre hundrede og niogtres watt.
+
+135
+00:08:14.466 --> 00:08:17.597
+Den ændrer sig ikke, fordi kun modstanden bruger effekt.
+
+136
+00:08:18.027 --> 00:08:23.837
+Men ved otteogtyve komma syv mikrofarad bliver effektfaktoren en, og strømmen fra kilden er mindst.
+
+137
+00:08:24.327 --> 00:08:27.257
+Kondensatoren leverer præcis det, spolen låner.
+
+138
+00:08:27.607 --> 00:08:30.758
+Opgavens femoghalvfjerds mikrofarad er altså for meget.
+
+139
+00:08:31.048 --> 00:08:32.898
+Det kaldes overkompensering.
+
+140
+00:08:34.308 --> 00:08:35.698
+Tre sætninger, du skal huske.
+
+141
+00:08:36.068 --> 00:08:40.618
+Et: Øjebliks-effekten er v gange i og svinger med dobbelt frekvens.
+
+142
+00:08:41.028 --> 00:08:45.119
+Middelværdien er en halv gange V m gange I m gange cosinus theta.
+
+143
+00:08:45.989 --> 00:08:51.639
+To: Spoler og kondensatorer låner energi og giver den tilbage, så kun modstanden bruger middeleffekt.
+
+144
+00:08:52.249 --> 00:08:55.119
+Tre: Effektfaktoren er cosinus theta.
+
+145
+00:08:55.749 --> 00:09:00.980
+Her er den nul komma syv nul og kapacitiv, og middeleffekten er tre hundrede og niogtres watt.
+
+146
+00:09:01.770 --> 00:09:02.800
+Det var spørgsmål seks.
+
+147
+00:09:03.130 --> 00:09:04.160
+Held og lykke til eksamen.
