@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Drivlinjen forklaret</title>
+<meta name="description" content="SEP3-snerydderen: hvordan drivlinjen virker, hvad der er regnet på, og hvor den går i stykker. 5½ minut.">
+<meta property="og:title" content="Snerydderens drivlinje – forklaret">
+<meta property="og:description" content="Motor, gear, tandhjul, kæde og glidenav. Hvad der er regnet på, og hvor den går i stykker. 5½ minut.">
+<meta property="og:image" content="plakat.jpg">
+<meta property="og:type" content="video.other">
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ink:#e9ecf1;--mute:#8b93a3;--acc:#FFD23F;--line:#262a33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+.tag{display:inline-block;background:var(--acc);color:#111;font-weight:800;font-size:12px;letter-spacing:.06em;padding:3px 9px;border-radius:6px;transform:rotate(-2deg)}
+h1{font-size:clamp(24px,5vw,36px);line-height:1.15;margin:10px 0 6px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:60ch}
+video{width:100%;display:block;border-radius:12px;background:#000;aspect-ratio:16/9}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 22px}
+button,a.knap{background:#2a2f3a;color:var(--ink);border:0;border-radius:8px;padding:10px 14px;font:inherit;font-size:15px;cursor:pointer;text-decoration:none;min-height:42px;display:inline-flex;align-items:center;gap:6px}
+button.prim{background:var(--acc);color:#111;font-weight:700}
+h2{font-size:17px;margin:0 0 10px}
+.kap{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px}
+.kap button{width:100%;justify-content:flex-start;background:var(--card);text-align:left;padding:9px 12px}
+.kap button.nu{outline:2px solid var(--acc)}
+.kap time{font-variant-numeric:tabular-nums;color:var(--acc);font-weight:700;min-width:3.2em}
+.card{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:22px}
+.card p{margin:6px 0;color:#c9d0db;font-size:15px}
+.tal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.tal div{background:#20242d;border-radius:9px;padding:8px 10px}
+.tal b{display:block;font-size:19px;color:var(--acc)}.tal span{font-size:13px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--acc);color:#111;font-weight:700;padding:9px 16px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.vis{opacity:1}
+</style>
+</head>
+<body><main>
+<span class="tag">SEP3 · SNERYDDER</span>
+<h1>Snerydderens drivlinje – forklaret</h1>
+<p class="sub">Hvordan motoren får 464 kg og en fuld plov til at køre, hvad der er regnet på, og hvor drivlinjen går i stykker, når et hjul kører fast. 5 min 33 s.</p>
+
+<video id="v" controls playsinline preload="metadata" poster="plakat.jpg">
+  <source src="drivlinjen.mp4" type="video/mp4">
+  Din browser kan ikke afspille videoen. <a href="drivlinjen.mp4">Hent den her</a>.
+</video>
+
+<div class="bar">
+  <button class="prim" id="del">Del linket</button>
+  <a class="knap" href="drivlinjen.mp4" download="Drivlinjen_forklaret.mp4">Hent videoen (44 MB)</a>
+</div>
+
+<h2>Kapitler</h2>
+<ul class="kap" id="kap"></ul>
+
+<div class="card">
+  <h2>Tallene i videoen</h2>
+  <div class="tal">
+    <div><b>i = 80</b><span>planetgear 10 · tandtrin 4 · kæde 2</span></div>
+    <div><b>67,8 Nm</b><span>drejning på stedet (hårdeste normale drift)</span></div>
+    <div><b>26,8 Nm</b><span>glidenavets indstilling ≈ 104 Nm på mellemakslen</span></div>
+    <div><b>139 Nm</b><span>dimensioneringsmoment (højeste glid)</span></div>
+    <div><b>269,5 Nm</b><span>motorens maks. uden glidenav</span></div>
+    <div><b>n = 1,52</b><span>tandflanke, svageste led (krav 1,5)</span></div>
+  </div>
+  <p class="note">Tal fra projektets beregninger (Bilag D og opsummeringen i rapporten). Grænserne i afsnittet "Uden glidenav" er omregnet lineært og ikke regnet direkte i rapporten. Animationen er en forenklet model; drivmodulet er fra CAD, krop og plov er skitser.</p>
+</div>
+</main>
+<div class="toast" id="toast">Link kopieret</div>
+<script>
+const KAP=[[0,'Problemet: motor mod hjul'],[20.8,'Udveksling'],[37.3,'Planetgear, i = 10'],[47.2,'Tandtrin 72/18, i = 4'],
+[61.3,'Kæden og hele drivlinjen, i = 80'],[81.4,'Plovdrift'],[95.7,'Drejning på stedet'],[114.3,'Is: hjulspin som loft'],
+[142.9,'Fastkørt hjul'],[167.0,'Glidenavet'],[200.5,'Glid opdages → stop'],[222.5,'Dimensioneringsmoment 139 Nm'],
+[238.6,'Uden glidenav'],[284.0,'Svageste led: tandflanken'],[303.7,'Åbent punkt'],[319.5,'Opsummering']];
+const v=document.getElementById('v'),ul=document.getElementById('kap');
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+KAP.forEach(([t,n],i)=>{const li=document.createElement('li');const b=document.createElement('button');
+b.innerHTML='<time>'+mmss(t)+'</time>'+n;b.onclick=()=>{v.currentTime=t;v.play();history.replaceState(null,'','#t='+Math.round(t))};li.appendChild(b);ul.appendChild(li)});
+v.addEventListener('timeupdate',()=>{let k=0;KAP.forEach(([t],i)=>{if(v.currentTime>=t-0.05)k=i});
+[...ul.querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('nu',i===k))});
+const m=location.hash.match(/t=(\d+)/);if(m)v.addEventListener('loadedmetadata',()=>{v.currentTime=+m[1]},{once:true});
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('vis');setTimeout(()=>e.classList.remove('vis'),1800)}
+document.getElementById('del').onclick=async()=>{const url=location.href.split('#')[0];
+try{if(navigator.share){await navigator.share({title:'Snerydderens drivlinje – forklaret',url});return}}catch(e){if(e.name==='AbortError')return}
+try{await navigator.clipboard.writeText(url);toast('Link kopieret')}catch(e){prompt('Kopiér linket:',url)}};
+</script>
+</body>
+</html>
