@@ -92,10 +92,14 @@ function slet(id, t, o) {
 }
 
 /* ---------- tegning ---------- */
+/* Alle tegnefunktioner sætter skalaen selv. ctx.oy (tavle-enheder) forskyder tegningen lodret, så PDF-eksporten
+   kan tegne én side ad gangen; ctx.blank giver hvidt papir uden tern. Begge er kun sat på eksportens lærreder. */
+function fl(ctx, sk) { ctx.setTransform(sk, 0, 0, sk, 0, -(ctx.oy || 0) * sk); }
 /* streg = { c: farveindeks, w: breddeindeks, p: [x0, y0, x1, y1, …] [, l: 1 lige stykker] [, wp: bredde] } */
 function papir(ctx, h, sk) {
-  ctx.save(); ctx.setTransform(sk, 0, 0, sk, 0, 0);
+  ctx.save(); fl(ctx, sk);
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, h);
+  if (ctx.blank) { ctx.restore(); return; }
   ctx.lineWidth = 1 / sk; ctx.strokeStyle = '#dfe8f2'; ctx.beginPath();
   for (var x = GRID; x < W; x += GRID) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
   for (var y = GRID; y < h; y += GRID) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
@@ -106,7 +110,7 @@ function papir(ctx, h, sk) {
 function streg(ctx, s, sk, upto) {
   var p = s.p, n = upto == null ? p.length : Math.max(2, upto - (upto % 2));
   if (n < 2) return;
-  ctx.save(); ctx.setTransform(sk, 0, 0, sk, 0, 0);
+  ctx.save(); fl(ctx, sk);
   ctx.strokeStyle = FARVER[s.c] || FARVER[0]; ctx.lineWidth = s.wp || BREDDER[s.w] || BREDDER[0];
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.beginPath(); ctx.moveTo(p[0], p[1]);
@@ -127,7 +131,7 @@ function bild(src) {
 }
 function billeder(ctx, imgs, sk) {
   if (!imgs || !imgs.length) return;
-  ctx.save(); ctx.setTransform(sk, 0, 0, sk, 0, 0);
+  ctx.save(); fl(ctx, sk);
   imgs.forEach(function (b) { var im = bild(b.src); if (im) ctx.drawImage(im, b.x, b.y, b.w, b.h); else { ctx.fillStyle = '#f1f5f9'; ctx.fillRect(b.x, b.y, b.w, b.h); } });
   ctx.restore();
 }
@@ -141,7 +145,7 @@ function maalTekst(txt, sz) {
   return { w: Math.ceil(w) + 2, h: Math.ceil(lin.length * sz * LH) };
 }
 function tekst(ctx, x, sk) {
-  ctx.save(); ctx.setTransform(sk, 0, 0, sk, 0, 0);
+  ctx.save(); fl(ctx, sk);
   ctx.font = x.sz + 'px ' + FONT; ctx.fillStyle = FARVER[x.c] || FARVER[0]; ctx.textBaseline = 'middle';
   String(x.txt).split('\n').forEach(function (l, i) { ctx.fillText(l, x.x, x.y + (i + 0.5) * x.sz * LH); });
   ctx.restore();
@@ -224,13 +228,128 @@ function miniature(strokes, imgs, texts) {
   return c.toDataURL('image/jpeg', 0.72);
 }
 
+/* ---------- PDF-eksport ----------
+   Tavlen tegnes forfra fra vektordata i høj opløsning (ikke et skærmbillede), én A4-side ad gangen, og sideskift
+   lægges i et tomt mellemrum, så ingen streg, tekst eller billede skæres over. jsPDF (og html2canvas til opgaveteksten)
+   hentes først, når der trykkes på knappen.
+   o = { strokes, imgs, texts, titel, undertitel, navne, opgaveEl, ternet, fod, filnavn, status(tekst) } → antal sider */
+var LIBS = { jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+             h2c: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js' };
+var hentet = {};
+function script(url) {
+  if (!hentet[url]) hentet[url] = new Promise(function (ok, fejl) {
+    var s = document.createElement('script'); s.src = url; s.async = true; s.onload = ok;
+    s.onerror = function () { delete hentet[url]; s.remove(); fejl(new Error('PDF-værktøjet kunne ikke hentes. Tjek internetforbindelsen, og prøv igen.')); };
+    document.head.appendChild(s);
+  });
+  return hentet[url];
+}
+/* jsPDF's indbyggede skrifter kan kun Latin-1 (æøå er med); resten oversættes eller fjernes */
+function latin(s) {
+  return String(s == null ? '' : s).replace(/[−–—]/g, '-').replace(/[“”„]/g, '"').replace(/[‘’]/g, "'").replace(/Ω/g, 'ohm')
+    .replace(/[^\x00-\xff]/g, '');
+}
+function venteBilleder(imgs) {
+  return Promise.all((imgs || []).map(function (b) {
+    return new Promise(function (ok) {
+      bild(b.src); var im = CACHE[b.src];
+      if (im.complete && im.naturalWidth) ok(); else { im.addEventListener('load', ok); im.addEventListener('error', ok); }
+    });
+  }));
+}
+/* Lodrette intervaller, hvor der er noget tegnet; et sideskift må ikke ligge inde i et af dem. */
+function optaget(strokes, imgs, texts) {
+  var sp = [];
+  strokes.forEach(function (s) {
+    var p = s.p, pad = (s.wp || BREDDER[s.w] || BREDDER[0]) / 2 + 3;
+    if (p.length < 4) { sp.push([p[1] - pad, p[1] + pad]); return; }
+    for (var i = 1; i + 2 < p.length; i += 2) sp.push([Math.min(p[i], p[i + 2]) - pad, Math.max(p[i], p[i + 2]) + pad]);
+  });
+  (imgs || []).concat(texts || []).forEach(function (b) { sp.push([b.y - 4, b.y + b.h + 4]); });
+  return sp;
+}
+function naesteBrud(sp, fra, maks, slut) {
+  if (fra + maks >= slut) return slut;
+  function fri(y) { for (var i = 0; i < sp.length; i++) if (y > sp[i][0] && y < sp[i][1]) return false; return true; }
+  /* find det nederste tomme bånd i sidens nederste 45 % og skær midt i det */
+  for (var y = fra + maks; y > fra + maks * 0.55; y -= 3) {
+    if (!fri(y)) continue;
+    var top = y; while (top - 3 > fra + maks * 0.55 && fri(top - 3)) top -= 3;
+    return Math.round((top + y) / 2);
+  }
+  return fra + maks;   /* intet tomt bånd: skær ved sidens bund */
+}
+function sideLaerred(fra, til, sk, ternet, o) {
+  var c = document.createElement('canvas');
+  c.width = Math.round(W * sk); c.height = Math.max(1, Math.round((til - fra) * sk));
+  var g = c.getContext('2d'); g.oy = fra; g.blank = !ternet;
+  alle(g, o.strokes, til, sk, o.imgs, o.texts);
+  return c;
+}
+function pdf(o) {
+  var st = o.status || function () {};
+  st('Henter PDF-værktøjet …');
+  var libs = [script(LIBS.jspdf)];
+  if (o.opgaveEl) libs.push(script(LIBS.h2c).catch(function () { return null; }));
+  return Promise.all(libs).then(function () { return venteBilleder(o.imgs); }).then(function () {
+    if (!o.opgaveEl || !window.html2canvas) return null;
+    st('Tegner opgaveteksten …');
+    /* Usynlig kopi i fast bredde, så opgaveteksten ser ens ud, uanset om PDF'en laves på telefon eller computer.
+       Kopien er altid foldet ud, og knapper er fjernet. */
+    var holder = document.createElement('div'), kopi = o.opgaveEl.cloneNode(true);
+    holder.style.cssText = 'position:absolute;left:-12000px;top:0;width:1008px;background:#fff';
+    kopi.removeAttribute('id'); kopi.classList.remove('lukket');
+    [].slice.call(kopi.querySelectorAll('button')).forEach(function (b) { b.remove(); });
+    holder.appendChild(kopi); document.body.appendChild(holder);
+    var fjern = function (v) { holder.remove(); return v; };
+    return window.html2canvas(kopi, { scale: 2, backgroundColor: '#ffffff', logging: false, useCORS: true, windowWidth: 1200 })
+      .then(fjern, function () { return fjern(null); });
+  }).then(function (opg) {
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true });
+    var PW = 210, PH = 297, M = 12, CW = PW - 2 * M, MM = CW / W, FOD = 9, SK = 2.2;
+    var y = M;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(20, 32, 45);
+    var tl = doc.splitTextToSize(latin(o.titel), CW); doc.text(tl, M, y + 5); y += 5 + (tl.length - 1) * 6;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(90, 107, 125);
+    var info = [o.undertitel, o.navne ? 'Udarbejdet af ' + o.navne : '', 'Eksporteret ' + dato(Date.now())].filter(Boolean).map(latin).join('   ·   ');
+    var il = doc.splitTextToSize(info, CW); doc.text(il, M, y + 6); y += 6 + (il.length - 1) * 4.5 + 3.5;
+    doc.setDrawColor(211, 221, 232); doc.setLineWidth(0.3); doc.line(M, y, PW - M, y); y += 4;
+    if (opg) {
+      var oh = opg.height * CW / opg.width, maxOh = (PH - M - FOD - y) * 0.6, f = Math.min(1, maxOh / oh);
+      doc.addImage(opg.toDataURL('image/jpeg', 0.92), 'JPEG', M + CW * (1 - f) / 2, y, CW * f, oh * f);
+      y += oh * f + 5;
+    }
+    var slut = Math.max(bund(o.strokes, o.imgs, o.texts) + 30, 240), sp = optaget(o.strokes, o.imgs, o.texts), fra = 0, nr = 1;
+    while (fra < slut - 1) {
+      var plads = (PH - M - FOD - y) / MM;
+      if (plads < 160) { doc.addPage(); y = M; plads = (PH - M - FOD - y) / MM; }
+      var til = naesteBrud(sp, fra, plads, slut);
+      st('Tegner side ' + nr + ' …');
+      var c = sideLaerred(fra, til, SK, o.ternet, o);
+      doc.addImage(c.toDataURL('image/jpeg', 0.9), 'JPEG', M, y, CW, (til - fra) * MM);
+      doc.setDrawColor(211, 221, 232); doc.setLineWidth(0.3); doc.rect(M, y, CW, (til - fra) * MM);
+      c.width = c.height = 0;   /* frigiv hukommelsen med det samme (vigtigt på telefoner) */
+      fra = til;
+      if (fra < slut - 1) { doc.addPage(); y = M; nr++; }
+    }
+    var n = doc.getNumberOfPages();
+    for (var i = 1; i <= n; i++) {
+      doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(120, 135, 150);
+      doc.text(latin(o.fod || ''), M, PH - 6); doc.text('Side ' + i + ' af ' + n, PW - M, PH - 6, { align: 'right' });
+    }
+    st('Gemmer …');
+    doc.save(o.filnavn || 'tavle.pdf');
+    return n;
+  });
+}
+
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function dato(ms) { var d = new Date(ms); return d.toLocaleDateString('da-DK', { day: 'numeric', month: 'short' }) + ' kl. ' + d.toLocaleTimeString('da-DK', { hour: '2-digit', minute: '2-digit' }); }
 
 window.Tavle = { W: W, FARVER: FARVER, BREDDER: BREDDER, NAVNE: NAVNE, online: !!db,
   gem: gem, synk: synk, liste: liste, hent: hent, slet: slet,
   papir: papir, streg: streg, alle: alle, bund: bund, miniature: miniature,
-  bild: bild, laesBillede: laesBillede, onBillede: null, form: form, maalTekst: maalTekst, tekst: tekst, FONT: FONT, LH: LH,
+  pdf: pdf, bild: bild, laesBillede: laesBillede, onBillede: null, form: form, maalTekst: maalTekst, tekst: tekst, FONT: FONT, LH: LH,
   ref: function (p) { return db ? ref(p) : null; }, db: db,
   esc: esc, dato: dato };
 })();

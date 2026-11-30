@@ -63,6 +63,9 @@ dialog select,dialog input,dialog textarea{width:100%;font:15px system-ui,sans-s
 dialog textarea{min-height:64px;resize:vertical}
 dialog .rk{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 dialog .fejl{color:var(--rd);font-size:14px;margin-top:8px;min-height:1em}
+dialog .fejl.arb{color:var(--mut)}
+dialog label.tjek{display:flex;gap:9px;align-items:center;font-size:14.5px;font-weight:600;color:var(--ink);letter-spacing:0;margin-top:12px;cursor:pointer}
+dialog label.tjek input{width:18px;height:18px;flex:none;padding:0;margin:0;accent-color:var(--cy)}
 .katex{font-size:1.05em}
 @media (max-width:620px){.grp{border-right:0;padding-right:0}.st{display:none}}
 .rum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;font-size:14px}
@@ -106,6 +109,7 @@ canvas#cv.tekst{cursor:text}
       <button id="flyt" title="Flyt eller skalér et billede: træk i billedet, eller i det blå hjørne for at ændre størrelsen">Flyt</button><button id="bilslet" title="Slet det valgte billede eller den valgte tekst (Delete)" hidden>Slet valgt</button></div>
     <div class="grp"><button id="fortryd" title="Fortryd din seneste ændring (Ctrl+Z)">↶</button><button id="gentag" title="Gentag (Ctrl+Y)">↷</button><button id="ryd">Ryd</button></div>
     <span class="sp"></span><span class="st" id="st"></span>
+    <button id="pdfknap" title="Eksportér til PDF, fx til en aflevering" >⤓ Eksportér PDF</button>
     <button class="pri" id="gemknap">Gem i biblioteket</button>
   </div>
   <div class="ark"><canvas id="cv"></canvas><div id="mark"></div><textarea id="txed" hidden spellcheck="false" aria-label="Tekst på tavlen"></textarea></div>
@@ -122,6 +126,16 @@ canvas#cv.tekst{cursor:text}
   <textarea id="note" placeholder="Fx: løst med nodeanalyse i knude B"></textarea>
   <div class="fejl" id="fejl"></div>
   <div class="rk"><button id="annuller">Annuller</button><button id="somny" hidden>Gem som ny</button><button class="pri" id="gemok">Gem</button></div>
+</dialog>
+
+<dialog id="pdfdlg">
+  <h2>Eksportér til PDF</h2>
+  <label for="pdfnavn">Navn(e) på forsiden</label>
+  <input id="pdfnavn" placeholder="Fx Frederik Rasmussen" maxlength="120">
+  <label class="tjek"><input type="checkbox" id="pdfopg" checked> Medtag opgaveteksten øverst</label>
+  <label class="tjek"><input type="checkbox" id="pdftern" checked> Ternet papir (fjern fluebenet for hvidt papir)</label>
+  <div class="fejl" id="pdffejl" role="status"></div>
+  <div class="rk"><button id="pdfnej">Annuller</button><button class="pri" id="pdfok">Hent PDF</button></div>
 </dialog>
 
 <dialog id="hvem">
@@ -144,7 +158,7 @@ canvas#cv.tekst{cursor:text}
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="../assets/ele.js"></script>
 <script src="opgaver.js"></script>
-<script src="tavle.js?v=20261129d"></script>
+<script src="tavle.js?v=20261130a"></script>
 <script>
 (function () {
 'use strict';
@@ -624,6 +638,40 @@ function gem(id) {
     else banner('Gemt i denne browser, fordi databasen ikke svarede. Den uploades automatisk, næste gang du åbner tavlen eller biblioteket med forbindelse.', false);
   }, function (err) { b.disabled = false; b.textContent = 'Gem'; document.getElementById('fejl').textContent = err.message || 'Kunne ikke gemme.'; });
 }
+
+/* ---------- eksportér til PDF ---------- */
+var pdfdlg = document.getElementById('pdfdlg'), pdffejl = document.getElementById('pdffejl');
+document.getElementById('pdfknap').onclick = function () {
+  if (red) ta.blur();
+  if (!strokes.length && !imgs.length && !texts.length) { banner('Tavlen er tom. Der er ikke noget at eksportere endnu.', false); return; }
+  var nv = document.getElementById('pdfnavn');
+  if (!nv.value) nv.value = rum ? (deltagere().join(', ') || mitNavn) : mitNavn;
+  pdffejl.textContent = ''; pdffejl.classList.remove('arb');
+  pdfdlg.showModal();
+};
+document.getElementById('pdfnej').onclick = function () { pdfdlg.close(); };
+document.getElementById('pdfok').onclick = function () {
+  var b = this, nej = document.getElementById('pdfnej');
+  var navne = document.getElementById('pdfnavn').value.trim().slice(0, 120);
+  var medOpg = document.getElementById('pdfopg').checked;
+  var igen = function () { b.disabled = nej.disabled = false; };
+  b.disabled = nej.disabled = true; pdffejl.classList.add('arb');
+  var fil = ('ELE1_' + TM.kort + '_opg' + oi + (navne ? '_' + navne.split(',')[0].trim() : '') + '_' + new Date().toISOString().slice(0, 10))
+    .replace(/[^\wæøåÆØÅ-]+/g, '_').replace(/_+/g, '_') + '.pdf';
+  T.pdf({
+    strokes: strokes, imgs: imgs, texts: texts,
+    titel: TM.kort + ', opgave ' + oi + ': ' + box.querySelector('h1').textContent,
+    undertitel: 'ELE1 træning', navne: navne, opgaveEl: medOpg ? box : null,
+    ternet: document.getElementById('pdftern').checked,
+    fod: 'ELE1 · ' + TM.kort + ' · opgave ' + oi + (navne ? ' · ' + navne : ''), filnavn: fil,
+    status: function (t) { pdffejl.textContent = t; }
+  }).then(function (n) {
+    igen(); pdffejl.textContent = ''; pdfdlg.close();
+    banner('PDF hentet: ' + esc(fil) + ' (' + n + (n === 1 ? ' side' : ' sider') + ').', true);
+  }, function (e) {
+    igen(); pdffejl.classList.remove('arb'); pdffejl.textContent = e.message || 'PDF\'en kunne ikke laves. Prøv igen.';
+  });
+};
 
 /* ---------- fælles tavle ---------- */
 var PAL = ['#0a7fc2', '#d97a00', '#7a4fc2', '#0a9a5c', '#cf3434', '#0f766e', '#be185d', '#a86b00'];
