@@ -1,0 +1,412 @@
+WEBVTT
+
+00:00:00.540 --> 00:00:02.810
+Drivlinjen regnet igennem, del tre:
+
+00:00:03.180 --> 00:00:04.070
+de tre lofter.
+
+00:00:05.020 --> 00:00:07.210
+Delene skal ikke regnes for det normale moment,
+
+00:00:07.240 --> 00:00:08.080
+men for det største,
+
+00:00:08.080 --> 00:00:09.470
+der overhovedet kan opstå.
+
+00:00:09.900 --> 00:00:10.410
+Hvad er det?
+
+00:00:12.020 --> 00:00:13.270
+Tænk på en kæde af led.
+
+00:00:13.620 --> 00:00:14.930
+Trækker du i den ene ende,
+
+00:00:15.000 --> 00:00:16.931
+er kraften den samme i alle led.
+
+00:00:17.421 --> 00:00:18.731
+Det svageste led bestemmer,
+
+00:00:18.741 --> 00:00:19.991
+hvor meget der kan gå igennem.
+
+00:00:21.401 --> 00:00:22.911
+Drivlinjen er sådan en kæde:
+
+00:00:23.421 --> 00:00:27.031
+motor, planetgear, kobling, glidenav,
+
+00:00:27.341 --> 00:00:30.511
+tandtrin, mellemaksel, kæde og hjul.
+
+00:00:31.341 --> 00:00:33.111
+Det samme moment løber gennem dem alle,
+
+00:00:33.221 --> 00:00:34.571
+kun skaleret med udvekslingen.
+
+00:00:35.001 --> 00:00:36.261
+Kan ét led ikke give mere,
+
+00:00:36.261 --> 00:00:37.671
+kan ingen af de andre få mere.
+
+00:00:38.821 --> 00:00:39.661
+Der er tre steder,
+
+00:00:39.661 --> 00:00:40.551
+der sætter et loft.
+
+00:00:41.241 --> 00:00:42.721
+Motoren, der ikke kan give mere end sit
+
+00:00:42.721 --> 00:00:43.511
+spidsmoment.
+
+00:00:44.001 --> 00:00:46.252
+Glidenavet, der glider ved et indstillet moment.
+
+00:00:46.602 --> 00:00:47.482
+Og hjulene, der spinner,
+
+00:00:47.482 --> 00:00:48.772
+når friktionen ikke rækker.
+
+00:00:50.382 --> 00:00:51.952
+Først hjulene, loft tre.
+
+00:00:52.842 --> 00:00:55.032
+Hver side har halvdelen af normalkraften.
+
+00:00:55.442 --> 00:00:57.532
+Den største kraft er mu gange den,
+
+00:00:57.722 --> 00:01:00.482
+og momentet på mellemakslen er kraften gange radius
+
+00:01:00.482 --> 00:01:01.552
+divideret med kæden.
+
+00:01:02.522 --> 00:01:04.722
+På tør asfalt med mu nul komma seks
+
+00:01:04.722 --> 00:01:07.132
+fem giver det hundrede og fireoghalvtreds newtonmeter.
+
+00:01:07.562 --> 00:01:10.272
+På sne femoghalvfems og på is syvogfyrre.
+
+00:01:11.702 --> 00:01:12.722
+Men loft tre gælder ikke,
+
+00:01:12.722 --> 00:01:14.253
+hvis et hjul kører fast i en sten.
+
+00:01:14.583 --> 00:01:15.203
+Så er det stenen,
+
+00:01:15.203 --> 00:01:16.953
+der holder hjulet, ikke friktionen.
+
+00:01:17.643 --> 00:01:19.523
+Derfor kan vi ikke stole på hjulspin som
+
+00:01:19.523 --> 00:01:20.073
+sikring.
+
+00:01:21.683 --> 00:01:23.193
+Så motoren, loft et.
+
+00:01:24.003 --> 00:01:26.363
+Kinco-motoren har et spidsmoment på syv komma et
+
+00:01:26.363 --> 00:01:27.333
+seks newtonmeter.
+
+00:01:27.723 --> 00:01:30.463
+Gennem planetgear og tandtrin bliver det syv komma
+
+00:01:30.463 --> 00:01:33.143
+et seks gange ti gange fire gange nul
+
+00:01:33.143 --> 00:01:34.513
+komma ni syv i anden.
+
+00:01:35.083 --> 00:01:37.503
+Det giver to hundrede og niogtres komma fem
+
+00:01:37.503 --> 00:01:39.273
+newtonmeter på mellemakslen.
+
+00:01:40.243 --> 00:01:42.043
+Hvis motoren var det eneste loft,
+
+00:01:42.043 --> 00:01:43.694
+skulle alle dele regnes for det.
+
+00:01:44.124 --> 00:01:45.614
+Derfor er der et glidenav,
+
+00:01:45.684 --> 00:01:46.294
+loft to.
+
+00:01:46.824 --> 00:01:48.254
+Det er en friktionskobling:
+
+00:01:48.304 --> 00:01:51.254
+to belægninger, der klemmes sammen af tallerkenfjedre.
+
+00:01:51.584 --> 00:01:53.314
+Over et bestemt moment glider de,
+
+00:01:53.424 --> 00:01:55.294
+og momentet kan ikke komme højere op.
+
+00:01:56.904 --> 00:01:58.404
+Glidenavet har to krav,
+
+00:01:58.404 --> 00:01:59.594
+der trækker hver sin vej.
+
+00:01:59.924 --> 00:02:01.634
+Det må ikke glide i normal drift,
+
+00:02:01.864 --> 00:02:03.294
+ellers kan robotten ikke dreje.
+
+00:02:03.824 --> 00:02:05.404
+Og det må ikke slippe mere igennem,
+
+00:02:05.404 --> 00:02:06.734
+end delene er regnet for.
+
+00:02:07.544 --> 00:02:09.944
+Problemet er, at friktionen i belægningen ikke er
+
+00:02:09.944 --> 00:02:10.714
+præcis.
+
+00:02:11.344 --> 00:02:14.025
+Schmid tabel atten tre giver nul komma to
+
+00:02:14.025 --> 00:02:15.415
+fem til nul komma fire fem,
+
+00:02:15.685 --> 00:02:17.115
+omkring nul komma tre fem.
+
+00:02:17.745 --> 00:02:20.535
+Det er plus minus niogtyve procent på glidemomentet.
+
+00:02:21.605 --> 00:02:23.715
+Oveni kommer indstillingen hos producenten.
+
+00:02:23.945 --> 00:02:26.015
+Den er antaget til plus minus tre procent.
+
+00:02:26.465 --> 00:02:28.825
+Det laveste glid er derfor nul komma syv
+
+00:02:28.825 --> 00:02:31.445
+et gange nul komma ni syv gange det
+
+00:02:31.445 --> 00:02:34.145
+nominelle, og det højeste er en komma to
+
+00:02:34.145 --> 00:02:35.835
+ni gange en komma nul tre.
+
+00:02:37.445 --> 00:02:39.565
+Det laveste glid skal ligge over det største
+
+00:02:39.565 --> 00:02:40.435
+moment i drift.
+
+00:02:40.825 --> 00:02:42.176
+Det er rotation på sne,
+
+00:02:42.406 --> 00:02:44.416
+når vi regner med lidt større rullemodstand:
+
+00:02:44.706 --> 00:02:46.736
+enoghalvfjerds komma fire newtonmeter.
+
+00:02:47.526 --> 00:02:49.886
+Så det nominelle glidemoment skal være mindst enoghalvfjerds
+
+00:02:49.886 --> 00:02:52.206
+komma fire divideret med nul komma syv et
+
+00:02:52.206 --> 00:02:53.636
+gange nul komma ni syv.
+
+00:02:53.806 --> 00:02:55.496
+Det er hundrede og tre komma syv,
+
+00:02:55.746 --> 00:02:57.566
+og vi runder op til hundrede og fire
+
+00:02:57.566 --> 00:02:58.396
+newtonmeter.
+
+00:02:59.186 --> 00:03:01.326
+Det højeste glid er så en komma to
+
+00:03:01.326 --> 00:03:03.286
+ni gange en komma nul tre gange hundrede
+
+00:03:03.286 --> 00:03:05.796
+og fire, hundrede og otteogtredive komma to.
+
+00:03:05.926 --> 00:03:08.876
+Rundet op er det hundrede og niogtredive newtonmeter.
+
+00:03:09.346 --> 00:03:11.977
+Det er dimensioneringsmomentet, T dim.
+
+00:03:13.047 --> 00:03:15.447
+Alle dele efter glidenavet regnes for hundrede og
+
+00:03:15.447 --> 00:03:16.777
+niogtredive newtonmeter.
+
+00:03:17.487 --> 00:03:19.107
+Uden glidenavet skulle de regnes for to hundrede
+
+00:03:19.107 --> 00:03:20.197
+og niogtres komma fem.
+
+00:03:20.627 --> 00:03:22.637
+Glidenavet halverer næsten momentet.
+
+00:03:24.247 --> 00:03:25.137
+Hvor tæt er det?
+
+00:03:25.727 --> 00:03:27.817
+Det laveste glid er enoghalvfjerds komma seks.
+
+00:03:28.067 --> 00:03:30.577
+Rotation på sne kræver syvogtres komma otte.
+
+00:03:31.007 --> 00:03:33.557
+Marginen er en komma nul fem seks,
+
+00:03:33.827 --> 00:03:35.257
+altså under seks procent.
+
+00:03:35.887 --> 00:03:37.607
+Hvis sneen griber hårdere end antaget,
+
+00:03:37.607 --> 00:03:39.537
+kan navet glide, mens robotten drejer.
+
+00:03:39.827 --> 00:03:41.718
+Det er sikkert, for intet går i stykker.
+
+00:03:41.828 --> 00:03:43.318
+Men robotten kan så ikke vende.
+
+00:03:43.648 --> 00:03:44.688
+Det er et af de punkter,
+
+00:03:44.688 --> 00:03:45.878
+gruppen skal tage stilling til.
+
+00:03:47.488 --> 00:03:50.338
+Glidenavet sidder på indgangsakslen før tandtrinnet.
+
+00:03:50.568 --> 00:03:52.198
+Der er momentet fire gange mindre.
+
+00:03:52.708 --> 00:03:54.608
+Hundrede og fire divideret med fire gange nul
+
+00:03:54.608 --> 00:03:56.928
+komma ni syv giver en indstilling på seksogtyve
+
+00:03:56.928 --> 00:03:58.358
+komma otte newtonmeter.
+
+00:03:58.988 --> 00:04:00.688
+Regner vi kravene om til indgangsakslen,
+
+00:04:00.688 --> 00:04:02.888
+skal indstillingen ligge mellem femogtyve komma ni og
+
+00:04:02.888 --> 00:04:04.778
+syvogtyve komma otte newtonmeter.
+
+00:04:05.348 --> 00:04:07.498
+Plus minus tre procent ligger lige inden for.
+
+00:04:07.808 --> 00:04:09.618
+KTR skal bekræfte, at de kan ramme det.
+
+00:04:11.228 --> 00:04:12.888
+Bemærk også, at hjulspin på sne,
+
+00:04:12.888 --> 00:04:15.778
+femoghalvfems, ligger under det nominelle glid.
+
+00:04:16.208 --> 00:04:18.638
+På sne spinner hjulene altså før navet glider.
+
+00:04:18.828 --> 00:04:20.558
+På asfalt glider navet først.
+
+00:04:22.168 --> 00:04:22.958
+Tjek dig selv.
+
+00:04:23.388 --> 00:04:25.368
+Hvorfor regner vi delene for hundrede og niogtredive
+
+00:04:25.368 --> 00:04:27.068
+og ikke for motorens to hundrede og niogtres
+
+00:04:27.068 --> 00:04:27.658
+komma fem?
+
+00:04:30.568 --> 00:04:33.518
+Fordi glidenavet glider, før motoren når sit spidsmoment.
+
+00:04:33.888 --> 00:04:35.988
+Ved navets højeste glid bruger motoren kun tre
+
+00:04:35.988 --> 00:04:37.748
+komma seks syv af sine syv komma et
+
+00:04:37.748 --> 00:04:38.778
+seks newtonmeter.
+
+00:04:39.128 --> 00:04:40.628
+Glidenavet er det laveste loft,
+
+00:04:40.628 --> 00:04:41.938
+og det sætter grænsen.
+
+00:04:43.548 --> 00:04:45.119
+Kort sagt: tre lofter,
+
+00:04:45.369 --> 00:04:47.219
+motor to hundrede og niogtres komma fem,
+
+00:04:47.429 --> 00:04:50.429
+hjulspin hundrede og fireoghalvtreds og glidenav hundrede og
+
+00:04:50.429 --> 00:04:51.179
+niogtredive.
+
+00:04:51.509 --> 00:04:52.829
+Glidenavet er det laveste,
+
+00:04:52.829 --> 00:04:54.789
+så alle dele regnes for hundrede og niogtredive
+
+00:04:54.789 --> 00:04:55.559
+newtonmeter.
+
+00:04:55.969 --> 00:04:57.939
+Næste video tager kæden og tandhjulene.

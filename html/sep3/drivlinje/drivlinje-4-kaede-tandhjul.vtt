@@ -1,0 +1,427 @@
+WEBVTT
+
+00:00:00.520 --> 00:00:03.270
+Drivlinjen regnet igennem, del fire:
+
+00:00:03.500 --> 00:00:04.870
+kæden og tandhjulene.
+
+00:00:05.740 --> 00:00:07.480
+Nu bruger vi dimensioneringsmomentet,
+
+00:00:07.480 --> 00:00:09.410
+hundrede og niogtredive newtonmeter,
+
+00:00:09.640 --> 00:00:11.090
+og ser, om delene holder.
+
+00:00:12.700 --> 00:00:15.180
+Kravet er en sikkerhedsfaktor på mindst en komma
+
+00:00:15.180 --> 00:00:15.570
+fem.
+
+00:00:16.201 --> 00:00:18.391
+Sikkerhedsfaktoren er det, delen kan tåle,
+
+00:00:18.401 --> 00:00:19.631
+divideret med det, den får.
+
+00:00:20.181 --> 00:00:21.091
+Er den over en,
+
+00:00:21.201 --> 00:00:22.031
+holder delen.
+
+00:00:22.461 --> 00:00:24.791
+En komma fem giver halvtreds procent reserve.
+
+00:00:26.401 --> 00:00:28.611
+Det værste for kæden er et fastkørt hjul.
+
+00:00:29.081 --> 00:00:31.461
+Så går hele sidens moment gennem den ene
+
+00:00:31.461 --> 00:00:32.521
+kæde ud til det hjul,
+
+00:00:32.521 --> 00:00:33.371
+der sidder fast.
+
+00:00:34.121 --> 00:00:37.531
+Kædekraften er momentet divideret med kædehjulets radius.
+
+00:00:38.201 --> 00:00:40.691
+Radius findes af delingen og tandtallet,
+
+00:00:41.021 --> 00:00:43.051
+Schmid ligning nitten femogtyve:
+
+00:00:43.441 --> 00:00:45.801
+p divideret med to sinus til hundrede og
+
+00:00:45.801 --> 00:00:47.032
+firs grader over z.
+
+00:00:48.062 --> 00:00:49.512
+Kæden er en otte B,
+
+00:00:49.922 --> 00:00:51.812
+med delingen tolv komma syv millimeter.
+
+00:00:52.322 --> 00:00:54.402
+Med femten tænder giver det tredive komma fem
+
+00:00:54.402 --> 00:00:55.092
+millimeter.
+
+00:00:55.702 --> 00:00:58.502
+Kraften er hundrede og niogtredive divideret med nul
+
+00:00:58.502 --> 00:01:00.252
+komma nul tre nul fem.
+
+00:01:00.782 --> 00:01:02.322
+Det er fire tusind fem hundrede og en
+
+00:01:02.322 --> 00:01:02.932
+newton.
+
+00:01:03.762 --> 00:01:06.242
+Kædens brudlast er sytten komma otte kilonewton.
+
+00:01:06.242 --> 00:01:09.382
+Sytten tusind otte hundrede divideret med fire tusind
+
+00:01:09.382 --> 00:01:11.302
+fem hundrede og en giver en sikkerhed på
+
+00:01:11.302 --> 00:01:12.272
+tre komma ni en.
+
+00:01:12.722 --> 00:01:13.632
+Kæden knækker ikke.
+
+00:01:15.242 --> 00:01:16.932
+Men kæden skal også holde i ti år.
+
+00:01:17.503 --> 00:01:20.713
+Producenten Tsubaki angiver en største tilladte last,
+
+00:01:20.783 --> 00:01:22.313
+hvor kæden ikke bliver udmattet:
+
+00:01:22.743 --> 00:01:24.413
+tre komma otte kilonewton.
+
+00:01:24.683 --> 00:01:25.943
+Det hårdeste, der gentages,
+
+00:01:25.943 --> 00:01:27.273
+er rotation på sne,
+
+00:01:27.303 --> 00:01:28.793
+hvor forhjulet bærer det meste.
+
+00:01:29.103 --> 00:01:31.603
+Kædekraften er så hjulets moment divideret med kædehjulet
+
+00:01:31.603 --> 00:01:34.663
+på hjulakslen: hundrede og ti komma otte divideret
+
+00:01:34.663 --> 00:01:36.773
+med nul komma nul seks nul syv fem.
+
+00:01:37.283 --> 00:01:39.183
+Det er et tusind otte hundrede og fireogtyve
+
+00:01:39.183 --> 00:01:39.733
+newton.
+
+00:01:40.283 --> 00:01:42.623
+Tre tusind otte hundrede divideret med et tusind
+
+00:01:42.623 --> 00:01:44.763
+otte hundrede og fireogtyve giver to komma nul
+
+00:01:44.763 --> 00:01:45.153
+otte.
+
+00:01:45.383 --> 00:01:45.973
+Det holder.
+
+00:01:46.803 --> 00:01:48.984
+Ved minus femten grader skal en almindelig kæde
+
+00:01:48.984 --> 00:01:50.474
+kun belastes med en tredjedel.
+
+00:01:50.744 --> 00:01:52.084
+Så ville den kun have nul komma seks
+
+00:01:52.084 --> 00:01:52.394
+ni.
+
+00:01:52.924 --> 00:01:54.914
+Derfor er kæden valgt kuldebestandig,
+
+00:01:54.944 --> 00:01:56.374
+beslutning B seksogtyve.
+
+00:01:57.124 --> 00:01:59.524
+En bue på tør asfalt med snekæder ville
+
+00:01:59.524 --> 00:02:00.614
+give en komma tre tre,
+
+00:02:01.104 --> 00:02:01.814
+under kravet.
+
+00:02:02.444 --> 00:02:04.064
+Derfor er det en driftsforudsætning,
+
+00:02:04.064 --> 00:02:06.024
+at snekæderne kun sidder på ved sne og
+
+00:02:06.024 --> 00:02:06.434
+is.
+
+00:02:08.044 --> 00:02:09.054
+Så tandhjulstrinnet.
+
+00:02:09.464 --> 00:02:10.964
+Det lille drev har atten tænder,
+
+00:02:10.964 --> 00:02:13.834
+modul to, og er fræset direkte i indgangsakslen.
+
+00:02:14.064 --> 00:02:16.404
+Det store hjul har tooghalvfjerds tænder og sidder
+
+00:02:16.404 --> 00:02:17.355
+på mellemakslen.
+
+00:02:18.005 --> 00:02:19.275
+Først momentet på drevet.
+
+00:02:19.625 --> 00:02:21.125
+Vi går fra mellemakslen og ind,
+
+00:02:21.125 --> 00:02:23.555
+så vi dividerer med udvekslingen og virkningsgraden:
+
+00:02:23.945 --> 00:02:27.045
+hundrede og niogtredive divideret med fire gange nul
+
+00:02:27.045 --> 00:02:29.935
+komma ni syv er femogtredive komma otte newtonmeter.
+
+00:02:30.645 --> 00:02:32.955
+Tandkraften er momentet divideret med radius,
+
+00:02:33.125 --> 00:02:34.795
+Schmid ligning fjorten niogfyrre.
+
+00:02:35.165 --> 00:02:36.875
+Drevets radius er atten millimeter,
+
+00:02:36.905 --> 00:02:40.005
+så tandkraften er femogtredive komma otte divideret med
+
+00:02:40.005 --> 00:02:41.415
+nul komma nul et otte,
+
+00:02:41.665 --> 00:02:43.835
+et tusind ni hundrede og halvfems newton.
+
+00:02:45.445 --> 00:02:47.235
+Et tandhjul kan svigte på to måder.
+
+00:02:47.445 --> 00:02:48.876
+Tanden kan knække ved roden,
+
+00:02:49.046 --> 00:02:49.806
+som en lille bjælke,
+
+00:02:49.806 --> 00:02:50.476
+der bøjes.
+
+00:02:50.746 --> 00:02:52.106
+Eller overfladen kan smuldre,
+
+00:02:52.106 --> 00:02:54.056
+fordi tænderne trykker hårdt mod hinanden.
+
+00:02:54.806 --> 00:02:56.596
+Tandroden regnes med AGMA-formlen,
+
+00:02:56.746 --> 00:02:58.396
+Schmid ligning fjorten syvoghalvtreds.
+
+00:02:58.766 --> 00:03:00.506
+Det er tandkraften divideret med bredden og en
+
+00:03:00.506 --> 00:03:03.126
+formfaktor, ganget med nogle tillæg for stød,
+
+00:03:03.126 --> 00:03:04.736
+fejl i indgrebet og hastighed.
+
+00:03:05.346 --> 00:03:07.676
+Det giver hundrede og femoghalvfjerds megapascal.
+
+00:03:08.146 --> 00:03:10.456
+Kernen i stålet tåler seks hundrede og femogfirs,
+
+00:03:10.606 --> 00:03:12.116
+så sikkerheden er tre komma ni en.
+
+00:03:12.606 --> 00:03:13.936
+Tandroden er ikke problemet.
+
+00:03:14.786 --> 00:03:15.916
+Fladen er sværere.
+
+00:03:16.206 --> 00:03:18.367
+Tænderne rører hinanden på en smal linje,
+
+00:03:18.367 --> 00:03:20.647
+og trykket regnes med Hertz' formel for to
+
+00:03:20.647 --> 00:03:23.617
+cylindre, Schmid ligning fjorten enoghalvfjerds.
+
+00:03:24.027 --> 00:03:26.727
+Statisk giver det ni hundrede og seks megapascal
+
+00:03:26.727 --> 00:03:29.117
+og en sikkerhed på to komma fem en.
+
+00:03:30.727 --> 00:03:32.697
+Men over ti år får det lille drev
+
+00:03:32.707 --> 00:03:34.177
+seksten millioner indgreb.
+
+00:03:34.467 --> 00:03:36.407
+Og om fladerne holdes adskilt af olie,
+
+00:03:36.407 --> 00:03:37.657
+afhænger af temperaturen.
+
+00:03:38.127 --> 00:03:40.437
+Ved stuetemperatur er oliefilmen for tynd,
+
+00:03:40.607 --> 00:03:41.877
+og fladerne rører hinanden.
+
+00:03:42.167 --> 00:03:43.617
+Det hedder grænsesmøring.
+
+00:03:44.307 --> 00:03:47.397
+Med grænsesmøring falder fladens styrke over mange indgreb.
+
+00:03:47.748 --> 00:03:50.138
+Alle driftssituationer lægges sammen med Miners regel,
+
+00:03:50.188 --> 00:03:52.418
+Schmid ligning syv fireogtyve.
+
+00:03:53.028 --> 00:03:55.448
+Med seksogtyve millimeter bredde gav det en komma
+
+00:03:55.448 --> 00:03:57.718
+fire ni otte, lige under kravet.
+
+00:03:58.288 --> 00:04:01.278
+Derfor er tandhjulene gjort syvogtyve millimeter brede.
+
+00:04:01.568 --> 00:04:03.538
+Så fordeles kraften på en længere linje,
+
+00:04:03.588 --> 00:04:05.418
+og sikkerheden bliver en komma fem to.
+
+00:04:06.128 --> 00:04:08.748
+Det er det svageste led i hele drivlinjen,
+
+00:04:08.748 --> 00:04:10.278
+beslutning B toogtres.
+
+00:04:10.848 --> 00:04:13.198
+Og derfor er de i indsatshærdet stål,
+
+00:04:13.308 --> 00:04:14.718
+tyve M N C R fem,
+
+00:04:14.848 --> 00:04:16.298
+beslutning B treogtres.
+
+00:04:16.828 --> 00:04:19.879
+Med det tidligere induktionshærdede stål var fladen kun
+
+00:04:19.889 --> 00:04:20.939
+en komma nul fem.
+
+00:04:22.549 --> 00:04:23.259
+Tjek dig selv.
+
+00:04:23.829 --> 00:04:26.029
+Hvilken del i dette afsnit har den mindste
+
+00:04:26.029 --> 00:04:28.269
+sikkerhed, og hvorfor er det ikke kæden ved
+
+00:04:28.269 --> 00:04:29.419
+et fastkørt hjul?
+
+00:04:32.329 --> 00:04:34.279
+Tandfladen med en komma fem to.
+
+00:04:35.049 --> 00:04:36.969
+Ved et fastkørt hjul har kæden tre komma
+
+00:04:36.969 --> 00:04:37.979
+ni en mod brud,
+
+00:04:38.129 --> 00:04:40.309
+for det sker sjældent og skal kun overleves
+
+00:04:40.309 --> 00:04:40.879
+én gang.
+
+00:04:41.509 --> 00:04:43.399
+Fladen får seksten millioner indgreb,
+
+00:04:43.449 --> 00:04:44.249
+og det er antallet,
+
+00:04:44.249 --> 00:04:45.059
+der gør den svag.
+
+00:04:46.669 --> 00:04:49.549
+Kort sagt: kæden har tre komma ni en
+
+00:04:49.549 --> 00:04:51.570
+mod brud og to komma nul otte i
+
+00:04:51.570 --> 00:04:53.260
+drift, når den er kuldebestandig.
+
+00:04:53.790 --> 00:04:55.540
+Tandroden har tre komma ni en.
+
+00:04:56.010 --> 00:04:58.060
+Tandfladen har kun en komma fem to,
+
+00:04:58.310 --> 00:05:00.670
+og det er derfor tandhjulene er syvogtyve millimeter
+
+00:05:00.670 --> 00:05:02.240
+brede og indsatshærdede.
+
+00:05:02.870 --> 00:05:04.470
+Næste video tager akslerne,
+
+00:05:04.470 --> 00:05:05.760
+fedrene og lejerne.

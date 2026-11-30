@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drivlinjen 1: kræfterne udefra · video</title>
+<meta name="description" content="Vægt, plovkraft fra snekilen, slidsko og rullemodstand: trækkraften 906 N og den friktion, der kræves.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Gloria+Hallelujah&family=Inter:wght@300;400;600;800&display=block">
+<link rel="stylesheet" href="../../video-motor/afspiller.css">
+</head>
+<body>
+<div class="top"><a href="index.html">← Drivlinjen regnet igennem</a><h1>Drivlinjen 1: kræfterne udefra</h1><span class="meta">SEP3 · del 1 af 7 · AI-stemme (Google Gemini)</span></div>
+<div id="vid">
+  <div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Drivlinjen 1: kræfterne udefra"></canvas><div id="cap" aria-live="polite"></div>
+    <button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Indlæser …</div></div>
+  <div id="bar">
+    <button id="play" aria-label="Afspil">▶</button>
+    <button id="back" title="10 sekunder tilbage">↺ 10</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje">
+    <span id="time">0:00</span>
+    <select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+    <button id="cc" title="Undertekster (c)">CC</button>
+    <button id="fs" title="Fuld skærm (f)">⛶</button>
+  </div>
+</div>
+<div class="under"><p>Vægt, plovkraft fra snekilen, slidsko og rullemodstand: trækkraften 906 N og den friktion, der kræves.</p><div class="chips"><a href="drivlinje-2-hjul-til-motor.html">Næste: Drivlinjen 2: fra hjul til motor →</a><a href="Drivlinjen_regnet_igennem.pdf">📄 Hele regnestykket (PDF)</a><a href="../../../sep3-drivlinje-forklaret/">▶ Forklaringsvideoen</a></div><p style="color:#8a8a95;font-size:13px;margin-top:12px">Tryk på billedet for pause · mellemrum = afspil/pause · ← → = spol 5 s · c = undertekster · f = fuld skærm</p></div>
+<script src="../../video-motor/harness.js"></script>
+<script src="../../video-motor/motor.js"></script>
+<script src="../../video-motor/afspiller.js"></script>
+<script>
+// SEP3 drivlinjen 1: kræfterne udefra. Tal fra gennemregning/regn.py (= Bilag D 2026-11-26, D.1.2–D.1.3).
+// N = 4552 N, A = 0,146 + 0,029 = 0,175 m², B_eff = 1,358 m, m_kile = 89,1 kg, F_frik = 437,0 N, F_imp = 9,8 N,
+// F_plov = 446,8 N, F_rul = 159,3 N, F_træk = 906,1 N, μ_krav = 0,199 (0,233 m. giermoment), F_side = 453 N.
+BP.scene({ header: 'SEP3 · drivlinjen 1', graesk: true }, (B) => {
+  const { wt, we, L, text, bubble, box, ring, under, line, arrow, dashed, hatch, ell, dot, formel } = B;
+  const S = (id) => L(id).start, E = (id) => L(id).end;
+
+  // ---------------------------------------------------------------- 0 titel
+  B.titel(0, 'Kræfterne udefra', 'SEP3 · drivlinjen regnet igennem · del 1 af 7', 'titel');
+  text(0, 'Hvor hårdt skal hjulene skubbe?', 640, 520, 46, 'red', wt('titel', 'hvor') - 0.1, we('titel', 'skubbe'), { align: 'center' });
+
+  // ---------------------------------------------------------------- 1 kraftens vej
+  B.goto('plan', 1);
+  bubble(1, 'Beregningens rækkefølge', 130, 135, 50, 'blue', S('plan') - 0.1, S('plan') + 0.9);
+  const led = ['sne', 'hjul', 'kæde', 'tandtrin', 'glidenav', 'gear', 'motor'];
+  led.forEach((n, i) => {
+    const x = 130 + i * 152, a = wt('plan', 'sneen') + i * 0.45;
+    box(1, x, 300, 128, 80, 'black', a, a + 0.4);
+    text(1, n, x + 64, 350, 26, 'black', a + 0.2, a + 0.6, { align: 'center' });
+  });
+  arrow(1, [[150, 440], [1120, 440]], 'red', 4, wt('plan', 'arbejder') - 0.1, we('plan', 'motoren'), 18);
+  text(1, 'beregningen: fra sneen ind mod motoren', 150, 500, 34, 'red', wt('plan', 'arbejder'), we('plan', 'motoren'));
+  arrow(1, [[1120, 250], [150, 250]], 'blue', 4, wt('plan2', 'Effekten') - 0.1, we('plan2', 'hjulene'), 18);
+  text(1, 'effekten: fra motoren ud til hjulene', 150, 225, 34, 'blue', wt('plan2', 'Effekten'), we('plan2', 'hjulene'));
+  {
+    const te = we('plan2', 'først');
+    const h = text(1, '⇒ motoren vælges til sidst', 150, 600, 40, 'red', wt('plan2', 'Derfor') - 0.1, te);
+    under(h, 'red', te, te + 0.4);
+  }
+
+  // ---------------------------------------------------------------- 2 vægt og normalkraft
+  B.goto('vaegt', 2);
+  bubble(2, 'Vægt og normalkraft', 130, 135, 50, 'blue', S('vaegt') - 0.1, S('vaegt') + 0.9);
+  {
+    const a = wt('vaegt', 'Robotten') - 0.1;
+    box(2, 420, 260, 420, 150, 'black', a, a + 0.8);
+    line(2, ell(510, 440, 52, 52, 0, 2 * Math.PI), 'black', 3.2, a + 0.6, a + 1.0);
+    line(2, ell(750, 440, 52, 52, 0, 2 * Math.PI), 'black', 3.2, a + 0.8, a + 1.2);
+    line(2, [[340, 494], [920, 494]], 'black', 2.6, a + 1.0, a + 1.4);
+    hatch(2, [[340, 494], [920, 494], [920, 512], [340, 512]], 'black', a + 1.2, a + 1.8, { gap: 9 });
+    text(2, 'm = 464 kg', 870, 300, 42, 'blue', wt('vaegt', 'fire') - 0.1, we('vaegt', 'kilo'));
+    text(2, 'antaget, ikke vejet', 870, 345, 30, 'red', wt('vaegt', 'ikke') - 0.1, we('vaegt', 'vejet'));
+  }
+  arrow(2, [[630, 300], [630, 470]], 'red', 4, wt('normal', 'massen') - 0.1, we('normal', 'tyngdeaccelerationen'), 18);
+  text(2, 'm·g', 650, 470, 36, 'red', wt('normal', 'gange') - 0.1, we('normal', 'tyngdeaccelerationen'));
+  arrow(2, [[510, 580], [510, 500]], 'blue', 4, wt('normal', 'normalkraften') - 0.1, we('normal', 'underlaget'), 16);
+  arrow(2, [[750, 580], [750, 500]], 'blue', 4, wt('normal', 'normalkraften') + 0.2, we('normal', 'underlaget') + 0.2, 16);
+  text(2, 'N', 790, 575, 40, 'blue', wt('normal', 'normalkraften'), we('normal', 'normalkraften'));
+  {
+    const te = we('normal', 'newton');
+    const r = formel(2, 'plant: α = 0', 'N = m · g = 464 · 9,81 = 4550 N', 200, 650, 40, wt('normal', 'Fire') - 0.4, te);
+    ring(r, 'red', te, te + 0.5);
+  }
+
+  // ---------------------------------------------------------------- 3 ploven
+  B.goto('hverdag', 3);
+  bubble(3, 'Hvad gør ploven tung?', 130, 135, 50, 'blue', S('hverdag') - 0.1, S('hverdag') + 0.9);
+  {
+    const a = wt('hverdag', 'skovl') - 0.1;
+    line(3, [[150, 420], [620, 420]], 'black', 2.6, a, a + 0.5);
+    line(3, ell(600, 330, 90, 90, -0.2, 1.4), 'black', 3.6, a + 0.3, a + 0.8);       // skovlens blad
+    line(3, [[600, 330], [690, 200]], 'black', 3.6, a + 0.6, a + 0.9);              // skaft
+    const b = wt('hverdag', 'bunke') - 0.1;
+    line(3, ell(470, 420, 120, 75, Math.PI, 2 * Math.PI), 'blue', 3.2, b, b + 0.7);  // bunken
+    hatch(3, ell(470, 420, 120, 75, Math.PI, 2 * Math.PI), 'blue', b + 0.4, b + 1.0, { gap: 10 });
+    arrow(3, [[460, 470], [260, 470]], 'red', 3.6, wt('hverdag', 'slæbe') - 0.1, we('hverdag', 'jorden'), 16);
+    text(3, 'friktion under bunken', 170, 520, 32, 'red', wt('hverdag', 'slæbe'), we('hverdag', 'jorden'));
+  }
+  text(3, 'Moose County Plow 60 in', 720, 250, 32, 'black', wt('plov', 'Moose') - 0.1, we('plov', 'tommer'));
+  text(3, '(købt standardplov, B66)', 720, 292, 28, 'black', wt('plov', 'standardplov') - 0.1, we('plov', 'tommer'));
+  text(3, 'B = 1,524 m', 720, 350, 38, 'blue', wt('plov', 'en') - 0.1, we('plov', 'bred'));
+  text(3, 'H = 0,495 m', 720, 410, 38, 'blue', wt('plov', 'nul') - 0.1, we('plov', 'høj'));
+  text(3, 'θ = 27°', 720, 470, 38, 'blue', wt('plov', 'vinklet') - 0.1, we('plov', 'grader'));
+
+  // ---------------------------------------------------------------- 4 snekilen
+  B.goto('kile', 4);
+  bubble(4, 'Snekilen foran skjoldet', 130, 135, 50, 'blue', S('kile') - 0.1, S('kile') + 0.9);
+  {
+    const a = wt('kile', 'kile') - 0.1;
+    line(4, [[150, 560], [700, 560]], 'black', 2.6, a, a + 0.5);
+    line(4, ell(448, 440, 194, 194, -0.667, 0.667), 'black', 4, a + 0.3, a + 0.9);      // krumt skjold, korde x = 600
+    dashed(4, [600, 560], [600, 320], 'black', a + 0.6, a + 1.0);
+    const t = wt('kile', 'trekant') - 0.1;
+    line(4, [[314, 560], [600, 320]], 'green', 3.2, t, t + 0.6);
+    hatch(4, [[314, 560], [600, 560], [600, 320]], 'green', t + 0.3, t + 1.0, { gap: 11 });
+    hatch(4, ell(448, 440, 194, 194, -0.667, 0.667), 'blue', wt('kile', 'cirkelafsnit') - 0.1, we('kile', 'cirkelafsnit') + 0.4, { gap: 8 });
+    text(4, 'trekant', 400, 600, 30, 'green', t, t + 0.5);
+    text(4, 'cirkelafsnit', 600, 600, 30, 'blue', wt('kile', 'cirkelafsnit') - 0.1, we('kile', 'cirkelafsnit'));
+    B.moment(4, 314, 560, 70, -0.7, 0, 'red', wt('kile', 'skredvinkel') - 0.1, we('kile', 'skredvinkel'));
+    text(4, 'φ = 40°', 390, 530, 30, 'red', wt('kile', 'fyrre') - 0.1, we('kile', 'grader'));
+    text(4, 'H', 660, 450, 34, 'black', a + 0.8, a + 1.1);
+  }
+  formel(4, 'standardbog 1.5', 'A = H² / (2 tan φ)  +  R_s²/2 · (β − sin β)', 150, 250, 34, wt('kile_formel', 'Trekantens') - 0.2, we('kile_formel', 'beta', 1));
+  text(4, 'β = 2 asin(H / 2R_s) = 1,334 rad', 760, 360, 32, 'black', S('kile_tal') + 0.1, we('kile_tal', 'meter'));
+  text(4, 'trekant = 0,146 m²', 760, 420, 32, 'green', wt('kile_tal', 'trekanten') - 0.1, we('kile_tal', 'seks'));
+  text(4, 'afsnit = 0,029 m²', 760, 475, 32, 'blue', wt('kile_tal', 'afsnittet') - 0.1, we('kile_tal', 'ni'));
+  {
+    const te = we('kile_tal', 'kvadratmeter');
+    const r = text(4, 'A = 0,175 m²', 760, 545, 40, 'red', wt('kile_tal', 'Tilsammen') - 0.1, te);
+    ring(r, 'red', te, te + 0.5);
+  }
+
+  // ---------------------------------------------------------------- 5 kilens masse og plovkraften
+  B.goto('bredde', 5);
+  bubble(5, 'Plovkraften', 130, 135, 50, 'blue', S('bredde') - 0.1, S('bredde') + 0.9);
+  text(5, 'B_{eff} = B · cos θ = 1,524 · cos 27° = 1,36 m', 150, 225, 36, 'black', wt('bredde', 'bredden') - 0.1, we('bredde', 'meter'));
+  text(5, 'm_{kile} = ρ_k · A · B_{eff} = 375 · 0,175 · 1,36 = 89 kg', 150, 290, 36, 'black', S('masse') + 0.2, we('masse', 'skjoldet'));
+  formel(5, 'Meriam 6/1, s. 157', 'F = μ · N', 150, 385, 36, wt('friktion', 'tør') - 0.1, we('friktion', 'normalkraften', 0));
+  text(5, 'F_{frik} = μ_G · m_{kile} · g = 0,5 · 89 · 9,81 = 437 N', 150, 455, 36, 'black', wt('friktion2', 'kilens') - 0.1, we('friktion2', 'newton'));
+  formel(5, 'Hibbeler 15-2', 'F_{imp} = ṁ · v = ρ · h · B_{eff} · v²', 150, 530, 36, wt('impuls', 'Impulssætningen') - 0.1, we('impuls2', 'anden'));
+  text(5, 'F_{imp} = 250 · 0,08 · 1,36 · 0,6² = 10 N', 150, 595, 34, 'black', wt('impuls2', 'otte') - 0.1, we('impuls2', 'newton'));
+  {
+    const te = we('plovkraft', 'newton');
+    const r = text(5, 'F_{plov} = 437 + 10 = 447 N', 150, 672, 42, 'red', S('plovkraft') + 0.1, te);
+    ring(r, 'red', te, te + 0.5);
+    text(5, 'impuls kun 2 %', 760, 672, 34, 'green', wt('plovkraft', 'Impulsen') - 0.1, we('plovkraft', 'procent'));
+  }
+
+  // ---------------------------------------------------------------- 6 hele robotten
+  B.goto('fbd', 6);
+  bubble(6, 'Frit legeme: hele robotten', 130, 135, 50, 'blue', S('fbd') - 0.1, S('fbd') + 0.9);
+  {
+    const a = S('fbd') + 0.6;
+    box(6, 330, 240, 400, 130, 'black', a, a + 0.7);
+    line(6, ell(410, 400, 45, 45, 0, 2 * Math.PI), 'black', 3.2, a + 0.5, a + 0.9);
+    line(6, ell(650, 400, 45, 45, 0, 2 * Math.PI), 'black', 3.2, a + 0.7, a + 1.1);
+    line(6, ell(690, 330, 150, 150, -0.55, 0.55), 'black', 4, a + 0.9, a + 1.4);           // ploven foran
+    line(6, [[230, 445], [960, 445]], 'black', 2.6, a + 1.0, a + 1.4);
+    arrow(6, [[450, 470], [600, 470]], 'blue', 4.4, wt('fbd', 'Fremad') - 0.1, we('fbd', 'trækkraften'), 18);
+    text(6, 'F_{træk}', 470, 515, 34, 'blue', wt('fbd', 'trækkraften') - 0.1, we('fbd', 'trækkraften'));
+    arrow(6, [[1000, 300], [860, 300]], 'red', 4.4, wt('fbd', 'ploven') - 0.1, we('fbd', 'ploven'), 18);
+    text(6, 'F_{plov}', 1010, 310, 34, 'red', wt('fbd', 'ploven'), we('fbd', 'ploven') + 0.3);
+    arrow(6, [[1000, 430], [860, 430]], 'red', 4.4, wt('fbd', 'slidskoene') - 0.1, we('fbd', 'slidskoene'), 18);
+    text(6, 'F_{sk}', 1010, 440, 34, 'red', wt('fbd', 'slidskoene'), we('fbd', 'slidskoene') + 0.3);
+    arrow(6, [[380, 470], [250, 470]], 'red', 4.4, wt('fbd', 'rullemodstand') - 0.1, we('fbd', 'rullemodstand'), 18);
+    text(6, 'F_{rul}', 160, 515, 34, 'red', wt('fbd', 'rullemodstand'), we('fbd', 'rullemodstand') + 0.3);
+    arrow(6, [[840, 200], [960, 200]], 'black', 3, wt('ligevaegt', 'konstant') - 0.1, we('ligevaegt', 'fart'), 16);
+    text(6, 'v konstant', 840, 180, 30, 'black', wt('ligevaegt', 'konstant') - 0.1, we('ligevaegt', 'fart'));
+  }
+  formel(6, 'Meriam 3/2, s. 66', 'ΣF_{x} = 0:   F_{træk} = F_{plov} + F_{sk} + F_{rul}', 150, 600, 36, wt('ligevaegt', 'ligevægt') - 0.1, we('ligevaegt', 'nul'));
+  text(6, 'F_{sk} = 300 N  (antaget, 150–300 N)', 150, 680, 32, 'black', S('slidsko') + 0.2, we('slidsko', 'hundrede', 2));
+
+  // ---------------------------------------------------------------- 7 summen
+  B.goto('rul', 7);
+  bubble(7, 'Trækkraften', 130, 135, 50, 'blue', S('rul') - 0.1, S('rul') + 0.9);
+  text(7, 'F_{rul} = c_{rr} · N = 0,035 · 4550 = 159 N', 150, 260, 40, 'black', wt('rul', 'koefficient') - 0.1, we('rul', 'newton'));
+  text(7, 'F_{træk} = 447 + 300 + 159', 150, 380, 44, 'black', S('traek') + 0.3, we('traek', 'plus', 1) + 1.0);
+  text(7, 'F_{plov}', 345, 430, 28, 'green', S('traek') + 0.8, S('traek') + 1.3, { align: 'center' });
+  text(7, 'F_{sk}', 470, 430, 28, 'green', S('traek') + 1.0, S('traek') + 1.5, { align: 'center' });
+  text(7, 'F_{rul}', 590, 430, 28, 'green', S('traek') + 1.2, S('traek') + 1.7, { align: 'center' });
+  {
+    const te = we('traek', 'alt');
+    const r = text(7, 'F_{træk} = 906 N', 150, 540, 54, 'red', wt('traek', 'skubbe') - 0.1, te);
+    ring(r, 'red', te, te + 0.5);
+  }
+
+  // ---------------------------------------------------------------- 8 friktionsgrænsen
+  B.goto('kan', 8);
+  bubble(8, 'Kan hjulene det?', 130, 135, 50, 'blue', S('kan') - 0.1, S('kan') + 0.9);
+  formel(8, 'Meriam 6/1', 'F_{træk} ≤ μ · N', 150, 240, 40, wt('kan', 'højst') - 0.1, we('kan', 'normalkraften'));
+  text(8, 'μ_{krav} = 906 / 4550 = 0,199', 150, 315, 40, 'red', wt('mukrav', 'dividerer') - 0.1, we('mukrav', 'ni', 2));
+  {
+    const x0 = 430, sk = 1250, rows = [
+      ['kræves', 0.199, 'red', wt('mukrav', 'kræves') - 0.3],
+      ['sne, kæder', 0.40, 'blue', wt('sne', 'pakket') - 0.1],
+      ['is, kæder', 0.20, 'blue', wt('is', 'is') - 0.1],
+      ['m. sidekraft', 0.233, 'red', wt('is', 'sidekraft') - 0.1],
+    ];
+    line(8, [[x0, 355], [x0, 650]], 'black', 2.6, wt('mukrav', 'kræves') - 0.5, wt('mukrav', 'kræves'));
+    rows.forEach(([n, mu, col, a], i) => {
+      const y = 370 + i * 68;
+      text(8, n, x0 - 20, y + 30, 32, 'black', a, a + 0.5, { align: 'right' });
+      box(8, x0, y, mu * sk, 42, col, a + 0.2, a + 0.8);
+      text(8, mu.toFixed(mu === 0.199 || mu === 0.233 ? 3 : 2).replace('.', ','), x0 + mu * sk + 30, y + 32, 32, col, a + 0.6, a + 1.0);
+    });
+    dashed(8, [x0 + 0.20 * sk, 355], [x0 + 0.20 * sk, 650], 'green', wt('is', 'grænsen') - 0.1, we('is', 'grænsen') + 0.4);
+    text(8, '116 % ⇒ glider på is', 900, 605, 34, 'red', wt('is', 'hundrede') - 0.1, we('is', 'grebet'));
+    text(8, 'intet knækker, men: salt først (KF2)', 620, 680, 32, 'red', wt('is2', 'saltes') - 1.2, we('is2', 'først'));
+  }
+
+  // ---------------------------------------------------------------- 9 videre
+  B.goto('videre', 9);
+  bubble(9, 'Videre til del 2', 130, 135, 50, 'blue', S('videre') - 0.1, S('videre') + 0.9);
+  text(9, 'én motor pr. side ⇒ halvdelen', 150, 280, 40, 'black', wt('videre', 'Hver') - 0.1, we('videre', 'halvdelen'));
+  {
+    const te = we('videre', 'newton');
+    const r = text(9, 'F_{side} = 906 / 2 = 453 N', 150, 400, 54, 'red', wt('videre', 'halvdelen') - 0.1, te);
+    ring(r, 'red', te, te + 0.5);
+  }
+
+  // ---------------------------------------------------------------- 10 tjek
+  B.goto('tjek_q', 10);
+  B.tjek(10, ['F_{sk} = 150 N i stedet for 300 N:', 'hvor stor bliver F_{træk}?'], ['F_{træk} = 906 − 150 = 756 N', '17 % mindre: slidskoene er antaget!'], 'tjek_q', 'tjek_a');
+
+  // ---------------------------------------------------------------- 11 slut
+  B.goto('slut', 11);
+  text(11, 'F_{træk} = 906 N  (plov 447 + slidsko 300 + rul 159)', 200, 260, 36, 'black', wt('slut', 'robotten') - 0.1, we('slut', 'newton'));
+  text(11, 'sne: μ 0,40 ⇒ greb nok        is: μ 0,20 ⇒ salt først', 200, 340, 34, 'blue', wt('slut', 'sne') - 0.1, we('slut', 'ikke'));
+  B.slut(11, 'Bilag D (2026-11-26), D.1.2–D.1.3 · Meriam m.fl. (2018), Hibbeler (2023), standardbogen', 'hjulet → motoren (del 2)', 'slut');
+});
+
+</script>
+<script>BP.live({"duration":305.728,"audio":"drivlinje-1-kraefterne.mp3","order":["titel","plan","plan2","vaegt","normal","hverdag","plov","kile","kile_formel","kile_tal","bredde","masse","friktion","friktion2","impuls","impuls2","plovkraft","fbd","ligevaegt","slidsko","rul","traek","kan","mukrav","sne","is","is2","videre","tjek_q","tjek_a","slut"],"lines":{"titel":{"start":0.5,"end":9.101,"words":[["Drivlinjen",0.52,1.1],["regnet",1.26,1.54],["igennem",1.56,1.94],["del",2.38,2.58],["et",2.68,2.8],["kræfterne",3.2,3.64],["udefra",3.72,4.0],["Før",5.2,5.36],["vi",5.4,5.44],["kan",5.48,5.6],["regne",5.64,5.86],["på",5.9,6.04],["en",6.08,6.16],["eneste",6.38,6.7],["aksel",6.78,7.06],["skal",7.14,7.28],["vi",7.3,7.34],["vide",7.4,7.6],["hvor",7.66,7.841],["hårdt",7.941,8.201],["hjulene",8.261,8.581],["skal",8.641,8.781],["skubbe",8.821,9.101]],"text":"Drivlinjen regnet igennem, del et: kræfterne udefra. Før vi kan regne på en eneste aksel, skal vi vide, hvor hårdt hjulene skal skubbe."},"plan":{"start":10.921,"end":17.521,"words":[["Hele",10.961,11.161],["gennemregningen",11.201,11.801],["følger",11.861,12.121],["kraftens",12.161,12.561],["vej",12.621,12.761],["baglæns",13.161,13.661],["Vi",14.241,14.281],["starter",14.341,14.621],["ude",14.681,14.801],["ved",14.801,14.901],["sneen",14.941,15.281],["og",15.321,15.381],["hjulene",15.401,15.781],["og",15.961,16.021],["arbejder",16.081,16.401],["os",16.421,16.501],["ind",16.581,16.701],["mod",16.801,16.961],["motoren",17.061,17.521]],"text":"Hele gennemregningen følger kraftens vej baglæns. Vi starter ude ved sneen og hjulene og arbejder os ind mod motoren."},"plan2":{"start":17.901,"end":25.162,"words":[["Effekten",17.941,18.341],["løber",18.461,18.641],["den",18.661,18.761],["modsatte",18.801,19.141],["vej",19.181,19.321],["fra",19.661,19.761],["motoren",19.881,20.281],["ud",20.581,20.661],["til",20.741,20.861],["hjulene",20.861,21.161],["Derfor",21.861,22.141],["er",22.141,22.181],["motoren",22.201,22.581],["en",22.701,22.801],["af",22.821,22.881],["de",22.901,22.961],["sidste",23.041,23.301],["ting",23.341,23.521],["vi",23.561,23.602],["vælger",23.662,23.942],["selv",24.202,24.362],["om",24.382,24.442],["den",24.502,24.582],["sidder",24.642,24.862],["først",24.882,25.162]],"text":"Effekten løber den modsatte vej, fra motoren ud til hjulene. Derfor er motoren en af de sidste ting, vi vælger, selv om den sidder først."},"vaegt":{"start":26.982,"end":33.802,"words":[["Vi",27.022,27.062],["starter",27.102,27.362],["med",27.382,27.462],["vægten",27.482,27.782],["Robotten",28.202,28.562],["er",28.582,28.642],["antaget",28.682,29.042],["til",29.102,29.242],["fire",29.382,29.582],["hundrede",29.622,29.862],["og",29.942,30.002],["fireogtres",30.102,30.622],["kilo",30.662,30.922],["med",31.122,31.222],["plov",31.262,31.462],["batteri",31.762,32.022],["og",32.222,32.302],["salt",32.362,32.582],["Den",33.222,33.322],["er",33.322,33.362],["ikke",33.362,33.482],["vejet",33.522,33.802]],"text":"Vi starter med vægten. Robotten er antaget til fire hundrede og fireogtres kilo med plov, batteri og salt. Den er ikke vejet."},"normal":{"start":34.822,"end":46.043,"words":[["Arealet",34.862,35.282],["hos",35.302,35.402],["Terma",35.442,35.742],["er",35.882,35.962],["plant",36.042,36.342],["Så",36.662,36.782],["er",36.822,36.862],["normalkraften",36.902,37.522],["fra",37.562,37.622],["underlaget",37.722,38.102],["bare",38.142,38.302],["massen",38.402,38.723],["gange",38.863,39.063],["tyngdeaccelerationen",39.143,40.083],["Fire",40.723,40.883],["hundrede",40.923,41.143],["og",41.143,41.183],["fireogtres",41.223,41.683],["gange",41.803,42.023],["ni",42.103,42.183],["komma",42.343,42.543],["otte",42.683,42.943],["et",42.963,43.023],["giver",43.583,43.783],["fire",43.863,44.063],["tusind",44.083,44.403],["fem",44.503,44.623],["hundrede",44.683,44.963],["og",45.063,45.123],["halvtreds",45.163,45.603],["newton",45.703,46.043]],"text":"Arealet hos Terma er plant. Så er normalkraften fra underlaget bare massen gange tyngdeaccelerationen. Fire hundrede og fireogtres gange ni komma otte et giver fire tusind fem hundrede og halvtreds newton."},"hverdag":{"start":47.863,"end":57.184,"words":[["Så",47.903,48.023],["til",48.043,48.163],["ploven",48.163,48.443],["Forestil",49.403,49.743],["dig",49.763,49.843],["at",49.863,49.923],["skubbe",49.963,50.223],["en",50.263,50.343],["skovl",50.403,50.703],["gennem",50.763,50.983],["sne",51.023,51.183],["Det",51.763,51.843],["tunge",51.883,52.103],["er",52.143,52.203],["ikke",52.243,52.363],["at",52.383,52.443],["sætte",52.503,52.663],["sneen",52.683,52.903],["i",52.923,52.943],["gang",53.023,53.203],["Det",53.503,53.603],["tunge",53.623,53.843],["er",53.883,53.963],["at",54.003,54.084],["slæbe",54.144,54.404],["den",54.444,54.544],["bunke",54.624,54.824],["sne",54.884,55.004],["der",55.084,55.164],["samler",55.244,55.504],["sig",55.524,55.644],["foran",55.704,55.964],["skovlen",56.024,56.364],["hen",56.644,56.784],["ad",56.804,56.864],["jorden",56.904,57.184]],"text":"Så til ploven. Forestil dig at skubbe en skovl gennem sne. Det tunge er ikke at sætte sneen i gang. Det tunge er at slæbe den bunke sne, der samler sig foran skovlen, hen ad jorden."},"plov":{"start":58.204,"end":67.924,"words":[["Ploven",58.244,58.584],["er",58.644,58.704],["en",58.744,58.804],["købt",58.864,59.064],["standardplov",59.084,59.624],["Moose",60.024,60.264],["County",60.304,60.624],["på",60.804,60.924],["tres",60.944,61.164],["tommer",61.224,61.484],["Den",62.004,62.124],["er",62.144,62.224],["en",62.244,62.384],["komma",62.424,62.584],["fem",62.664,62.804],["to",62.884,62.984],["fire",63.124,63.344],["meter",63.344,63.544],["bred",63.584,63.764],["nul",64.204,64.324],["komma",64.364,64.544],["fire",64.724,64.924],["ni",64.924,64.984],["fem",65.124,65.304],["meter",65.324,65.524],["høj",65.564,65.704],["og",66.064,66.124],["den",66.124,66.224],["kører",66.244,66.464],["vinklet",66.544,66.884],["syvogtyve",67.104,67.604],["grader",67.604,67.924]],"text":"Ploven er en købt standardplov, Moose County på tres tommer. Den er en komma fem to fire meter bred, nul komma fire ni fem meter høj, og den kører vinklet syvogtyve grader."},"kile":{"start":69.744,"end":79.564,"words":[["Foran",69.784,70.024],["skjoldet",70.064,70.404],["ligger",70.444,70.624],["en",70.644,70.704],["kile",70.764,71.104],["af",71.164,71.224],["sne",71.264,71.404],["Set",71.984,72.144],["fra",72.164,72.244],["siden",72.324,72.584],["er",72.644,72.684],["den",72.704,72.804],["en",72.824,72.904],["trekant",72.944,73.344],["plus",73.424,73.624],["et",73.664,73.744],["lille",73.804,73.984],["cirkelafsnit",74.064,74.724],["fordi",74.864,75.024],["skjoldet",75.124,75.424],["er",75.444,75.504],["krumt",75.524,75.784],["Trekantens",76.664,77.104],["skråning",77.124,77.504],["har",77.564,77.684],["sneens",77.764,78.064],["skredvinkel",78.084,78.604],["fyrre",78.984,79.224],["grader",79.264,79.564]],"text":"Foran skjoldet ligger en kile af sne. Set fra siden er den en trekant plus et lille cirkelafsnit, fordi skjoldet er krumt. Trekantens skråning har sneens skredvinkel, fyrre grader."},"kile_formel":{"start":80.544,"end":91.185,"words":[["Trekantens",80.584,81.144],["areal",81.224,81.624],["er",81.744,81.824],["H",81.884,81.904],["i",82.124,82.144],["anden",82.244,82.464],["divideret",82.584,82.984],["med",83.004,83.084],["to",83.144,83.244],["tangens",83.404,83.804],["fi",83.864,83.944],["Cirkelafsnittet",84.625,85.245],["er",85.305,85.385],["R",85.625,85.645],["i",85.725,85.745],["anden",85.825,86.025],["halve",86.065,86.385],["gange",86.485,86.685],["beta",86.745,87.065],["minus",87.245,87.525],["sinus",87.585,87.845],["beta",87.905,88.185],["Begge",88.885,89.085],["formler",89.125,89.405],["står",89.425,89.565],["i",89.585,89.605],["standardbogen",89.645,90.205],["afsnit",90.325,90.625],["én",90.705,90.805],["komma",90.825,90.985],["fem",91.065,91.185]],"text":"Trekantens areal er H i anden divideret med to tangens fi. Cirkelafsnittet er R i anden halve gange beta minus sinus beta. Begge formler står i standardbogen, afsnit én komma fem."},"kile_tal":{"start":91.825,"end":102.286,"words":[["Med",91.865,91.965],["højden",92.025,92.305],["nul",92.465,92.585],["komma",92.625,92.805],["fire",92.905,93.105],["ni",93.145,93.205],["fem",93.345,93.505],["og",93.865,93.945],["radius",93.985,94.345],["nul",94.465,94.585],["komma",94.605,94.745],["fire",94.845,95.025],["meter",95.065,95.305],["er",95.685,95.765],["trekanten",95.825,96.305],["nul",96.425,96.565],["komma",96.605,96.765],["et",96.865,96.965],["fire",97.025,97.225],["seks",97.325,97.565],["og",97.965,98.025],["afsnittet",98.105,98.505],["nul",98.686,98.806],["komma",98.866,99.026],["nul",99.106,99.246],["to",99.326,99.426],["ni",99.566,99.646],["Tilsammen",100.146,100.526],["nul",100.726,100.866],["komma",100.906,101.046],["et",101.166,101.246],["syv",101.306,101.446],["fem",101.526,101.646],["kvadratmeter",101.726,102.286]],"text":"Med højden nul komma fire ni fem og radius nul komma fire meter er trekanten nul komma et fire seks og afsnittet nul komma nul to ni. Tilsammen nul komma et syv fem kvadratmeter."},"bredde":{"start":104.106,"end":113.526,"words":[["Kilen",104.146,104.486],["er",104.526,104.586],["lige",104.586,104.706],["så",104.706,104.786],["bred",104.786,104.966],["som",105.026,105.146],["det",105.186,105.286],["stykke",105.326,105.586],["ploven",105.686,105.946],["rydder",106.006,106.266],["Det",106.906,107.006],["er",107.066,107.126],["bredden",107.166,107.466],["gange",107.506,107.686],["cosinus",107.706,108.126],["til",108.166,108.266],["plovvinklen",108.286,108.826],["en",109.286,109.366],["komma",109.406,109.606],["fem",109.626,109.866],["to",109.946,110.046],["fire",110.186,110.446],["gange",110.746,110.946],["cosinus",110.986,111.386],["syvogtyve",111.406,112.186],["giver",112.186,112.366],["en",112.506,112.606],["komma",112.646,112.786],["tre",112.846,112.966],["seks",113.086,113.246],["meter",113.306,113.526]],"text":"Kilen er lige så bred som det stykke, ploven rydder. Det er bredden gange cosinus til plovvinklen: en komma fem to fire gange cosinus syvogtyve giver en komma tre seks meter."},"masse":{"start":114.547,"end":125.387,"words":[["Sneen",114.587,114.887],["i",114.907,114.927],["kilen",114.967,115.267],["er",115.327,115.387],["pakket",115.427,115.727],["til",115.787,115.907],["tre",115.947,116.087],["hundrede",116.187,116.407],["og",116.407,116.447],["femoghalvfjerds",116.447,116.927],["kilo",116.987,117.247],["pr",117.307,117.427],["kubikmeter",117.467,117.987],["Masse",118.727,119.027],["er",119.187,119.267],["massefylde",119.467,120.007],["gange",120.067,120.247],["volumen",120.287,120.727],["og",121.207,121.267],["volumen",121.307,121.647],["er",121.707,121.787],["areal",121.927,122.227],["gange",122.407,122.587],["bredde",122.607,122.867],["Det",123.407,123.507],["giver",123.527,123.707],["niogfirs",123.907,124.327],["kilo",124.367,124.527],["sne",124.587,124.707],["foran",124.827,125.067],["skjoldet",125.087,125.387]],"text":"Sneen i kilen er pakket til tre hundrede og femoghalvfjerds kilo pr. kubikmeter. Masse er massefylde gange volumen, og volumen er areal gange bredde. Det giver niogfirs kilo sne foran skjoldet."},"friktion":{"start":126.487,"end":134.028,"words":[["Den",126.527,126.667],["sne",126.727,126.827],["skal",126.927,127.067],["slæbes",127.107,127.427],["hen",127.487,127.627],["ad",127.687,127.747],["underlaget",127.807,128.207],["Det",128.387,128.487],["er",128.547,128.627],["tør",128.687,128.848],["friktion",128.908,129.308],["Meriam",129.788,130.188],["ligning",130.308,130.568],["seks",130.588,130.828],["skråstreg",130.848,131.188],["en",131.308,131.428],["friktionskraften",131.908,132.648],["er",132.748,132.828],["mu",132.928,132.988],["gange",133.188,133.388],["normalkraften",133.428,134.028]],"text":"Den sne skal slæbes hen ad underlaget. Det er tør friktion, Meriam ligning seks skråstreg en: friktionskraften er mu gange normalkraften."},"friktion2":{"start":134.808,"end":144.649,"words":[["Her",134.848,134.968],["er",135.008,135.048],["normalkraften",135.068,135.608],["kilens",135.648,135.928],["vægt",135.988,136.188],["m",136.668,136.688],["g",136.788,136.808],["og",137.468,137.528],["mu",137.568,137.648],["er",137.748,137.808],["antaget",137.848,138.128],["til",138.168,138.268],["nul",138.308,138.428],["komma",138.468,138.608],["fem",138.688,138.828],["Nul",139.988,140.128],["komma",140.168,140.308],["fem",140.388,140.528],["gange",140.628,140.848],["niogfirs",140.968,141.488],["gange",141.548,141.768],["ni",141.848,141.908],["komma",141.988,142.148],["otte",142.268,142.528],["et",142.548,142.608],["giver",142.908,143.088],["fire",143.228,143.409],["hundrede",143.449,143.689],["og",143.709,143.769],["syvogtredive",143.809,144.269],["newton",144.329,144.649]],"text":"Her er normalkraften kilens vægt, m g, og mu er antaget til nul komma fem. Nul komma fem gange niogfirs gange ni komma otte et giver fire hundrede og syvogtredive newton."},"impuls":{"start":145.509,"end":153.549,"words":[["Derudover",145.549,145.949],["møder",145.989,146.169],["skjoldet",146.209,146.469],["hele",146.509,146.669],["tiden",146.689,146.869],["ny",146.929,146.989],["sne",147.109,147.229],["der",147.369,147.449],["skal",147.489,147.609],["have",147.609,147.689],["robottens",147.709,148.069],["fart",148.109,148.329],["Impulssætningen",148.989,149.749],["Hibbeler",149.969,150.289],["ligning",150.489,150.749],["femten",150.789,151.049],["to",151.089,151.209],["giver",151.629,151.809],["kraften",151.849,152.189],["som",152.249,152.369],["massestrømmen",152.429,152.989],["gange",153.029,153.209],["farten",153.249,153.549]],"text":"Derudover møder skjoldet hele tiden ny sne, der skal have robottens fart. Impulssætningen, Hibbeler ligning femten to, giver kraften som massestrømmen gange farten."},"impuls2":{"start":154.309,"end":165.65,"words":[["Massestrømmen",154.349,154.949],["er",155.109,155.209],["rho",155.349,155.449],["gange",155.669,155.889],["h",155.949,155.969],["gange",156.229,156.409],["bredden",156.469,156.789],["gange",156.829,157.029],["v",157.089,157.109],["Ganges",157.809,158.11],["med",158.15,158.23],["v",158.27,158.29],["igen",158.45,158.67],["får",158.99,159.13],["vi",159.15,159.21],["rho",159.39,159.47],["h",159.79,159.81],["b",160.13,160.15],["v",160.53,160.55],["i",160.73,160.75],["anden",160.87,161.09],["Med",161.99,162.09],["otte",162.17,162.35],["centimeter",162.39,162.79],["sne",162.81,162.93],["og",163.11,163.19],["nul",163.25,163.39],["komma",163.43,163.57],["seks",163.63,163.79],["meter",163.85,164.03],["i",164.05,164.07],["sekundet",164.11,164.47],["er",164.75,164.81],["det",164.81,164.89],["kun",164.91,165.05],["ti",165.13,165.25],["newton",165.33,165.65]],"text":"Massestrømmen er rho gange h gange bredden gange v. Ganges med v igen, får vi rho h b v i anden. Med otte centimeter sne og nul komma seks meter i sekundet er det kun ti newton."},"plovkraft":{"start":166.71,"end":173.471,"words":[["Plovkraften",166.75,167.29],["bliver",167.31,167.51],["fire",167.63,167.81],["hundrede",167.83,168.03],["og",168.03,168.09],["syvogfyrre",168.11,168.53],["newton",168.53,168.83],["Impulsen",169.41,169.83],["er",169.89,169.95],["kun",169.97,170.11],["to",170.17,170.27],["procent",170.35,170.67],["Plovkraften",171.31,171.79],["er",171.81,171.85],["altså",171.85,172.03],["næsten",172.05,172.27],["kun",172.31,172.45],["friktionen",172.49,172.951],["under",172.991,173.131],["kilen",173.171,173.471]],"text":"Plovkraften bliver fire hundrede og syvogfyrre newton. Impulsen er kun to procent. Plovkraften er altså næsten kun friktionen under kilen."},"fbd":{"start":175.291,"end":183.251,"words":[["Nu",175.331,175.391],["tegner",175.451,175.691],["vi",175.711,175.751],["hele",175.791,175.931],["robotten",175.951,176.271],["som",176.311,176.411],["frit",176.471,176.651],["legeme",176.691,176.931],["Fremad",177.551,177.851],["skubber",177.931,178.191],["hjulene",178.211,178.491],["med",178.511,178.591],["trækkraften",178.611,179.151],["Bagud",179.651,179.951],["holder",180.031,180.231],["ploven",180.251,180.571],["slidskoene",180.931,181.411],["under",181.471,181.651],["ploven",181.671,181.931],["og",182.231,182.291],["hjulenes",182.331,182.651],["rullemodstand",182.691,183.251]],"text":"Nu tegner vi hele robotten som frit legeme. Fremad skubber hjulene med trækkraften. Bagud holder ploven, slidskoene under ploven og hjulenes rullemodstand."},"ligevaegt":{"start":183.991,"end":191.772,"words":[["Robotten",184.031,184.351],["kører",184.371,184.531],["med",184.531,184.611],["konstant",184.631,185.011],["fart",185.071,185.291],["så",185.411,185.511],["kræfterne",185.531,185.851],["skal",185.871,186.011],["gå",186.031,186.131],["lige",186.151,186.331],["op",186.371,186.471],["Det",187.011,187.111],["er",187.111,187.171],["ligevægt",187.171,187.531],["Meriam",187.852,188.272],["ligning",188.392,188.612],["tre",188.652,188.752],["skråstreg",188.832,189.152],["to",189.192,189.292],["summen",189.772,190.032],["af",190.072,190.132],["kræfterne",190.152,190.512],["langs",190.572,190.752],["kørselsretningen",190.792,191.432],["er",191.472,191.552],["nul",191.612,191.772]],"text":"Robotten kører med konstant fart, så kræfterne skal gå lige op. Det er ligevægt, Meriam ligning tre skråstreg to: summen af kræfterne langs kørselsretningen er nul."},"slidsko":{"start":192.812,"end":199.932,"words":[["Slidskoene",192.852,193.352],["glider",193.392,193.592],["på",193.612,193.712],["underlaget",193.732,194.112],["med",194.132,194.212],["tre",194.252,194.372],["hundrede",194.472,194.712],["newton",194.712,195.052],["Det",195.332,195.452],["er",195.452,195.492],["en",195.492,195.572],["antagelse",195.712,196.292],["den",196.552,196.712],["øvre",196.932,197.172],["ende",197.332,197.532],["af",197.592,197.672],["intervallet",197.712,198.172],["fra",198.212,198.312],["hundrede",198.432,198.692],["og",198.692,198.752],["halvtreds",198.752,199.132],["til",199.312,199.432],["tre",199.472,199.572],["hundrede",199.672,199.932]],"text":"Slidskoene glider på underlaget med tre hundrede newton. Det er en antagelse, den øvre ende af intervallet fra hundrede og halvtreds til tre hundrede."},"rul":{"start":201.752,"end":209.833,"words":[["Rullemodstanden",201.792,202.552],["er",202.652,202.712],["en",202.752,202.812],["koefficient",202.872,203.433],["gange",203.573,203.793],["normalkraften",203.833,204.473],["Nul",204.953,205.093],["komma",205.153,205.333],["nul",205.413,205.553],["tre",205.633,205.773],["fem",205.933,206.073],["gange",206.253,206.473],["fire",206.493,206.813],["tusind",206.853,207.153],["fem",207.193,207.333],["hundrede",207.353,207.513],["og",207.513,207.553],["halvtreds",207.553,207.913],["giver",208.253,208.413],["hundrede",208.493,208.793],["og",208.793,208.873],["nioghalvtreds",208.873,209.433],["newton",209.513,209.833]],"text":"Rullemodstanden er en koefficient gange normalkraften. Nul komma nul tre fem gange fire tusind fem hundrede og halvtreds giver hundrede og nioghalvtreds newton."},"traek":{"start":210.673,"end":218.834,"words":[["Vi",210.713,210.773],["lægger",210.833,211.053],["de",211.073,211.133],["tre",211.233,211.373],["sammen",211.513,211.753],["Fire",212.273,212.453],["hundrede",212.493,212.753],["og",212.753,212.793],["syvogfyrre",212.853,213.453],["plus",213.453,213.653],["tre",213.753,213.853],["hundrede",213.973,214.273],["plus",214.513,214.693],["hundrede",214.753,215.013],["og",215.013,215.053],["nioghalvtreds",215.053,215.593],["Hjulene",215.953,216.293],["skal",216.333,216.473],["skubbe",216.493,216.813],["med",216.973,217.093],["ni",217.093,217.253],["hundrede",217.373,217.613],["og",217.693,217.753],["seks",217.853,218.054],["newton",218.114,218.414],["i",218.554,218.574],["alt",218.674,218.834]],"text":"Vi lægger de tre sammen. Fire hundrede og syvogfyrre plus tre hundrede plus hundrede og nioghalvtreds. Hjulene skal skubbe med ni hundrede og seks newton i alt."},"kan":{"start":220.654,"end":228.574,"words":[["Kan",220.694,220.874],["hjulene",221.014,221.374],["det",221.414,221.514],["Et",222.374,222.474],["hjul",222.494,222.714],["kan",222.774,222.874],["højst",222.914,223.154],["skubbe",223.234,223.514],["med",223.554,223.634],["friktionen",223.654,224.114],["mellem",224.174,224.354],["dæk",224.414,224.574],["og",224.654,224.714],["underlag",224.794,225.114],["altså",225.434,225.654],["mu",225.954,226.034],["gange",226.334,226.534],["normalkraften",226.574,227.214],["Over",227.694,227.874],["det",227.914,228.014],["spinner",228.174,228.474],["det",228.494,228.574]],"text":"Kan hjulene det? Et hjul kan højst skubbe med friktionen mellem dæk og underlag, altså mu gange normalkraften. Over det spinner det."},"mukrav":{"start":229.474,"end":238.455,"words":[["Vi",229.514,229.574],["dividerer",229.654,230.014],["trækkraften",230.054,230.634],["med",230.674,230.774],["normalkraften",230.814,231.494],["Ni",231.934,232.014],["hundrede",232.094,232.314],["og",232.314,232.354],["seks",232.414,232.654],["divideret",232.794,233.194],["med",233.234,233.354],["fire",233.594,233.754],["tusind",233.795,234.055],["fem",234.075,234.235],["hundrede",234.235,234.395],["og",234.395,234.435],["halvtreds",234.435,234.755],["er",235.095,235.175],["nul",235.235,235.375],["komma",235.495,235.675],["et",235.815,235.915],["ni",236.035,236.115],["ni",236.295,236.375],["Det",237.075,237.175],["er",237.195,237.235],["den",237.275,237.395],["friktion",237.475,237.875],["der",237.975,238.075],["kræves",238.095,238.455]],"text":"Vi dividerer trækkraften med normalkraften. Ni hundrede og seks divideret med fire tusind fem hundrede og halvtreds er nul komma et ni ni. Det er den friktion, der kræves."},"sne":{"start":239.115,"end":245.295,"words":[["Med",239.155,239.255],["snekæder",239.295,239.755],["på",239.795,239.915],["pakket",239.935,240.255],["sne",240.315,240.455],["er",240.595,240.655],["friktionen",240.695,241.155],["nul",241.235,241.375],["komma",241.435,241.615],["fire",241.695,241.935],["Så",242.615,242.715],["bruger",242.735,242.935],["vi",242.955,242.995],["kun",243.035,243.175],["halvdelen",243.255,243.675],["af",243.695,243.735],["grebet",243.755,244.075],["og",244.355,244.415],["der",244.495,244.635],["er",244.655,244.695],["god",244.755,244.895],["margin",244.995,245.295]],"text":"Med snekæder på pakket sne er friktionen nul komma fire. Så bruger vi kun halvdelen af grebet, og der er god margin."},"is":{"start":246.135,"end":254.896,"words":[["På",246.175,246.335],["is",246.455,246.695],["er",246.875,246.935],["friktionen",246.975,247.435],["kun",247.515,247.675],["nul",247.815,247.955],["komma",247.995,248.155],["to",248.255,248.356],["Så",248.936,249.036],["er",249.036,249.076],["vi",249.076,249.136],["lige",249.276,249.476],["på",249.496,249.616],["grænsen",249.636,249.976],["og",250.576,250.636],["regner",250.676,250.896],["vi",250.916,250.956],["plovens",251.016,251.276],["sidekraft",251.396,251.896],["med",251.956,252.076],["kræver",252.356,252.636],["robotten",252.676,253.016],["hundrede",253.156,253.496],["og",253.516,253.596],["seksten",253.676,254.056],["procent",254.096,254.476],["af",254.516,254.576],["grebet",254.616,254.896]],"text":"På is er friktionen kun nul komma to. Så er vi lige på grænsen, og regner vi plovens sidekraft med, kræver robotten hundrede og seksten procent af grebet."},"is2":{"start":255.576,"end":263.977,"words":[["Det",255.616,255.696],["betyder",255.716,256.016],["ikke",256.096,256.256],["at",256.296,256.356],["noget",256.396,256.536],["går",256.556,256.676],["i",256.696,256.716],["stykker",256.796,257.076],["Hjulene",257.356,257.716],["glider",257.876,258.196],["bare",258.236,258.436],["før",258.516,258.676],["drivlinjen",258.736,259.196],["bliver",259.236,259.396],["belastet",259.396,259.816],["Men",260.256,260.356],["robotten",260.416,260.756],["kan",260.796,260.936],["ikke",261.036,261.196],["pløje",261.236,261.536],["på",261.576,261.676],["blank",261.676,261.896],["is",262.016,262.216],["Arealet",262.696,263.117],["skal",263.217,263.357],["saltes",263.397,263.697],["først",263.737,263.977]],"text":"Det betyder ikke, at noget går i stykker. Hjulene glider bare, før drivlinjen bliver belastet. Men robotten kan ikke pløje på blank is. Arealet skal saltes først."},"videre":{"start":265.797,"end":272.597,"words":[["Det",265.837,265.957],["tal",265.997,266.177],["vi",266.217,266.277],["tager",266.317,266.457],["med",266.457,266.557],["videre",266.577,266.877],["er",266.957,267.017],["trækkraften",267.077,267.657],["pr",267.677,267.817],["side",267.897,268.117],["Hver",268.637,268.777],["side",268.857,269.037],["har",269.097,269.197],["sin",269.237,269.337],["egen",269.377,269.497],["motor",269.517,269.817],["så",270.057,270.137],["den",270.157,270.237],["får",270.277,270.417],["halvdelen",270.497,270.937],["fire",271.257,271.437],["hundrede",271.457,271.657],["og",271.677,271.717],["treoghalvtreds",271.717,272.237],["newton",272.297,272.597]],"text":"Det tal, vi tager med videre, er trækkraften pr. side. Hver side har sin egen motor, så den får halvdelen: fire hundrede og treoghalvtreds newton."},"tjek_q":{"start":274.417,"end":278.977,"words":[["Tjek",274.457,274.637],["dig",274.677,274.777],["selv",274.817,274.977],["Hvis",275.377,275.517],["slidskoene",275.677,276.197],["kun",276.237,276.357],["gav",276.397,276.517],["hundrede",276.597,276.797],["og",276.797,276.837],["halvtreds",276.837,277.157],["newton",277.197,277.517],["hvor",277.577,277.697],["stor",277.737,277.917],["ville",277.937,278.097],["trækkraften",278.117,278.617],["så",278.657,278.777],["være",278.797,278.977]],"text":"Tjek dig selv. Hvis slidskoene kun gav hundrede og halvtreds newton, hvor stor ville trækkraften så være?"},"tjek_a":{"start":282.097,"end":290.637,"words":[["Hundrede",282.137,282.397],["og",282.397,282.437],["halvtreds",282.437,282.757],["newton",282.817,283.117],["mindre",283.137,283.377],["Trækkraften",283.737,284.237],["bliver",284.277,284.457],["syv",284.537,284.657],["hundrede",284.697,284.877],["og",284.877,284.917],["seksoghalvtreds",284.937,285.517],["newton",285.557,285.857],["sytten",286.077,286.297],["procent",286.337,286.637],["mindre",286.677,286.917],["Slidskoene",287.837,288.377],["er",288.457,288.517],["altså",288.517,288.677],["en",288.677,288.757],["stor",288.837,289.057],["del",289.137,289.297],["af",289.317,289.377],["lasten",289.417,289.737],["og",289.857,289.917],["de",289.957,290.037],["er",290.077,290.217],["antaget",290.217,290.637]],"text":"Hundrede og halvtreds newton mindre. Trækkraften bliver syv hundrede og seksoghalvtreds newton, sytten procent mindre. Slidskoene er altså en stor del af lasten, og de er antaget."},"slut":{"start":292.457,"end":304.258,"words":[["Kort",292.497,292.677],["sagt",292.717,292.897],["robotten",293.177,293.517],["skal",293.537,293.657],["skubbe",293.677,293.937],["med",293.977,294.077],["ni",294.137,294.197],["hundrede",294.317,294.557],["og",294.597,294.657],["seks",294.757,294.957],["newton",294.997,295.317],["Det",295.617,295.677],["meste",295.717,295.977],["er",296.017,296.077],["sneen",296.197,296.477],["foran",296.517,296.737],["skjoldet",296.757,297.097],["og",297.137,297.197],["slidskoene",297.237,297.758],["På",298.358,298.478],["sne",298.498,298.638],["er",298.838,298.898],["der",298.918,298.998],["greb",299.018,299.198],["nok",299.258,299.398],["på",299.758,299.898],["blank",299.918,300.138],["is",300.278,300.458],["ikke",300.658,300.818],["Næste",301.598,301.818],["video",301.858,302.058],["tager",302.118,302.278],["kraften",302.298,302.638],["gennem",302.698,302.918],["hjulet",302.938,303.238],["og",303.378,303.438],["ind",303.558,303.658],["til",303.758,303.878],["motoren",303.898,304.258]],"text":"Kort sagt: robotten skal skubbe med ni hundrede og seks newton. Det meste er sneen foran skjoldet og slidskoene. På sne er der greb nok, på blank is ikke. Næste video tager kraften gennem hjulet og ind til motoren."}}}, { audio: 'drivlinje-1-kraefterne.mp3', id: 'drivlinje-1-kraefterne' });</script>
+</body>
+</html>

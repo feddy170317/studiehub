@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drivlinjen 3: de tre lofter og dimensioneringsmomentet · video</title>
+<meta name="description" content="Motor, glidenav og hjulspin som lofter: glidemoment 104 Nm og dimensioneringsmomentet 139 Nm.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Gloria+Hallelujah&family=Inter:wght@300;400;600;800&display=block">
+<link rel="stylesheet" href="../../video-motor/afspiller.css">
+</head>
+<body>
+<div class="top"><a href="index.html">← Drivlinjen regnet igennem</a><h1>Drivlinjen 3: de tre lofter og dimensioneringsmomentet</h1><span class="meta">SEP3 · del 3 af 7 · AI-stemme (Google Gemini)</span></div>
+<div id="vid">
+  <div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Drivlinjen 3: de tre lofter og dimensioneringsmomentet"></canvas><div id="cap" aria-live="polite"></div>
+    <button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Indlæser …</div></div>
+  <div id="bar">
+    <button id="play" aria-label="Afspil">▶</button>
+    <button id="back" title="10 sekunder tilbage">↺ 10</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje">
+    <span id="time">0:00</span>
+    <select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+    <button id="cc" title="Undertekster (c)">CC</button>
+    <button id="fs" title="Fuld skærm (f)">⛶</button>
+  </div>
+</div>
+<div class="under"><p>Motor, glidenav og hjulspin som lofter: glidemoment 104 Nm og dimensioneringsmomentet 139 Nm.</p><div class="chips"><a href="drivlinje-2-hjul-til-motor.html">← Forrige: Drivlinjen 2: fra hjul til motor</a><a href="drivlinje-4-kaede-tandhjul.html">Næste: Drivlinjen 4: kæden og tandhjulene →</a><a href="Drivlinjen_regnet_igennem.pdf">📄 Hele regnestykket (PDF)</a><a href="../../../sep3-drivlinje-forklaret/">▶ Forklaringsvideoen</a></div><p style="color:#8a8a95;font-size:13px;margin-top:12px">Tryk på billedet for pause · mellemrum = afspil/pause · ← → = spol 5 s · c = undertekster · f = fuld skærm</p></div>
+<script src="../../video-motor/harness.js"></script>
+<script src="../../video-motor/motor.js"></script>
+<script src="../../video-motor/afspiller.js"></script>
+<script>
+// SEP3 drivlinjen 3: de tre lofter og T_dim. Tal fra regn.py (= Bilag D D.1.6, B64/B64a).
+// Loft 3: 154 / 94,8 / 47,4 Nm, loft 1: 269,5 Nm, T_nedre = 71,4 Nm (rotation, c_rr 0,05), T_glid = ceil(103,7) = 104,
+// T_dim = ceil(138,2) = 139, laveste glid 71,6 (margin 1,056 mod 67,8), T_ind = 26,8 Nm, vindue 25,9–27,8 Nm.
+BP.scene({ header: 'SEP3 · drivlinjen 3', graesk: true }, (B) => {
+  const { wt, we, L, text, bubble, box, ring, under, line, arrow, dashed, hatch, ell, dot, formel, strike } = B;
+  const S = (id) => L(id).start;
+  const kasse = (k, x, y, w, h, col, a, b) => line(k, [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y - 2]], col, 3, a, b);
+
+  // ---------------------------------------------------------------- 0 titel
+  B.titel(0, 'De tre lofter', 'SEP3 · drivlinjen regnet igennem · del 3 af 7', 'titel');
+  text(0, 'hvad er det største moment, der kan opstå?', 640, 520, 40, 'red', wt('titel', 'største') - 0.3, we('titel', 'opstå'), { align: 'center' });
+
+  // ---------------------------------------------------------------- 1 led i serie
+  B.goto('hverdag', 1);
+  bubble(1, 'Led i serie', 130, 135, 50, 'blue', S('hverdag') - 0.1, S('hverdag') + 0.9);
+  text(1, 'samme kraft i alle led ⇒ svageste led bestemmer', 150, 225, 34, 'black', wt('hverdag', 'kraften') - 0.1, we('hverdag', 'igennem'));
+  const navne = ['motor', 'planetgear', 'kobling', 'glidenav', 'tandtrin', 'mellemaksel', 'kæde', 'hjul'];
+  const pos = navne.map((_, i) => [150 + (i % 4) * 265, i < 4 ? 285 : 420]);
+  navne.forEach((n, i) => {
+    const [x, y] = pos[i], a = wt('serie', n === 'mellemaksel' ? 'mellemaksel' : n) - 0.15;
+    kasse(1, x, y, 220, 80, 'black', a, a + 0.4);
+    text(1, n, x + 110, y + 52, 32, 'black', a + 0.2, a + 0.6, { align: 'center' });
+    if (i % 4 < 3) arrow(1, [[x + 222, y + 40], [x + 262, y + 40]], 'black', 2.6, a + 0.4, a + 0.6, 10);
+  });
+  arrow(1, [[1000, 368], [1050, 395], [260, 395], [260, 418]], 'black', 2.4, wt('serie', 'tandtrin') - 0.4, wt('serie', 'tandtrin') - 0.1, 10);
+  text(1, 'samme moment · udveksling', 150, 560, 34, 'blue', wt('serie', 'samme') - 0.1, we('serie', 'udvekslingen'));
+  [[0, 'loft 1', 'motoren'], [3, 'loft 2', 'glidenavet'], [7, 'loft 3', 'hjulene']].forEach(([i, t, ord]) => {
+    const [x, y] = pos[i], a = wt('tre', ord) - 0.1;
+    line(1, ell(x + 110, y + 40, 135, 58, 0, 2 * Math.PI), 'red', 3.4, a, a + 0.6);
+    text(1, t, x + 110, i < 4 ? y - 18 : y + 120, 32, 'red', a + 0.3, a + 0.8, { align: 'center' });
+  });
+
+  // ---------------------------------------------------------------- 2 loft 3: hjulene
+  B.goto('loft3', 2);
+  bubble(2, 'Loft 3: hjulspin', 130, 135, 50, 'blue', S('loft3') - 0.1, S('loft3') + 0.9);
+  formel(2, 'Meriam 6/1 · D.1.6', 'T_{loft 3} = μ · (N/2) · r / (i_K · η_K)', 150, 255, 36, wt('loft3', 'Hver') - 0.1, we('loft3', 'kæden'));
+  {
+    const x0 = 380, sk = 4.2, rows = [['tør asfalt μ 0,65', 154.0, 'asfalt'], ['pakket sne μ 0,40', 94.8, 'sne'], ['is μ 0,20', 47.4, 'is']];
+    line(2, [[x0, 320], [x0, 540]], 'black', 2.6, S('loft3_tal'), S('loft3_tal') + 0.3);
+    rows.forEach(([n, v, ord], i) => {
+      const y = 335 + i * 68, a = wt('loft3_tal', ord) - 0.2;
+      text(2, n, x0 - 20, y + 32, 30, 'black', a, a + 0.5, { align: 'right' });
+      box(2, x0, y, v * sk, 42, 'blue', a + 0.2, a + 0.8);
+      text(2, String(v).replace('.', ',') + ' Nm', x0 + v * sk + 28, y + 32, 32, 'blue', a + 0.6, a + 1.0);
+    });
+  }
+  {
+    const te = we('loft3_ikke', 'friktionen');
+    const h = text(2, 'fastkørt hjul (sten): stenen holder hjulet', 150, 615, 34, 'red', wt('loft3_ikke', 'fast') - 0.1, te);
+    text(2, '⇒ loft 3 gælder ikke!', 150, 670, 38, 'red', wt('loft3_ikke', 'stole') - 0.1, we('loft3_ikke', 'sikring'));
+  }
+
+  // ---------------------------------------------------------------- 3 loft 1 og loft 2
+  B.goto('loft1', 3);
+  bubble(3, 'Loft 1 og loft 2', 130, 135, 50, 'blue', S('loft1') - 0.1, S('loft1') + 0.9);
+  formel(3, 'Hibbeler 14-10 · D.1.6', 'T_{loft 1} = T_{m,max} · i_P · i_G · η_P · η_G', 150, 250, 34, wt('loft1', 'Gennem') - 0.1, we('loft1', 'anden'));
+  text(3, 'Kinco: T_{m,max} = 7,16 Nm', 760, 175, 30, 'black', wt('loft1', 'spidsmoment') - 0.1, we('loft1', 'newtonmeter'));
+  {
+    const te = we('loft1_tal', 'mellemakslen');
+    const r = text(3, '= 7,16 · 10 · 4 · 0,97² = 269,5 Nm', 150, 330, 40, 'red', S('loft1_tal') + 0.1, te);
+    ring(r, 'red', te, te + 0.5);
+  }
+  text(3, 'kun motoren som loft ⇒ alle dele for 269,5 Nm', 150, 395, 32, 'red', wt('loft1_tal', 'eneste') - 0.1, we('loft1_tal', 'for'));
+  {
+    const a = wt('loft2', 'friktionskobling') - 0.1;
+    line(3, [[150, 560], [540, 560]], 'black', 5, a, a + 0.4);                     // aksel
+    kasse(3, 260, 470, 30, 180, 'black', a + 0.2, a + 0.5);                         // trykplade
+    hatch(3, [[292, 480], [312, 480], [312, 640], [292, 640]], 'green', wt('loft2', 'belægninger') - 0.1, we('loft2', 'belægninger') + 0.3, { gap: 6 });
+    kasse(3, 314, 460, 34, 200, 'black', a + 0.4, a + 0.7);                         // nav (z18-siden)
+    hatch(3, [[350, 480], [370, 480], [370, 640], [350, 640]], 'green', wt('loft2', 'belægninger'), we('loft2', 'belægninger') + 0.4, { gap: 6 });
+    kasse(3, 372, 470, 30, 180, 'black', a + 0.5, a + 0.8);
+    line(3, [[410, 520], [425, 500], [440, 540], [455, 500], [470, 540], [485, 520]], 'blue', 3, wt('loft2', 'tallerkenfjedre') - 0.1, we('loft2', 'tallerkenfjedre'));
+    arrow(3, [[470, 600], [410, 600]], 'blue', 3, wt('loft2', 'klemmes') - 0.1, we('loft2', 'tallerkenfjedre'), 13);
+    text(3, 'tallerkenfjedre', 420, 690, 28, 'blue', wt('loft2', 'tallerkenfjedre') - 0.1, we('loft2', 'tallerkenfjedre'));
+    text(3, 'belægninger', 180, 445, 28, 'green', wt('loft2', 'belægninger') - 0.1, we('loft2', 'belægninger'));
+  }
+  text(3, 'glidenav = friktionskobling', 640, 520, 34, 'blue', wt('loft2', 'friktionskobling') - 0.1, we('loft2', 'friktionskobling'));
+  text(3, 'over det indstillede moment glider det', 640, 580, 32, 'black', wt('loft2', 'Over') - 0.1, we('loft2', 'glider'));
+  text(3, '⇒ momentet kan ikke stige mere', 640, 640, 32, 'red', wt('loft2', 'momentet') - 0.1, we('loft2', 'op'));
+
+  // ---------------------------------------------------------------- 4 krav og spredning
+  B.goto('krav', 4);
+  bubble(4, 'Glidenavet: to krav', 130, 135, 50, 'blue', S('krav') - 0.1, S('krav') + 0.9);
+  text(4, '1)  laveste glid  >  største driftsmoment (ellers ingen drejning)', 150, 235, 30, 'blue', wt('krav', 'glide') - 0.1, we('krav', 'dreje'));
+  text(4, '2)  højeste glid  ≤  det delene er regnet for', 150, 290, 30, 'blue', wt('krav', 'slippe') - 0.1, we('krav', 'for'));
+  formel(4, 'Schmid tab. 18.3', 'belægning:  μ = 0,25 … 0,45  (om 0,35)', 150, 390, 32, wt('spredning', 'Schmid') - 0.1, we('spredning', 'fem', 2));
+  text(4, '0,25/0,35 = 0,71     0,45/0,35 = 1,29   ⇒  ±29 %', 150, 455, 32, 'black', wt('spredning', 'plus') - 0.3, we('spredning', 'glidemomentet'));
+  text(4, 'indstilling ±3 % (antaget)', 150, 520, 32, 'black', wt('tolerance', 'antaget') - 0.6, we('tolerance', 'procent'));
+  text(4, 'laveste glid = 0,71 · 0,97 · T_{glid}', 150, 595, 34, 'green', wt('tolerance', 'laveste') - 0.1, we('tolerance', 'nominelle'));
+  text(4, 'højeste glid = 1,29 · 1,03 · T_{glid}', 150, 655, 34, 'red', wt('tolerance', 'højeste') - 0.1, we('tolerance', 'tre', 1));
+
+  // ---------------------------------------------------------------- 5 T_glid og T_dim
+  B.goto('nedre', 5);
+  bubble(5, 'Glidemoment og T_{dim}', 130, 135, 50, 'blue', S('nedre') - 0.1, S('nedre') + 0.9);
+  text(5, 'største i drift: rotation på sne, c_{rr} 0,05 = 71,4 Nm', 150, 230, 32, 'black', wt('nedre', 'rotation') - 0.1, we('nedre', 'newtonmeter'));
+  formel(5, 'B64a', 'T_{glid} ≥ 71,4 / (0,71 · 0,97) = 103,7  ⇒  104 Nm', 150, 320, 34, S('nedre_regn') + 0.1, we('nedre_regn', 'newtonmeter'));
+  {
+    const te = we('tdim', 'dimensioneringsmomentet');
+    const r = formel(5, 'B64', 'T_{dim} = 1,29 · 1,03 · 104 = 138,2  ⇒  139 Nm', 150, 420, 34, S('tdim') + 0.1, te, 'red');
+    ring(r, 'red', te, te + 0.6);
+  }
+  {
+    const x0 = 420, sk = 2.6;
+    const a1 = wt('tdim2', 'Uden') - 0.1, a2 = wt('tdim2', 'Alle') - 0.1;
+    text(5, 'med glidenav', x0 - 20, 545, 30, 'blue', a2, a2 + 0.5, { align: 'right' });
+    box(5, x0, 515, 139 * sk, 40, 'blue', a2 + 0.2, a2 + 0.8);
+    text(5, '139 Nm', x0 + 139 * sk + 28, 545, 32, 'blue', a2 + 0.6, a2 + 1.0);
+    text(5, 'uden glidenav', x0 - 20, 615, 30, 'red', a1, a1 + 0.5, { align: 'right' });
+    box(5, x0, 585, 269.5 * sk, 40, 'red', a1 + 0.2, a1 + 0.8);
+    text(5, '269,5 Nm', x0 + 269.5 * sk - 130, 670, 32, 'red', a1 + 0.6, a1 + 1.0);
+    text(5, '≈ halveret', 1000, 545, 34, 'green', wt('tdim2', 'halverer') - 0.1, we('tdim2', 'momentet'));
+  }
+
+  // ---------------------------------------------------------------- 6 marginen på en tallinje
+  B.goto('margin', 6);
+  bubble(6, 'Hvor tæt er det?', 130, 135, 50, 'blue', S('margin') - 0.1, S('margin') + 0.9);
+  {
+    const x0 = 150, sk = 6.4, y = 430, X = (v) => x0 + v * sk;
+    const a = S('margin') + 0.4;
+    arrow(6, [[x0, y], [X(165), y]], 'black', 2.6, a, a + 0.6, 14);
+    [0, 50, 100, 150].forEach((v, i) => { line(6, [[X(v), y - 8], [X(v), y + 8]], 'black', 2, a + 0.3 + i * 0.1, a + 0.4 + i * 0.1); text(6, String(v), X(v), y + 40, 26, 'black', a + 0.3 + i * 0.1, a + 0.5 + i * 0.1, { align: 'center' }); });
+    text(6, 'Nm (mellemaksel)', X(150), y + 80, 26, 'black', a + 0.6, a + 0.9, { align: 'center' });
+    const g0 = wt('margin', 'laveste') - 0.1;
+    hatch(6, [[X(71.6), y - 40], [X(138.2), y - 40], [X(138.2), y - 4], [X(71.6), y - 4]], 'blue', g0, g0 + 0.8, { gap: 8 });
+    text(6, 'navet glider et sted i her', X(105), y - 55, 28, 'blue', g0 + 0.3, g0 + 0.9, { align: 'center' });
+    const mk = (v, t, col, dy, a1, b1) => { line(6, [[X(v), y - 14], [X(v), y + 14]], col, 3.4, a1, a1 + 0.2); text(6, t, X(v), y + dy, 26, col, a1, b1, { align: 'center' }); };
+    mk(67.8, 'rotation sne 67,8', 'red', 95, wt('margin', 'Rotation') - 0.1, we('margin', 'otte'));
+    mk(71.6, 'laveste 71,6', 'blue', -150, wt('margin', 'laveste') - 0.1, we('margin', 'seks', 0));
+    mk(47.2, 'plovdrift 47,2', 'black', -100, S('margin') + 0.6, S('margin') + 1.0);
+    mk(139, 'T_{dim} 139', 'red', -100, S('margin') + 0.8, S('margin') + 1.2);
+    const te = we('margin', 'procent');
+    const r = text(6, '71,6 / 67,8 = 1,056  ⇒  under 6 % margin', 150, 640, 38, 'red', wt('margin', 'Marginen') - 0.1, te);
+    under(r, 'red', te, te + 0.4);
+  }
+  text(6, 'griber sneen hårdere ⇒ navet glider: intet knækker, men robotten vender ikke', 150, 700, 26, 'black', S('margin2') + 0.1, we('margin2', 'vende'));
+  // ---------------------------------------------------------------- 7 indstilling på indgangsakslen
+  B.goto('ind', 7);
+  bubble(7, 'Indstillingen hos KTR', 130, 135, 50, 'blue', S('ind') - 0.1, S('ind') + 0.9);
+  text(7, 'navet sidder på indgangsakslen, før tandtrinnet (÷ 4 · 0,97)', 150, 225, 30, 'black', wt('ind', 'indgangsakslen') - 0.1, we('ind', 'mindre'));
+  {
+    const te = we('ind', 'newtonmeter');
+    const r = formel(7, 'D.5 glidenav', 'T_{ind} = 104 / (4 · 0,97) = 26,8 Nm', 150, 310, 40, wt('ind', 'Hundrede') - 0.1, te);
+    ring(r, 'red', te, te + 0.5);
+  }
+  {
+    const X = (v) => 150 + (v - 25.5) * 360, y = 520, a = S('vindue') + 0.2;
+    arrow(7, [[X(25.4), y], [X(28.4), y]], 'black', 2.6, a, a + 0.6, 14);
+    [26, 27, 28].forEach((v, i) => { line(7, [[X(v), y - 8], [X(v), y + 8]], 'black', 2, a + 0.3 + i * 0.1, a + 0.4 + i * 0.1); text(7, String(v), X(v), y + 40, 26, 'black', a + 0.3, a + 0.6, { align: 'center' }); });
+    const v0 = wt('vindue', 'femogtyve') - 0.1;
+    box(7, X(25.93), y - 95, X(27.77) - X(25.93), 50, 'green', v0, v0 + 1.0);
+    text(7, 'tilladt vindue 25,9 – 27,8', X(25.93), y - 110, 28, 'green', v0 + 0.3, we('vindue', 'newtonmeter'));
+    const t0 = wt('vindue', 'Plus') - 0.1;
+    box(7, X(26.0), y - 40, X(27.6) - X(26.0), 26, 'red', t0, t0 + 0.8);
+    text(7, '±3 %: 26,0 – 27,6', X(27.6) + 20, y - 18, 26, 'red', t0 + 0.3, we('vindue', 'inden'));
+    line(7, [[X(26.8), y - 120], [X(26.8), y + 10]], 'blue', 3, a, a + 0.3);
+  }
+  {
+    const te = we('vindue', 'det');
+    const h = text(7, 'KTR skal bekræfte, at de kan ramme det', 150, 655, 36, 'red', wt('vindue', 'KTR') - 0.1, te);
+    under(h, 'red', te, te + 0.4);
+  }
+
+  B.goto('sne_spin', 6);
+  {
+    const X = (v) => 150 + v * 6.4, y = 430, a = wt('sne_spin', 'hjulspin') - 0.1;
+    line(6, [[X(94.8), y - 14], [X(94.8), y + 14]], 'green', 3.4, a, a + 0.2);
+    text(6, 'hjulspin sne 94,8', X(94.8), y + 135, 26, 'green', a, a + 0.6, { align: 'center' });
+    text(6, 'sne: hjulene spinner før navet glider · asfalt: navet glider først', 150, 215, 26, 'green', wt('sne_spin', 'spinner') - 0.1, we('sne_spin', 'først'));
+  }
+
+
+  // ---------------------------------------------------------------- 8 tjek
+  B.goto('tjek_q', 8);
+  B.tjek(8, ['Hvorfor regnes delene for 139 Nm', 'og ikke for motorens 269,5 Nm?'], ['navet glider, før motoren topper', 'motor ved højeste glid: 3,67 af 7,16 Nm'], 'tjek_q', 'tjek_a');
+
+  // ---------------------------------------------------------------- 9 slut
+  B.goto('slut', 9);
+  text(9, 'motor 269,5 · hjulspin 154 · glidenav 139 Nm', 200, 260, 36, 'black', wt('slut', 'lofter') - 0.1, we('slut', 'niogtredive'));
+  text(9, 'laveste loft = glidenavet ⇒ T_{dim} = 139 Nm', 200, 330, 36, 'red', wt('slut', 'Glidenavet') - 0.1, we('slut', 'newtonmeter'));
+  B.slut(9, 'Bilag D (2026-11-26), D.1.6, B64 og B64a · Schmid m.fl. (2014), Tabel 18.3 · KTR Drehmomentbegrenzer (2017)', 'kæden og tandhjulene (del 4)', 'slut');
+});
+
+</script>
+<script>BP.live({"duration":299.209,"audio":"drivlinje-3-lofter.mp3","order":["titel","hverdag","serie","tre","loft3","loft3_tal","loft3_ikke","loft1","loft1_tal","loft2","krav","spredning","tolerance","nedre","nedre_regn","tdim","tdim2","margin","margin2","ind","vindue","sne_spin","tjek_q","tjek_a","slut"],"lines":{"titel":{"start":0.5,"end":10.16,"words":[["Drivlinjen",0.54,1.02],["regnet",1.08,1.32],["igennem",1.38,1.66],["del",2.24,2.38],["tre",2.42,2.56],["de",3.18,3.24],["tre",3.32,3.44],["lofter",3.54,3.82],["Delene",5.02,5.32],["skal",5.36,5.48],["ikke",5.52,5.64],["regnes",5.66,5.94],["for",5.98,6.06],["det",6.08,6.16],["normale",6.2,6.6],["moment",6.64,6.96],["men",7.24,7.34],["for",7.4,7.5],["det",7.54,7.62],["største",7.7,8.02],["der",8.08,8.18],["overhovedet",8.28,8.8],["kan",8.8,8.9],["opstå",8.92,9.22],["Hvad",9.9,10.04],["er",10.04,10.08],["det",10.08,10.16]],"text":"Drivlinjen regnet igennem, del tre: de tre lofter. Delene skal ikke regnes for det normale moment, men for det største, der overhovedet kan opstå. Hvad er det?"},"hverdag":{"start":11.98,"end":19.741,"words":[["Tænk",12.02,12.2],["på",12.24,12.34],["en",12.34,12.4],["kæde",12.46,12.76],["af",12.78,12.84],["led",12.88,13.02],["Trækker",13.62,13.92],["du",13.94,13.98],["i",14.04,14.06],["den",14.08,14.18],["ene",14.3,14.48],["ende",14.54,14.68],["er",15.0,15.08],["kraften",15.12,15.461],["den",15.501,15.601],["samme",15.701,15.921],["i",16.101,16.121],["alle",16.321,16.501],["led",16.541,16.681],["Det",17.421,17.501],["svageste",17.521,17.901],["led",17.941,18.041],["bestemmer",18.121,18.481],["hvor",18.741,18.881],["meget",18.921,19.121],["der",19.161,19.241],["kan",19.261,19.341],["gå",19.361,19.441],["igennem",19.461,19.741]],"text":"Tænk på en kæde af led. Trækker du i den ene ende, er kraften den samme i alle led. Det svageste led bestemmer, hvor meget der kan gå igennem."},"serie":{"start":21.361,"end":37.421,"words":[["Drivlinjen",21.401,21.901],["er",22.001,22.061],["sådan",22.101,22.301],["en",22.321,22.381],["kæde",22.421,22.661],["motor",23.421,23.761],["planetgear",24.281,24.821],["kobling",25.381,25.781],["glidenav",26.341,26.781],["tandtrin",27.341,27.741],["mellemaksel",28.341,28.881],["kæde",29.261,29.561],["og",29.921,30.001],["hjul",30.001,30.261],["Det",31.341,31.441],["samme",31.501,31.701],["moment",31.721,32.001],["løber",32.061,32.301],["gennem",32.361,32.541],["dem",32.561,32.661],["alle",32.681,32.861],["kun",33.221,33.361],["skaleret",33.401,33.701],["med",33.721,33.801],["udvekslingen",33.841,34.321],["Kan",35.001,35.121],["ét",35.201,35.301],["led",35.361,35.501],["ikke",35.581,35.681],["give",35.701,35.821],["mere",35.841,36.041],["kan",36.261,36.381],["ingen",36.441,36.601],["af",36.621,36.661],["de",36.701,36.741],["andre",36.841,37.021],["få",37.081,37.181],["mere",37.221,37.421]],"text":"Drivlinjen er sådan en kæde: motor, planetgear, kobling, glidenav, tandtrin, mellemaksel, kæde og hjul. Det samme moment løber gennem dem alle, kun skaleret med udvekslingen. Kan ét led ikke give mere, kan ingen af de andre få mere."},"tre":{"start":38.781,"end":48.522,"words":[["Der",38.821,38.921],["er",38.941,38.981],["tre",39.061,39.201],["steder",39.321,39.601],["der",39.661,39.761],["sætter",39.801,40.001],["et",40.021,40.081],["loft",40.101,40.301],["Motoren",41.241,41.661],["der",41.721,41.821],["ikke",41.861,41.961],["kan",41.981,42.061],["give",42.101,42.221],["mere",42.261,42.421],["end",42.441,42.521],["sit",42.541,42.661],["spidsmoment",42.721,43.261],["Glidenavet",44.001,44.562],["der",44.682,44.782],["glider",44.802,45.022],["ved",45.062,45.142],["et",45.142,45.222],["indstillet",45.342,45.702],["moment",45.742,46.002],["Og",46.602,46.662],["hjulene",46.702,46.982],["der",47.022,47.122],["spinner",47.162,47.462],["når",47.482,47.582],["friktionen",47.602,48.022],["ikke",48.102,48.222],["rækker",48.262,48.522]],"text":"Der er tre steder, der sætter et loft. Motoren, der ikke kan give mere end sit spidsmoment. Glidenavet, der glider ved et indstillet moment. Og hjulene, der spinner, når friktionen ikke rækker."},"loft3":{"start":50.342,"end":61.302,"words":[["Først",50.382,50.602],["hjulene",50.622,50.902],["loft",51.382,51.562],["tre",51.582,51.702],["Hver",52.842,53.022],["side",53.122,53.322],["har",53.382,53.522],["halvdelen",53.602,54.042],["af",54.082,54.142],["normalkraften",54.182,54.782],["Den",55.442,55.542],["største",55.582,55.862],["kraft",55.902,56.142],["er",56.182,56.262],["mu",56.562,56.642],["gange",56.862,57.082],["den",57.142,57.282],["og",57.722,57.782],["momentet",57.822,58.142],["på",58.182,58.302],["mellemakslen",58.322,58.882],["er",59.182,59.262],["kraften",59.302,59.682],["gange",59.722,59.902],["radius",59.962,60.342],["divideret",60.482,60.882],["med",60.922,61.002],["kæden",61.042,61.302]],"text":"Først hjulene, loft tre. Hver side har halvdelen af normalkraften. Den største kraft er mu gange den, og momentet på mellemakslen er kraften gange radius divideret med kæden."},"loft3_tal":{"start":62.482,"end":70.022,"words":[["På",62.522,62.622],["tør",62.662,62.802],["asfalt",62.882,63.222],["med",63.282,63.382],["mu",63.622,63.702],["nul",64.042,64.202],["komma",64.242,64.422],["seks",64.482,64.682],["fem",64.722,64.862],["giver",65.182,65.342],["det",65.362,65.422],["hundrede",65.482,65.742],["og",65.742,65.782],["fireoghalvtreds",65.802,66.322],["newtonmeter",66.382,66.882],["På",67.562,67.662],["sne",67.662,67.802],["femoghalvfems",67.922,68.482],["og",68.882,68.942],["på",68.982,69.082],["is",69.142,69.302],["syvogfyrre",69.522,70.022]],"text":"På tør asfalt med mu nul komma seks fem giver det hundrede og fireoghalvtreds newtonmeter. På sne femoghalvfems og på is syvogfyrre."},"loft3_ikke":{"start":71.662,"end":79.823,"words":[["Men",71.702,71.822],["loft",71.862,72.002],["tre",72.042,72.162],["gælder",72.262,72.502],["ikke",72.602,72.722],["hvis",72.722,72.862],["et",72.902,72.962],["hjul",72.982,73.142],["kører",73.182,73.362],["fast",73.382,73.583],["i",73.623,73.643],["en",73.683,73.723],["sten",73.783,74.003],["Så",74.583,74.703],["er",74.703,74.743],["det",74.743,74.823],["stenen",74.843,75.143],["der",75.203,75.283],["holder",75.303,75.483],["hjulet",75.503,75.783],["ikke",76.123,76.243],["friktionen",76.263,76.703],["Derfor",77.643,77.943],["kan",78.163,78.263],["vi",78.263,78.303],["ikke",78.323,78.423],["stole",78.443,78.723],["på",78.743,78.863],["hjulspin",78.883,79.303],["som",79.363,79.463],["sikring",79.523,79.823]],"text":"Men loft tre gælder ikke, hvis et hjul kører fast i en sten. Så er det stenen, der holder hjulet, ikke friktionen. Derfor kan vi ikke stole på hjulspin som sikring."},"loft1":{"start":81.643,"end":94.263,"words":[["Så",81.683,81.823],["motoren",81.843,82.243],["loft",82.623,82.803],["et",82.863,82.943],["Kinco-motoren",84.003,84.663],["har",84.683,84.783],["et",84.803,84.863],["spidsmoment",84.903,85.403],["på",85.443,85.583],["syv",85.703,85.863],["komma",85.903,86.083],["et",86.203,86.283],["seks",86.363,86.543],["newtonmeter",86.603,87.083],["Gennem",87.723,87.963],["planetgear",88.003,88.663],["og",88.743,88.803],["tandtrin",88.863,89.363],["bliver",89.563,89.743],["det",89.763,89.863],["syv",89.943,90.103],["komma",90.163,90.363],["et",90.463,90.563],["seks",90.663,90.903],["gange",91.083,91.303],["ti",91.403,91.523],["gange",91.703,91.903],["fire",92.003,92.283],["gange",92.663,92.863],["nul",92.943,93.083],["komma",93.143,93.303],["ni",93.383,93.443],["syv",93.663,93.823],["i",93.923,93.943],["anden",94.023,94.263]],"text":"Så motoren, loft et. Kinco-motoren har et spidsmoment på syv komma et seks newtonmeter. Gennem planetgear og tandtrin bliver det syv komma et seks gange ti gange fire gange nul komma ni syv i anden."},"loft1_tal":{"start":95.043,"end":103.444,"words":[["Det",95.083,95.183],["giver",95.223,95.483],["to",95.743,95.863],["hundrede",95.943,96.283],["og",96.283,96.323],["niogtres",96.383,96.863],["komma",96.963,97.143],["fem",97.243,97.403],["newtonmeter",97.503,98.123],["på",98.203,98.323],["mellemakslen",98.383,99.023],["Hvis",100.243,100.403],["motoren",100.523,100.943],["var",100.983,101.063],["det",101.083,101.163],["eneste",101.243,101.563],["loft",101.623,101.863],["skulle",102.043,102.243],["alle",102.303,102.463],["dele",102.523,102.763],["regnes",102.844,103.144],["for",103.184,103.284],["det",103.304,103.444]],"text":"Det giver to hundrede og niogtres komma fem newtonmeter på mellemakslen. Hvis motoren var det eneste loft, skulle alle dele regnes for det."},"loft2":{"start":104.084,"end":115.044,"words":[["Derfor",104.124,104.444],["er",104.564,104.624],["der",104.644,104.724],["et",104.764,104.824],["glidenav",104.904,105.364],["loft",105.684,105.884],["to",105.944,106.044],["Det",106.824,106.924],["er",106.964,107.044],["en",107.084,107.164],["friktionskobling",107.204,108.004],["to",108.304,108.384],["belægninger",108.484,108.964],["der",109.344,109.444],["klemmes",109.484,109.764],["sammen",109.804,110.084],["af",110.184,110.264],["tallerkenfjedre",110.304,111.004],["Over",111.584,111.764],["et",111.784,111.864],["bestemt",111.904,112.224],["moment",112.264,112.564],["glider",112.664,112.944],["de",112.984,113.064],["og",113.424,113.484],["momentet",113.524,113.884],["kan",113.924,114.044],["ikke",114.164,114.324],["komme",114.384,114.564],["højere",114.604,114.844],["op",114.924,115.044]],"text":"Derfor er der et glidenav, loft to. Det er en friktionskobling: to belægninger, der klemmes sammen af tallerkenfjedre. Over et bestemt moment glider de, og momentet kan ikke komme højere op."},"krav":{"start":116.864,"end":126.484,"words":[["Glidenavet",116.904,117.464],["har",117.524,117.684],["to",117.864,117.964],["krav",118.104,118.344],["der",118.404,118.484],["trækker",118.524,118.744],["hver",118.764,118.904],["sin",118.984,119.144],["vej",119.184,119.344],["Det",119.924,120.024],["må",120.024,120.144],["ikke",120.164,120.304],["glide",120.364,120.604],["i",120.684,120.704],["normal",120.764,121.044],["drift",121.104,121.384],["ellers",121.864,122.084],["kan",122.104,122.204],["robotten",122.224,122.564],["ikke",122.604,122.704],["dreje",122.724,123.044],["Og",123.824,123.884],["det",123.924,124.004],["må",124.024,124.124],["ikke",124.164,124.284],["slippe",124.304,124.504],["mere",124.584,124.824],["igennem",124.904,125.244],["end",125.404,125.504],["delene",125.564,125.884],["er",125.924,126.004],["regnet",126.044,126.304],["for",126.344,126.484]],"text":"Glidenavet har to krav, der trækker hver sin vej. Det må ikke glide i normal drift, ellers kan robotten ikke dreje. Og det må ikke slippe mere igennem, end delene er regnet for."},"spredning":{"start":127.504,"end":140.285,"words":[["Problemet",127.544,127.884],["er",127.944,128.024],["at",128.084,128.164],["friktionen",128.204,128.724],["i",128.764,128.784],["belægningen",128.844,129.424],["ikke",129.624,129.784],["er",129.824,129.884],["præcis",129.944,130.464],["Schmid",131.344,131.584],["tabel",131.664,131.944],["atten",132.084,132.305],["tre",132.365,132.525],["giver",132.685,132.945],["nul",133.085,133.225],["komma",133.285,133.505],["to",133.765,133.865],["fem",134.025,134.165],["til",134.265,134.385],["nul",134.405,134.525],["komma",134.545,134.685],["fire",134.765,134.945],["fem",135.025,135.165],["omkring",135.685,135.985],["nul",136.085,136.205],["komma",136.265,136.425],["tre",136.485,136.605],["fem",136.725,136.865],["Det",137.745,137.845],["er",137.905,137.985],["plus",138.025,138.225],["minus",138.305,138.545],["niogtyve",138.625,139.085],["procent",139.085,139.405],["på",139.485,139.625],["glidemomentet",139.685,140.285]],"text":"Problemet er, at friktionen i belægningen ikke er præcis. Schmid tabel atten tre giver nul komma to fem til nul komma fire fem, omkring nul komma tre fem. Det er plus minus niogtyve procent på glidemomentet."},"tolerance":{"start":141.565,"end":155.585,"words":[["Oveni",141.605,141.845],["kommer",141.965,142.185],["indstillingen",142.245,142.725],["hos",142.765,142.885],["producenten",142.925,143.465],["Den",143.945,144.065],["er",144.085,144.145],["antaget",144.185,144.505],["til",144.545,144.645],["plus",144.665,144.845],["minus",144.885,145.145],["tre",145.205,145.305],["procent",145.425,145.765],["Det",146.465,146.565],["laveste",146.625,146.965],["glid",147.005,147.225],["er",147.405,147.485],["derfor",147.525,147.845],["nul",148.045,148.205],["komma",148.265,148.445],["syv",148.565,148.705],["et",148.825,148.925],["gange",149.265,149.525],["nul",149.545,149.765],["komma",149.825,150.045],["ni",150.205,150.285],["syv",150.505,150.665],["gange",151.105,151.305],["det",151.345,151.425],["nominelle",151.445,151.905],["og",152.325,152.385],["det",152.425,152.505],["højeste",152.545,152.865],["er",152.965,153.025],["en",153.465,153.565],["komma",153.625,153.805],["to",153.885,154.005],["ni",154.145,154.225],["gange",154.525,154.745],["en",154.845,154.945],["komma",155.005,155.185],["nul",155.245,155.385],["tre",155.445,155.585]],"text":"Oveni kommer indstillingen hos producenten. Den er antaget til plus minus tre procent. Det laveste glid er derfor nul komma syv et gange nul komma ni syv gange det nominelle, og det højeste er en komma to ni gange en komma nul tre."},"nedre":{"start":157.405,"end":166.486,"words":[["Det",157.445,157.565],["laveste",157.625,157.945],["glid",158.005,158.225],["skal",158.445,158.585],["ligge",158.605,158.765],["over",158.905,159.085],["det",159.105,159.185],["største",159.225,159.525],["moment",159.565,159.825],["i",159.885,159.905],["drift",159.945,160.185],["Det",160.825,160.945],["er",161.025,161.105],["rotation",161.205,161.625],["på",161.665,161.785],["sne",161.785,161.926],["når",162.406,162.506],["vi",162.526,162.566],["regner",162.626,162.886],["med",162.926,163.026],["lidt",163.126,163.246],["større",163.286,163.506],["rullemodstand",163.566,164.166],["enoghalvfjerds",164.706,165.266],["komma",165.306,165.466],["fire",165.586,165.806],["newtonmeter",165.906,166.486]],"text":"Det laveste glid skal ligge over det største moment i drift. Det er rotation på sne, når vi regner med lidt større rullemodstand: enoghalvfjerds komma fire newtonmeter."},"nedre_regn":{"start":167.486,"end":178.146,"words":[["Så",167.526,167.646],["det",167.666,167.746],["nominelle",167.786,168.146],["glidemoment",168.166,168.626],["skal",168.646,168.786],["være",168.786,168.906],["mindst",168.926,169.186],["enoghalvfjerds",169.346,169.846],["komma",169.886,170.046],["fire",170.166,170.406],["divideret",170.566,170.966],["med",171.026,171.106],["nul",171.126,171.266],["komma",171.326,171.506],["syv",171.586,171.746],["et",171.886,171.986],["gange",172.206,172.446],["nul",172.466,172.666],["komma",172.726,172.886],["ni",172.966,173.046],["syv",173.246,173.386],["Det",173.806,173.926],["er",174.026,174.106],["hundrede",174.206,174.486],["og",174.486,174.526],["tre",174.566,174.686],["komma",174.786,174.946],["syv",175.086,175.246],["og",175.746,175.846],["vi",175.966,176.026],["runder",176.086,176.286],["op",176.326,176.406],["til",176.486,176.606],["hundrede",176.646,176.946],["og",176.946,176.986],["fire",177.066,177.326],["newtonmeter",177.566,178.146]],"text":"Så det nominelle glidemoment skal være mindst enoghalvfjerds komma fire divideret med nul komma syv et gange nul komma ni syv. Det er hundrede og tre komma syv, og vi runder op til hundrede og fire newtonmeter."},"tdim":{"start":179.146,"end":191.727,"words":[["Det",179.186,179.286],["højeste",179.326,179.626],["glid",179.666,179.846],["er",179.966,180.026],["så",180.066,180.226],["en",180.686,180.786],["komma",180.846,181.026],["to",181.086,181.186],["ni",181.326,181.406],["gange",181.566,181.766],["en",181.786,181.946],["komma",181.986,182.126],["nul",182.186,182.326],["tre",182.386,182.526],["gange",182.746,182.966],["hundrede",183.026,183.286],["og",183.286,183.326],["fire",183.366,183.626],["hundrede",184.246,184.506],["og",184.626,184.666],["otteogtredive",184.666,185.106],["komma",185.166,185.346],["to",185.446,185.546],["Rundet",185.926,186.146],["op",186.226,186.326],["er",186.446,186.526],["det",186.546,186.646],["hundrede",186.886,187.206],["og",187.286,187.366],["niogtredive",187.446,187.986],["newtonmeter",188.026,188.626],["Det",189.346,189.486],["er",189.686,189.786],["dimensioneringsmomentet",189.886,190.947],["T",191.287,191.307],["dim",191.567,191.727]],"text":"Det højeste glid er så en komma to ni gange en komma nul tre gange hundrede og fire, hundrede og otteogtredive komma to. Rundet op er det hundrede og niogtredive newtonmeter. Det er dimensioneringsmomentet, T dim."},"tdim2":{"start":193.007,"end":202.387,"words":[["Alle",193.047,193.227],["dele",193.287,193.527],["efter",193.647,193.867],["glidenavet",193.887,194.367],["regnes",194.407,194.687],["for",194.727,194.847],["hundrede",194.987,195.287],["og",195.347,195.427],["niogtredive",195.447,195.927],["newtonmeter",195.967,196.527],["Uden",197.487,197.647],["glidenavet",197.687,198.107],["skulle",198.127,198.287],["de",198.287,198.347],["regnes",198.347,198.587],["for",198.627,198.707],["to",198.767,198.847],["hundrede",198.927,199.107],["og",199.107,199.147],["niogtres",199.147,199.507],["komma",199.547,199.707],["fem",199.807,199.947],["Glidenavet",200.627,201.087],["halverer",201.147,201.587],["næsten",201.667,201.967],["momentet",202.007,202.387]],"text":"Alle dele efter glidenavet regnes for hundrede og niogtredive newtonmeter. Uden glidenavet skulle de regnes for to hundrede og niogtres komma fem. Glidenavet halverer næsten momentet."},"margin":{"start":204.207,"end":215.007,"words":[["Hvor",204.247,204.367],["tæt",204.407,204.587],["er",204.667,204.747],["det",204.787,204.887],["Det",205.727,205.807],["laveste",205.847,206.127],["glid",206.147,206.307],["er",206.387,206.447],["enoghalvfjerds",206.527,207.047],["komma",207.087,207.247],["seks",207.327,207.567],["Rotation",208.067,208.467],["på",208.487,208.607],["sne",208.607,208.767],["kræver",208.967,209.267],["syvogtres",209.387,209.787],["komma",209.807,209.967],["otte",210.107,210.327],["Marginen",211.007,211.547],["er",211.687,211.787],["en",211.987,212.107],["komma",212.187,212.367],["nul",212.487,212.667],["fem",212.767,212.907],["seks",213.047,213.307],["altså",213.827,214.087],["under",214.207,214.387],["seks",214.447,214.627],["procent",214.667,215.007]],"text":"Hvor tæt er det? Det laveste glid er enoghalvfjerds komma seks. Rotation på sne kræver syvogtres komma otte. Marginen er en komma nul fem seks, altså under seks procent."},"margin2":{"start":215.847,"end":225.628,"words":[["Hvis",215.887,216.027],["sneen",216.087,216.367],["griber",216.387,216.647],["hårdere",216.687,216.967],["end",216.987,217.067],["antaget",217.107,217.527],["kan",217.607,217.747],["navet",217.807,218.027],["glide",218.067,218.287],["mens",218.367,218.547],["robotten",218.587,218.947],["drejer",218.967,219.287],["Det",219.827,219.907],["er",219.927,219.967],["sikkert",220.007,220.268],["for",220.588,220.688],["intet",220.788,220.968],["går",221.008,221.108],["i",221.108,221.128],["stykker",221.188,221.468],["Men",221.828,221.968],["robotten",222.068,222.408],["kan",222.428,222.548],["så",222.568,222.668],["ikke",222.708,222.808],["vende",222.828,223.068],["Det",223.648,223.768],["er",223.848,223.948],["et",224.048,224.128],["af",224.168,224.228],["de",224.248,224.308],["punkter",224.388,224.648],["gruppen",224.688,224.908],["skal",224.928,225.048],["tage",225.048,225.168],["stilling",225.168,225.468],["til",225.508,225.628]],"text":"Hvis sneen griber hårdere end antaget, kan navet glide, mens robotten drejer. Det er sikkert, for intet går i stykker. Men robotten kan så ikke vende. Det er et af de punkter, gruppen skal tage stilling til."},"ind":{"start":227.448,"end":238.108,"words":[["Glidenavet",227.488,228.028],["sidder",228.088,228.328],["på",228.368,228.488],["indgangsakslen",228.528,229.228],["før",229.368,229.528],["tandtrinnet",229.588,230.088],["Der",230.568,230.668],["er",230.688,230.728],["momentet",230.748,231.088],["fire",231.168,231.368],["gange",231.408,231.588],["mindre",231.668,231.948],["Hundrede",232.708,232.988],["og",232.988,233.028],["fire",233.068,233.288],["divideret",233.408,233.768],["med",233.788,233.888],["fire",233.968,234.188],["gange",234.248,234.428],["nul",234.448,234.568],["komma",234.608,234.748],["ni",234.808,234.868],["syv",235.008,235.168],["giver",235.328,235.508],["en",235.528,235.568],["indstilling",235.608,236.008],["på",236.088,236.228],["seksogtyve",236.348,236.888],["komma",236.928,237.108],["otte",237.288,237.528],["newtonmeter",237.568,238.108]],"text":"Glidenavet sidder på indgangsakslen før tandtrinnet. Der er momentet fire gange mindre. Hundrede og fire divideret med fire gange nul komma ni syv giver en indstilling på seksogtyve komma otte newtonmeter."},"vindue":{"start":238.948,"end":249.368,"words":[["Regner",238.988,239.208],["vi",239.228,239.288],["kravene",239.328,239.648],["om",239.688,239.788],["til",239.828,239.928],["indgangsakslen",239.968,240.608],["skal",240.688,240.828],["indstillingen",240.868,241.268],["ligge",241.288,241.448],["mellem",241.488,241.688],["femogtyve",241.808,242.248],["komma",242.268,242.428],["ni",242.488,242.568],["og",242.748,242.828],["syvogtyve",242.888,243.448],["komma",243.448,243.628],["otte",243.788,244.028],["newtonmeter",244.028,244.528],["Plus",245.348,245.548],["minus",245.608,245.808],["tre",245.828,245.928],["procent",246.008,246.328],["ligger",246.388,246.588],["lige",246.688,246.908],["inden",246.908,247.028],["for",247.108,247.248],["KTR",247.808,248.188],["skal",248.228,248.348],["bekræfte",248.368,248.748],["at",248.788,248.828],["de",248.848,248.888],["kan",248.928,249.028],["ramme",249.048,249.248],["det",249.268,249.368]],"text":"Regner vi kravene om til indgangsakslen, skal indstillingen ligge mellem femogtyve komma ni og syvogtyve komma otte newtonmeter. Plus minus tre procent ligger lige inden for. KTR skal bekræfte, at de kan ramme det."},"sne_spin":{"start":251.188,"end":260.308,"words":[["Bemærk",251.228,251.508],["også",251.588,251.768],["at",251.808,251.888],["hjulspin",251.948,252.388],["på",252.428,252.548],["sne",252.548,252.688],["femoghalvfems",252.888,253.468],["ligger",253.828,254.048],["under",254.288,254.508],["det",254.648,254.768],["nominelle",254.808,255.288],["glid",255.328,255.528],["På",256.208,256.328],["sne",256.368,256.488],["spinner",256.648,256.948],["hjulene",256.968,257.248],["altså",257.288,257.528],["før",257.588,257.748],["navet",257.828,258.068],["glider",258.108,258.388],["På",258.828,258.928],["asfalt",258.968,259.308],["glider",259.468,259.688],["navet",259.728,259.968],["først",260.028,260.308]],"text":"Bemærk også, at hjulspin på sne, femoghalvfems, ligger under det nominelle glid. På sne spinner hjulene altså før navet glider. På asfalt glider navet først."},"tjek_q":{"start":262.128,"end":267.408,"words":[["Tjek",262.168,262.368],["dig",262.388,262.488],["selv",262.528,262.708],["Hvorfor",263.388,263.628],["regner",263.668,263.888],["vi",263.888,263.948],["delene",263.988,264.248],["for",264.288,264.388],["hundrede",264.448,264.708],["og",264.708,264.748],["niogtredive",264.748,265.288],["og",265.368,265.428],["ikke",265.468,265.608],["for",265.628,265.728],["motorens",265.768,266.188],["to",266.228,266.328],["hundrede",266.408,266.648],["og",266.648,266.688],["niogtres",266.688,267.048],["komma",267.068,267.208],["fem",267.268,267.408]],"text":"Tjek dig selv. Hvorfor regner vi delene for hundrede og niogtredive og ikke for motorens to hundrede og niogtres komma fem?"},"tjek_a":{"start":270.528,"end":281.688,"words":[["Fordi",270.568,270.768],["glidenavet",270.908,271.388],["glider",271.428,271.708],["før",271.808,271.968],["motoren",272.028,272.408],["når",272.428,272.548],["sit",272.588,272.708],["spidsmoment",272.748,273.268],["Ved",273.888,273.968],["navets",274.008,274.248],["højeste",274.288,274.548],["glid",274.588,274.748],["bruger",274.908,275.128],["motoren",275.168,275.508],["kun",275.548,275.688],["tre",275.768,275.888],["komma",275.988,276.148],["seks",276.268,276.468],["syv",276.528,276.688],["af",276.768,276.828],["sine",276.868,277.048],["syv",277.148,277.268],["komma",277.308,277.468],["et",277.588,277.668],["seks",277.748,277.948],["newtonmeter",277.988,278.528],["Glidenavet",279.128,279.588],["er",279.628,279.688],["det",279.708,279.788],["laveste",279.848,280.168],["loft",280.208,280.428],["og",280.628,280.708],["det",280.888,281.008],["sætter",281.128,281.328],["grænsen",281.348,281.688]],"text":"Fordi glidenavet glider, før motoren når sit spidsmoment. Ved navets højeste glid bruger motoren kun tre komma seks syv af sine syv komma et seks newtonmeter. Glidenavet er det laveste loft, og det sætter grænsen."},"slut":{"start":283.508,"end":297.689,"words":[["Kort",283.548,283.709],["sagt",283.769,283.949],["tre",284.349,284.489],["lofter",284.589,284.869],["motor",285.369,285.689],["to",285.849,285.929],["hundrede",286.029,286.229],["og",286.229,286.269],["niogtres",286.269,286.589],["komma",286.629,286.769],["fem",286.849,286.969],["hjulspin",287.429,287.809],["hundrede",287.809,288.349],["og",288.349,288.389],["fireoghalvtreds",288.449,289.009],["og",289.389,289.449],["glidenav",289.489,289.909],["hundrede",290.129,290.389],["og",290.389,290.429],["niogtredive",290.429,290.929],["Glidenavet",291.509,292.029],["er",292.089,292.169],["det",292.189,292.269],["laveste",292.329,292.689],["så",292.829,292.949],["alle",293.089,293.269],["dele",293.309,293.509],["regnes",293.569,293.849],["for",293.889,293.969],["hundrede",294.009,294.249],["og",294.249,294.289],["niogtredive",294.289,294.749],["newtonmeter",294.789,295.309],["Næste",295.969,296.209],["video",296.269,296.469],["tager",296.549,296.769],["kæden",296.789,297.069],["og",297.169,297.229],["tandhjulene",297.249,297.689]],"text":"Kort sagt: tre lofter, motor to hundrede og niogtres komma fem, hjulspin hundrede og fireoghalvtreds og glidenav hundrede og niogtredive. Glidenavet er det laveste, så alle dele regnes for hundrede og niogtredive newtonmeter. Næste video tager kæden og tandhjulene."}}}, { audio: 'drivlinje-3-lofter.mp3', id: 'drivlinje-3-lofter' });</script>
+</body>
+</html>
