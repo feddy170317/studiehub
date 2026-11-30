@@ -47,7 +47,7 @@ button:disabled{opacity:.4;cursor:default}
 .ark{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(20,32,45,.06)}
 canvas#cv{display:block;width:100%;touch-action:none;cursor:crosshair}
 canvas#cv.visk{cursor:cell}
-canvas#cv.flyt{cursor:move}
+canvas#cv.flyt{cursor:crosshair}
 .ark.drop{outline:3px dashed var(--cy);outline-offset:-3px}
 canvas#cv.haand{touch-action:pan-x pan-y pinch-zoom;cursor:grab}
 .mere{display:block;width:100%;margin-top:8px;border-style:dashed;background:#fff;color:var(--mut)}
@@ -132,7 +132,7 @@ canvas#cv.tekst{cursor:text}
         <div class="fti">Klik på en formel for at sætte den ind. Den får pennens farve (tyk pen = større), og du flytter den med Flyt.</div>
       </div></div>
     <div class="grp"><button id="bilknap" title="Indsæt et billede fra en fil. Du kan også trykke Ctrl+V eller trække et billede ind på papiret">🖼 Billede</button><input type="file" id="bilfil" accept="image/*" hidden>
-      <button id="flyt" title="Flyt eller skalér et billede: træk i billedet, eller i det blå hjørne for at ændre størrelsen">Flyt</button><button id="bilslet" title="Slet det valgte billede eller den valgte tekst (Delete)" hidden>Slet valgt</button></div>
+      <button id="flyt" title="Markér og flyt: tegn en løkke rundt om det, du vil flytte, og træk så i markeringen. Klik på et billede eller en tekst for at flytte eller skalere det alene. Ctrl+A markerer alt.">⬚ Markér</button><button id="bilslet" title="Slet det markerede (Delete)" hidden>Slet valgt</button></div>
     <div class="grp"><button id="fortryd" title="Fortryd din seneste ændring (Ctrl+Z)">↶</button><button id="gentag" title="Gentag (Ctrl+Y)">↷</button><button id="ryd">Ryd</button></div>
     <span class="sp"></span><span class="st" id="st"></span>
     <button id="pdfknap" title="Eksportér til PDF, fx til en aflevering" >⤓ Eksportér PDF</button>
@@ -230,7 +230,7 @@ document.getElementById('tilbage').href = 'index.html#' + ti + '-o' + oi;
 document.getElementById('tilbage').textContent = '← TRÆNING · ' + TM.kort.toUpperCase();
 document.getElementById('tip').textContent = rum
   ? 'Alle i rummet skriver på den samme tavle, og alt gemmes løbende. Fortryd (↶) fortryder kun dine egne ændringer. Gem i biblioteket gemmer tavlen med alles navne, og Tag en kopi til mig selv giver dig din egen udgave at regne videre på.'
-  : 'Skriv med pen, mus eller finger. Med pen kan du rulle med fingeren, mens pennen skriver. Sæt et billede ind med Ctrl+V, ved at trække det ind på papiret eller med 🖼 Billede, og flyt det med Flyt. Kladden gemmes løbende i denne browser, indtil du gemmer den i biblioteket.';
+  : 'Skriv med pen, mus eller finger. Med pen kan du rulle med fingeren, mens pennen skriver. Sæt et billede ind med Ctrl+V, ved at trække det ind på papiret eller med 🖼 Billede, og flyt det med ⬚ Markér. Med ⬚ Markér kan du også tegne en løkke rundt om noget, du har skrevet, og flytte det samlet. Kladden gemmes løbende i denne browser, indtil du gemmer den i biblioteket.';
 document.getElementById('tip').textContent += ' Hold Ctrl nede for en lige streg (Ctrl+Shift låser til 45°). T Tekst skriver med tastaturet, og Former har pile, figurer og kredsløbssymboler, som du trækker fra den ene tilslutning til den anden.' +
   ' ∑ Formler sætter en pænt sat formel med en kort forklaring ind, så du slipper for at skrive den af. ⤓ Eksportér PDF giver dig tavlen som PDF, fx til en aflevering.';
 
@@ -257,6 +257,56 @@ function saet(type, k, obj) {
 }
 function vb() { var i = valgtK ? findI(valgtT, valgtK) : -1; return i >= 0 ? arr(valgtT)[i] : null; }
 function udenK(o) { if (!o) return null; var c = klon(o); delete c.k; return c; }
+
+/* ---------- gruppe-markering (løkke) ----------
+   sel = [{ type, k }]; elementer, der er slettet i mellemtiden (fx af en anden på den fælles tavle), springes over */
+var sel = [];
+function selItems() {
+  return sel.map(function (c) { var i = findI(c.type, c.k); return i >= 0 ? { type: c.type, o: arr(c.type)[i] } : null; }).filter(Boolean);
+}
+function selBoks(items) {
+  if (!items.length) return null;
+  var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  items.forEach(function (it) {
+    var o = it.o;
+    if (it.type === 's') for (var i = 0; i < o.p.length; i += 2) { x0 = Math.min(x0, o.p[i]); x1 = Math.max(x1, o.p[i]); y0 = Math.min(y0, o.p[i + 1]); y1 = Math.max(y1, o.p[i + 1]); }
+    else { x0 = Math.min(x0, o.x); y0 = Math.min(y0, o.y); x1 = Math.max(x1, o.x + o.w); y1 = Math.max(y1, o.y + o.h); }
+  });
+  var m = 10; return { x: x0 - m, y: y0 - m, w: x1 - x0 + 2 * m, h: y1 - y0 + 2 * m };
+}
+function iPoly(x, y, P) {
+  var ind = false;
+  for (var i = 0, j = P.length - 2; i < P.length; j = i, i += 2) {
+    var xi = P[i], yi = P[i + 1], xj = P[j], yj = P[j + 1];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) ind = !ind;
+  }
+  return ind;
+}
+/* en streg er med, når mindst halvdelen af den ligger inde i løkken (målt langs stregen, så lange lige streger tæller rigtigt);
+   tekster og billeder er med, når deres midtpunkt er inde i løkken */
+function lassoValg(P) {
+  var ud = [];
+  strokes.forEach(function (s) {
+    var p = s.p, ind = 0, alt = 0;
+    var t = function (x, y) { alt++; if (iPoly(x, y, P)) ind++; };
+    t(p[0], p[1]);
+    for (var i = 2; i < p.length; i += 2) {
+      var dx = p[i] - p[i - 2], dy = p[i + 1] - p[i - 1], n = Math.max(1, Math.ceil(Math.sqrt(dx * dx + dy * dy) / 8));
+      for (var j = 1; j <= n; j++) t(p[i - 2] + dx * j / n, p[i - 1] + dy * j / n);
+    }
+    if (ind / alt >= 0.5) ud.push({ type: 's', k: s.k });
+  });
+  [['x', texts], ['i', imgs]].forEach(function (g) {
+    g[1].forEach(function (b) { if (iPoly(b.x + b.w / 2, b.y + b.h / 2, P)) ud.push({ type: g[0], k: b.k }); });
+  });
+  return ud;
+}
+function markerAlt() {
+  saetMode('flyt');
+  sel = strokes.map(function (s) { return { type: 's', k: s.k }; })
+    .concat(texts.map(function (x) { return { type: 'x', k: x.k }; }), imgs.map(function (b) { return { type: 'i', k: b.k }; }));
+  tegn();
+}
 function fejlLive() { banner('Forbindelsen til den fælles tavle svigtede. Genindlæs siden, hvis dine ændringer ikke dukker op hos de andre.', false); }
 function skriv(ch, felt) {
   if (!live || !LIVE) return;
@@ -297,6 +347,30 @@ function tegn() {
     ctx.setLineDash([]); ctx.fillStyle = '#0a7fc2'; ctx.fillRect(b.x + b.w - hs / 2, b.y + b.h - hs / 2, hs, hs);
     ctx.restore();
   }
+  if (mode === 'flyt') {
+    var gi = sel.length ? selItems() : [], L = aktiv && aktiv.lasso ? aktiv.pts : null;
+    if (gi.length || (L && L.length >= 4)) { ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineCap = ctx.lineJoin = 'round'; }
+    if (L && L.length >= 4) {
+      ctx.beginPath(); ctx.moveTo(L[0], L[1]); for (var li = 2; li < L.length; li += 2) ctx.lineTo(L[li], L[li + 1]); ctx.closePath();
+      ctx.fillStyle = 'rgba(10,127,194,.07)'; ctx.fill();
+      ctx.strokeStyle = '#0a7fc2'; ctx.lineWidth = 1.5 / sk; ctx.setLineDash([5 / sk, 4 / sk]); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (gi.length) {
+      /* lyseblå markeringsfarve oven på det valgte, så man kan se præcis hvad løkken fangede */
+      ctx.strokeStyle = 'rgba(10,127,194,.28)'; ctx.fillStyle = 'rgba(10,127,194,.12)';
+      gi.forEach(function (it) {
+        var o = it.o;
+        if (it.type !== 's') { ctx.fillRect(o.x, o.y, o.w, o.h); return; }
+        ctx.lineWidth = (o.wp || T.BREDDER[o.w] || T.BREDDER[0]) + 7;
+        ctx.beginPath(); ctx.moveTo(o.p[0], o.p[1]); for (var pi = 2; pi < o.p.length; pi += 2) ctx.lineTo(o.p[pi], o.p[pi + 1]);
+        if (o.p.length === 2) ctx.lineTo(o.p[0] + 0.01, o.p[1]);
+        ctx.stroke();
+      });
+      var B = selBoks(gi);
+      ctx.strokeStyle = '#0a7fc2'; ctx.lineWidth = 2 / sk; ctx.setLineDash([6 / sk, 4 / sk]); ctx.strokeRect(B.x, B.y, B.w, B.h); ctx.setLineDash([]);
+    }
+    if (gi.length || (L && L.length >= 4)) ctx.restore();
+  }
   knapper();
 }
 var planlagt = 0;
@@ -311,7 +385,7 @@ T.onBillede = function () { planTegn(); };
 function knapper() {
   document.getElementById('fortryd').disabled = !hist.length;
   document.getElementById('gentag').disabled = !redo.length;
-  document.getElementById('bilslet').hidden = !(mode === 'flyt' && valgtK && vb());
+  document.getElementById('bilslet').hidden = !(mode === 'flyt' && ((valgtK && vb()) || (sel.length && selItems().length)));
   var dele = []; if (strokes.length) dele.push(strokes.length + ' streger'); if (imgs.length) dele.push(imgs.length + (imgs.length === 1 ? ' billede' : ' billeder')); if (texts.length) dele.push(texts.length + (texts.length === 1 ? ' tekst' : ' tekster'));
   document.getElementById('st').textContent = !dele.length ? 'Tom tavle' : dele.join(', ') + (rum ? '' : (dirty ? ' · ikke gemt' : ' · gemt'));
 }
@@ -326,7 +400,7 @@ var fBox = document.getElementById('farver');
 });
 function saetMode(m) {
   if (m !== 'tekst' && red) ta.blur();
-  mode = m; if (m !== 'flyt') valgtK = null;
+  mode = m; if (m !== 'flyt') { valgtK = null; sel = []; }
   ['visk', 'flyt', 'tekst'].forEach(function (x) { document.getElementById(x).classList.toggle('on', m === x); cv.classList.toggle(x, m === x); });
   var fk = document.getElementById('formknap');
   fk.classList.toggle('on', m === 'form');
@@ -494,7 +568,7 @@ function indsaetFormel(f, beskr) {
     if (y + h > H - 100) { H = Math.ceil(y + h + 400); maal(); }
     saetMode('flyt');
     goer([{ type: 'i', k: k, fra: null, til: { src: r.src, x: x, y: y, w: Math.round(w), h: h, by: mitNavn || '', f: f } }]);
-    valgtT = 'i'; valgtK = k; tegn();
+    valgtT = 'i'; valgtK = k; sel = []; tegn();
     banner('Formlen er sat ind. Træk den på plads, eller træk i det blå hjørne for at gøre den større eller mindre. Vælg en farve for at skrive igen.', true);
   }, function (e) { banner(esc(e.message || 'Formlen kunne ikke sættes ind. Tjek internetforbindelsen.'), false); });
 }
@@ -508,7 +582,7 @@ function indsaet(fil) {
     if (y + h > H - 100) { H = Math.ceil(y + h + 400); maal(); }
     saetMode('flyt');
     goer([{ type: 'i', k: k, fra: null, til: { src: r.src, x: x, y: y, w: Math.round(w), h: Math.round(h), by: mitNavn || '' } }]);
-    valgtT = 'i'; valgtK = k; tegn();
+    valgtT = 'i'; valgtK = k; sel = []; tegn();
     banner('Billedet er sat ind. Træk i det for at flytte det, eller i det blå hjørne for at ændre størrelsen. Vælg en farve for at skrive igen.', true);
   }, function (e) { banner(esc(e.message), false); });
 }
@@ -527,10 +601,16 @@ ark.addEventListener('drop', function (e) {
 });
 document.getElementById('bilknap').onclick = function () { document.getElementById('bilfil').click(); };
 document.getElementById('bilfil').onchange = function () { if (this.files[0]) indsaet(this.files[0]); this.value = ''; };
-function sletBillede() { var b = vb(); if (!b) return; goer([{ type: valgtT, k: b.k, fra: klon(b), til: null }]); }
+function sletBillede() {
+  var g = selItems();
+  if (g.length) { sel = []; goer(g.map(function (it) { return { type: it.type, k: it.o.k, fra: klon(it.o), til: null }; })); return; }
+  var b = vb(); if (!b) return; goer([{ type: valgtT, k: b.k, fra: klon(b), til: null }]);
+}
 document.getElementById('bilslet').onclick = sletBillede;
 addEventListener('keydown', function (e) {
-  if ((e.key === 'Delete' || e.key === 'Backspace') && mode === 'flyt' && valgtK && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); sletBillede(); }
+  if (mode !== 'flyt' || document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if ((e.key === 'Delete' || e.key === 'Backspace') && (valgtK || sel.length)) { e.preventDefault(); sletBillede(); }
+  if (e.key === 'Escape' && (valgtK || sel.length) && pop.hidden && fmlpop.hidden) { valgtK = null; sel = []; tegn(); }
 });
 var hBtn = document.getElementById('haand');
 if (matchMedia('(pointer: coarse)').matches) hBtn.hidden = false;
@@ -551,6 +631,7 @@ addEventListener('keydown', function (e) {
   var k = e.key.toLowerCase();
   if (k === 'z' && !e.shiftKey) { e.preventDefault(); fortryd(); }
   if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); gentag(); }
+  if (k === 'a') { e.preventDefault(); markerAlt(); }
 });
 
 /* ---------- egen markør og igangværende streg til de andre ---------- */
@@ -603,12 +684,20 @@ cv.addEventListener('pointerdown', function (e) {
   }
   if (mode === 'form') { aktiv = { form: true, id: e.pointerId, a: p, prev: formType === 'knude' ? T.form('knude', p, p) : null }; tegn(); return; }
   if (mode === 'flyt') {
+    /* træk i en eksisterende gruppe-markering → flyt det hele */
+    var gi = sel.length ? selItems() : [], GB = selBoks(gi);
+    if (GB && p[0] >= GB.x && p[0] <= GB.x + GB.w && p[1] >= GB.y && p[1] <= GB.y + GB.h) {
+      aktiv = { grp: true, id: e.pointerId, p0: p, boks: GB, flyttet: false, fra: gi.map(function (it) { return { type: it.type, k: it.o.k, o: klon(it.o) }; }) };
+      return;
+    }
+    sel = [];
     var hs = 16 / sk, hit = null, resize = false, v = vb(), ht = 'i';
     if (v && Math.abs(p[0] - (v.x + v.w)) < hs && Math.abs(p[1] - (v.y + v.h)) < hs) { hit = v; resize = true; ht = valgtT; }
     if (!hit) { hit = tekstVed(p, 3); ht = 'x'; }
     if (!hit) { ht = 'i'; for (var k = imgs.length - 1; k >= 0; k--) { var b = imgs[k]; if (p[0] >= b.x && p[0] <= b.x + b.w && p[1] >= b.y && p[1] <= b.y + b.h) { hit = b; break; } } }
     valgtK = hit ? hit.k : null; valgtT = ht;
     if (hit) aktiv = { flyt: true, id: e.pointerId, p0: p, fra: klon(hit), resize: resize, flyttet: false };
+    else aktiv = { lasso: true, id: e.pointerId, pts: [p[0], p[1]] };   /* tomt sted → tegn en løkke */
     tegn(); return;
   }
   if (mode === 'visk' || e.button === 5 || (e.buttons & 32)) { aktiv = { visk: true, id: e.pointerId }; visket = []; viskVed(p); return; }
@@ -620,6 +709,27 @@ cv.addEventListener('pointermove', function (e) {
   if (!aktiv || e.pointerId !== aktiv.id) return;
   var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; if (!evs.length) evs = [e];
   if (aktiv.visk) { evs.forEach(function (ev) { viskVed(pos(ev)); }); return; }
+  if (aktiv.lasso) {
+    var LP = aktiv.pts;
+    evs.forEach(function (ev) { var q = pos(ev), lx = LP[LP.length - 2], ly = LP[LP.length - 1]; if ((q[0] - lx) * (q[0] - lx) + (q[1] - ly) * (q[1] - ly) > 9) LP.push(q[0], q[1]); });
+    tegn(); return;
+  }
+  if (aktiv.grp) {
+    var qg = pos(e), GB2 = aktiv.boks, gdx = qg[0] - aktiv.p0[0], gdy = qg[1] - aktiv.p0[1];
+    /* hold gruppen på papiret */
+    gdx = Math.max(40 - (GB2.x + GB2.w), Math.min(W - 40 - GB2.x, gdx)); gdy = Math.max(-GB2.y, gdy);
+    gdx = Math.round(gdx * 10) / 10; gdy = Math.round(gdy * 10) / 10;
+    var gup = {};
+    aktiv.fra.forEach(function (f) {
+      var i = findI(f.type, f.k); if (i < 0) return; var o = arr(f.type)[i];
+      if (f.type === 's') o.p = f.o.p.map(function (v, j) { return Math.round((v + (j % 2 ? gdy : gdx)) * 10) / 10; });
+      else { o.x = Math.round(f.o.x + gdx); o.y = Math.round(f.o.y + gdy); }
+      gup[f.type + '/' + f.k] = udenK(o);
+    });
+    aktiv.flyttet = !!(gdx || gdy); tegn();
+    if (live && LIVE && Date.now() - (aktiv.sendt || 0) > 150) { aktiv.sendt = Date.now(); LIVE.update(gup).catch(fejlLive); }
+    return;
+  }
   if (aktiv.form) {
     if (formType === 'knude') return;
     aktiv.b = formSlut(aktiv.a, pos(e), e.shiftKey); aktiv.prev = T.form(formType, aktiv.a, aktiv.b); tegn(); return;
@@ -655,6 +765,21 @@ cv.addEventListener('pointerleave', function () { if (MIG && !aktiv) send({ x: -
 function slut(e) {
   if (!aktiv || e.pointerId !== aktiv.id) return;
   if (aktiv.visk) { aktiv = null; if (visket.length) goer(visket, true); visket = null; return; }
+  if (aktiv.lasso) {
+    var LP = aktiv.pts; aktiv = null;
+    sel = LP.length >= 6 ? lassoValg(LP) : [];
+    tegn(); return;
+  }
+  if (aktiv.grp) {
+    var ga = aktiv; aktiv = null;
+    if (ga.flyttet) {
+      var gch = ga.fra.map(function (f) { var i = findI(f.type, f.k); return i >= 0 ? { type: f.type, k: f.k, fra: f.o, til: klon(arr(f.type)[i]) } : null; }).filter(Boolean);
+      var nb = selBoks(selItems());
+      if (nb && nb.y + nb.h > H - 100) { H = Math.ceil(nb.y + nb.h + 400); maal(); }
+      goer(gch);
+    } else tegn();
+    return;
+  }
   if (aktiv.flyt) {
     var b = vb(), a = aktiv; aktiv = null;
     if (a.flyttet && b) {
@@ -872,6 +997,7 @@ function forbind(m) {
     var opd = function (snap) {
       var v = snap.val(); if (!v) return;
       if (type !== 's' && aktiv && aktiv.flyt && valgtK === snap.key) return;
+      if (aktiv && aktiv.grp && aktiv.fra.some(function (f) { return f.type === type && f.k === snap.key; })) return;
       saet(type, snap.key, v); planTegn();
     };
     r.on('child_added', opd); r.on('child_changed', opd);
@@ -883,7 +1009,7 @@ function forbind(m) {
 
 /* ---------- start ---------- */
 function brug(s, h, i, x) {
-  strokes = s || []; imgs = i || []; texts = x || []; valgtK = null;
+  strokes = s || []; imgs = i || []; texts = x || []; valgtK = null; sel = [];
   strokes.concat(imgs, texts).forEach(function (o) { if (!o.k) o.k = nyK(); });
   H = Math.max(1400, h || 0, Math.ceil(T.bund(strokes, imgs, texts) + 400));
   maal();
