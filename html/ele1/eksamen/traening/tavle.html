@@ -203,7 +203,8 @@ document.querySelector('a.tag[href="bibliotek.html"]').href = FAG.url('bibliotek
 document.title = FAG.navn + ' tavle';
 
 /* ---------- opgaveteksten (samme gengivelse som træningssiden) ---------- */
-function tex(s, d) { try { return katex.renderToString(s, { throwOnError: false, displayMode: d }); } catch (e) { return s; } }
+function kfix(s) { var t; do { t = s; s = s.replace(/\\text\{([^{}]*)·([^{}]*)\}/g, '\\text{$1}\\cdot\\text{$2}'); } while (s !== t); return s; }
+function tex(s, d) { try { return katex.renderToString(kfix(s), { throwOnError: false, displayMode: d }); } catch (e) { return s; } }
 function fill(s, R, math) {
   return s.replace(/«([\w]+)(?:\|([^»]*))?»/g, function (_, k, u) {
     var v = R[k]; if (v == null) return '??'; if (typeof v === 'string') return v;

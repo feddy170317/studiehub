@@ -110,7 +110,8 @@ document.querySelector('.top a.crumb').href = FAG.url('index.html');
 document.querySelector('.top a.crumb').textContent = '← ' + FAG.navn + ' · TRÆNING';
 document.title = FAG.navn + ' tavle-bibliotek';
 var LV = ['', 'LET', 'MELLEM', 'SVÆR'];
-function tex(s) { try { return katex.renderToString(s, { throwOnError: false }); } catch (e) { return s; } }
+function kfix(s) { var t; do { t = s; s = s.replace(/\\text\{([^{}]*)·([^{}]*)\}/g, '\\text{$1}\\cdot\\text{$2}'); } while (s !== t); return s; }
+function tex(s) { try { return katex.renderToString(kfix(s), { throwOnError: false }); } catch (e) { return s; } }
 function titel(o) { var R = {}; try { R = o.calc ? o.calc() : {}; } catch (e) {} return String(o.titel).split(/(\$[^$]+\$)/).map(function (p) { return /^\$/.test(p) ? tex(p.slice(1, -1)) : esc(p); }).join(''); }
 function parseHash() { var m = location.hash.match(/(\d+)(?:-o(\d+))?/); return { t: m ? Math.max(1, Math.min(TEMA.length, +m[1])) : 1, o: m && m[2] ? +m[2] : 0 }; }
 var H = parseHash(), ti = H.t, alleItems = [], filter = '';

@@ -178,7 +178,8 @@ function step(s, R) {
   if (s.n) h += '<div class="nt"><b class="k">' + (/^Tjek/.test(s.n) ? 'TJEK' : 'BEMÆRK') + '</b>' + rich(s.n.replace(/^Tjek:\s*/, ''), R) + '</div>';
   return h;
 }
-function tex(s, disp) { try { return katex.renderToString(s, { throwOnError: false, displayMode: disp }); } catch (e) { return s; } }
+function kfix(s) { var t; do { t = s; s = s.replace(/\\text\{([^{}]*)·([^{}]*)\}/g, '\\text{$1}\\cdot\\text{$2}'); } while (s !== t); return s; }
+function tex(s, disp) { try { return katex.renderToString(kfix(s), { throwOnError: false, displayMode: disp }); } catch (e) { return s; } }
 
 /* formelkort */
 document.getElementById('fk').innerHTML = T.formler.map(function (f) { return '<div><span>' + tex(f[0]) + '</span><span>' + rich(f[1], {}) + '</span></div>'; }).join('');
