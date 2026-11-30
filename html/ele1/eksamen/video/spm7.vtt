@@ -1,0 +1,589 @@
+WEBVTT
+
+1
+00:00:00.840 --> 00:00:01.210
+Hej.
+
+2
+00:00:01.800 --> 00:00:06.810
+I den her video gennemgår vi eksamensspørgsmål syv i elektronik: kompleks effekt.
+
+3
+00:00:07.160 --> 00:00:08.391
+Vi starter helt fra bunden.
+
+4
+00:00:08.441 --> 00:00:12.791
+Først del a, teorien, og bagefter del b, hvor vi regner opgaven.
+
+5
+00:00:13.641 --> 00:00:21.351
+Del a beder dig forklare de tre slags effekt: den tilsyneladende effekt S, den aktive effekt P og den reaktive effekt Q.
+
+6
+00:00:22.041 --> 00:00:24.832
+Og du skal forklare effekttrekanten og effektfaktoren.
+
+7
+00:00:25.302 --> 00:00:30.932
+Del b er en last, en modstand og en kondensator i serie, bag en kildemodstand R s.
+
+8
+00:00:31.422 --> 00:00:35.512
+Du skal finde S, P, Q og effektfaktoren for lasten.
+
+9
+00:00:36.683 --> 00:00:42.333
+I spørgsmål seks så vi, at en spole eller en kondensator låner energi fra nettet og giver den tilbage.
+
+10
+00:00:42.683 --> 00:00:44.153
+Kun modstanden bruger noget.
+
+11
+00:00:44.763 --> 00:00:48.473
+Men den lånte energi skal stadig transporteres frem og tilbage i ledningerne.
+
+12
+00:00:48.823 --> 00:00:50.834
+Derfor har vi brug for flere slags effekt.
+
+13
+00:00:51.504 --> 00:00:52.634
+Tænk på et ølglas.
+
+14
+00:00:53.184 --> 00:00:54.634
+Øllet er det, der slukker tørsten.
+
+15
+00:00:54.964 --> 00:00:56.494
+Det er den aktive effekt P.
+
+16
+00:00:57.184 --> 00:00:59.634
+Skummet fylder i glasset, men slukker ikke tørsten.
+
+17
+00:00:59.944 --> 00:01:01.414
+Det er den reaktive effekt Q.
+
+18
+00:01:02.024 --> 00:01:04.494
+Og hele glasset er den tilsyneladende effekt S.
+
+19
+00:01:05.105 --> 00:01:07.955
+Baren skal have et glas, der er stort nok til både øl og skum.
+
+20
+00:01:09.085 --> 00:01:13.055
+Den aktive effekt P er det samme som middeleffekten fra spørgsmål seks.
+
+21
+00:01:13.605 --> 00:01:16.395
+Den bliver til varme og arbejde, og den måles i watt.
+
+22
+00:01:16.845 --> 00:01:18.875
+Den er strømmen i anden gange modstanden.
+
+23
+00:01:19.506 --> 00:01:24.116
+Den reaktive effekt Q er energien, der pendler frem og tilbage i spolen og kondensatoren.
+
+24
+00:01:24.406 --> 00:01:27.556
+Den måles i var, volt-ampere reaktiv.
+
+25
+00:01:27.866 --> 00:01:30.196
+Den er strømmen i anden gange reaktansen X.
+
+26
+00:01:30.826 --> 00:01:32.176
+Q har et fortegn.
+
+27
+00:01:32.286 --> 00:01:36.837
+Den er positiv for en spole og negativ for en kondensator, ligesom X.
+
+28
+00:01:37.807 --> 00:01:42.717
+Og den tilsyneladende effekt S er spændingen gange strømmen, uden at tænke på vinklen.
+
+29
+00:01:42.967 --> 00:01:44.497
+Den måles i volt-ampere.
+
+30
+00:01:45.027 --> 00:01:48.338
+Det er den, der bestemmer, hvor tykke ledningerne og hvor stor en transformer der skal til.
+
+31
+00:01:48.748 --> 00:01:51.858
+For ledningerne skal bære hele strømmen, også den del, der bare pendler.
+
+32
+00:01:53.248 --> 00:01:58.158
+De tre hænger sammen i ét komplekst tal: S er lig P plus j Q.
+
+33
+00:01:58.668 --> 00:02:00.738
+Det er bogens ligning seks komma seksogtyve.
+
+34
+00:02:01.529 --> 00:02:05.519
+Og S beregnes som spændingsviseren gange den konjugerede strømviser.
+
+35
+00:02:05.669 --> 00:02:07.219
+Det er ligning seks komma fireogtyve.
+
+36
+00:02:08.269 --> 00:02:09.379
+Hvorfor den konjugerede?
+
+37
+00:02:09.729 --> 00:02:12.499
+Den konjugerede strøm har samme længde, men modsat vinkel.
+
+38
+00:02:12.689 --> 00:02:15.499
+Når man ganger på polær form, lægger man vinklerne sammen.
+
+39
+00:02:15.790 --> 00:02:19.620
+Så får S vinklen spændingens vinkel minus strømmens vinkel.
+
+40
+00:02:19.930 --> 00:02:22.820
+Det er præcis faseforskydningen theta, impedansens vinkel.
+
+41
+00:02:23.370 --> 00:02:25.980
+Uden konjugering ville fortegnet på Q blive forkert.
+
+42
+00:02:27.570 --> 00:02:35.621
+Fordi S er P plus j Q, kan man tegne det som en retvinklet trekant: P vandret, Q lodret, og S er hypotenusen.
+
+43
+00:02:36.011 --> 00:02:37.461
+Det kaldes effekttrekanten.
+
+44
+00:02:37.851 --> 00:02:42.201
+Pythagoras giver: S i anden er P i anden plus Q i anden.
+
+45
+00:02:43.311 --> 00:02:46.902
+Effektfaktoren er P divideret med S, og det er cosinus til vinklen.
+
+46
+00:02:47.412 --> 00:02:50.922
+Når jeg drejer vinklen, vokser skummet, og effektfaktoren falder.
+
+47
+00:02:51.452 --> 00:02:54.282
+Ved nul grader er der intet skum, og effektfaktoren er en.
+
+48
+00:02:55.572 --> 00:02:56.442
+Så til metoden.
+
+49
+00:02:56.592 --> 00:02:57.222
+Fem trin.
+
+50
+00:02:58.533 --> 00:03:00.543
+Trin et: RMS først.
+
+51
+00:03:01.493 --> 00:03:04.883
+Effektformlerne for S, P og Q bruger RMS-værdier.
+
+52
+00:03:05.433 --> 00:03:08.283
+RMS er den jævnstrøm, der ville give samme varme i en modstand.
+
+53
+00:03:08.713 --> 00:03:11.843
+For en sinus er det amplituden divideret med kvadratroden af to.
+
+54
+00:03:12.193 --> 00:03:13.744
+Det er bogens ligning seks komma ti.
+
+55
+00:03:14.874 --> 00:03:20.284
+Opgaven giver to hundrede og tyve volt som amplitude, så RMS er et hundrede og femoghalvtreds komma seks volt.
+
+56
+00:03:20.934 --> 00:03:23.364
+Glemmer man det, bliver alle effekter dobbelt så store.
+
+57
+00:03:23.114 --> 00:03:24.624
+Det er den mest almindelige fejl.
+
+58
+00:03:25.694 --> 00:03:28.525
+Trin to: find strømmen fra hele kredsløbet.
+
+59
+00:03:28.995 --> 00:03:34.825
+Kilden skal drive strømmen gennem både R s og lasten, så alle impedanser i serie lægges sammen.
+
+60
+00:03:35.755 --> 00:03:38.645
+Trin tre: spændingen over lasten alene.
+
+61
+00:03:39.155 --> 00:03:41.166
+Det er strømmen gange lastens impedans.
+
+62
+00:03:41.396 --> 00:03:43.066
+Ohms lov med visere.
+
+63
+00:03:43.936 --> 00:03:46.066
+Trin fire: effekten i lasten.
+
+64
+00:03:46.716 --> 00:03:49.726
+Enten spændingen over lasten gange den konjugerede strøm.
+
+65
+00:03:50.076 --> 00:03:54.106
+Eller strømmen i anden gange lastens R og lastens X hver for sig.
+
+66
+00:03:54.556 --> 00:03:58.147
+Begge veje giver det samme, og den ene er en god kontrol af den anden.
+
+67
+00:03:59.097 --> 00:04:02.767
+Trin fem: effektfaktoren, P divideret med S.
+
+68
+00:04:03.137 --> 00:04:06.447
+Og husk at skrive, om den er foranløbende eller bagudrettet.
+
+69
+00:04:07.417 --> 00:04:09.167
+Se forskellen på lasttyperne.
+
+70
+00:04:09.678 --> 00:04:11.268
+En ren modstand har ingen Q.
+
+71
+00:04:11.538 --> 00:04:13.408
+Trekanten er bare en vandret streg.
+
+72
+00:04:14.138 --> 00:04:16.988
+En motor, modstand og spole, har positiv Q.
+
+73
+00:04:17.218 --> 00:04:18.508
+Trekanten peger op.
+
+74
+00:04:18.758 --> 00:04:20.008
+Strømmen kommer bagefter.
+
+75
+00:04:20.098 --> 00:04:21.388
+Det kaldes bagudrettet.
+
+76
+00:04:22.338 --> 00:04:24.409
+Opgaven har modstand og kondensator.
+
+77
+00:04:24.779 --> 00:04:27.049
+Q er negativ, og trekanten peger ned.
+
+78
+00:04:27.539 --> 00:04:28.509
+Strømmen kommer før.
+
+79
+00:04:28.679 --> 00:04:30.109
+Det kaldes foranløbende.
+
+80
+00:04:31.019 --> 00:04:34.629
+Sig det sådan her til eksamen: S er lig P plus j Q.
+
+81
+00:04:35.099 --> 00:04:39.910
+P er det nyttige, Q pendler frem og tilbage, og S er det, ledningerne skal bære.
+
+82
+00:04:40.260 --> 00:04:42.410
+Effektfaktoren er P divideret med S.
+
+83
+00:04:42.840 --> 00:04:44.630
+Og regn altid i RMS.
+
+84
+00:04:46.240 --> 00:04:47.270
+Så regner vi del b.
+
+85
+00:04:47.900 --> 00:04:53.111
+Spændingen er to hundrede og tyve gange sinus til omega t ved halvtreds hertz.
+
+86
+00:04:53.861 --> 00:04:59.231
+R s er fem ohm, R L er tyve ohm, og kondensatoren er fem hundrede mikrofarad.
+
+87
+00:04:59.001 --> 00:05:05.912
+To hundrede og tyve er amplituden, så RMS er to hundrede og tyve divideret med kvadratroden af to.
+
+88
+00:05:06.642 --> 00:05:09.252
+Det er et hundrede og femoghalvtreds komma seks volt.
+
+89
+00:05:09.942 --> 00:05:12.232
+Det bruger vi som spændingsviser med vinklen nul.
+
+90
+00:05:13.342 --> 00:05:15.972
+Trin et: kondensatorens impedans.
+
+91
+00:05:16.922 --> 00:05:19.393
+Minus j divideret med omega C.
+
+92
+00:05:20.103 --> 00:05:22.833
+Omega er tre hundrede og fjorten komma et seks.
+
+93
+00:05:23.283 --> 00:05:26.713
+Gange fem hundrede milliontedele er nul komma et fem syv.
+
+94
+00:05:27.503 --> 00:05:30.053
+En divideret med det er seks komma tre syv.
+
+95
+00:05:30.443 --> 00:05:34.294
+Så Z C er minus j seks komma tre syv ohm.
+
+96
+00:05:35.804 --> 00:05:38.254
+Lasten er R L og C i serie.
+
+97
+00:05:38.904 --> 00:05:44.074
+Serie lægges sammen: Z L er tyve minus j seks komma tre syv ohm.
+
+98
+00:05:45.045 --> 00:05:46.855
+Trin to: hele kredsløbet.
+
+99
+00:05:47.485 --> 00:05:51.215
+R s sidder i serie med lasten, så vi lægger fem til realdelen.
+
+100
+00:05:51.845 --> 00:05:55.795
+Z total er femogtyve minus j seks komma tre syv.
+
+101
+00:05:56.405 --> 00:05:59.096
+Pythagoras giver femogtyve komma otte nul ohm.
+
+102
+00:05:59.686 --> 00:06:02.796
+Arcus tangens giver minus fjorten komma tre grader.
+
+103
+00:06:03.886 --> 00:06:05.336
+Trin tre: strømmen.
+
+104
+00:06:06.026 --> 00:06:07.876
+Spændingen divideret med Z total.
+
+105
+00:06:08.626 --> 00:06:16.417
+På polær form dividerer vi længderne: et hundrede og femoghalvtreds komma seks divideret med femogtyve komma otte nul er seks komma nul tre ampere.
+
+106
+00:06:16.847 --> 00:06:22.877
+Og vi trækker vinklerne fra: nul minus minus fjorten komma tre er plus fjorten komma tre grader.
+
+107
+00:06:23.908 --> 00:06:26.018
+Trin fire: spændingen over lasten.
+
+108
+00:06:26.288 --> 00:06:27.678
+Strømmen gange Z L.
+
+109
+00:06:28.348 --> 00:06:33.378
+Z L på polær form er tyve komma ni ni ohm ved minus sytten komma syv grader.
+
+110
+00:06:34.388 --> 00:06:37.439
+Ved gange ganger man længderne og lægger vinklerne sammen.
+
+111
+00:06:38.129 --> 00:06:43.199
+Seks komma nul tre gange tyve komma ni ni er et hundrede og seksogtyve komma seks volt.
+
+112
+00:06:43.649 --> 00:06:47.759
+Fjorten komma tre minus sytten komma syv er minus tre komma fire grader.
+
+113
+00:06:48.369 --> 00:06:51.300
+Lasten får altså kun et hundrede og seksogtyve komma seks volt.
+
+114
+00:06:51.310 --> 00:06:52.920
+Resten falder over R s.
+
+115
+00:06:53.570 --> 00:06:55.500
+Trin fem: den komplekse effekt.
+
+116
+00:06:56.070 --> 00:06:58.700
+Spændingen over lasten gange den konjugerede strøm.
+
+117
+00:06:59.350 --> 00:07:02.381
+Den konjugerede strøm har vinklen minus fjorten komma tre.
+
+118
+00:07:03.091 --> 00:07:09.101
+Vi ganger længderne: et hundrede og seksogtyve komma seks gange seks komma nul tre er syv hundrede og treogtres.
+
+119
+00:07:09.411 --> 00:07:16.622
+Og lægger vinklerne sammen: minus tre komma fire plus minus fjorten komma tre er minus sytten komma syv grader.
+
+120
+00:07:17.672 --> 00:07:23.622
+På rektangulær form: syv hundrede og treogtres gange cosinus til sytten komma syv er syv hundrede og syvogtyve.
+
+121
+00:07:23.972 --> 00:07:29.543
+Syv hundrede og treogtres gange sinus til minus sytten komma syv er minus to hundrede og toogtredive.
+
+122
+00:07:30.433 --> 00:07:31.943
+Trin seks: aflæs.
+
+123
+00:07:32.453 --> 00:07:34.663
+P er syv hundrede og syvogtyve watt.
+
+124
+00:07:35.093 --> 00:07:37.683
+Q er minus to hundrede og toogtredive var.
+
+125
+00:07:38.033 --> 00:07:41.684
+Og den tilsyneladende effekt er syv hundrede og treogtres volt-ampere.
+
+126
+00:07:42.514 --> 00:07:44.044
+Kontrol med strømmen i anden.
+
+127
+00:07:44.474 --> 00:07:47.304
+Seks komma nul tre i anden er seksogtredive komma fire.
+
+128
+00:07:47.694 --> 00:07:49.424
+Gange tyve er syv hundrede og syvogtyve watt.
+
+129
+00:07:49.514 --> 00:07:54.145
+Og gange seks komma tre syv er to hundrede og toogtredive var, med minus fordi det er en kondensator.
+
+130
+00:07:54.395 --> 00:07:55.045
+Det passer.
+
+131
+00:07:55.835 --> 00:07:57.345
+Trin syv: effektfaktoren.
+
+132
+00:07:57.795 --> 00:08:03.545
+P divideret med S: syv hundrede og syvogtyve divideret med syv hundrede og treogtres er nul komma ni fem tre.
+
+133
+00:08:04.075 --> 00:08:06.646
+Foranløbende, fordi lasten er kapacitiv.
+
+134
+00:08:07.476 --> 00:08:13.426
+Bemærk: hvis man læser de to hundrede og tyve volt som RMS i stedet for amplitude, bliver alle effekter dobbelt så store.
+
+135
+00:08:13.536 --> 00:08:15.986
+Men effektfaktoren er den samme, for den er et forhold.
+
+136
+00:08:16.876 --> 00:08:17.546
+Lad os lege.
+
+137
+00:08:17.916 --> 00:08:20.767
+Gør jeg kondensatoren større, bliver dens reaktans mindre.
+
+138
+00:08:21.137 --> 00:08:24.547
+Skummet Q skrumper, og effektfaktoren nærmer sig en.
+
+139
+00:08:25.297 --> 00:08:26.787
+Og R s æder effekt.
+
+140
+00:08:26.997 --> 00:08:29.927
+Fjerner jeg den, får lasten mere spænding, og P stiger.
+
+141
+00:08:30.297 --> 00:08:31.708
+Tre sætninger, du skal huske.
+
+142
+00:08:32.118 --> 00:08:35.008
+Et: S er lig P plus j Q.
+
+143
+00:08:35.678 --> 00:08:43.148
+P er den nyttige effekt i watt, Q er effekten, der pendler i var, og S er det, ledningerne skal bære, i volt-ampere.
+
+144
+00:08:43.758 --> 00:08:49.509
+To: Regn altid i RMS, og brug den konjugerede strøm, så fortegnet på Q bliver rigtigt.
+
+145
+00:08:50.199 --> 00:09:00.010
+Tre: Lasten bruger syv hundrede og syvogtyve watt, Q er minus to hundrede og toogtredive var, og effektfaktoren er nul komma ni fem foranløbende.
+
+146
+00:09:00.740 --> 00:09:01.750
+Det var spørgsmål syv.
+
+147
+00:09:02.140 --> 00:09:03.490
+Held og lykke til eksamen.
