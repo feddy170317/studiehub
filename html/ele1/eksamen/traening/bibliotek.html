@@ -100,12 +100,15 @@ dialog#bek .rk{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="../assets/ele.js"></script>
-<script src="opgaver.js"></script>
-<script src="tavle.js?v=20261130b"></script>
+<script src="fag.js?v=20261201a"></script>
+<script src="tavle.js?v=20261201a"></script>
 <script>
 (function () {
 'use strict';
-var TEMA = window.TEMA, T = window.Tavle, esc = T.esc;
+var TEMA = window.TEMA, T = window.Tavle, esc = T.esc, FAG = window.FAG;
+document.querySelector('.top a.crumb').href = FAG.url('index.html');
+document.querySelector('.top a.crumb').textContent = '← ' + FAG.navn + ' · TRÆNING';
+document.title = FAG.navn + ' tavle-bibliotek';
 var LV = ['', 'LET', 'MELLEM', 'SVÆR'];
 function tex(s) { try { return katex.renderToString(s, { throwOnError: false }); } catch (e) { return s; } }
 function titel(o) { var R = {}; try { R = o.calc ? o.calc() : {}; } catch (e) {} return String(o.titel).split(/(\$[^$]+\$)/).map(function (p) { return /^\$/.test(p) ? tex(p.slice(1, -1)) : esc(p); }).join(''); }
@@ -136,7 +139,7 @@ function liste() {
     var nr = i + 1, its = mine.filter(function (x) { return x.o === nr; }).sort(function (a, b) { return b.tid - a.tid; });
     if (o.lvl !== last) { html += '<div class="sec">' + ['', 'LET', 'MELLEM', 'SVÆR · SOM TIL EKSAMEN'][o.lvl] + '</div>'; last = o.lvl; }
     html += '<section class="opg l' + o.lvl + '" id="o' + nr + '"><div class="oh"><span class="nr">' + nr + '/10</span><span class="lv l' + o.lvl + '">' + LV[o.lvl] + '</span><h2>' + titel(o) + '</h2>' +
-      '<a class="ny" href="tavle.html?t=' + ti + '&o=' + nr + '">✎ Regn den på tavlen</a></div>';
+      '<a class="ny" href="' + FAG.url('tavle.html', 't=' + ti + '&o=' + nr) + '">✎ Regn den på tavlen</a></div>';
     if (its.length) html += '<div class="kort">' + its.map(function (x) {
       var src = /^data:image\/(jpeg|png|webp);base64,/.test(x.thumb || '') ? x.thumb : '';
       return '<button class="k" data-id="' + esc(x.id) + '"><div class="im">' + (src ? '<img alt="Tavle af ' + esc(x.navn) + '" src="' + src + '">' : '') + '</div>' +
@@ -176,7 +179,7 @@ function aabn(id) {
   document.getElementById('vm').textContent = x.navn + ' · ' + T.dato(x.tid);
   document.getElementById('vnote').textContent = x.note || '';
   document.getElementById('vnote').hidden = !x.note;
-  document.getElementById('fort').href = 'tavle.html?t=' + x.t + '&o=' + x.o + '&id=' + encodeURIComponent(x.id);
+  document.getElementById('fort').href = FAG.url('tavle.html', 't=' + x.t + '&o=' + x.o + '&id=' + encodeURIComponent(x.id));
   strokes = []; vimgs = []; vx = []; dlg.showModal(); stoerrelse();
   T.hent(id).then(function (d) {
     if (cur !== x) return;

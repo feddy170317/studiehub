@@ -101,7 +101,7 @@ a.tv[hidden]{display:none}
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a class="crumb" href="../index.html">← ELE1 · EKSAMENSOVERBLIK</a><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="tag" href="bibliotek.html" style="text-decoration:none;background:var(--ink)">📚 TAVLE-BIBLIOTEK</a><span class="tag">TRÆNING · 80 OPGAVER</span></span></div>
+  <div class="top"><a class="crumb" id="crumb" href="../index.html">← ELE1 · EKSAMENSOVERBLIK</a><span style="display:flex;gap:8px;flex-wrap:wrap"><a class="tag" id="biblink" href="bibliotek.html" style="text-decoration:none;background:var(--ink)">📚 TAVLE-BIBLIOTEK</a><span class="tag" id="antal">TRÆNING · 80 OPGAVER</span></span></div>
   <nav class="tabs" id="tabs"></nav>
   <h1 id="h1"></h1>
   <div class="intro">
@@ -115,24 +115,22 @@ a.tv[hidden]{display:none}
 </div>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<script src="tavle.js?v=20261130b"></script>
 <script src="../assets/ele.js"></script>
-<script src="opgaver.js"></script>
-<script src="los_1.js"></script>
-<script src="los_2.js"></script>
-<script src="los_3.js"></script>
-<script src="los_4.js"></script>
+<script src="fag.js?v=20261201a"></script>
+<script src="tavle.js?v=20261201a"></script>
 <script>
 (function () {
 'use strict';
-var TEMA = window.TEMA, UNIT = { '': 1, 'V': 1, 'A': 1, 'Ω': 1, 'W': 1, 'VA': 1, 'var': 1, 'F': 1, 'H': 1, 's': 1, 'C': 1, 'J': 1, 'Hz': 1, '°': 1, 'rad': 1, 'rad/s': 1,
-  'mA': 1e-3, 'µA': 1e-6, 'mV': 1e-3, 'kΩ': 1e3, 'MΩ': 1e6, 'µF': 1e-6, 'nF': 1e-9, 'mF': 1e-3, 'mH': 1e-3, 'ms': 1e-3, 'µs': 1e-6, 'mC': 1e-3, 'µC': 1e-6, 'mJ': 1e-3,
-  'kW': 1e3, 'kVA': 1e3, 'kvar': 1e3, 'kHz': 1e3 };
+var TEMA = window.TEMA, FAG = window.FAG, UNIT = FAG.unit;
 var LV = ['', 'LET', 'MELLEM', 'SVÆR'];
-var store = {}; try { store = JSON.parse(localStorage.getItem('ele1eks_v1') || '{}'); } catch (e) {}
-function save() { try { localStorage.setItem('ele1eks_v1', JSON.stringify(store)); } catch (e) {} }
+var store = {}; try { store = JSON.parse(localStorage.getItem(FAG.store) || '{}'); } catch (e) {}
+function save() { try { localStorage.setItem(FAG.store, JSON.stringify(store)); } catch (e) {} }
 var ti = Math.max(1, Math.min(TEMA.length, parseInt((location.hash.match(/\d+/) || [1])[0], 10)));
 var T = TEMA[ti - 1];
+document.getElementById('crumb').href = FAG.oversigt;
+document.getElementById('crumb').textContent = '← ' + FAG.navn + ' · EKSAMENSOVERBLIK';
+document.getElementById('biblink').href = FAG.url('bibliotek.html');
+document.getElementById('antal').textContent = 'TRÆNING · ' + TEMA.length * 10 + ' OPGAVER';
 
 /* faneblade */
 document.getElementById('tabs').innerHTML = TEMA.map(function (t, i) {
@@ -140,9 +138,10 @@ document.getElementById('tabs').innerHTML = TEMA.map(function (t, i) {
   return '<a href="#' + (i + 1) + '" class="' + (i + 1 === ti ? 'on' : '') + '">' + (i + 1) + '. ' + t.kort + (n ? '<span class="dn">' + n + '/10</span>' : '') + '</a>';
 }).join('');
 addEventListener('hashchange', function () { location.reload(); });
-document.getElementById('h1').innerHTML = 'Spm. ' + ti + ' · ' + T.titel + '<small>' + T.under + '</small>';
-document.title = 'ELE1 træning · ' + T.kort;
-document.getElementById('deck').href = '../spm' + ti + '/index.html';
+document.getElementById('h1').innerHTML = FAG.spm + ' ' + ti + ' · ' + T.titel + '<small>' + T.under + '</small>';
+document.title = FAG.navn + ' træning · ' + T.kort;
+document.getElementById('deck').href = FAG.deck(ti);
+if (FAG.id !== 'ele1') document.getElementById('deck').textContent = '▶ Se præsentationen til ' + (FAG.spm === 'Opg.' ? 'opgaven' : 'spørgsmålet');
 
 /* tekst med $matematik$ og «pladsholdere» */
 function fill(s, R, math) {
@@ -201,12 +200,12 @@ T.opg.forEach(function (o, i) {
   html += '<div class="ans">' + o.svar.map(function (a, j) {
     return '<div class="arow"><span>' + rich(a.lbl, R) + ' =</span><input inputmode="decimal" autocomplete="off" data-j="' + j + '" aria-label="svar"><span class="u">' + (a.u || '') + '</span><span class="fb"></span></div>';
   }).join('') + '</div>';
-  html += '<div class="btns"><button class="pri" data-a="chk">Tjek svar</button><button data-a="hint">Hint</button><button data-a="los">Vis løsning</button><a class="tv" href="tavle.html?t=' + ti + '&o=' + (i + 1) + '">✎ Regn på tavlen</a><a class="tv n" data-tv="' + (i + 1) + '" href="bibliotek.html#' + ti + '-o' + (i + 1) + '" hidden></a></div>';
+  html += '<div class="btns"><button class="pri" data-a="chk">Tjek svar</button><button data-a="hint">Hint</button><button data-a="los">Vis løsning</button><a class="tv" href="' + FAG.url('tavle.html', 't=' + ti + '&o=' + (i + 1)) + '">✎ Regn på tavlen</a><a class="tv n" data-tv="' + (i + 1) + '" href="' + FAG.url('bibliotek.html#' + ti + '-o' + (i + 1)) + '" hidden></a></div>';
   html += '<div class="hint"><b class="k">HINT</b>' + rich(o.hint, R) + '</div>';
   html += '<div class="los">' + o.los.map(function (s, j) { return '<div class="st"><span class="n">' + (j + 1) + '</span><div>' + step(s, R) + '</div></div>'; }).join('') +
     '<div class="lb"><button data-a="next">Næste trin ▸</button><button data-a="all">Vis alle trin</button></div></div>';
   el.innerHTML = html;
-  if (o.fig) { var f = typeof o.fig === 'function' ? o.fig(R) : o.fig; el.querySelector('.fig').appendChild(Ckt.make(f, o.figH || 260).el); }
+  if (o.fig) { var f = typeof o.fig === 'function' ? o.fig(R) : o.fig; if (typeof f === 'string') el.querySelector('.fig').innerHTML = f; else el.querySelector('.fig').appendChild(Ckt.make(f, o.figH || 260).el); }
   list.appendChild(el);
   var steps = el.querySelectorAll('.st'), shown = 0;
   function next() { if (shown < steps.length) steps[shown++].classList.add('vis'); if (shown >= steps.length) el.querySelector('.lb').style.display = 'none'; }
@@ -234,7 +233,9 @@ T.opg.forEach(function (o, i) {
         var r = Math.abs(want) > 0 ? got / want : 0, msg = '✗ ikke helt';
         if (Math.abs(r - 1e3) / 1e3 < 0.02 || Math.abs(r - 1e-3) / 1e-3 < 0.02) msg = '✗ tjek enheden (faktor 1000)';
         else if (Math.abs(r + 1) < 0.02) msg = '✗ fortegnet er forkert';
-        else if (Math.abs(r - Math.SQRT2) < 0.02 || Math.abs(r - Math.SQRT1_2) < 0.02) msg = '✗ amplitude eller RMS? (faktor √2)';
+        else if (FAG.rms && (Math.abs(r - Math.SQRT2) < 0.02 || Math.abs(r - Math.SQRT1_2) < 0.02)) msg = '✗ amplitude eller RMS? (faktor √2)';
+        else if (!FAG.rms && (Math.abs(r * Math.PI / 180 - 1) < 0.02 || Math.abs(r * 180 / Math.PI - 1) < 0.02)) msg = '✗ grader eller radianer? (faktor 57,3)';
+        else if (!FAG.rms && (Math.abs(r - 1e6) / 1e6 < 0.02 || Math.abs(r - 1e-6) / 1e-6 < 0.02)) msg = '✗ tjek enheden (faktor 10⁶, fx Pa og MPa)';
         else if (Math.abs(r - 2) < 0.02 || Math.abs(r - 0.5) < 0.01) msg = '✗ en faktor 2 for meget eller for lidt';
         fb.textContent = msg; all = false;
       }
@@ -242,6 +243,7 @@ T.opg.forEach(function (o, i) {
     if (all) { done[i + 1] = 1; save(); el.classList.add('solved'); el.querySelector('.done').textContent = '✓ løst'; bar(); }
   }
 });
+if (!T.opg.length) list.innerHTML = '<p class="tip" style="font-size:16px">Opgaverne til dette tema bliver lavet lige nu. Kig igen lidt senere.</p>';
 function bar() {
   var b = document.getElementById('bar'), n = 0;
   b.innerHTML = T.opg.map(function (o, i) { if (done[i + 1]) n++; return '<i class="l' + o.lvl + (done[i + 1] ? ' ok' : '') + '" title="Opgave ' + (i + 1) + '" data-i="' + (i + 1) + '"></i>'; }).join('');

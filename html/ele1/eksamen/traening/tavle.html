@@ -183,12 +183,12 @@ canvas#cv.tekst{cursor:text}
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="../assets/ele.js"></script>
-<script src="opgaver.js"></script>
-<script src="tavle.js?v=20261130b"></script>
+<script src="fag.js?v=20261201a"></script>
+<script src="tavle.js?v=20261201a"></script>
 <script>
 (function () {
 'use strict';
-var TEMA = window.TEMA, T = window.Tavle, W = T.W, esc = T.esc;
+var TEMA = window.TEMA, T = window.Tavle, W = T.W, esc = T.esc, FAG = window.FAG;
 var q = new URLSearchParams(location.search);
 var ti = Math.max(1, Math.min(TEMA.length, parseInt(q.get('t'), 10) || 1));
 var oi = Math.max(1, Math.min(10, parseInt(q.get('o'), 10) || 1));
@@ -196,11 +196,11 @@ var rum = (q.get('rum') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 
 var live = !!(rum && T.db);
 var editId = rum ? null : (q.get('id') || null);
 var TM = TEMA[ti - 1], O = TM.opg[oi - 1], RK = 't' + ti + 'o' + oi;
-var EGEN = 'tavle.html?t=' + ti + '&o=' + oi;
+var EGEN = FAG.url('tavle.html', 't=' + ti + '&o=' + oi);
 var LV = ['', 'LET', 'MELLEM', 'SVÆR'];
-var UNIT = { '': 1, 'V': 1, 'A': 1, 'Ω': 1, 'W': 1, 'VA': 1, 'var': 1, 'F': 1, 'H': 1, 's': 1, 'C': 1, 'J': 1, 'Hz': 1, '°': 1, 'rad': 1, 'rad/s': 1,
-  'mA': 1e-3, 'µA': 1e-6, 'mV': 1e-3, 'kΩ': 1e3, 'MΩ': 1e6, 'µF': 1e-6, 'nF': 1e-9, 'mF': 1e-3, 'mH': 1e-3, 'ms': 1e-3, 'µs': 1e-6, 'mC': 1e-3, 'µC': 1e-6, 'mJ': 1e-3,
-  'kW': 1e3, 'kVA': 1e3, 'kvar': 1e3, 'kHz': 1e3 };
+var UNIT = FAG.unit;
+document.querySelector('a.tag[href="bibliotek.html"]').href = FAG.url('bibliotek.html');
+document.title = FAG.navn + ' tavle';
 
 /* ---------- opgaveteksten (samme gengivelse som træningssiden) ---------- */
 function tex(s, d) { try { return katex.renderToString(s, { throwOnError: false, displayMode: d }); } catch (e) { return s; } }
@@ -223,11 +223,11 @@ var box = document.getElementById('opg');
 box.className = 'opg l' + O.lvl;
 box.innerHTML = '<div class="oh"><span class="nr">' + TM.kort + ' · ' + oi + '/10</span><span class="lv l' + O.lvl + '">' + LV[O.lvl] + '</span><h1>' + rich(O.titel, R) + '</h1><button id="fold">Skjul opgaven</button></div>' +
   '<div class="txt">' + [].concat(O.tekst).map(function (p) { return '<p>' + rich(p, R) + '</p>'; }).join('') + '</div>' + (O.fig ? '<div class="fig"></div>' : '');
-if (O.fig) { try { var f = typeof O.fig === 'function' ? O.fig(R) : O.fig; box.querySelector('.fig').appendChild(Ckt.make(f, O.figH || 260).el); } catch (e) {} }
+if (O.fig) { try { var f = typeof O.fig === 'function' ? O.fig(R) : O.fig; if (typeof f === 'string') box.querySelector('.fig').innerHTML = f; else box.querySelector('.fig').appendChild(Ckt.make(f, O.figH || 260).el); } catch (e) {} }
 document.getElementById('fold').onclick = function () { var l = box.classList.toggle('lukket'); this.textContent = l ? 'Vis opgaven' : 'Skjul opgaven'; };
 document.title = (rum ? 'Fælles tavle · ' : 'Tavle · ') + TM.kort + ' opg. ' + oi;
-document.getElementById('tilbage').href = 'index.html#' + ti + '-o' + oi;
-document.getElementById('tilbage').textContent = '← TRÆNING · ' + TM.kort.toUpperCase();
+document.getElementById('tilbage').href = FAG.url('index.html#' + ti + '-o' + oi);
+document.getElementById('tilbage').textContent = '← ' + (FAG.id === 'ele1' ? '' : FAG.navn + ' ') + 'TRÆNING · ' + TM.kort.toUpperCase();
 document.getElementById('tip').textContent = rum
   ? 'Alle i rummet skriver på den samme tavle, og alt gemmes løbende. Fortryd (↶) fortryder kun dine egne ændringer. Gem i biblioteket gemmer tavlen med alles navne, og Tag en kopi til mig selv giver dig din egen udgave at regne videre på.'
   : 'Skriv med pen, mus eller finger. Med pen kan du rulle med fingeren, mens pennen skriver. Sæt et billede ind med Ctrl+V, ved at trække det ind på papiret eller med 🖼 Billede, og flyt det med ⬚ Markér. Med ⬚ Markér kan du også tegne en løkke rundt om noget, du har skrevet, og flytte det samlet. Kladden gemmes løbende i denne browser, indtil du gemmer den i biblioteket.';
@@ -239,7 +239,7 @@ document.getElementById('tip').textContent += ' Hold Ctrl nede for en lige streg
    så fortryd kun ruller ens egne ændringer tilbage, også når andre skriver på tavlen samtidig. */
 var strokes = [], imgs = [], texts = [], valgtK = null, valgtT = 'i', formType = 'linje', red = null, hist = [], redo = [], H = 1400, sk = 1, farve = 0, bredde = 0, mode = 'pen', haand = false, penSet = false;
 var dirty = false, aktiv = null;
-var KLADDE_EGEN = 'tavle_kladde_ele1_t' + ti + '_o' + oi;
+var KLADDE_EGEN = 'tavle_kladde_' + FAG.id + '_t' + ti + '_o' + oi;
 var KLADDE = KLADDE_EGEN + (editId ? '_' + editId : '');
 var mitNavn = ''; try { mitNavn = localStorage.getItem('tavle_navn') || ''; } catch (e) {}
 var RUM = null, LIVE = null, MIG = null, CID = Math.random().toString(36).slice(2, 10), folk = {}, rumGemt = null;
@@ -486,7 +486,7 @@ function formSlut(a, q, shift) {
 /* ---------- formelliste ----------
    Kilde: temaernes formelkort i opgaver.js (samme som på træningssiden) + grundformler fra kapiteloverblikkene,
    som temaerne ikke dækker. Et andet fag får listen automatisk, når dets TEMA har et formler-felt. */
-var GRUND = [
+var GRUND = window.GRUND || [
   [String.raw`v=i\,R`, 'Ohms lov'],
   [String.raw`P=v\,i=i^2R=\dfrac{v^2}{R}`, 'Effekt i en modstand. Brug den form, hvor du kender to af størrelserne'],
   [String.raw`v_k=v\cdot\dfrac{R_k}{R_1+R_2+\dots}`, 'Spændingsdeler: størst spænding over størst modstand'],
@@ -876,7 +876,7 @@ function gem(id) {
     if (rum) { if (r.hvor === 'sky' && RUM) { rumGemt = r.id; RUM.child('gemt').set(r.id).catch(function () {}); } }
     else if (!editId || id !== editId) { editId = r.id; KLADDE = KLADDE_EGEN + '_' + editId; history.replaceState(null, '', EGEN + '&id=' + editId); }
     knapper();
-    if (r.hvor === 'sky') banner('Gemt i tavle-biblioteket. <a href="bibliotek.html#' + ti + '-o' + oi + '">Se den i biblioteket</a>', true);
+    if (r.hvor === 'sky') banner('Gemt i tavle-biblioteket. <a href="' + FAG.url('bibliotek.html#' + ti + '-o' + oi) + '">Se den i biblioteket</a>', true);
     else banner('Gemt i denne browser, fordi databasen ikke svarede. Den uploades automatisk, næste gang du åbner tavlen eller biblioteket med forbindelse.', false);
   }, function (err) { b.disabled = false; b.textContent = 'Gem'; document.getElementById('fejl').textContent = err.message || 'Kunne ikke gemme.'; });
 }
@@ -898,14 +898,14 @@ document.getElementById('pdfok').onclick = function () {
   var medOpg = document.getElementById('pdfopg').checked;
   var igen = function () { b.disabled = nej.disabled = false; };
   b.disabled = nej.disabled = true; pdffejl.classList.add('arb');
-  var fil = ('ELE1_' + TM.kort + '_opg' + oi + (navne ? '_' + navne.split(',')[0].trim() : '') + '_' + new Date().toISOString().slice(0, 10))
+  var fil = (FAG.navn + '_' + TM.kort + '_opg' + oi + (navne ? '_' + navne.split(',')[0].trim() : '') + '_' + new Date().toISOString().slice(0, 10))
     .replace(/[^\wæøåÆØÅ-]+/g, '_').replace(/_+/g, '_') + '.pdf';
   T.pdf({
     strokes: strokes, imgs: imgs, texts: texts,
     titel: TM.kort + ', opgave ' + oi + ': ' + box.querySelector('h1').textContent,
-    undertitel: 'ELE1 træning', navne: navne, opgaveEl: medOpg ? box : null,
+    undertitel: FAG.navn + ' træning', navne: navne, opgaveEl: medOpg ? box : null,
     ternet: document.getElementById('pdftern').checked,
-    fod: 'ELE1 · ' + TM.kort + ' · opgave ' + oi + (navne ? ' · ' + navne : ''), filnavn: fil,
+    fod: FAG.navn + ' · ' + TM.kort + ' · opgave ' + oi + (navne ? ' · ' + navne : ''), filnavn: fil,
     status: function (t) { pdffejl.textContent = t; }
   }).then(function (n) {
     igen(); pdffejl.textContent = ''; pdfdlg.close();
@@ -949,7 +949,7 @@ function visRumbar() {
     '<span class="her" id="her"></span><span class="sp"></span>' +
     '<button id="kopilink">Kopiér link</button><button id="kopimig">Tag en kopi til mig selv</button><button id="forlad">Forlad</button>';
   document.getElementById('kopilink').onclick = function () {
-    var url = location.origin + location.pathname + '?t=' + ti + '&o=' + oi + '&rum=' + rum, btn = this;
+    var url = location.origin + location.pathname + '?' + (FAG.q ? FAG.q + '&' : '') + 't=' + ti + '&o=' + oi + '&rum=' + rum, btn = this;
     var ok = function () { btn.textContent = 'Link kopieret'; setTimeout(function () { btn.textContent = 'Kopiér link'; }, 2000); };
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () { banner('Del dette link: <input readonly style="width:100%;font:14px ui-monospace,monospace" value="' + esc(url) + '" onclick="this.select()">', true); });
     else banner('Del dette link: <input readonly style="width:100%;font:14px ui-monospace,monospace" value="' + esc(url) + '" onclick="this.select()">', true);

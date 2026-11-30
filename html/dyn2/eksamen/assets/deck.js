@@ -14,7 +14,8 @@ D.rel = function (id, v, v0) {
 
 /* ---------- navigation ---------- */
 var nav = document.createElement('div'); nav.id = 'nav';
-nav.innerHTML = '<a href="../" title="Alle 10 opgaver">☰</a><span id="pg"></span><div id="dots"></div><button id="prev" title="Forrige (←)">‹</button><button id="next" title="Næste (→)">›</button><button id="fs" title="Fuld skærm (F)">⛶</button>';
+var tn = (location.pathname.match(/opg(\d+)\//) || [])[1];
+nav.innerHTML = '<a href="../" title="Alle 10 opgaver">☰</a>' + (tn ? '<a href="../traening/index.html#' + (+tn) + '" title="Træn 10 opgaver til denne opgave">✎</a>' : '') + '<span id="pg"></span><div id="dots"></div><button id="prev" title="Forrige (←)">‹</button><button id="next" title="Næste (→)">›</button><button id="fs" title="Fuld skærm (F)">⛶</button>';
 document.body.appendChild(nav);
 var deck = $('deck'), slides = [].slice.call(document.querySelectorAll('.slide')), cur = 0, showCb = {};
 function fit() { var s = Math.min(innerWidth / 1600, innerHeight / 900); deck.style.transform = 'scale(' + s + ')'; }

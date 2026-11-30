@@ -606,6 +606,16 @@
            "url": "html/mem1/praesentation/index.html"
           },
           {
+           "type": "practice",
+           "title": "✎ Træning: 90 regneopgaver (10 pr. spørgsmål, let → eksamensniveau)",
+           "url": "html/mem1/praesentation/traening/index.html"
+          },
+          {
+           "type": "interactive",
+           "title": "📚 Tavle-bibliotek: holdets håndregnede løsninger",
+           "url": "html/mem1/praesentation/traening/bibliotek.html"
+          },
+          {
            "type": "interactive",
            "title": "▶ Gennemgangsvideoer: del A + B for alle 9 spørgsmål (10–13 min)",
            "url": "html/mem1/praesentation/video/index.html"
@@ -2811,6 +2821,16 @@
            "type": "interactive",
            "title": "🎤 Alle 10 opgaver: oversigt med facit",
            "url": "html/dyn2/eksamen/index.html"
+          },
+          {
+           "type": "practice",
+           "title": "✎ Træning: 100 opgaver (10 pr. eksamensopgave, let → eksamensniveau)",
+           "url": "html/dyn2/eksamen/traening/index.html"
+          },
+          {
+           "type": "interactive",
+           "title": "📚 Tavle-bibliotek: holdets håndregnede løsninger",
+           "url": "html/dyn2/eksamen/traening/bibliotek.html"
           }
          ]
         },

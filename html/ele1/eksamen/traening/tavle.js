@@ -1,11 +1,11 @@
-/* tavle.js · fælles motor til ELE1-tavlen (tavle.html) og tavle-biblioteket (bibliotek.html).
+/* tavle.js · fælles motor til tavlen (ELE1, DYN2, MEM1 – faget vælges i fag.js) (tavle.html) og tavle-biblioteket (bibliotek.html).
    Gemmer håndskrevne løsninger som vektor-streger i Firebase RTDB (projekt via-quiz) under tavle/ele1/.
      tavle/ele1/idx/t<tema>/o<opg>/<id> = { navn, note, tid, thumb, n, h }   (let liste til biblioteket)
      tavle/ele1/data/<id>              = { t, o, w, h, s }                        (s = streger som JSON-tekst)
    Kan Firebase ikke nås (fx manglende regel), gemmes sessionen i browseren og uploades ved næste besøg. */
 (function () {
 'use strict';
-var FAG = 'ele1';
+var FAG = (window.FAG && window.FAG.id) || 'ele1';
 var W = 1000, GRID = 25, MARGIN = 70;
 var FARVER = ['#1d2a3a', '#0a6fc2', '#cf3434', '#0a8a50'];
 var BREDDER = [2.4, 5];
@@ -22,7 +22,7 @@ var CFG = {
 var db = null;
 try { if (window.firebase) { if (!firebase.apps.length) firebase.initializeApp(CFG); db = firebase.database(); } } catch (e) { db = null; }
 
-var LKEY = 'tavle_lokal_v1';
+var LKEY = FAG === 'ele1' ? 'tavle_lokal_v1' : 'tavle_lokal_' + FAG + '_v1';
 function lget() { try { return JSON.parse(localStorage.getItem(LKEY) || '{}'); } catch (e) { return {}; } }
 function lset(o) { try { localStorage.setItem(LKEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
 function nyId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }

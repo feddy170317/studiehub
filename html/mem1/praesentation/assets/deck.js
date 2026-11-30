@@ -17,7 +17,8 @@ D.init = function (o) {
   function fit() { var s = Math.min(innerWidth / W, innerHeight / H); deck.style.transform = 'scale(' + s + ')'; }
   addEventListener('resize', fit); fit();
   var nav = document.createElement('div'); nav.className = 'dnav';
-  nav.innerHTML = '<span class="pg"></span><span class="dots"></span><button class="pv" title="Forrige (←)">‹</button><button class="nx" title="Næste (→)">›</button><button class="fs" title="Fuld skærm (F)">⛶</button>';
+  var tn = (location.pathname.match(/\/spm(\d)\//) || [])[1];
+  nav.innerHTML = (tn ? '<a href="../traening/index.html#' + tn + '" title="Træn 10 opgaver til spørgsmålet" style="text-decoration:none;font-weight:700;padding:0 8px">✎ Træn</a>' : '') + '<span class="pg"></span><span class="dots"></span><button class="pv" title="Forrige (←)">‹</button><button class="nx" title="Næste (→)">›</button><button class="fs" title="Fuld skærm (F)">⛶</button>';
   document.body.appendChild(nav);
   var dots = nav.querySelector('.dots');
   slides.forEach(function (s, i) { var d = document.createElement('i'); d.title = s.dataset.title || ''; d.onclick = function () { D.go(i); }; dots.appendChild(d); });
