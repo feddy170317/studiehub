@@ -343,13 +343,45 @@ function pdf(o) {
   });
 }
 
+/* ---------- formel → billede ----------
+   LaTeX (KaTeX, som siden allerede har) + valgfri kort beskrivelse → gennemsigtigt PNG i 3× opløsning.
+   Lægges på tavlen som et almindeligt billed-objekt, så det gemmes, deles live, kommer med i PDF'en og flyttes med Flyt.
+   opt = { farve, sz } → { src, w, h } i tavle-enheder */
+function formelBillede(texStr, beskrHtml, opt) {
+  opt = opt || {};
+  if (!window.katex) return Promise.reject(new Error('Formel-motoren (KaTeX) er ikke indlæst. Genindlæs siden.'));
+  return script(LIBS.h2c).then(function () {
+    var sz = opt.sz || 26, holder = document.createElement('div');
+    holder.style.cssText = 'position:absolute;left:-12000px;top:0;display:inline-block;padding:4px 8px 6px;background:transparent;' +
+      'font-family:' + FONT + ';color:' + (opt.farve || FARVER[0]);
+    var f = document.createElement('div');
+    f.style.cssText = 'font-size:' + sz + 'px;line-height:1.3;white-space:nowrap';
+    f.innerHTML = window.katex.renderToString('\\displaystyle ' + texStr, { throwOnError: false });
+    holder.appendChild(f);
+    if (beskrHtml) {
+      var d = document.createElement('div');
+      d.style.cssText = 'font-size:' + Math.round(sz * 0.6) + 'px;line-height:1.3;color:#5a6b7d;margin-top:3px;max-width:' + Math.max(260, 18 * sz) + 'px';
+      d.innerHTML = beskrHtml; holder.appendChild(d);
+    }
+    document.body.appendChild(holder);
+    void holder.offsetWidth;   /* layout nu, så KaTeX-skrifterne begynder at hente */
+    var klar = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    return klar.then(function () {
+      var w = Math.ceil(holder.offsetWidth), h = Math.ceil(holder.offsetHeight);
+      return window.html2canvas(holder, { scale: 3, backgroundColor: null, logging: false }).then(function (c) {
+        holder.remove(); return { src: c.toDataURL('image/png'), w: w, h: h };
+      }, function (e) { holder.remove(); throw e; });
+    });
+  });
+}
+
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function dato(ms) { var d = new Date(ms); return d.toLocaleDateString('da-DK', { day: 'numeric', month: 'short' }) + ' kl. ' + d.toLocaleTimeString('da-DK', { hour: '2-digit', minute: '2-digit' }); }
 
 window.Tavle = { W: W, FARVER: FARVER, BREDDER: BREDDER, NAVNE: NAVNE, online: !!db,
   gem: gem, synk: synk, liste: liste, hent: hent, slet: slet,
   papir: papir, streg: streg, alle: alle, bund: bund, miniature: miniature,
-  pdf: pdf, bild: bild, laesBillede: laesBillede, onBillede: null, form: form, maalTekst: maalTekst, tekst: tekst, FONT: FONT, LH: LH,
+  pdf: pdf, formelBillede: formelBillede, bild: bild, laesBillede: laesBillede, onBillede: null, form: form, maalTekst: maalTekst, tekst: tekst, FONT: FONT, LH: LH,
   ref: function (p) { return db ? ref(p) : null; }, db: db,
   esc: esc, dato: dato };
 })();

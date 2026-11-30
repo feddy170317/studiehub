@@ -91,6 +91,24 @@ canvas#cv.tekst{cursor:text}
 .pop .fo{display:flex;align-items:center;gap:8px;justify-content:flex-start;background:#fff;font-weight:600;font-size:13.5px;padding:5px 8px}
 .pop .fo.on{background:var(--panel2);border-color:var(--cy)}
 .pop .fo canvas{width:44px;height:22px;flex:none}
+.pop[hidden],.pop.fml[hidden]{display:none}
+.pop.fml{width:min(580px,calc(100vw - 40px));max-height:min(72vh,640px);display:flex;flex-direction:column;gap:8px;padding:12px}
+.fml .fhd{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fml input[type=search]{flex:1;min-width:180px;font:15px system-ui,sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
+.fml .fmed{display:flex;gap:6px;align-items:center;font-size:13.5px;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}
+.fml .fmed input{width:16px;height:16px;accent-color:var(--cy)}
+.fml .fch{display:flex;gap:5px;flex-wrap:wrap}
+.fml .fch button{min-height:30px;padding:4px 10px;font-size:13px;border-radius:999px;background:#fff}
+.fml .fch button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.fml .fls{overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;min-height:80px}
+.fml .fgt{font:700 11.5px ui-monospace,Consolas,monospace;letter-spacing:.1em;color:var(--mut);margin:6px 2px 0}
+.fml .fk{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#fff;padding:9px 12px;min-height:0;font-weight:400}
+.fml .fk:hover{background:var(--panel)}
+.fml .fk .ft{font-size:17px;max-width:100%;padding:2px 0 3px}
+.fml .fk .fb{font-size:13px;color:var(--mut)}
+.fml .ftom{color:var(--mut);font-size:14px;padding:10px 4px}
+.fml .fti{font-size:12.5px;color:var(--mut)}
+@media (max-width:620px){.pop.fml{position:fixed;left:12px;right:12px;top:64px;width:auto;max-height:calc(100vh - 90px)}}
 </style>
 </head>
 <body>
@@ -104,7 +122,15 @@ canvas#cv.tekst{cursor:text}
     <div class="grp"><button id="tynd" class="on" title="Tynd pen">Tynd</button><button id="tyk" title="Tyk pen">Tyk</button></div>
     <div class="grp"><button id="visk" title="Viskelæder: stryg over en streg for at fjerne den">Viskelæder</button><button id="haand" title="Rul med fingeren i stedet for at tegne" hidden>✋ Rul</button></div>
     <div class="grp" style="position:relative"><button id="tekst" title="Skriv tekst med tastaturet: klik på papiret, skriv, og klik udenfor for at sætte teksten">T Tekst</button><button id="formknap" aria-haspopup="true" aria-expanded="false" title="Linjer, pile, figurer og kredsløbssymboler">Former ▾</button>
-      <div class="pop" id="pop" hidden></div></div>
+      <div class="pop" id="pop" hidden></div>
+      <button id="fmlknap" aria-haspopup="true" aria-expanded="false" title="Indsæt en pænt sat formel fra formellisten">∑ Formler</button>
+      <div class="pop fml" id="fmlpop" hidden role="dialog" aria-label="Formelliste">
+        <div class="fhd"><input type="search" id="fmlsog" placeholder="Søg, fx parallel, RMS, Thévenin" aria-label="Søg i formlerne">
+          <label class="fmed"><input type="checkbox" id="fmlbeskr" checked> Med beskrivelse</label></div>
+        <div class="fch" id="fmlch"></div>
+        <div class="fls" id="fmlls"></div>
+        <div class="fti">Klik på en formel for at sætte den ind. Den får pennens farve (tyk pen = større), og du flytter den med Flyt.</div>
+      </div></div>
     <div class="grp"><button id="bilknap" title="Indsæt et billede fra en fil. Du kan også trykke Ctrl+V eller trække et billede ind på papiret">🖼 Billede</button><input type="file" id="bilfil" accept="image/*" hidden>
       <button id="flyt" title="Flyt eller skalér et billede: træk i billedet, eller i det blå hjørne for at ændre størrelsen">Flyt</button><button id="bilslet" title="Slet det valgte billede eller den valgte tekst (Delete)" hidden>Slet valgt</button></div>
     <div class="grp"><button id="fortryd" title="Fortryd din seneste ændring (Ctrl+Z)">↶</button><button id="gentag" title="Gentag (Ctrl+Y)">↷</button><button id="ryd">Ryd</button></div>
@@ -158,7 +184,7 @@ canvas#cv.tekst{cursor:text}
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="../assets/ele.js"></script>
 <script src="opgaver.js"></script>
-<script src="tavle.js?v=20261130a"></script>
+<script src="tavle.js?v=20261130b"></script>
 <script>
 (function () {
 'use strict';
@@ -205,7 +231,8 @@ document.getElementById('tilbage').textContent = '← TRÆNING · ' + TM.kort.to
 document.getElementById('tip').textContent = rum
   ? 'Alle i rummet skriver på den samme tavle, og alt gemmes løbende. Fortryd (↶) fortryder kun dine egne ændringer. Gem i biblioteket gemmer tavlen med alles navne, og Tag en kopi til mig selv giver dig din egen udgave at regne videre på.'
   : 'Skriv med pen, mus eller finger. Med pen kan du rulle med fingeren, mens pennen skriver. Sæt et billede ind med Ctrl+V, ved at trække det ind på papiret eller med 🖼 Billede, og flyt det med Flyt. Kladden gemmes løbende i denne browser, indtil du gemmer den i biblioteket.';
-document.getElementById('tip').textContent += ' Hold Ctrl nede for en lige streg (Ctrl+Shift låser til 45°). T Tekst skriver med tastaturet, og Former har pile, figurer og kredsløbssymboler, som du trækker fra den ene tilslutning til den anden.';
+document.getElementById('tip').textContent += ' Hold Ctrl nede for en lige streg (Ctrl+Shift låser til 45°). T Tekst skriver med tastaturet, og Former har pile, figurer og kredsløbssymboler, som du trækker fra den ene tilslutning til den anden.' +
+  ' ∑ Formler sætter en pænt sat formel med en kort forklaring ind, så du slipper for at skrive den af. ⤓ Eksportér PDF giver dig tavlen som PDF, fx til en aflevering.';
 
 /* ---------- tilstand ----------
    strokes og imgs har hver en nøgle k. Hver ændring er en liste af { type: 's'|'i', k, fra, til },
@@ -367,7 +394,7 @@ pop.querySelectorAll('.fo').forEach(function (b) {
   b.onclick = function () { formType = f; pop.hidden = true; fknap.setAttribute('aria-expanded', 'false'); saetMode('form'); markerForm(); };
 });
 function markerForm() { pop.querySelectorAll('.fo').forEach(function (b) { b.classList.toggle('on', mode === 'form' && b.dataset.f === formType); }); }
-fknap.onclick = function (e) { e.stopPropagation(); pop.hidden = !pop.hidden; fknap.setAttribute('aria-expanded', String(!pop.hidden)); markerForm(); };
+fknap.onclick = function (e) { e.stopPropagation(); lukFml(); pop.hidden = !pop.hidden; fknap.setAttribute('aria-expanded', String(!pop.hidden)); markerForm(); };
 document.addEventListener('pointerdown', function (e) { if (!pop.hidden && !pop.contains(e.target) && e.target !== fknap) { pop.hidden = true; fknap.setAttribute('aria-expanded', 'false'); } });
 addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; fknap.setAttribute('aria-expanded', 'false'); fknap.focus(); } });
 function snap45(a, q) {
@@ -380,6 +407,96 @@ function formSlut(a, q, shift) {
     return q;
   }
   return shift ? snap45(a, q) : q;
+}
+
+/* ---------- formelliste ----------
+   Kilde: temaernes formelkort i opgaver.js (samme som på træningssiden) + grundformler fra kapiteloverblikkene,
+   som temaerne ikke dækker. Et andet fag får listen automatisk, når dets TEMA har et formler-felt. */
+var GRUND = [
+  [String.raw`v=i\,R`, 'Ohms lov'],
+  [String.raw`P=v\,i=i^2R=\dfrac{v^2}{R}`, 'Effekt i en modstand. Brug den form, hvor du kender to af størrelserne'],
+  [String.raw`v_k=v\cdot\dfrac{R_k}{R_1+R_2+\dots}`, 'Spændingsdeler: størst spænding over størst modstand'],
+  [String.raw`i_k=i\cdot\dfrac{G_k}{\sum G},\quad G=\dfrac1R`, 'Strømdeler: størst strøm gennem mindst modstand'],
+  [String.raw`\dfrac{1}{R_{eq}}=\dfrac{1}{R_1}+\dfrac{1}{R_2}+\dots`, 'Mange modstande i parallel'],
+  [String.raw`V_{TH}=v_{\text{åben}},\quad I_N=\dfrac{V_{TH}}{R_{TH}}`, 'Thévenin og Norton. R_TH findes med kilderne slukket: V kortsluttes, I afbrydes'],
+  [String.raw`R_L=R_{TH}\ \Rightarrow\ P_{max}=\dfrac{V_{TH}^2}{4R_{TH}}`, 'Maksimal effektoverførsel (virkningsgrad 50 %)'],
+  [String.raw`v=L\,\dfrac{di}{dt},\quad W=\tfrac12 L\,i^2`, 'Spole: strømmen kan ikke springe'],
+  [String.raw`\dfrac{V_1}{V_2}=\dfrac{N_1}{N_2}=\dfrac{I_2}{I_1}`, 'Ideel transformer']];
+var GRUPPER = [{ navn: 'Grundformler', f: GRUND }].concat(TEMA.filter(function (t) { return t.formler && t.formler.length; })
+  .map(function (t) { return { navn: t.kort, f: t.formler }; }));
+var fmlpop = document.getElementById('fmlpop'), fmlknap = document.getElementById('fmlknap'), fmlsog = document.getElementById('fmlsog');
+var fmlGruppe = TM.kort;   /* opgavens eget tema er valgt fra start */
+function fmlChips() {
+  document.getElementById('fmlch').innerHTML = ['Alle'].concat(GRUPPER.map(function (g) { return g.navn; })).map(function (n) {
+    return '<button data-g="' + esc(n) + '" class="' + (n === fmlGruppe ? 'on' : '') + '">' + esc(n) + '</button>';
+  }).join('');
+  document.querySelectorAll('#fmlch button').forEach(function (b) { b.onclick = function () { fmlGruppe = b.dataset.g; fmlChips(); fmlListe(); }; });
+}
+function fmlListe() {
+  var s = fmlsog.value.trim().toLowerCase(), html = '', n = 0;
+  GRUPPER.forEach(function (g, gi) {
+    if (!s && fmlGruppe !== 'Alle' && g.navn !== fmlGruppe) return;
+    var kort = g.f.map(function (f, fi) {
+      if (s && (f[1] + ' ' + f[0] + ' ' + g.navn).toLowerCase().indexOf(s) < 0) return '';
+      n++;
+      return '<button class="fk" data-g="' + gi + '" data-f="' + fi + '"><span class="ft">' + tex(f[0], false) + '</span><span class="fb">' + rich(f[1], {}) + '</span></button>';
+    }).join('');
+    if (kort) html += '<div class="fgt">' + esc(g.navn.toUpperCase()) + '</div>' + kort;
+  });
+  var ls = document.getElementById('fmlls');
+  ls.innerHTML = n ? html : '<div class="ftom">Ingen formler matcher søgningen.</div>';
+  ls.querySelectorAll('.fk').forEach(function (b) { b.onclick = function () { var f = GRUPPER[+b.dataset.g].f[+b.dataset.f]; lukFml(); indsaetFormel(f[0], f[1]); }; });
+}
+function lukFml() { fmlpop.hidden = true; fmlknap.setAttribute('aria-expanded', 'false'); }
+fmlknap.onclick = function (e) {
+  e.stopPropagation();
+  if (!fmlpop.hidden) { lukFml(); return; }
+  pop.hidden = true; fknap.setAttribute('aria-expanded', 'false');
+  if (!GRUPPER.some(function (g) { return g.navn === fmlGruppe; })) fmlGruppe = 'Alle';
+  fmlChips(); fmlListe(); fmlpop.hidden = false; fmlknap.setAttribute('aria-expanded', 'true');
+  if (!matchMedia('(max-width:620px)').matches) {
+    /* panelet skal være på skærmen: rul værktøjslinjen op, hvis der er for lidt plads nedenunder */
+    fmlpop.style.maxHeight = '';
+    var r = fmlpop.getBoundingClientRect();
+    if (innerHeight - r.top < 420) { scrollBy(0, r.top - 130); r = fmlpop.getBoundingClientRect(); }
+    fmlpop.style.maxHeight = Math.max(300, Math.min(640, innerHeight - r.top - 14)) + 'px';
+  }
+  if (matchMedia('(pointer: fine)').matches) fmlsog.focus();
+};
+fmlsog.addEventListener('input', fmlListe);
+document.addEventListener('pointerdown', function (e) { if (!fmlpop.hidden && !fmlpop.contains(e.target) && e.target !== fmlknap) lukFml(); });
+addEventListener('keydown', function (e) { if (e.key === 'Escape' && !fmlpop.hidden) { lukFml(); fmlknap.focus(); } });
+/* Første ledige y for et felt (x, w, h) fra y0 og nedad: hop ned under det, der står i vejen. */
+function ledigY(x, y0, w, h) {
+  var bx = imgs.concat(texts).map(function (b) { return [b.x, b.y, b.x + b.w, b.y + b.h]; });
+  strokes.forEach(function (s) {
+    var a = [1e9, 1e9, -1e9, -1e9];
+    for (var i = 0; i + 1 < s.p.length; i += 2) { a[0] = Math.min(a[0], s.p[i]); a[1] = Math.min(a[1], s.p[i + 1]); a[2] = Math.max(a[2], s.p[i]); a[3] = Math.max(a[3], s.p[i + 1]); }
+    bx.push(a);
+  });
+  var y = y0;
+  for (var n = 0; n < 500; n++) {
+    var lav = null;
+    bx.forEach(function (b) { if (x < b[2] + 12 && x + w > b[0] - 12 && y < b[3] + 12 && y + h > b[1] - 12 && (!lav || b[3] > lav)) lav = b[3]; });
+    if (lav == null) return y;
+    y = Math.round(lav + 18);
+  }
+  return y;
+}
+function indsaetFormel(f, beskr) {
+  if (red) ta.blur();
+  banner('Sætter formlen ind …', true);
+  T.formelBillede(f, document.getElementById('fmlbeskr').checked ? rich(beskr, {}) : '', { farve: T.FARVER[farve], sz: bredde ? 36 : 26 })
+  .then(function (r) {
+    var w = Math.min(r.w, 900), h = Math.round(r.h * w / r.w);
+    var rect = cv.getBoundingClientRect(), synligTop = Math.max(0, -rect.top / sk);
+    var x = 100, y = ledigY(x, Math.round(synligTop + (rect.top < 0 ? 130 : 50)), w, h), k = nyK();
+    if (y + h > H - 100) { H = Math.ceil(y + h + 400); maal(); }
+    saetMode('flyt');
+    goer([{ type: 'i', k: k, fra: null, til: { src: r.src, x: x, y: y, w: Math.round(w), h: h, by: mitNavn || '', f: f } }]);
+    valgtT = 'i'; valgtK = k; tegn();
+    banner('Formlen er sat ind. Træk den på plads, eller træk i det blå hjørne for at gøre den større eller mindre. Vælg en farve for at skrive igen.', true);
+  }, function (e) { banner(esc(e.message || 'Formlen kunne ikke sættes ind. Tjek internetforbindelsen.'), false); });
 }
 
 /* ---------- billeder ind: Ctrl+V, træk-og-slip, fil ---------- */
