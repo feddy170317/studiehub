@@ -592,9 +592,19 @@
         {
          "id": "eksamen",
          "number": 0,
-         "title": "Mundtlig eksamen: alle 15 spørgsmål (svar-lab)",
+         "title": "Mundtlig eksamen: træning (90 opgaver), svar-lab, præsentationer og videoer",
          "summary": "Ét svar-lab pr. eksamensspørgsmål: oversat spørgsmål, mekanisk forståelse, 20-minutters tavleplan, udledning trin for trin, live-lab med skydere, faldgruber og censors sandsynlige spørgsmål. Hver side linker til en svarvejledning som PDF. Følger den officielle liste med 15 spørgsmål; del (a) beder om at redegøre for og forklare teorien.",
          "materials": [
+          {
+           "type": "practice",
+           "title": "✎ NY: Træning med 90 regneopgaver (10 pr. spørgsmål, let → eksamensniveau)",
+           "url": "html/mem1/praesentation/traening/index.html"
+          },
+          {
+           "type": "interactive",
+           "title": "📚 Tavle-bibliotek: holdets håndregnede løsninger",
+           "url": "html/mem1/praesentation/traening/bibliotek.html"
+          },
           {
            "type": "interactive",
            "title": "🆕 NY eksamensliste (9 spm., 15 min): svar-lab, modelsvar, videoer og Mathcad",
@@ -604,16 +614,6 @@
            "type": "interactive",
            "title": "🎤 Fremlæggelser (ny liste): 2+2 slides pr. spørgsmål med 3D-lab",
            "url": "html/mem1/praesentation/index.html"
-          },
-          {
-           "type": "practice",
-           "title": "✎ Træning: 90 regneopgaver (10 pr. spørgsmål, let → eksamensniveau)",
-           "url": "html/mem1/praesentation/traening/index.html"
-          },
-          {
-           "type": "interactive",
-           "title": "📚 Tavle-bibliotek: holdets håndregnede løsninger",
-           "url": "html/mem1/praesentation/traening/bibliotek.html"
           },
           {
            "type": "interactive",
