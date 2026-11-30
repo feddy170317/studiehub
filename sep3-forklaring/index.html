@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Drivlinje-video · status</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--ink:#e9ecf1;--mute:#8b93a3;--acc:#FFD23F;--ok:#3fb36b;--bar:#262a33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:19px;margin:0 0 2px}.sub{color:var(--mute);margin-bottom:14px;font-size:14px}
+.card{background:var(--card);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.big{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pct{font-size:40px;font-weight:700;color:var(--acc)}.meta{color:var(--mute);font-size:14px}
+.bar{height:12px;background:var(--bar);border-radius:6px;overflow:hidden;margin-top:10px}
+.fill{height:100%;background:var(--acc);border-radius:6px;transition:width .6s}.fill.done{background:var(--ok)}
+img{width:100%;border-radius:10px;display:block;background:#000;aspect-ratio:16/9;object-fit:contain}
+.cap{color:var(--mute);font-size:13px;margin-top:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ctl{display:flex;gap:8px;align-items:center;margin-top:10px}
+button{background:#2a2f3a;color:var(--ink);border:0;border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer;min-height:40px}
+button.on{background:var(--acc);color:#111}
+input[type=range]{flex:1;min-width:0;accent-color:#FFD23F}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.shot{background:#1f232c;border-radius:9px;padding:8px 10px}
+.shot b{font-size:12px;word-break:break-all}.shot .t{color:var(--mute);font-size:12px}.shot .bar{height:6px;margin-top:5px}
+.log{font:12.5px/1.5 Consolas,monospace;color:#c9d0db;max-height:200px;overflow:auto;white-space:pre-wrap}
+.ark img{aspect-ratio:auto;margin-top:6px;cursor:zoom-in}.ark{margin-bottom:12px}.ark div{font-size:13px;color:var(--mute)}
+.fase{display:inline-block;padding:3px 10px;border-radius:99px;background:#2a2f3a;font-weight:600;margin:0 6px 6px 0}
+</style>
+</head>
+<body><main>
+<h1>Snerydderens drivlinje · forklaringsvideo</h1>
+<div class="sub" id="sub">Henter status…</div>
+
+<div class="card"><div class="big"><div class="pct" id="pct">–</div><div class="meta" id="meta"></div></div>
+<div class="bar"><div class="fill" id="fill" style="width:0"></div></div></div>
+
+<div class="card"><img id="img" alt="Seneste renderede billede">
+<div class="cap"><span id="cap"></span><span id="scn"></span></div>
+<div class="ctl"><button id="live" class="on">● Live</button><button id="prev" aria-label="Forrige">◀</button>
+<input id="sl" type="range" min="0" max="0" value="0" aria-label="Bladr i de seneste billeder"><button id="next" aria-label="Næste">▶</button></div>
+<div class="meta" style="margin-top:6px;font-size:12px">Skyderen bladrer i de seneste 30 billeder, der er sendt hertil.</div></div>
+
+<div class="card"><span class="fase" id="fase">–</span><span class="meta" id="tid"></span>
+<div class="log" id="log"></div></div>
+
+<div class="card"><b>Scener</b><div class="grid" id="grid" style="margin-top:8px"></div></div>
+
+<div class="card"><b>Ark pr. scene</b><div class="meta" style="font-size:13px">Testgennemløb med tekstlag, før den lange rendering.</div>
+<div id="ark" style="margin-top:8px"></div></div>
+</main>
+<script>
+const DB='https://via-quiz-default-rtdb.europe-west1.firebasedatabase.app/sep3/forklaring_status';
+let I=null,live=true,hist=[],cur=-1,vist=null;const arkTid={};const $=id=>document.getElementById(id);
+const get=async p=>(await fetch(DB+'/'+p+'.json',{cache:'no-store'})).json();
+function fmt(s){if(s==null||!isFinite(s))return'–';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+' t ':'')+(m?m+' min ':'')+(h?'':x+' s')}
+function sceneOf(f){return I&&I.scener?I.scener.find(s=>f>=s.f0&&f<s.f1):null}
+function vis(f,src){$('img').src='data:image/jpeg;base64,'+src;const s=sceneOf(f);
+$('cap').textContent='Billede '+f+(I?' af '+I.total:'')+' · '+(f/25).toFixed(1)+' s';$('scn').textContent=s?s.id+(s.titel?' · '+s.titel:''):''}
+function bladr(i){if(!hist.length)return;i=Math.max(0,Math.min(hist.length-1,i));cur=i;$('sl').value=i;vis(hist[i].f,hist[i].jpg)}
+async function manuel(i){live=false;$('live').classList.remove('on');if(!hist.length){hist=(await get('hist'))||[];$('sl').max=Math.max(0,hist.length-1);if(i<0)i=hist.length-1}bladr(i)}
+$('live').onclick=()=>{live=!live;$('live').classList.toggle('on',live);if(live){vist=null;tick()}};
+$('prev').onclick=()=>manuel(cur<0?hist.length-2:cur-1);$('next').onclick=()=>manuel(cur+1);$('sl').oninput=e=>manuel(+e.target.value);
+async function tick(){try{I=await get('info');if(!I){$('sub').textContent='Ingen status endnu.';return}
+const p=I.total?I.done/I.total*100:0;$('pct').textContent=p.toFixed(1)+' %';$('fill').style.width=p+'%';$('fill').classList.toggle('done',I.total&&I.done>=I.total);
+$('meta').innerHTML=I.done+' / '+I.total+' billeder · '+(I.rate?I.rate.toFixed(2)+' s pr. billede':'måler tempo')+' · tilbage: '+fmt(I.eta)+(I.finish?' · færdig ca. kl. '+I.finish:'');
+$('sub').textContent=(I.total&&I.done>=I.total)?'Renderingen er færdig. Claude lægger tal, skilte og stemme på.':(I.done?'Renderer · scene '+(I.active||'–'):'Renderingen er ikke startet endnu. Se arbejdsloggen.')+' · opdateret '+(I.tid||'');
+$('fase').textContent=I.fase||'–';$('tid').textContent=I.fasetid?'kl. '+I.fasetid:'';const lg=$('log');lg.textContent=(I.log||[]).slice(-14).join('\n');lg.scrollTop=lg.scrollHeight;
+$('grid').innerHTML=(I.scener||[]).map(s=>{const n=s.f1-s.f0,q=n?s.done/n*100:0;return '<div class="shot"><b>'+s.id+'</b><div class="t">'+(s.titel||'&nbsp;')+'</div><div class="t">'+s.done+' / '+n+'</div><div class="bar"><div class="fill'+(s.done>=n?' done':'')+'" style="width:'+q+'%"></div></div></div>'}).join('');
+if(live&&I.frame!=null&&I.frame!==vist){const b=await get('billede');if(b){vis(b.f,b.jpg);vist=b.f}hist=[];}
+const ak=await (await fetch(DB+'/ark.json?shallow=true',{cache:'no-store'})).json();
+if(ak){for(const k of Object.keys(ak).sort()){const d=await get('ark/'+k+'/tid');if(arkTid[k]===d)continue;arkTid[k]=d;const a=await get('ark/'+k);
+let el=document.getElementById('ark_'+k);if(!el){el=document.createElement('div');el.className='ark';el.id='ark_'+k;$('ark').appendChild(el)}
+el.innerHTML='<div>'+k+' · '+a.tid+'</div><img src="data:image/jpeg;base64,'+a.jpg+'" onclick="window.open(this.src)">'}}
+}catch(e){$('sub').textContent='Ingen forbindelse til databasen.'}}
+tick();setInterval(tick,6000);
+</script>
+</body>
+</html>
