@@ -258,26 +258,34 @@ function venteBilleder(imgs) {
   }));
 }
 /* Lodrette intervaller, hvor der er noget tegnet; et sideskift må ikke ligge inde i et af dem. */
+/* Hvor er der skrift? Hvert stykke af en streg giver et lodret interval [y0, y1, vægt].
+   Håndskrift vejer 1. Lange forbindelsesstreger (pile og linjer, der går hen over flere linjer skrift) vejer næsten
+   intet, for det er helt i orden at skære igennem dem. Billeder og tekstfelter må aldrig skæres over. */
 function optaget(strokes, imgs, texts) {
   var sp = [];
   strokes.forEach(function (s) {
-    var p = s.p, pad = (s.wp || BREDDER[s.w] || BREDDER[0]) / 2 + 3;
-    if (p.length < 4) { sp.push([p[1] - pad, p[1] + pad]); return; }
-    for (var i = 1; i + 2 < p.length; i += 2) sp.push([Math.min(p[i], p[i + 2]) - pad, Math.max(p[i], p[i + 2]) + pad]);
+    var p = s.p, pad = (s.wp || BREDDER[s.w] || BREDDER[0]) / 2 + 3, y0 = 1e9, y1 = -1e9;
+    for (var j = 1; j < p.length; j += 2) { y0 = Math.min(y0, p[j]); y1 = Math.max(y1, p[j]); }
+    var v = y1 - y0 > 140 ? 0.05 : 1;
+    if (p.length < 4) { sp.push([p[1] - pad, p[1] + pad, v]); return; }
+    for (var i = 1; i + 2 < p.length; i += 2) sp.push([Math.min(p[i], p[i + 2]) - pad, Math.max(p[i], p[i + 2]) + pad, v]);
   });
-  (imgs || []).concat(texts || []).forEach(function (b) { sp.push([b.y - 4, b.y + b.h + 4]); });
+  (imgs || []).concat(texts || []).forEach(function (b) { sp.push([b.y - 4, b.y + b.h + 4, 1000]); });
   return sp;
 }
+/* Sideskiftet lægges, hvor det skærer gennem mindst muligt skrift, i den nederste del af siden (fra 35 % og ned).
+   Er der et helt tomt bånd (eller kun pile/linjer), bruges det nederste af dem; ellers det sted med færrest streger. */
 function naesteBrud(sp, fra, maks, slut) {
   if (fra + maks >= slut) return slut;
-  function fri(y) { for (var i = 0; i < sp.length; i++) if (y > sp[i][0] && y < sp[i][1]) return false; return true; }
-  /* find det nederste tomme bånd i sidens nederste 45 % og skær midt i det */
-  for (var y = fra + maks; y > fra + maks * 0.55; y -= 3) {
-    if (!fri(y)) continue;
-    var top = y; while (top - 3 > fra + maks * 0.55 && fri(top - 3)) top -= 3;
-    return Math.round((top + y) / 2);
-  }
-  return fra + maks;   /* intet tomt bånd: skær ved sidens bund */
+  var lo = fra + maks * 0.35, hi = fra + maks;
+  function kost(y) { var c = 0; for (var i = 0; i < sp.length; i++) if (y > sp[i][0] && y < sp[i][1]) c += sp[i][2]; return c; }
+  var best = null, bk = 1e9;
+  for (var y = hi; y > lo; y -= 3) { var k = kost(y); if (k < bk - 1e-9) { bk = k; best = y; } }
+  if (best === null) return hi;
+  var top = best, bund = best;
+  while (top - 3 > lo && kost(top - 3) <= bk + 1e-9) top -= 3;
+  while (bund + 3 <= hi && kost(bund + 3) <= bk + 1e-9) bund += 3;
+  return Math.round((top + bund) / 2);
 }
 function sideLaerred(fra, til, sk, ternet, o) {
   var c = document.createElement('canvas');
@@ -381,7 +389,7 @@ function dato(ms) { var d = new Date(ms); return d.toLocaleDateString('da-DK', {
 window.Tavle = { W: W, FARVER: FARVER, BREDDER: BREDDER, NAVNE: NAVNE, online: !!db,
   gem: gem, synk: synk, liste: liste, hent: hent, slet: slet,
   papir: papir, streg: streg, alle: alle, bund: bund, miniature: miniature,
-  pdf: pdf, formelBillede: formelBillede, bild: bild, laesBillede: laesBillede, onBillede: null, form: form, maalTekst: maalTekst, tekst: tekst, FONT: FONT, LH: LH,
+  pdf: pdf, _brud: { optaget: optaget, naesteBrud: naesteBrud }, formelBillede: formelBillede, bild: bild, laesBillede: laesBillede, onBillede: null, form: form, maalTekst: maalTekst, tekst: tekst, FONT: FONT, LH: LH,
   ref: function (p) { return db ? ref(p) : null; }, db: db,
   esc: esc, dato: dato };
 })();
