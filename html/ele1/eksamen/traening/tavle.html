@@ -231,7 +231,7 @@ document.getElementById('tilbage').href = FAG.url('index.html#' + ti + '-o' + oi
 document.getElementById('tilbage').textContent = '← ' + (FAG.id === 'ele1' ? '' : FAG.navn + ' ') + 'TRÆNING · ' + TM.kort.toUpperCase();
 document.getElementById('tip').textContent = rum
   ? 'Alle i rummet skriver på den samme tavle, og alt gemmes løbende. Fortryd (↶) fortryder kun dine egne ændringer. Gem i biblioteket gemmer tavlen med alles navne, og Tag en kopi til mig selv giver dig din egen udgave at regne videre på.'
-  : 'Skriv med pen, mus eller finger. Med pen kan du rulle med fingeren, mens pennen skriver. Sæt et billede ind med Ctrl+V, ved at trække det ind på papiret eller med 🖼 Billede, og flyt det med ⬚ Markér. Med ⬚ Markér kan du også tegne en løkke rundt om noget, du har skrevet, og flytte det samlet. Kladden gemmes løbende i denne browser, indtil du gemmer den i biblioteket.';
+  : 'Skriv med pen, mus eller finger. Med pen kan du rulle med fingeren, mens pennen skriver. Sæt et billede ind med Ctrl+V, ved at trække det ind på papiret eller med 🖼 Billede, og flyt det med ⬚ Markér. Vil du flytte noget hurtigt, så hold pennen eller fingeren stille på det et halvt sekund og træk (med mus: højreklik og træk). Så flyttes ordet eller linjen, uden at du skal skifte værktøj. Med ⬚ Markér kan du tegne en løkke rundt om præcis det, du vil flytte. Kladden gemmes løbende i denne browser, indtil du gemmer den i biblioteket.';
 document.getElementById('tip').textContent += ' Hold Ctrl nede for en lige streg (Ctrl+Shift låser til 45°). T Tekst skriver med tastaturet, og Former har pile, figurer og kredsløbssymboler, som du trækker fra den ene tilslutning til den anden.' +
   ' ∑ Formler sætter en pænt sat formel med en kort forklaring ind, så du slipper for at skrive den af. ⤓ Eksportér PDF giver dig tavlen som PDF, fx til en aflevering.';
 
@@ -308,6 +308,49 @@ function markerAlt() {
     .concat(texts.map(function (x) { return { type: 'x', k: x.k }; }), imgs.map(function (b) { return { type: 'i', k: b.k }; }));
   tegn();
 }
+/* ---------- hurtig-greb: hold stille på noget skrevet (eller højreklik) og træk, uden at skifte til Markér ----------
+   Tekst og billeder gribes alene. En streg gribes sammen med stregerne omkring den på samme linje (ordet/udtrykket),
+   så man ikke flytter ét bogstav ad gangen. Grupperingen: to streger hører sammen, når deres bokse ligger højst
+   GX vandret og GY lodret fra hinanden (kæder sig videre, så en hel linje/brøk kommer med). */
+var HOLD_MS = 450, GX = 18, GY = 5;
+function stregBoks(s) { var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (var i = 0; i < s.p.length; i += 2) { x0 = Math.min(x0, s.p[i]); x1 = Math.max(x1, s.p[i]); y0 = Math.min(y0, s.p[i + 1]); y1 = Math.max(y1, s.p[i + 1]); } return { x0: x0, y0: y0, x1: x1, y1: y1 }; }
+function stregVed(p, r) {
+  for (var n = strokes.length - 1; n >= 0; n--) {
+    var q = strokes[n].p;
+    if (q.length === 2) { if (Math.abs(q[0] - p[0]) < r && Math.abs(q[1] - p[1]) < r) return strokes[n]; continue; }
+    for (var j = 0; j < q.length - 2; j += 2) if (segDist(p, q[j], q[j + 1], q[j + 2], q[j + 3]) < r) return strokes[n];
+  }
+  return null;
+}
+function grebVed(p) {
+  var xt = tekstVed(p, 3); if (xt) return [{ type: 'x', k: xt.k }];
+  for (var k = imgs.length - 1; k >= 0; k--) { var b = imgs[k]; if (p[0] >= b.x && p[0] <= b.x + b.w && p[1] >= b.y && p[1] <= b.y + b.h) return [{ type: 'i', k: b.k }]; }
+  var s0 = stregVed(p, Math.max(8, 12 / sk)); if (!s0) return null;
+  var bx = strokes.map(function (st) { return { k: st.k, b: stregBoks(st) }; }), med = {}, ny = [stregBoks(s0)];
+  med[s0.k] = 1;
+  while (ny.length) {
+    var a = ny.pop();
+    bx.forEach(function (o) {
+      if (med[o.k]) return; var c = o.b;
+      if (a.x0 - GX <= c.x1 && c.x0 <= a.x1 + GX && a.y0 - GY <= c.y1 && c.y0 <= a.y1 + GY) { med[o.k] = 1; ny.push(c); }
+    });
+  }
+  return strokes.filter(function (st) { return med[st.k]; }).map(function (st) { return { type: 's', k: st.k }; });
+}
+/* start et gruppe-træk af det, der lige er grebet (sel) */
+function startGreb(id, p) {
+  var gi = selItems(); if (!gi.length) return false;
+  aktiv = { grp: true, hurtig: true, id: id, p0: p, boks: selBoks(gi), flyttet: false, fra: gi.map(function (it) { return { type: it.type, k: it.o.k, o: klon(it.o) }; }) };
+  return true;
+}
+function iSel(p) { var GB = sel.length ? selBoks(selItems()) : null; return GB && p[0] >= GB.x && p[0] <= GB.x + GB.w && p[1] >= GB.y && p[1] <= GB.y + GB.h; }
+function grib(id, p) {
+  var g = grebVed(p); if (!g) return false;
+  sel = g; if (!startGreb(id, p)) { sel = []; return false; }
+  if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+  if (MIG) send({ a: null }, true);
+  tegn(); return true;
+}
 function fejlLive() { banner('Forbindelsen til den fælles tavle svigtede. Genindlæs siden, hvis dine ændringer ikke dukker op hos de andre.', false); }
 function skriv(ch, felt) {
   if (!live || !LIVE) return;
@@ -348,7 +391,7 @@ function tegn() {
     ctx.setLineDash([]); ctx.fillStyle = '#0a7fc2'; ctx.fillRect(b.x + b.w - hs / 2, b.y + b.h - hs / 2, hs, hs);
     ctx.restore();
   }
-  if (mode === 'flyt') {
+  if (mode === 'flyt' || sel.length) {
     var gi = sel.length ? selItems() : [], L = aktiv && aktiv.lasso ? aktiv.pts : null;
     if (gi.length || (L && L.length >= 4)) { ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineCap = ctx.lineJoin = 'round'; }
     if (L && L.length >= 4) {
@@ -386,7 +429,7 @@ T.onBillede = function () { planTegn(); };
 function knapper() {
   document.getElementById('fortryd').disabled = !hist.length;
   document.getElementById('gentag').disabled = !redo.length;
-  document.getElementById('bilslet').hidden = !(mode === 'flyt' && ((valgtK && vb()) || (sel.length && selItems().length)));
+  document.getElementById('bilslet').hidden = !((mode === 'flyt' && valgtK && vb()) || (sel.length && selItems().length));
   var dele = []; if (strokes.length) dele.push(strokes.length + ' streger'); if (imgs.length) dele.push(imgs.length + (imgs.length === 1 ? ' billede' : ' billeder')); if (texts.length) dele.push(texts.length + (texts.length === 1 ? ' tekst' : ' tekster'));
   document.getElementById('st').textContent = !dele.length ? 'Tom tavle' : dele.join(', ') + (rum ? '' : (dirty ? ' · ikke gemt' : ' · gemt'));
 }
@@ -609,7 +652,7 @@ function sletBillede() {
 }
 document.getElementById('bilslet').onclick = sletBillede;
 addEventListener('keydown', function (e) {
-  if (mode !== 'flyt' || document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if ((mode !== 'flyt' && !sel.length) || document.querySelector('dialog[open]') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   if ((e.key === 'Delete' || e.key === 'Backspace') && (valgtK || sel.length)) { e.preventDefault(); sletBillede(); }
   if (e.key === 'Escape' && (valgtK || sel.length) && pop.hidden && fmlpop.hidden) { valgtK = null; sel = []; tegn(); }
 });
@@ -675,7 +718,14 @@ function segDist(p, x1, y1, x2, y2) {
   var dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy, u = L ? ((p[0] - x1) * dx + (p[1] - y1) * dy) / L : 0;
   u = Math.max(0, Math.min(1, u)); var ex = x1 + u * dx - p[0], ey = y1 + u * dy - p[1]; return Math.sqrt(ex * ex + ey * ey);
 }
+cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 cv.addEventListener('pointerdown', function (e) {
+  /* højreklik med mus: grib og træk med det samme (uanset værktøj, undtagen tekst) */
+  if (e.pointerType === 'mouse' && e.button === 2 && mode !== 'tekst' && !aktiv) {
+    e.preventDefault(); var pr = pos(e);
+    if (iSel(pr) ? startGreb(e.pointerId, pr) : grib(e.pointerId, pr)) cv.setPointerCapture(e.pointerId);
+    return;
+  }
   if (skalIgnorere(e)) return;
   e.preventDefault(); cv.setPointerCapture(e.pointerId);
   var p = pos(e);
@@ -702,8 +752,15 @@ cv.addEventListener('pointerdown', function (e) {
     tegn(); return;
   }
   if (mode === 'visk' || e.button === 5 || (e.buttons & 32)) { aktiv = { visk: true, id: e.pointerId }; visket = []; viskVed(p); return; }
+  /* noget er grebet (hurtig-greb): træk i det igen, eller slip det og skriv videre */
+  if (sel.length) { if (iSel(p) && startGreb(e.pointerId, p)) return; sel = []; tegn(); }
   aktiv = { id: e.pointerId, lige: e.ctrlKey || e.metaKey, s: { c: farve, w: bredde, p: [p[0], p[1]], by: mitNavn || '' } };
   T.streg(ctx, aktiv.s, sk * dpr);
+  /* hold stille på noget skrevet → grib det (stregen, der er ved at blive tegnet, kasseres) */
+  if (!aktiv.lige && grebVed(p)) {
+    var hid = e.pointerId;
+    aktiv.hold = { p0: p, t: setTimeout(function () { if (aktiv && aktiv.id === hid && aktiv.hold) { var p0 = aktiv.hold.p0; aktiv = null; if (!grib(hid, p0)) tegn(); } }, HOLD_MS) };
+  }
 });
 cv.addEventListener('pointermove', function (e) {
   if (MIG && (!aktiv || !aktiv.s)) { var mp = pos(e); send({ x: mp[0], y: mp[1] }); }
@@ -745,6 +802,7 @@ cv.addEventListener('pointermove', function (e) {
     if (live && Date.now() - (aktiv.sendt || 0) > 150) { aktiv.sendt = Date.now(); var up = {}; up[valgtT + '/' + b.k] = udenK(b); LIVE.update(up).catch(fejlLive); }
     return;
   }
+  if (aktiv.hold) { var qh = pos(e); if (Math.abs(qh[0] - aktiv.hold.p0[0]) + Math.abs(qh[1] - aktiv.hold.p0[1]) > 7 / sk) { clearTimeout(aktiv.hold.t); aktiv.hold = null; } }
   var s = aktiv.s, p = s.p;
   if (aktiv.lige || e.ctrlKey || e.metaKey) {
     /* Ctrl: lige streg fra startpunktet; Ctrl+Shift låser til 45° */
@@ -765,6 +823,7 @@ cv.addEventListener('pointermove', function (e) {
 cv.addEventListener('pointerleave', function () { if (MIG && !aktiv) send({ x: -1, y: -1 }, true); });
 function slut(e) {
   if (!aktiv || e.pointerId !== aktiv.id) return;
+  if (aktiv.hold) { clearTimeout(aktiv.hold.t); aktiv.hold = null; }
   if (aktiv.visk) { aktiv = null; if (visket.length) goer(visket, true); visket = null; return; }
   if (aktiv.lasso) {
     var LP = aktiv.pts; aktiv = null;
@@ -779,6 +838,7 @@ function slut(e) {
       if (nb && nb.y + nb.h > H - 100) { H = Math.ceil(nb.y + nb.h + 400); maal(); }
       goer(gch);
     } else tegn();
+    if (ga.hurtig && mode !== 'pen' && mode !== 'flyt') { sel = []; tegn(); }
     return;
   }
   if (aktiv.flyt) {
