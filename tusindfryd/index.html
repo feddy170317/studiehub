@@ -356,6 +356,13 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;text-
 .kbarn span{font-size:52px;line-height:1.1}.kbarn b{font-family:var(--disp);font-size:20px}.kbarn small{color:var(--muted)}
 .kbarn:hover{border-color:var(--leaf)}
 .tbtn.kid{background:#fff4c9}
+
+/* Fagbøgerne (natur, dansk, læsning, engelsk) */
+.emo.cnt{font-size:38px;letter-spacing:6px;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+.emo.bogst{font-family:var(--body);font-weight:700;font-size:110px;line-height:1}
+.laesord{font-size:1.35em;letter-spacing:.02em}
+.gapw{font-size:1.4em;letter-spacing:.12em}.gapw .gap{min-width:28px}
+@media (max-width:480px){.emo.cnt{font-size:30px;letter-spacing:3px}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -432,7 +439,7 @@ TF.bank=items=>{
     return q.mc(it[1],it[2],[it[3],it[4],it[5]],{explain:it[6]||''});
   };
   gen.pool=L=>items.filter(i=>i[0]<=L).length;
-  gen.items=items;
+  gen.items=items;(TF.BANKS=TF.BANKS||[]).push(items);
   return gen;
 };
 
@@ -2723,7 +2730,7 @@ const build=L=>{
 const info=L=>({text:`${N} ord. I del 1 vælger du, hvad ordene betyder. I del 2 får du de samme ord og forklarer dem selv. Ordbogen har ${W[L].length} ord på dette niveau, så der kommer nye ord, når du prøver igen.`});
 TF.ORDBOG=W;
 const sb=TF.subjects.find(s=>s.id==='laes');
-sb.units[0].lessons.splice(1,0,{id:'l_dict',title:'Ordbogen',gen,build,info,words:true});
+const dict={id:'l_dict',title:'Ordbogen',gen,build,info,words:true};sb.units[0].lessons.splice(1,0,dict);TF.LAES.dict=dict;
 })();
 
 /* Engelsk: gloser med billede og oplæsning, og første grammatik */
@@ -2773,6 +2780,12 @@ const hilsner=bank([
 [1,'Hvad siger du, når du går?','Goodbye','Hello','Thanks','Please'],
 [1,'Hvad betyder thank you?','Tak','Undskyld','Farvel','Hej'],
 [1,'Hvad betyder sorry?','Undskyld','Tak','Hej','Godnat'],
+[1,'Hvad betyder please?','Vær så venlig','Tak','Farvel','Undskyld'],
+[1,'Hvad betyder good night?','Godnat','Godmorgen','Goddag','Farvel'],
+[1,'Hvad betyder good morning?','Godmorgen','Godnat','Godaften','Farvel'],
+[1,'Hvad siger du, når du får en gave?','Thank you','Goodbye','Sorry','Good night'],
+[1,'Hvad betyder yes?','Ja','Nej','Måske','Tak'],
+[1,'Hvad betyder no?','Nej','Ja','Tak','Hej'],
 [2,'Hvad betyder What is your name?','Hvad hedder du?','Hvor bor du?','Hvor gammel er du?','Hvordan har du det?'],
 [2,'Hvad betyder How old are you?','Hvor gammel er du?','Hvad hedder du?','Hvor bor du?','Hvad laver du?'],
 [2,'Hvordan svarer du på How are you?','I am fine, thanks.','I am nine years.','My name is Sam.','It is a dog.'],
@@ -2786,6 +2799,10 @@ const be=bank([
 [1,'You ___ my friend.','are','am','is','be'],
 [1,'She ___ my sister.','is','am','are','be'],
 [1,'He ___ a boy.','is','am','are','be'],
+[1,'I ___ happy.','am','is','are','be'],
+[1,'It ___ a cat.','is','am','are','be'],
+[1,'You ___ nice.','are','am','is','be'],
+[1,'I ___ a girl.','am','is','are','be'],
 [2,'We ___ in the garden.','are','am','is','be'],
 [2,'They ___ happy.','are','am','is','be'],
 [2,'The cat ___ small.','is','am','are','be'],
@@ -2802,6 +2819,10 @@ const flertalEn=bank([
 [1,'one dog, two ___','dogs','doges','doggs','dog'],
 [1,'one book, two ___','books','bookes','book','bookies'],
 [1,'one cat, three ___','cats','cates','catts','cat'],
+[1,'one car, two ___','cars','cares','carss','car'],
+[1,'one ball, four ___','balls','balles','ballies','ball'],
+[1,'one apple, two ___','apples','applees','appls','apple'],
+[1,'one bird, five ___','birds','birdes','birdies','bird'],
 [2,'one bus, two ___','buses','buss','busies','bus'],
 [2,'one box, two ___','boxes','boxs','boxies','box'],
 [2,'one baby, two ___','babies','babys','babyes','baby'],
@@ -2814,6 +2835,10 @@ const hasHave=bank([
 [1,'I ___ a dog.','have','has','am','is'],
 [1,'She ___ a cat.','has','have','am','are'],
 [1,'He ___ a bike.','has','have','is','are'],
+[1,'You ___ a ball.','have','has','is','am'],
+[1,'Tom ___ a red car.','has','have','am','are'],
+[1,'I ___ two brothers.','have','has','am','is'],
+[1,'Mia ___ a hat.','has','have','are','am'],
 [2,'They ___ two cats.','have','has','is','am'],
 [2,'We ___ a big house.','have','has','am','is'],
 [2,'My sister ___ long hair.','has','have','are','am'],
@@ -2824,6 +2849,10 @@ const praep=bank([
 [1,'Hvad betyder on?','på','under','bag','ved siden af'],
 [1,'Hvad betyder under?','under','på','over','i'],
 [1,'Hvad betyder in?','i','på','under','bag'],
+[1,'Hvad betyder behind?','bag','på','i','under'],
+[1,'Hvad betyder next to?','ved siden af','under','på','i'],
+[1,'The cat is ___ the box. (i kassen)','in','on','under','behind'],
+[1,'The cup is ___ the table. (på bordet)','on','in','under','behind'],
 [2,'The book is ___ the table. (bogen ligger på bordet)','on','in','under','behind'],
 [2,'The cat is ___ the bed. (katten er under sengen)','under','on','in','behind'],
 [2,'The ball is ___ the box. (bolden er i kassen)','in','on','under','behind'],
@@ -2835,6 +2864,10 @@ const nutid=bank([
 [1,'I ___ to school.','go','goes','going','gos'],
 [1,'She ___ apples.','likes','like','liked','likeing'],
 [1,'We ___ football.','play','plays','playing','playes'],
+[1,'He ___ to school.','goes','go','going','gos'],
+[1,'I ___ milk.','like','likes','liking','liked'],
+[1,'They ___ fast.','run','runs','running','runes'],
+[1,'She ___ a book.','reads','read','reading','readed'],
 [2,'He ___ to school every day.','goes','go','going','gos'],
 [2,'My mum ___ a car.','drives','drive','driving','drived'],
 [2,'They ___ in the garden.','play','plays','playing','playes'],
@@ -2846,6 +2879,9 @@ const sporgeord=bank([
 [1,'Hvad betyder what?','hvad','hvor','hvem','hvornår'],
 [1,'Hvad betyder where?','hvor','hvad','hvem','hvorfor'],
 [1,'Hvad betyder who?','hvem','hvad','hvor','hvornår'],
+[1,'Hvad betyder how?','hvordan','hvem','hvor','hvad'],
+[1,'Hvad betyder how many?','hvor mange','hvor gammel','hvordan','hvornår'],
+[1,'___ is your name?','What','Who','Where','When'],
 [2,'Hvad betyder when?','hvornår','hvem','hvor','hvad'],
 [2,'Hvad betyder why?','hvorfor','hvornår','hvad','hvor'],
 [2,'___ is your name?','What','Who','Where','Why'],
@@ -2856,6 +2892,9 @@ const sporgeord=bank([
 const can=bank([
 [1,'Hvad betyder I can swim?','Jeg kan svømme','Jeg svømmer ikke','Jeg kan ikke svømme','Jeg vil svømme'],
 [1,'Hvad betyder I cannot swim?','Jeg kan ikke svømme','Jeg kan svømme','Jeg vil svømme','Jeg svømmer nu'],
+[1,'Hvad betyder I can jump?','Jeg kan hoppe','Jeg kan ikke hoppe','Jeg vil hoppe','Jeg hopper i går'],
+[1,'Hvad betyder Can you sing?','Kan du synge?','Synger du nu?','Vil du synge?','Hvem synger?'],
+[1,'Hvad betyder She can run fast?','Hun kan løbe hurtigt','Hun løber langsomt','Han kan løbe hurtigt','Hun kan ikke løbe'],
 [2,'She ___ ride a bike.','can','cans','is can','canning'],
 [2,'___ you sing?','Can','Are','Is','Do'],
 [3,'He ___ not fly.','can','cans','is','does can'],
@@ -2868,6 +2907,1121 @@ TF.subjects.push({id:'eng',name:'Engelsk',short:'Engelsk',color:'#9a3fbe',glyph:
   u('e2','Around me',[['fm','Family',gloser(FAMILY)],['kr','My body',gloser(BODY)],['mt','Food',gloser(FOOD)],['ti','Things',gloser(THINGS)],['tj','Clothes',gloser(CLOTHES)],['dg','Days and months',dage]]),
   u('e3','Small sentences',[['be','I am, you are',be],['aa','a or an',aan],['fl','More than one',flertalEn],['hh','have or has',hasHave]]),
   u('e4','Bigger sentences',[['pr','on, in, under',praep],['nu','She goes, I go',nutid],['sp','Question words',sporgeord],['ca','I can',can]]),
+]});
+})();
+
+/* Fælles bogmotor for fagene (som matematikbøgerne): en bog pr. klassetrin 0.–3., spor Basis/Avanceret,
+   hver side = [opgavetype, niveau i trin 1, niveau i trin 3]. En opgavetype er en funktion (L,t,seen) eller en
+   eksisterende bane (tekstbaner med build/chunk/info virker også, fx eventyrene).
+   Sider er grupperet i dele (block) med en prøve efter hver del. */
+(function(){
+const TF=(typeof window!=='undefined'?window:globalThis).TF;
+TF.SKN=TF.SKN||{};
+/* Alle baner fra før fagene blev til bøger, så bøgerne kan genbruge dem */
+TF.OLDL={};TF.subjects.forEach(s=>s.units.forEach(u=>u.lessons.forEach(l=>{TF.OLDL[l.id]=l})));
+TF.P=(k,title,skill,b,a)=>({k,title,skill,b,a:a||b});
+TF.lesson=id=>{for(const s of TF.subjects)for(const u of s.units)for(const l of u.lessons)if(l.id===id)return l;return null};
+/* Blander flere opgavetyper på én side */
+TF.blend=(...fs)=>{const f=(L,t,seen)=>TF.pick(fs)(L,t,seen);f.pool=L=>fs.reduce((n,g)=>n+(g.pool?g.pool(L):10),0);return f};
+const lvl=(trin,t,lo,hi)=>trin<=1?lo:trin>=3?hi:((t||0)<.5?lo:hi);
+const mid=(trin,lo,hi)=>trin<=1?lo:trin>=3?hi:Math.round((lo+hi)/2);
+
+TF.bookSubject=o=>{
+  Object.assign(TF.SKN,o.skills);
+  const units=o.books.map(bk=>({id:o.prefix+'g'+bk.g,title:bk.name,tema:bk.tema,grade:bk.g,
+    lessons:bk.pages.map((p,i)=>{
+      const id=`${o.prefix}${bk.g}_${p.k}`,spec=tr=>tr==='a'?p.a:p.b,tr=()=>TF.bookTrack?TF.bookTrack(o.id):'b';
+      const base={id,title:p.title,no:i+1,grade:bk.g,skill:p.skill};
+      const f0=p.b[0];
+      if(f0&&typeof f0==='object'&&f0.build){
+        /* Tekstbane: hele sessionen bygges af banen selv (læseskærm før hver tekst) */
+        const pickL=trin=>{const [l,lo,hi]=spec(tr());return [l,mid(trin,lo,hi)]};
+        const tag=list=>{list.forEach(x=>{if(!x.skill)x.skill=p.skill});return list};
+        return Object.assign(base,{story:!!f0.story,words:!!f0.words,
+          build:trin=>{const [l,L]=pickL(trin);return tag(l.build(L))},
+          chunk:f0.chunk?(L=>{const [l]=pickL(1);return tag((l.chunk||f0.chunk)(L))}):undefined,
+          info:trin=>{const [l,L]=pickL(trin);return l.info?l.info(L):{text:''}},
+          gen:(L,t,seen)=>{const [l,lo,hi]=spec(tr());const x=l.gen(lvl(L,t,lo,hi),t,seen);if(!x.skill)x.skill=p.skill;return x}});
+      }
+      const genT=(trk,trin,t,seen)=>{
+        const [fn,lo,hi]=spec(trk),g=typeof fn==='function'?fn:fn.gen;
+        const x=g(lvl(trin,t,lo,hi),t||0,seen);if(!x.skill)x.skill=p.skill;return x;
+      };
+      return Object.assign(base,{genT,gen:(L,t,seen)=>genT(tr(),L,t,seen)});
+    })}));
+  const sb={id:o.id,name:o.name,short:o.short,color:o.color,glyph:o.glyph,book:true,block:o.block||5,skills:Object.keys(o.skills),tip:o.tip||'',about:o.about||'',units};
+  const i=TF.subjects.findIndex(s=>s.id===o.id);
+  if(i>=0)TF.subjects[i]=sb;else TF.subjects.push(sb);
+  return sb;
+};
+
+/* Små hjælpere til datadrevne opgaver */
+TF.mcOf=(prompt,ans,pool,o={})=>TF.q.mc(prompt,ans,TF.sample(TF.uniq(pool.map(String)).filter(x=>x!==String(ans)),3),o);
+})();
+
+/* Natur/teknologi som årgangsbøger (0.–3. kl.). Skrevet til Tusindfryd ud fra fagplanens områder for 1.–3. kl.
+   (organismer, krop og sundhed, stof og materialer, energi, vand og vejr, jorden og rummet, teknologi, undersøgelse).
+   Fordelingen på klassetrin er vores egen. Indholdet er selvskrevet. */
+(function(){
+const {pick,sample,shuffle,q,bank,rnd,uniq,mcOf}=TF;
+/* De gamle baner (før faget bliver til bøger) */
+const OLD={};TF.subjects.forEach(s=>s.units.forEach(u=>u.lessons.forEach(l=>{OLD[l.id]=l})));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ---------- Dyrene: [navn, emoji, gruppe, dække, ben, føde, hjem, unge, vinter] ----------
+   føde: p = planter, d = andre dyr, b = både og.  vinter: s = sover/dvale, t = trækker sydpå, v = vågen hele vinteren. */
+const D=[
+['hund','🐶','pattedyr','pels',4,null,'hus','hvalp',null],['kat','🐱','pattedyr','pels',4,'d','hus','killing',null],
+['ko','🐮','pattedyr','pels',4,'p','bondegård','kalv',null],['hest','🐴','pattedyr','pels',4,'p','bondegård','føl',null],
+['gris','🐷','pattedyr',null,4,'b','bondegård','pattegris',null],['får','🐑','pattedyr',null,4,'p','bondegård','lam',null],
+['ged','🐐','pattedyr','pels',4,'p','bondegård','kid',null],['høne','🐔','fugl','fjer',2,'b','bondegård','kylling',null],
+['and','🦆','fugl','fjer',2,'b','sø','ælling',null],['ræv','🦊','pattedyr','pels',4,'b','skov','hvalp','v'],
+['pindsvin','🦔','pattedyr','pigge',4,'d','have',null,'s'],['flagermus','🦇','pattedyr','pels',null,'d','skov',null,'s'],
+['hare','🐇','pattedyr','pels',4,'p','mark','killing','v'],['rådyr','🦌','pattedyr','pels',4,'p','skov','lam','v'],
+['muldvarp',null,'pattedyr','pels',4,'d','mark',null,'v'],['egern','🐿️','pattedyr','pels',4,null,'skov',null,'v'],
+['bjørn','🐻','pattedyr','pels',4,'b','skov',null,'s'],['isbjørn','🐻‍❄️','pattedyr','pels',4,'d','is og sne',null,null],
+['løve','🦁','pattedyr','pels',4,'d','savanne',null,null],['elefant','🐘','pattedyr','hud',4,'p','savanne','kalv',null],
+['giraf','🦒','pattedyr','pels',4,'p','savanne','kalv',null],['zebra','🦓','pattedyr','pels',4,'p','savanne','føl',null],
+['hval','🐋','pattedyr','hud',0,null,'hav','kalv',null],['delfin','🐬','pattedyr','hud',0,'d','hav','kalv',null],
+['sæl','🦭','pattedyr','pels',null,'d','hav',null,null],['kamel','🐪','pattedyr','pels',4,'p','ørken','føl',null],
+['abe','🐵','pattedyr','pels',null,null,'regnskov',null,null],['pingvin','🐧','fugl','fjer',2,'d','is og sne',null,null],
+['ugle','🦉','fugl','fjer',2,'d','skov',null,'v'],['stork',null,'fugl','fjer',2,'d','mark',null,'t'],
+['svale',null,'fugl','fjer',2,'d','bondegård',null,'t'],['solsort','🐦','fugl','fjer',2,'b','have',null,'v'],
+['ørn','🦅','fugl','fjer',2,'d','skov',null,null],['papegøje','🦜','fugl','fjer',2,'p','regnskov',null,null],
+['torsk','🐟','fisk','skæl',0,'d','hav','yngel',null],['gedde',null,'fisk','skæl',0,'d','sø','yngel',null],
+['haj','🦈','fisk',null,0,'d','hav',null,null],['frø','🐸','padde','hud',4,'d','sø','haletudse','s'],
+['skrubtudse',null,'padde','hud',4,'d','have','haletudse','s'],['salamander',null,'padde','hud',4,'d','sø',null,'s'],
+['snog','🐍','krybdyr','skæl',0,'d','sø',null,'s'],['hugorm',null,'krybdyr','skæl',0,'d','mark',null,'s'],
+['firben','🦎','krybdyr','skæl',4,'d','mark',null,'s'],['krokodille','🐊','krybdyr','skæl',4,'d','flod i varme lande',null,null],
+['bi','🐝','insekt',null,6,'p','have',null,null],['myre','🐜','insekt',null,6,'b','skov',null,null],
+['sommerfugl','🦋','insekt',null,6,'p','have','larve',null],['mariehøne','🐞','insekt',null,6,'d','have','larve','s'],
+['flue','🪰','insekt',null,6,null,'hus','larve',null],['edderkop','🕷️','edderkoppedyr',null,8,'d','have',null,null],
+];
+const A=D.map(r=>({n:r[0],e:r[1],g:r[2],d:r[3],b:r[4],f:r[5],h:r[6],u:r[7],v:r[8]}));
+const NEUT=['får','egern','pindsvin','rådyr','firben','menneske'];
+const en=n=>(NEUT.includes(n)?'et ':'en ')+n,enB=n=>(NEUT.includes(n)?'et ':'en ')+'<b>'+n+'</b>';
+const EASY=['hund','kat','ko','hest','gris','får','høne','and','ræv','pindsvin','hare','egern','bjørn','løve','elefant','giraf','zebra','frø','bi','sommerfugl','mariehøne','edderkop','ugle','pingvin','delfin','torsk','sæl','kamel','abe','flue','myre'];
+const lev=(L,list=A)=>L===1?list.filter(a=>EASY.includes(a.n)):list;
+const emo=a=>a.e?{bigEmoji:a.e}:(TF.FOTO&&TF.FOTO[a.n]?{foto:a.n}:{});
+
+const dyrNavn=L=>{const pool=lev(L).filter(a=>a.e),a=pick(pool);return mcOf('Hvilket dyr er det?',a.n,pool.filter(x=>x!==a).map(x=>x.n),{bigEmoji:a.e})};
+dyrNavn.pool=L=>lev(L).filter(a=>a.e).length;
+const DK=['pels','fjer','skæl','hud'];
+const dyrDaekke=L=>{const a=pick(lev(L).filter(x=>x.d)),o=a.d==='pigge'?['fjer','skæl','hud']:DK.filter(x=>x!==a.d);
+  return q.mc(`Hvad dækker kroppen på ${enB(a.n)}?`,a.d,o,Object.assign({explain:a.n==='hval'||a.n==='delfin'?'Hvaler og delfiner har glat hud og et tykt lag spæk.':a.n==='pindsvin'?'Pindsvinet har pigge på ryggen og pels på maven.':''},emo(a)))};
+dyrDaekke.pool=L=>lev(L).filter(x=>x.d).length;
+const dyrBen=L=>{const a=pick(lev(L).filter(x=>x.b!=null&&(L>1||x.b>0))),p=`Hvor mange ben har ${enB(a.n)}?`;
+  const ex=a.g==='insekt'?'Alle insekter har 6 ben.':a.g==='edderkoppedyr'?'Edderkopper har 8 ben. De er ikke insekter.':'';
+  return L===3?q.num(p,a.b,Object.assign({noEval:true,explain:ex},emo(a))):q.mc(p,String(a.b),sample(['0','2','4','6','8'].filter(x=>x!==String(a.b)),3),Object.assign({explain:ex},emo(a)))};
+dyrBen.pool=L=>lev(L).filter(x=>x.b!=null).length;
+const FD={p:'Planter',d:'Andre dyr',b:'Både planter og dyr'},FDN={p:'en planteæder',d:'et rovdyr',b:'en altæder'};
+const dyrFoede=L=>{
+  const a=pick(lev(L).filter(x=>x.f&&(L>1||x.f!=='b'))),b=`<b>${a.n}</b>`;
+  if(L===3)return q.mc(`Er ${enB(a.n)} en planteæder, et rovdyr eller en altæder?`,cap(FDN[a.f]),Object.values(FDN).filter(x=>x!==FDN[a.f]).map(cap),Object.assign({count:3,explain:'Planteædere spiser planter. Rovdyr spiser andre dyr. Altædere spiser begge dele.'},emo(a)));
+  return q.mc(`Hvad spiser ${enB(a.n)} mest?`,FD[a.f],Object.values(FD).filter(x=>x!==FD[a.f]).slice(0,L===1?1:2),Object.assign({count:L===1?2:3},emo(a)));
+};
+dyrFoede.pool=L=>lev(L).filter(x=>x.f).length;
+const H1=['bondegård','skov','sø','hav','have'],H3=['bondegård','skov','sø','hav','have','mark','savanne','is og sne','ørken','regnskov'];
+const HTXT={bondegård:'på en bondegård',skov:'i skoven',sø:'i og ved en sø',hav:'i havet',have:'i haven',mark:'på marken',savanne:'på savannen i Afrika','is og sne':'hvor der er is og sne',ørken:'i ørkenen',regnskov:'i regnskoven',hus:'hos mennesker','flod i varme lande':'i floder i varme lande'};
+/* Steder der overlapper (en hare kan både være på marken og i skovkanten), må ikke være forkerte svar for hinanden */
+const HG={skov:'L',mark:'L',have:'L',bondegård:'L',hus:'L',sø:'V',hav:'H','is og sne':'H',savanne:'S',ørken:'S','flod i varme lande':'S',regnskov:'R'};
+const dyrHjem=L=>{
+  const hs=L===1?H1:H3,pool=lev(L).filter(x=>hs.includes(x.h)),a=pick(pool),g=HG[a.h];
+  if(Math.random()<.5){const o=hs.filter(x=>HG[x]!==g);return q.mc(`Hvor bor ${enB(a.n)} tit?`,HTXT[a.h],sample(o,3).map(x=>HTXT[x]),Object.assign({count:Math.min(4,1+o.length)},emo(a)))}
+  const others=lev(L).filter(x=>HG[x.h]!==g&&x.h!=='hus'&&!(g==='V'&&['padde','krybdyr'].includes(x.g)));
+  return mcOf(`Hvilket dyr bor ${HTXT[a.h]}?`,a.n,sample(others,6).map(x=>x.n));
+};
+dyrHjem.pool=L=>lev(L).filter(x=>(L===1?H1:H3).includes(x.h)).length;
+const dyrUnge=L=>{
+  const a=pick(lev(L).filter(x=>x.u&&(L>1||['hvalp','killing','kalv','føl','lam','kylling','ælling'].includes(x.u))));
+  const all=uniq(A.filter(x=>x.u).map(x=>x.u)).filter(x=>x!==a.u&&!(a.n==='rådyr'&&x==='kid'));
+  return mcOf(`Hvad kalder man ungen af ${enB(a.n)}?`,a.u,all,emo(a));
+};
+dyrUnge.pool=L=>lev(L).filter(x=>x.u).length;
+const VT={s:'Sover vinteren væk (dvale)',t:'Flyver sydpå',v:'Er vågen hele vinteren'};
+const dyrVinter=L=>{const a=pick(A.filter(x=>x.v&&(L>1||['pindsvin','frø','stork','svale','ræv','egern','hare','bjørn','mariehøne','solsort'].includes(x.n))));
+  return q.mc(`Hvad gør ${enB(a.n)} om vinteren?`,VT[a.v],Object.values(VT).filter(x=>x!==VT[a.v]),Object.assign({count:3},emo(a)))};
+dyrVinter.pool=()=>A.filter(x=>x.v).length;
+const GN={pattedyr:'et pattedyr',fugl:'en fugl',fisk:'en fisk',krybdyr:'et krybdyr',padde:'en padde',insekt:'et insekt',edderkoppedyr:'et edderkoppedyr'};
+const GP={pattedyr:'pattedyr',fugl:'fugle',fisk:'fisk',krybdyr:'krybdyr',padde:'padder',insekt:'insekter'};
+const dyrGruppeFind=L=>{
+  const gs=L===1?['pattedyr','fugl','fisk','insekt']:['pattedyr','fugl','fisk','krybdyr','padde','insekt'],g=pick(gs),pool=lev(L).filter(x=>x.g===g);
+  if(L===3&&Math.random()<.5&&pool.length>=3){const same=sample(pool,3),odd=pick(lev(L).filter(x=>x.g!==g&&gs.includes(x.g)));
+    return q.mc('Hvilket dyr passer <b>ikke</b> ind?',odd.n,same.map(x=>x.n),{explain:`De andre er ${GP[g]}. ${cap(odd.n)} er ${GN[odd.g]}.`})}
+  const a=pick(pool);return mcOf(`Hvilket dyr er ${GN[g]}?`,a.n,sample(lev(L).filter(x=>x.g!==g&&gs.includes(x.g)),6).map(x=>x.n));
+};
+dyrGruppeFind.pool=L=>lev(L).length;
+
+/* ---------- Livscyklus og fødekæder ---------- */
+const LIV=[['sommerfugl',['æg','larve','puppe','sommerfugl']],['frø',['frøæg','haletudse','haletudse med ben','frø']],['høne',['æg','kylling','høne']],['plante',['frø','spire','plante','blomst']],['menneske',['baby','barn','teenager','voksen']],['mariehøne',['æg','larve','puppe','mariehøne']]];
+const liv=n=>(n==='menneske'?'et ':'en ')+n+'s liv';
+const livscyklus=L=>{
+  const [n,s]=pick(L===1?LIV.filter(x=>['høne','plante','menneske','sommerfugl'].includes(x[0])):LIV);
+  if(L===3&&Math.random()<.6){const right=s.join(' → '),w=uniq([...Array(14)].map(()=>shuffle(s).join(' → '))).filter(x=>x!==right).slice(0,3);if(w.length===3)return q.mc(`Hvilken rækkefølge er rigtig i ${liv(n)}?`,right,w)}
+  const i=rnd(0,s.length-2),other=uniq(LIV.filter(x=>x[0]!==n).flatMap(x=>x[1]).filter(x=>!s.includes(x)));
+  return mcOf(`Hvad kommer efter <b>${s[i]}</b> i ${liv(n)}?`,s[i+1],s.filter((x,j)=>j<i).concat(other));
+};
+livscyklus.pool=L=>L===1?10:18;
+const KAEDE=[['græs','hare','ræv'],['korn','mus','ugle'],['blade','snegl','pindsvin'],['plankton','sild','sæl'],['græs','rådyr','ulv'],['blade','larve','solsort'],['bær','mus','hugorm'],['alger','vandloppe','lille fisk','gedde'],['græs','ko','menneske']];
+const ALT=uniq(KAEDE.flat()),EATS={},EATEN={};
+KAEDE.forEach(k=>k.slice(1).forEach((x,j)=>{(EATS[k[j]]=EATS[k[j]]||new Set()).add(x);(EATEN[x]=EATEN[x]||new Set()).add(k[j])}));
+const foedekaede=L=>{
+  const k=pick(L===1?KAEDE.filter(x=>x.length===3):KAEDE);
+  if(L===3&&Math.random()<.5){const right=k.join(' → '),w=uniq([...Array(12)].map(()=>shuffle(k).join(' → '))).filter(x=>x!==right).slice(0,3);if(w.length===3)return q.mc('Hvilken fødekæde er rigtig?',right,w,{explain:'En fødekæde starter altid med en plante. Pilen betyder »bliver spist af«.'})}
+  const i=rnd(0,k.length-2),vis=j=>L>1?` (${k.map((x,m)=>m===j?'?':x).join(' → ')})`:'';
+  if(Math.random()<.5){const bad=EATS[k[i]]||new Set();return mcOf(`Hvem spiser <b>${k[i]}</b>?${vis(i+1)}`,k[i+1],ALT.filter(x=>!bad.has(x)&&x!==k[i]))}
+  const bad=EATEN[k[i+1]]||new Set();return mcOf(`Hvad spiser <b>${k[i+1]}</b>?${vis(i)}`,k[i],ALT.filter(x=>!bad.has(x)&&x!==k[i+1]));
+};
+foedekaede.pool=L=>L===1?14:22;
+
+/* ---------- Planter ---------- */
+const PDEL=[['gulerødder','🥕','roden'],['radiser',null,'roden'],['rødbeder',null,'roden'],['salat','🥬','bladene'],['spinat',null,'bladene'],['æbler','🍎','frugten'],['tomater','🍅','frugten'],['agurker','🥒','frugten'],['jordbær','🍓','frugten'],['ærter','🫛','frøene'],['majs','🌽','frøene'],['solsikkekerner','🌻','frøene'],['broccoli','🥦','blomsten'],['blomkål',null,'blomsten'],['rabarber',null,'stilken'],['asparges',null,'stilken']];
+const PD=['roden','bladene','frugten','frøene','blomsten','stilken'];
+const plantDel=L=>{const [n,e,d]=pick(L===1?PDEL.filter(x=>x[1]):PDEL);return q.mc(`Hvilken del af planten spiser vi, når vi spiser <b>${n}</b>?`,d,sample(PD.filter(x=>x!==d),3),e?{bigEmoji:e}:{})};
+plantDel.pool=L=>L===1?10:PDEL.length;
+const plantBehov=bank([
+[1,'Hvad skal en plante have for at vokse?','Vand og lys','Mælk og saft','Sand og sten','Slik og salt'],
+[1,'Hvad sker der med en plante, der ikke får vand?','Den visner','Den vokser hurtigere','Den bliver blå','Den får flere blade'],
+[1,'Hvad kommer en plante fra?','Et frø','Et æg','En sten','En sky'],
+[1,'Hvor sidder rødderne?','Nede i jorden','Oppe i blomsten','På bladene','I luften'],
+[1,'Hvad farve har bladene oftest om sommeren?','Grønne','Blå','Sorte','Lilla'],
+[1,'Hvad gør du, når du sår et frø?','Lægger det i jorden og giver det vand','Lægger det i fryseren','Spiser det med det samme','Gemmer det i en tom kasse'],
+[1,'Hvad vokser der på et æbletræ?','Æbler','Bananer','Kartofler','Gulerødder'],
+[1,'Hvor vokser gulerødder?','Nede i jorden','Oppe i træerne','I vandet','På taget'],
+[1,'Hvad laver bierne ved blomsterne?','Henter nektar','Bygger reder','Sover','Spiser bladene'],
+[2,'Hvad gør rødderne for planten?','Suger vand op og holder den fast','Laver blomster','Fanger lys','Spiser insekter'],
+[2,'Hvorfor bøjer en plante i vindueskarmen sig mod vinduet?','Den vokser mod lyset','Den vil kigge ud','Den er bange for mørket','Vinden skubber den'],
+[2,'Hvad gør bladene for planten?','Fanger sollys og laver mad','Suger vand fra jorden','Holder planten fast','Laver frø'],
+[3,'Hvilken luftart optager planter fra luften?','Kuldioxid','Ilt','Brint','Helium'],
+[3,'Hvorfor er bier vigtige for mange planter?','De flytter pollen mellem blomster','De vander planterne','De spiser skadedyr på rødderne','De giver planterne lys'],
+[3,'Hvad hedder det, når en plante laver sukker af sollys?','Fotosyntese','Fordøjelse','Fordampning','Forrådnelse'],
+]);
+
+/* ---------- Kroppen ---------- */
+const KROP=[['hoved','🙂'],['øje','👁️'],['øre','👂'],['næse','👃'],['mund','👄'],['hånd','✋'],['fod','🦶'],['ben','🦵'],['arm','💪'],['tand','🦷'],['tunge','👅']];
+const kropsdel=()=>{const [n,e]=pick(KROP);return mcOf('Hvad hedder den del af kroppen?',n,KROP.map(x=>x[0]),{bigEmoji:e})};
+kropsdel.pool=()=>KROP.length;
+const KTAL=[['fingre på én hånd',5],['fingre på begge hænder',10],['øjne',2],['ører',2],['næser',1],['tæer på én fod',5],['ben',2],['arme',2],['tæer i alt',10],['albuer',2],['knæ',2],['tommelfingre',2]];
+const kropsTal=L=>{const [n,v]=pick(L===1?KTAL.slice(0,8):KTAL);return L===1?q.mc(`Hvor mange <b>${n}</b> har du?`,String(v),sample(['1','2','4','5','10'].filter(x=>x!==String(v)),3)):q.num(`Hvor mange <b>${n}</b> har du?`,v,{noEval:true})};
+kropsTal.pool=L=>L===1?8:KTAL.length;
+const ORGAN=[['hjertet','pumper blodet rundt i kroppen','i brystet'],['lungerne','tager luft ind, når du trækker vejret','i brystet'],['maven','blander og nedbryder maden',null],['hjernen','tænker og styrer hele kroppen','i hovedet'],['skelettet','holder kroppen oppe','i hele kroppen'],['musklerne','får kroppen til at bevæge sig','i hele kroppen'],['huden','beskytter kroppen udenpå','uden på hele kroppen'],['tænderne','tygger maden i små stykker','i munden'],['tarmene','tager næring fra maden ind i kroppen','i maven'],['nyrerne','renser blodet og laver tis','nederst i ryggen'],['øjnene','ser og sender billeder til hjernen','i hovedet']];
+const organ=L=>{
+  const pool=L===1?ORGAN.slice(0,8):ORGAN,o=pick(pool),f=rnd(0,L===3&&o[2]?2:1);
+  if(f===0)return mcOf(`Hvad gør <b>${o[0]}</b>?`,cap(o[1]),pool.filter(x=>x!==o).map(x=>cap(x[1])));
+  if(f===1)return mcOf(`Hvilken del af kroppen <b>${o[1]}</b>?`,cap(o[0]),pool.filter(x=>x!==o).map(x=>cap(x[0])));
+  return mcOf(`Hvor i kroppen finder man <b>${o[0]}</b>?`,o[2],uniq(ORGAN.map(x=>x[2]).filter(Boolean)));
+};
+organ.pool=L=>L===1?16:L===2?22:30;
+const SANS=[['se en regnbue','syn','øjnene'],['høre fuglene synge','hørelse','ørerne'],['lugte til en blomst','lugtesans','næsen'],['smage på en is','smagssans','tungen'],['mærke, at isen er kold','følesans','huden'],['se stjernerne','syn','øjnene'],['høre musik','hørelse','ørerne'],['lugte nybagt brød','lugtesans','næsen'],['smage, at citron er sur','smagssans','tungen'],['mærke, at katten er blød','følesans','huden'],['høre en ambulance','hørelse','ørerne'],['lugte røg','lugtesans','næsen'],['smage, at chips er salte','smagssans','tungen'],['mærke regndråber på armen','følesans','huden'],['se farverne på en sommerfugl','syn','øjnene'],['høre, at det tordner','hørelse','ørerne']];
+const nutid=h=>h.replace(/^mærke/,'mærker').replace(/^se /,'ser ').replace(/^høre/,'hører').replace(/^lugte/,'lugter').replace(/^smage/,'smager');
+const sans=L=>{const [h,s,o]=pick(SANS);
+  if(L===1)return mcOf(`Hvad bruger du, når du skal <b>${h}</b>?`,o,uniq(SANS.map(x=>x[2])));
+  return mcOf(`Hvilken sans bruger du, når du <b>${nutid(h)}</b>?`,s,uniq(SANS.map(x=>x[1])));
+};
+sans.pool=()=>SANS.length;
+const sund=bank([
+[1,'Hvad er sundt at spise hver dag?','Frugt og grønt','Slik','Chips','Kage'],
+[1,'Hvornår skal du børste tænder?','Morgen og aften','Kun til jul','Kun når de gør ondt','En gang om ugen'],
+[1,'Hvorfor vasker vi hænder, før vi spiser?','For at fjerne bakterier','For at få kolde hænder','For at gøre hænderne tørre','For at blive mere sulten'],
+[1,'Hvad er bedst at drikke, når du er tørstig?','Vand','Sodavand','Saft med sukker','Energidrik'],
+[1,'Hvad har kroppen brug for om natten?','Søvn','Slik','Skærm','Støj'],
+[1,'Hvad gør dig glad og stærk?','At lege og bevæge dig','At sidde stille hele dagen','At spise slik','At sove i skolen'],
+[1,'Hvad er en god madpakke?','Rugbrød, grønt og frugt','Kage og slik','Chips og sodavand','Is og kiks'],
+[1,'Hvad skal du gøre, når du har været på toilettet?','Vaske hænder','Spise en kage','Løbe ud med det samme','Tage en hue på'],
+[1,'Hvad skal du gøre, når du hoster?','Hoste i ærmet','Hoste på en ven','Hoste ned i maden','Hoste ind i hånden og give hånd'],
+[1,'Hvilken frugt er sund?','Et æble','En slikkepind','En chokoladebar','En pose chips'],
+[1,'Hvad hjælper, når du er træt om aftenen?','At gå i seng','At drikke cola','At spille på skærm','At spise slik'],
+[1,'Hvad gør du, før du cykler?','Tager cykelhjelm på','Tager solbriller af','Spiser en is','Tager hjemmesko på'],
+[2,'Hvor længe skal du børste tænder?','Cirka 2 minutter','Cirka 10 sekunder','Cirka 20 minutter','En time'],
+[2,'Hvor meget skal børn bevæge sig hver dag?','Mindst en time','Fem minutter','Ti minutter om ugen','Slet ikke'],
+[2,'Hvad sker der, når du løber stærkt?','Hjertet slår hurtigere','Hjertet stopper','Du bliver mindre','Du bliver koldere'],
+[2,'Hvorfor skal man nyse i ærmet?','Så bakterierne ikke spredes','Så det lyder højere','Så næsen bliver varm','Så man ikke bliver træt'],
+[2,'Hvor mange timer skal børn i din alder cirka sove?','10 timer','4 timer','15 timer','2 timer'],
+[3,'Hvad er fuldkorn godt for?','Maven og mætheden','At gøre tænderne hvide','At få håret til at vokse','At se bedre om natten'],
+[3,'Hvad kan sukker gøre ved tænderne?','Give huller','Gøre dem stærkere','Gøre dem længere','Gøre dem hvidere'],
+[3,'Hvad betyder det at have puls?','Hjertet slår','Lungerne er fulde','Maven rumler','Musklerne er trætte'],
+[3,'Hvorfor skal du spise varieret?','Kroppen skal bruge mange forskellige stoffer','Det smager altid bedre','Så man ikke bliver tørstig','Så man kan sove længere'],
+]);
+const taender=bank([
+[1,'Hvad kalder man de første tænder, som børn får?','Mælketænder','Ostetænder','Stentænder','Sukkertænder'],
+[1,'Hvad bruger du til at børste tænder?','Tandbørste og tandpasta','Kam og sæbe','Svamp og vand','Klud og shampoo'],
+[1,'Hvad sker der, når en mælketand bliver løs?','Den falder ud, og en ny vokser frem','Den bliver hængende for altid','Den bliver til en guldtand','Den vokser sig større'],
+[1,'Hvem passer på dine tænder, når du er til tjek?','Tandlægen','Bageren','Frisøren','Postbuddet'],
+[1,'Hvad er godt for tænderne?','Vand','Sodavand','Slik','Saftevand'],
+[1,'Hvad bruger du tænderne til?','At tygge maden','At høre med','At lugte med','At se med'],
+[2,'Hvor mange mælketænder har et barn?','20','10','32','50'],
+[2,'Hvad kommer der, når mælketænderne falder ud?','Blivende tænder','Ingen tænder','Nye mælketænder','Kun visdomstænder'],
+[2,'Hvad laver bakterier i munden af sukker?','Syre, der giver huller','Vitaminer','Tandpasta','Spyt'],
+[3,'Hvor mange tænder har en voksen med visdomstænder?','32','20','28','40'],
+[3,'Hvad hedder det hvide, hårde lag uden på tanden?','Emalje','Bark','Skæl','Negl'],
+[3,'Hvorfor bruger man tandtråd?','Den fjerner mad mellem tænderne','Den gør tænderne hvide','Den gør tænderne længere','Den giver frisk ånde i en uge'],
+]);
+
+/* ---------- Stoffer, materialer, vand, lys og strøm ---------- */
+const MAT=[['en ske','🥄','metal'],['en nøgle','🔑','metal'],['et søm',null,'metal'],['en papirclips','📎','metal'],['en skrue',null,'metal'],['en konservesdåse','🥫','metal'],
+['et vindue','🪟','glas'],['et syltetøjsglas',null,'glas'],['et spejl',null,'glas'],
+['en blyant','✏️','træ'],['en ispind',null,'træ'],['en tændstik',null,'træ'],['spisepinde','🥢','træ'],
+['en tandbørste','🪥','plast'],['en legoklods',null,'plast'],['en sandspand',null,'plast'],['et yoghurtbæger',null,'plast'],
+['en avis','📰','papir'],['en bog','📖','papir'],['en kuvert','✉️','papir'],['en papkasse','📦','pap'],
+['en T-shirt','👕','stof'],['en sok','🧦','stof'],['et viskestykke',null,'stof'],
+['et viskelæder',null,'gummi'],['en ballon','🎈','gummi'],['et cykeldæk',null,'gummi'],['en elastik',null,'gummi']];
+const materiale=L=>{const [n,e,m]=pick(L===1?MAT.filter(x=>x[1]&&x[2]!=='pap'):MAT);return mcOf(`Hvad er <b>${n}</b> oftest lavet af?`,m,['metal','glas','træ','plast','papir','stof','gummi'],e?{bigEmoji:e}:{})};
+materiale.pool=L=>L===1?16:MAT.length;
+const FLYD=[['en træklods',null,1],['en kork',null,1],['et æble','🍎',1],['en badeand','🦆',1],['en bold','⚽',1],['et blad','🍃',1],['en ispind',null,1],['en tom plastikflaske med låg',null,1],['en isterning','🧊',1],['en appelsin','🍊',1],
+['en sten','🪨',0],['en mønt','🪙',0],['en nøgle','🔑',0],['et søm',null,0],['en glaskugle',null,0],['en ske','🥄',0],['en ring','💍',0],['en saks','✂️',0]];
+const flyd=L=>{const [n,e,f]=pick(L===1?FLYD.filter(x=>x[1]&&x[0]!=='en isterning'):FLYD);
+  return q.mc(`Flyder eller synker <b>${n}</b> i en balje vand?`,f?'Flyder':'Synker',[f?'Synker':'Flyder'],Object.assign({count:2,explain:n==='en isterning'?'Is er lidt lettere end vand, derfor flyder isterninger.':n==='et æble'||n==='en appelsin'?'Der er luft inde i frugten, så den flyder.':''},e?{bigEmoji:e}:{}))};
+flyd.pool=L=>L===1?13:FLYD.length;
+const MAGN=[['søm',1],['papirclips',1],['skrue',1],['sikkerhedsnål',1],['møtrik af jern',1],['køleskabsdør',1],['konservesdåse',1],
+['blyant',0],['viskelæder',0],['papir',0],['glas',0],['legoklods',0],['træklods',0],['sølvpapir',0],['sodavandsdåse',0],['ballon',0]];
+const magnet=L=>{
+  if(L>=2&&Math.random()<.4)return OLD.n_mg.gen(L,0,new Set());
+  const pool=L===1?MAGN.filter(x=>!['sølvpapir','sodavandsdåse','konservesdåse','møtrik af jern'].includes(x[0])):MAGN,yes=pool.filter(x=>x[1]),no=pool.filter(x=>!x[1]);
+  if(Math.random()<.5){const a=pick(yes);return mcOf('Hvad bliver trukket af en magnet?',a[0],sample(no,3).map(x=>x[0]),{explain:'Magneter trækker i jern og stål.'})}
+  const a=pick(no);return mcOf('Hvad bliver <b>ikke</b> trukket af en magnet?',a[0],sample(yes,3).map(x=>x[0]),{explain:a[0]==='sølvpapir'||a[0]==='sodavandsdåse'?'Den er lavet af aluminium. Aluminium er et metal, men magneter trækker ikke i det.':'Magneter trækker kun i jern og stål.'});
+};
+magnet.pool=L=>L===1?12:20;
+const TILST=[['is','fast'],['vand','flydende'],['damp','en luftart']];
+const HAEND=[['En isterning ligger i solen.','Den smelter til vand'],['Du stiller et glas vand i fryseren.','Vandet fryser til is'],['Vand koger i en gryde.','Vandet bliver til damp'],['En vandpyt ligger i solskin hele dagen.','Vandet fordamper op i luften'],['En snemand står i haven, og det bliver varmt.','Snemanden smelter'],['Du hænger vådt tøj ud i solen.','Tøjet tørrer'],['Du tager et varmt bad.','Spejlet dugger']];
+const vandTilstand=L=>{
+  if(L===3)return OLD.n_va.gen(3,0,new Set());
+  if(L===2&&Math.random()<.5){const [a,b]=pick(TILST);return mcOf(`<b>${cap(a)}</b> er vand, der er ...`,b,TILST.map(x=>x[1]),{count:3})}
+  const [a,b]=pick(L===1?HAEND.slice(0,6):HAEND);return mcOf(`${a} Hvad sker der?`,b,HAEND.map(x=>x[1]));
+};
+vandTilstand.pool=L=>L===1?6:10;
+const lysLyd=bank([
+[1,'Hvornår får du en skygge?','Når du står i vejen for lyset','Når det er helt mørkt','Når det regner','Når du lukker øjnene'],
+[1,'Hvad giver lys?','Solen','Månen','En sten','En stol','Månen lyser kun, fordi Solen lyser på den.'],
+[1,'Hvad bruger du ørerne til?','At høre lyde','At se farver','At lugte','At smage'],
+[1,'Hvad kan du høre?','En hund, der gør','En sky, der flyver forbi','En plante, der vokser','En stjerne'],
+[1,'Hvad bruger du til at lyse i mørke?','En lommelygte','En ske','En bold','En pude'],
+[1,'Hvilken lyd er højest?','En brandbil med udrykning','En mus, der piber','En hvisken','Et blad, der falder'],
+[1,'Hvad lyser i en lampe?','Pæren','Ledningen','Stikket','Skærmen af stof'],
+[1,'Hvornår er din skygge sort og tydelig?','Når solen skinner','Når det er overskyet','Når det er nat','Når det regner'],
+[1,'Hvad laver lyd i et klaver?','Strengene','Pedalerne','Benene','Låget'],
+[2,'Hvornår er din skygge længst?','Om morgenen og om aftenen','Midt på dagen','Når solen står højest','Om natten uden lys'],
+[2,'Hvad sker der med lyset, når det rammer et spejl?','Det bliver kastet tilbage','Det forsvinder','Det bliver til lyd','Det bliver varmere'],
+[2,'Hvad er lyd?','Svingninger i luften','Små lysglimt','Vand i luften','Varme fra solen'],
+[2,'Hvorfor hører du torden efter lynet?','Lyd er langsommere end lys','Lys er langsommere end lyd','Tordenen kommer fra et andet sted','Lynet er længere væk'],
+[3,'Hvad kan lyd bevæge sig igennem?','Luft, vand og faste ting','Kun luft','Kun vand','Ingenting'],
+[3,'Hvilket af disse kan man se igennem?','Klart glas','Træ','Pap','Metal'],
+[3,'Hvad gør en lup?','Får små ting til at se større ud','Gør ting tungere','Gør lyde højere','Gør lyset koldere'],
+[3,'Hvad sker der med en skygge, når lampen kommer tættere på tingen?','Skyggen bliver større','Skyggen forsvinder','Skyggen bliver mindre','Skyggen skifter farve'],
+]);
+const strom=bank([
+[1,'Hvad skal en lommelygte have for at lyse?','Batterier','Vand','Sand','Mel'],
+[1,'Hvad må du aldrig stikke ind i en stikkontakt?','En gaffel','En stikprop','En oplader','En lampes stik'],
+[1,'Hvordan kommer strømmen hen til lampen derhjemme?','Gennem ledninger','Gennem vandhanen','Gennem radiatoren','Gennem lampeskærmen'],
+[1,'Hvad skal en mobiltelefon have, når batteriet er tomt?','Strøm fra en oplader','Vand','Sollys i lommen','En ny skærm'],
+[1,'Hvad gør du, når du forlader et rum?','Slukker lyset','Tænder alle lamper','Åbner vinduet helt','Tænder fjernsynet'],
+[1,'Hvilken ting bruger strøm?','Et køleskab','En blyant','En bog','En bold'],
+[1,'Hvad betyder et skilt med et gult lyn?','Fare for strøm','Her må man lege','Her er der slik','Her er der vand'],
+[2,'Hvad sker der, hvis ledningen til pæren går i stykker?','Pæren slukker','Pæren lyser mere','Batteriet bliver større','Der sker ingenting'],
+[2,'Hvad har et batteri?','En plus-pol og en minus-pol','En nord-pol og en syd-pol','En top og en hale','Et låg og en bund'],
+[2,'Hvad skal der til, for at en pære lyser med et batteri?','Et sluttet kredsløb','En åben ledning','En magnet','En skygge'],
+[2,'Hvilket materiale leder strøm?','Metal','Plastik','Træ','Gummi'],
+[2,'Hvorfor er der plastik uden om ledninger?','Det beskytter mod stød','Det gør dem pænere','Det gør dem tungere','Det holder dem varme'],
+[2,'Hvorfor må man ikke bruge en hårtørrer i badekarret?','Vand og strøm er farligt sammen','Den bliver for varm','Den bliver våd og grim','Den larmer for meget'],
+[3,'Hvad gør en kontakt i et kredsløb?','Åbner og lukker for strømmen','Laver mere strøm','Gemmer strøm','Gør pæren større'],
+[3,'Hvad laver en vindmølle?','Strøm af vind','Vind af strøm','Vand af vind','Varme af sne'],
+[3,'Hvad laver et solcellepanel?','Strøm af sollys','Lys af strøm','Varme af vand','Vind af lys'],
+[3,'Hvilken energi bliver aldrig brugt op?','Vind og sol','Olie','Kul','Naturgas'],
+]);
+const LEDER=[['et søm',1],['en ske af metal',1],['en mønt',1],['en nøgle',1],['sølvpapir',1],['kobbertråd',1],['en plastiklineal',0],['et viskelæder',0],['en blyant af træ',0],['en glaskugle',0],['papir',0],['en snor',0]];
+const leder=()=>{const a=pick(LEDER);return q.mc(`Kan strømmen løbe gennem <b>${a[0]}</b>?`,a[1]?'Ja, det leder strøm':'Nej, det leder ikke strøm',[a[1]?'Nej, det leder ikke strøm':'Ja, det leder strøm'],{count:2,explain:'Metal leder strøm. Plastik, træ, gummi, glas og papir gør ikke.'})};
+leder.pool=()=>LEDER.length;
+const ENERGI=[['en cykel','dine muskler'],['en vindmølle','vinden'],['en lommelygte','et batteri'],['en sejlbåd','vinden'],['en støvsuger','strøm fra stikkontakten'],['et solcellepanel','sollyset'],['en robotstøvsuger','et batteri'],['et løbehjul','dine muskler'],['et køleskab','strøm fra stikkontakten'],['en drage, der flyver','vinden']];
+const energi=()=>{const [a,b]=pick(ENERGI);return mcOf(`Hvad får <b>${a}</b> til at virke?`,b,uniq(ENERGI.map(x=>x[1])))};
+energi.pool=()=>ENERGI.length;
+
+/* ---------- Teknologi og undersøgelse ---------- */
+const RED=[['en hammer','slå søm i'],['en sav','save træ over'],['en skruetrækker','skrue skruer i'],['en saks','klippe papir'],['en lineal','tegne lige streger'],['en kost','feje gulvet'],['en spade','grave i jorden'],['en lup','se små ting tæt på'],['en kikkert','se ting langt væk'],['et termometer','måle, hvor varmt det er'],['en køkkenvægt','veje mel'],['et målebånd','måle lange ting'],['et stopur','tage tid'],['et kompas','finde nord'],['et vaterpas','se, om noget er helt vandret'],['en tang','holde fast og bøje ståltråd']];
+const nav=s=>cap(s.replace(/^(en|et) /,''));
+const redskab=L=>{const pool=L===1?RED.slice(0,9):RED,[a,b]=pick(pool);
+  return Math.random()<.5?mcOf(`Hvad bruger man <b>${a}</b> til?`,'At '+b,pool.map(x=>'At '+x[1])):mcOf(`Hvad skal du bruge for at <b>${b}</b>?`,nav(a),pool.map(x=>nav(x[0])))};
+redskab.pool=L=>L===1?18:32;
+const MAAL=[['måle, hvor varmt det er udenfor','termometer'],['måle, hvor lang en pind er','lineal'],['veje en sten','vægt'],['tage tid på et løb','stopur'],['måle, hvor meget det har regnet','regnmåler'],['se, hvilken vej vinden blæser','vindpose'],['finde ud af, hvor nord er','kompas'],['se en lille myre tæt på','lup'],['se en fugl langt væk','kikkert'],['måle, hvor bred skolegården er','målebånd']];
+const maal=()=>{const [a,b]=pick(MAAL);return mcOf(`Hvad skal du bruge for at <b>${a}</b>?`,cap(b),MAAL.map(x=>cap(x[1])))};
+maal.pool=()=>MAAL.length;
+const forsker=bank([
+[2,'Du vil vide, om bønner vokser bedst i lys eller mørke. Hvad skal være ens for begge bønner?','Vand, jord og potte','Mængden af lys','Hvor de står','Ingenting'],
+[2,'Hvad kalder man et gæt på, hvad der vil ske, før man undersøger det?','En forudsigelse','Et resultat','En konklusion','En tegning'],
+[2,'Hvorfor skriver en forsker ned, hvad hun ser?','Så hun kan huske og vise det','Så det ser pænt ud','Så ingen andre ved det','Så hun kan glemme det'],
+[2,'Du vil vide, hvor mange fugle der kommer til foderbrættet. Hvad gør du?','Tæller dem hver dag og skriver det ned','Gætter et tal','Spørger en ven, der ikke har set dem','Tegner et træ'],
+[2,'Hvad kan du bruge et skema til i et forsøg?','At skrive målingerne ind','At holde varmen','At male med','At bygge et hus'],
+[2,'Hvad gør du, hvis forsøget ikke går, som du havde gættet?','Skriver det ned og tænker over hvorfor','Snyder med tallene','Lader som om, det gik','Smider alt ud'],
+[2,'Du vil måle, hvor meget en plante vokser. Hvad skal du bruge?','En lineal','En vægt','Et termometer','Et kompas'],
+[3,'Du tester, hvilken bold der hopper højest. Hvad skal være ens?','Højden, du taber dem fra','Boldenes farve','Hvem der taber dem','Ingenting'],
+[3,'Hvorfor gentager man et forsøg flere gange?','For at være sikker på resultatet','For at få bedre tid','Fordi det er sjovt','For at ændre svaret'],
+[3,'Hvad kalder man det, man finder ud af til sidst i et forsøg?','En konklusion','En forudsigelse','En fejl','Et spørgsmål'],
+[3,'Isterningerne i solen smeltede hurtigst. Hvad er det?','Et resultat','En forudsigelse','Et spørgsmål','En regel'],
+[3,'Hvad er et godt spørgsmål at undersøge?','Hvor smelter is hurtigst?','Hvad hedder min hund?','Hvor er min blyant?','Hvad er klokken nu?'],
+]);
+const AFF=[['bananskræl','🍌','Madaffald'],['et æbleskrog','🍎','Madaffald'],['kaffegrums',null,'Madaffald'],['kartoffelskræl',null,'Madaffald'],['en avis','📰','Papir'],['tegnepapir',null,'Papir'],['en papkasse','📦','Pap'],['en tom plastikflaske','🧴','Plast'],['et yoghurtbæger',null,'Plast'],['en konservesdåse','🥫','Metal'],['et syltetøjsglas',null,'Glas'],['et brugt batteri','🔋','Farligt affald'],['gammel maling',null,'Farligt affald'],['en brugt serviet',null,'Restaffald'],['en støvsugerpose',null,'Restaffald'],['en ble',null,'Restaffald']];
+const affald=L=>{const pool=L===1?AFF.filter(x=>['Madaffald','Papir','Plast','Glas','Metal'].includes(x[2])):AFF,[n,e,s]=pick(pool);
+  return mcOf(`Hvor skal <b>${n}</b> sorteres?`,s,uniq(pool.map(x=>x[2])),Object.assign(e?{bigEmoji:e}:{},{explain:s==='Farligt affald'?'Batterier og maling må ikke i skraldespanden. De skal afleveres på genbrugspladsen eller i en særlig kasse.':''}))};
+affald.pool=L=>L===1?10:AFF.length;
+const kloden=bank([
+[2,'Hvorfor sorterer vi affald?','Så det kan blive til nye ting','Så skraldespanden bliver tung','Så skraldemanden får mere at lave','Så det lugter bedre'],
+[2,'Hvad gør du med en dåse med pant?','Afleverer den i butikken','Smider den i naturen','Brænder den','Graver den ned'],
+[2,'Hvad sker der med madaffald, der bliver sorteret?','Det kan blive til biogas og gødning','Det bliver til plastik','Det bliver til glas','Det bliver sendt ud i rummet'],
+[2,'Hvor lang tid tager det en plastikpose at forsvinde i naturen?','Mange hundrede år','En dag','En uge','Et år'],
+[2,'Hvad er bedst at have med på indkøb?','En stofpose, man kan bruge igen','En ny plastikpose hver gang','Ingenting','En papkasse, man smider ud'],
+[2,'Hvad kan du gøre med legetøj, du ikke bruger mere?','Give det videre','Smide det i naturen','Brænde det','Gemme det i fryseren'],
+[3,'Hvad kan gamle plastikflasker blive til?','Ny plastik','Æbler','Træer','Vand'],
+[3,'Hvorfor er plastik i havet et problem?','Dyr kan spise det eller blive fanget i det','Det gør vandet varmere','Det gør havet mere salt','Det får fiskene til at vokse'],
+[3,'Hvad kan du gøre for at spare på strømmen?','Slukke lyset, når du går','Lade computeren stå tændt','Åbne køleskabet tit','Tænde alle lamper'],
+[3,'Hvad betyder genbrug?','At bruge ting igen','At smide alt ud','At købe nyt hver dag','At brænde affald'],
+]);
+
+/* ---------- Vejret, årstider, jorden og rummet ---------- */
+const VE=[['☀️','sol'],['🌧️','regn'],['❄️','sne'],['⛈️','torden'],['🌫️','tåge'],['💨','blæst'],['☁️','overskyet'],['🌈','regnbue']];
+const vejrEmoji=()=>{const [e,n]=pick(VE);return mcOf('Hvad viser billedet?',n,VE.map(x=>x[1]),{bigEmoji:e})};
+vejrEmoji.pool=()=>VE.length;
+const TOEJ=[['det regner','regntøj og gummistøvler'],['det sner','flyverdragt og vanter'],['solen skinner varmt','solcreme og kasket'],['det blæser og er koldt','jakke og hue'],['det er sommer og 25 grader','shorts og T-shirt'],['du skal bade i havet','badetøj'],['det er minus 10 grader','termotøj, hue og vanter'],['det er mørkt, og du skal gå hjem','refleksvest']];
+const toej=()=>{const [a,b]=pick(TOEJ);return mcOf(`Hvad skal du have på, når <b>${a}</b>?`,cap(b),TOEJ.map(x=>cap(x[1])))};
+toej.pool=()=>TOEJ.length;
+const AT=[['Bladene bliver gule og falder af','efterår'],['Vi plukker jordbær','sommer'],['Påskeliljerne blomstrer','forår'],['Det er jul','vinter'],['Storken kommer tilbage til Danmark','forår'],['Svalerne flyver sydpå','efterår'],['Dagene er længst','sommer'],['Dagene er kortest','vinter'],['Søen fryser til','vinter'],['Der kommer nye knopper på træerne','forår'],['Vi samler kastanjer','efterår'],['Vi bader i havet','sommer']];
+const aarEvent=()=>{const [a,s]=pick(AT);return q.mc(`Hvilken årstid passer? <b>${a}</b>.`,s,['forår','sommer','efterår','vinter'].filter(x=>x!==s))};
+aarEvent.pool=()=>AT.length;
+const MDR=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+const SES=m=>[2,3,4].includes(m)?'forår':[5,6,7].includes(m)?'sommer':[8,9,10].includes(m)?'efterår':'vinter';
+const maaned=L=>{const i=rnd(0,11);
+  if(L===1)return q.mc(`Hvilken årstid er det i <b>${MDR[i]}</b>?`,SES(i),['forår','sommer','efterår','vinter'].filter(x=>x!==SES(i)));
+  if(L===2)return mcOf(`Hvilken måned kommer efter <b>${MDR[i]}</b>?`,MDR[(i+1)%12],MDR.filter((_,j)=>j!==(i+1)%12&&j!==i));
+  if(Math.random()<.5)return mcOf(`Hvilken måned kommer før <b>${MDR[i]}</b>?`,MDR[(i+11)%12],MDR.filter((_,j)=>j!==(i+11)%12&&j!==i));
+  return q.num(`Hvilket nummer måned er <b>${MDR[i]}</b>? (januar er nummer 1)`,i+1,{noEval:true});
+};
+maaned.pool=()=>12;
+const dagNat0=bank([
+[1,'Hvornår skinner solen?','Om dagen','Om natten','Kun om vinteren','Aldrig'],
+[1,'Hvad kan du se på himlen om natten?','Månen og stjerner','Solen og regnbuen','Kun skyer','Kun fugle'],
+[1,'Hvad gør de fleste mennesker om natten?','Sover','Går i skole','Spiser frokost','Bader i havet'],
+[1,'Hvilket dyr er vågen om natten?','Ugle','Høne','Ko','Bi'],
+[1,'Hvor står solen op?','I øst','I vest','I nord','Under jorden'],
+[1,'Hvornår er det mørkt udenfor?','Om natten','Midt på dagen','Når solen skinner','Ved frokosttid'],
+[1,'Hvad lyser om natten på himlen?','Stjernerne','Regnbuen','Solen','Skyerne'],
+[1,'Hvornår spiser du morgenmad?','Om morgenen','Om natten','Om aftenen','Midt om natten'],
+[1,'Hvilket dyr sover om dagen og flyver om natten?','Flagermusen','Hønen','Koen','Sommerfuglen'],
+[1,'Hvad kalder man dagen og natten tilsammen?','Et døgn','En uge','En time','Et år'],
+[1,'Hvor går solen ned?','I vest','I øst','I syd','I havet'],
+[2,'Hvorfor bliver det nat?','Jorden drejer rundt','Solen slukker','Månen dækker solen','Skyerne bliver sorte'],
+[2,'Hvor lang tid tager det Jorden at dreje en gang rundt?','Et døgn','En time','En uge','Et år'],
+[2,'Hvor lang tid tager det Jorden at komme rundt om Solen?','Et år','Et døgn','En måned','En uge'],
+[2,'Hvorfor lyser Månen?','Solen lyser på den','Den brænder','Den har lamper','Den er lavet af lys'],
+]);
+const KOMPAS=[['Solen står op i','øst'],['Solen går ned i','vest'],['Kompasnålen peger mod','nord'],['Midt på dagen står solen i Danmark mod','syd']];
+const kompas=L=>{
+  if(L>=2&&Math.random()<.5){const R=['nord','øst','syd','vest'],i=rnd(0,3),h=Math.random()<.5;return mcOf(`Du kigger mod <b>${R[i]}</b> og drejer en kvart omgang til ${h?'højre':'venstre'}. Hvilken vej kigger du nu?`,R[(i+(h?1:3))%4],R)}
+  const [a,b]=pick(KOMPAS);return mcOf(`${a} ...`,b,['nord','syd','øst','vest']);
+};
+kompas.pool=L=>L===1?4:12;
+const PL=['Merkur','Venus','Jorden','Mars','Jupiter','Saturn','Uranus','Neptun'];
+const planet=L=>{const f=rnd(0,2);
+  if(f===0){const i=rnd(0,6);return mcOf(`Hvilken planet kommer efter <b>${PL[i]}</b>, når man går væk fra Solen?`,PL[i+1],PL.filter((_,j)=>j!==i&&j!==i+1))}
+  if(f===1){const i=rnd(0,7);return q.num(`Hvilket nummer er <b>${PL[i]}</b> fra Solen?`,i+1,{noEval:true})}
+  return OLD.n_so.gen(Math.max(2,L),0,new Set());
+};
+planet.pool=()=>20;
+const verden=bank([
+[2,'Hvad er en ø?','Land med vand hele vejen rundt','Vand med land rundt om','Et højt bjerg','En lang flod'],
+[2,'Hvad er en halvø?','Land med vand på tre sider','Land med vand hele vejen rundt','En lille sø','Et bjerg i havet'],
+[2,'Hvad hedder Danmarks hovedstad?','København','Aarhus','Odense','Aalborg'],
+[2,'Hvad er Jylland?','En halvø','En ø','En sø','Et land for sig'],
+[2,'Hvad hedder den største ø i Danmark?','Sjælland','Fyn','Bornholm','Læsø'],
+[2,'Hvad er en å?','Vand, der løber i naturen','Et højt bjerg','En stor skov','En ø i havet'],
+[2,'Hvilket land ligger lige syd for Danmark?','Tyskland','Sverige','Norge','England'],
+[2,'Hvad viser et kort?','Hvordan et sted ser ud oppefra','Hvad klokken er','Hvordan vejret bliver','Hvor gammel en by er'],
+[3,'Hvor mange verdensdele taler man om?','7','3','12','20'],
+[3,'Hvilken verdensdel ligger Danmark i?','Europa','Asien','Afrika','Australien'],
+[3,'Hvad er det største hav på Jorden?','Stillehavet','Nordsøen','Østersøen','Middelhavet'],
+[3,'Hvor er det koldest på Jorden?','Ved polerne','Ved ækvator','I ørkenen','I regnskoven'],
+]);
+
+TF.bookSubject({id:'nat',prefix:'n',name:'Natur og teknologi',short:'Natur',color:'#1f9a5d',glyph:'leaf',block:5,
+  skills:{ndyr:['Dyr og planter','🐞'],nkrop:['Krop og sundhed','❤️'],nstof:['Stoffer og teknologi','⚙️'],njord:['Vejret og rummet','🌍']},
+  tip:'Tænk dig om, og kig godt på billedet. Fortæl en voksen, hvad du har lært.',
+  about:'Bøgerne følger fagplanens områder for 1.–3. klasse: dyr og planter, krop og sundhed, stoffer og teknologi, vejret og rummet. 0. klasse bygger på børnehaveklassens natur og naturfænomener.',
+  books:[
+{g:0,name:'0. klasse',tema:'Dyr, krop og vejret',pages:[
+  TF.P('dn','Hvilket dyr er det?','ndyr',[dyrNavn,1,1],[dyrNavn,1,2]),
+  TF.P('bo','Hvor bor dyret?','ndyr',[dyrHjem,1,1],[dyrHjem,1,1]),
+  TF.P('du','Dyreunger','ndyr',[dyrUnge,1,1],[dyrUnge,1,2]),
+  TF.P('dd','Pels, fjer eller skæl?','ndyr',[dyrDaekke,1,1],[dyrDaekke,1,2]),
+  TF.P('be','Hvor mange ben?','ndyr',[dyrBen,1,1],[dyrBen,1,2]),
+  TF.P('kd','Min krop','nkrop',[kropsdel,1,1],[kropsdel,1,1]),
+  TF.P('sa','Mine sanser','nkrop',[sans,1,1],[sans,1,2]),
+  TF.P('su','Sund og glad','nkrop',[sund,1,1],[sund,1,2]),
+  TF.P('kt','Tal på kroppen','nkrop',[kropsTal,1,1],[kropsTal,1,2]),
+  TF.P('fo','Hvad spiser dyret?','ndyr',[dyrFoede,1,1],[dyrFoede,1,2]),
+  TF.P('ve','Vejret','njord',[vejrEmoji,1,1],[TF.blend(vejrEmoji,OLD.n_ve.gen),1,1]),
+  TF.P('tv','Tøj til vejret','njord',[toej,1,1],[toej,1,1]),
+  TF.P('aa','Årstiderne','njord',[aarEvent,1,1],[aarEvent,1,1]),
+  TF.P('dt','Dag og nat','njord',[dagNat0,1,1],[dagNat0,1,2]),
+  TF.P('fs','Flyder eller synker?','nstof',[flyd,1,1],[flyd,1,2]),
+  TF.P('ma','Hvad er det lavet af?','nstof',[materiale,1,1],[materiale,1,2]),
+  TF.P('af','Sortér affaldet','nstof',[affald,1,1],[affald,1,2]),
+  TF.P('pv','Planter vokser','ndyr',[plantBehov,1,1],[plantBehov,1,2]),
+  TF.P('vi','Dyr om vinteren','ndyr',[dyrVinter,1,1],[dyrVinter,1,2]),
+  TF.P('lt','Lys og lyd','nstof',[lysLyd,1,1],[lysLyd,1,2]),
+]},
+{g:1,name:'1. klasse',tema:'Dyr og planter, vand og vejr',pages:[
+  TF.P('dg','Dyregrupper','ndyr',[OLD.n_gr,1,1],[OLD.n_gr,1,2]),
+  TF.P('gf','Find dyret i gruppen','ndyr',[dyrGruppeFind,1,2],[dyrGruppeFind,2,2]),
+  TF.P('du','Dyreunger','ndyr',[dyrUnge,1,2],[dyrUnge,2,2]),
+  TF.P('dk','Dyr i Danmark','ndyr',[OLD.n_da,1,2],[OLD.n_da,2,2]),
+  TF.P('bo','Hvor bor dyret?','ndyr',[dyrHjem,1,2],[dyrHjem,2,2]),
+  TF.P('pd','Planternes dele','ndyr',[TF.blend(OLD.n_pl.gen,plantBehov),1,1],[TF.blend(OLD.n_pl.gen,plantBehov),1,2]),
+  TF.P('ps','Hvad spiser vi af planten?','ndyr',[plantDel,1,2],[plantDel,2,2]),
+  TF.P('lc','Fra frø til blomst','ndyr',[livscyklus,1,1],[livscyklus,1,2]),
+  TF.P('md','Måneder og årstider','njord',[maaned,1,2],[maaned,2,2]),
+  TF.P('ve','Vejret','njord',[TF.blend(OLD.n_ve.gen,vejrEmoji,toej),1,1],[TF.blend(OLD.n_ve.gen,toej),1,2]),
+  TF.P('sa','Sanserne','nkrop',[sans,1,2],[sans,2,2]),
+  TF.P('kr','Inde i kroppen','nkrop',[organ,1,1],[organ,1,2]),
+  TF.P('su','Sund og rask','nkrop',[sund,1,2],[sund,2,2]),
+  TF.P('vt','Vand, is og damp','nstof',[vandTilstand,1,1],[vandTilstand,1,2]),
+  TF.P('fs','Flyder eller synker?','nstof',[flyd,2,2],[flyd,2,3]),
+  TF.P('mg','Magneter','nstof',[magnet,1,1],[magnet,1,2]),
+  TF.P('ma','Materialer','nstof',[materiale,2,2],[materiale,2,2]),
+  TF.P('ly','Lys og skygge','nstof',[lysLyd,1,2],[lysLyd,2,2]),
+  TF.P('re','Redskaber','nstof',[redskab,1,1],[redskab,1,2]),
+  TF.P('af','Sortér affaldet','nstof',[affald,1,2],[affald,2,2]),
+]},
+{g:2,name:'2. klasse',tema:'Liv, krop og stoffer',pages:[
+  TF.P('dg','Dyregrupper','ndyr',[dyrGruppeFind,2,2],[dyrGruppeFind,2,3]),
+  TF.P('lc','Livets kredsløb','ndyr',[livscyklus,1,2],[livscyklus,2,3]),
+  TF.P('fk','Fødekæder','ndyr',[foedekaede,1,2],[foedekaede,2,3]),
+  TF.P('fo','Hvad spiser dyret?','ndyr',[dyrFoede,2,2],[dyrFoede,2,3]),
+  TF.P('tr','Træer','ndyr',[TF.blend(OLD.n_tr.gen,plantDel),1,2],[OLD.n_tr,2,3]),
+  TF.P('kr','Inde i kroppen','nkrop',[organ,2,2],[organ,2,3]),
+  TF.P('ta','Tænderne','nkrop',[taender,1,2],[taender,2,3]),
+  TF.P('su','Sund mad og gode vaner','nkrop',[sund,2,2],[sund,2,3]),
+  TF.P('sa','Sanserne','nkrop',[sans,2,2],[OLD.n_sa,2,3]),
+  TF.P('ll','Lys og lyd','nstof',[lysLyd,2,2],[lysLyd,2,3]),
+  TF.P('vn','Vand i naturen','nstof',[TF.blend(OLD.n_va.gen,vandTilstand),1,2],[OLD.n_va,2,3]),
+  TF.P('ma','Materialer','nstof',[TF.blend(OLD.n_ma.gen,materiale),1,2],[TF.blend(OLD.n_ma.gen,materiale),2,3]),
+  TF.P('st','Strøm og batterier','nstof',[TF.blend(strom,leder),1,2],[TF.blend(strom,leder),2,2]),
+  TF.P('le','Leder det strøm?','nstof',[leder,2,2],[leder,2,2]),
+  TF.P('en','Hvad giver energi?','nstof',[energi,2,2],[energi,2,2]),
+  TF.P('so','Solsystemet','njord',[TF.blend(OLD.n_so.gen,dagNat0),1,2],[TF.blend(OLD.n_so.gen,planet),2,3]),
+  TF.P('dn','Dag, nat og Månen','njord',[TF.blend(dagNat0,OLD.n_dn.gen),2,2],[TF.blend(dagNat0,OLD.n_dn.gen),2,3]),
+  TF.P('ko','Verdenshjørner','njord',[TF.blend(kompas,OLD.n_mg.gen),1,2],[kompas,2,2]),
+  TF.P('mm','Mål og undersøg','njord',[maal,2,2],[maal,2,2]),
+  TF.P('af','Affald og genbrug','nstof',[affald,2,2],[TF.blend(kloden,affald),2,3]),
+]},
+{g:3,name:'3. klasse',tema:'Naturen, kroppen og teknologien',pages:[
+  TF.P('ke','Dyrenes kendetegn','ndyr',[OLD.n_ke,2,3],[OLD.n_ke,3,3]),
+  TF.P('bo','Dyr i hele verden','ndyr',[dyrHjem,2,3],[dyrHjem,3,3]),
+  TF.P('fk','Fødekæder','ndyr',[OLD.n_fk,2,3],[foedekaede,3,3]),
+  TF.P('vi','Dyr om vinteren','ndyr',[OLD.n_vi,2,3],[OLD.n_vi,3,3]),
+  TF.P('pa','Pattedyr, fugle og krybdyr','ndyr',[dyrGruppeFind,3,3],[dyrGruppeFind,3,3]),
+  TF.P('kr','Kroppens organer','nkrop',[organ,2,3],[OLD.n_kr,3,3]),
+  TF.P('su','Krop og sundhed','nkrop',[sund,2,3],[sund,3,3]),
+  TF.P('sa','Sanserne','nkrop',[TF.blend(OLD.n_sa.gen,sans),2,3],[TF.blend(OLD.n_sa.gen,sans),3,3]),
+  TF.P('pl','Planter og fotosyntese','ndyr',[plantBehov,2,3],[OLD.n_pl,3,3]),
+  TF.P('tr','Danske træer','ndyr',[TF.blend(OLD.n_tr.gen,plantBehov),2,3],[TF.blend(OLD.n_tr.gen,plantBehov),3,3]),
+  TF.P('vk','Vandets kredsløb','nstof',[OLD.n_va,2,3],[OLD.n_va,3,3]),
+  TF.P('ma','Stoffer og materialer','nstof',[OLD.n_ma,2,3],[OLD.n_ma,3,3]),
+  TF.P('st','Strøm og kredsløb','nstof',[strom,2,3],[strom,3,3]),
+  TF.P('mg','Magneter','nstof',[magnet,2,3],[magnet,3,3]),
+  TF.P('te','Teknologi og redskaber','nstof',[redskab,2,3],[redskab,3,3]),
+  TF.P('so','Planeterne','njord',[planet,2,3],[planet,3,3]),
+  TF.P('aa','Jorden og årstiderne','njord',[TF.blend(OLD.n_aa.gen,aarEvent,maaned),2,3],[TF.blend(OLD.n_aa.gen,maaned,dagNat0),3,3]),
+  TF.P('dk','Danmark og verden','njord',[verden,2,3],[OLD.n_dk,3,3]),
+  TF.P('fo','Undersøg som en forsker','njord',[TF.blend(forsker,maal),2,3],[forsker,3,3]),
+  TF.P('kl','Affald og klima','nstof',[TF.blend(OLD.n_af.gen,affald),2,3],[TF.blend(kloden,OLD.n_af.gen),3,3]),
+]},
+]});
+})();
+
+/* Dansk som årgangsbøger (0.–3. kl.): bogstaver og lyde, stavning, ord og ordforråd, grammatik og tegn.
+   Læsning og læseforståelse ligger i faget Læsning. Indholdet er selvskrevet; fordelingen på klassetrin er vores egen. */
+(function(){
+const {pick,sample,shuffle,q,bank,rnd,uniq,mcOf}=TF;
+const OLD={};TF.subjects.forEach(s=>s.units.forEach(u=>u.lessons.forEach(l=>{OLD[l.id]=l})));
+const pe=e=>`<span class="pe">${e}</span>`;
+const VOK='aeiouyæøå'.split(''),KON='bcdfghjklmnprstv'.split('');
+const ALF='abcdefghijklmnopqrstuvwxyzæøå'.split('');
+
+/* Ord med billede. n = niveau: 1 = korte lydrette ord, 2 = lidt længere eller med stumme bogstaver, 3 = lange ord */
+const W=[
+['is','🍦',1],['ko','🐮',1],['bi','🐝',1],['sol','☀️',1],['hus','🏠',1],['kat','🐱',1],['mus','🐭',1],['ost','🧀',1],['bil','🚗',1],['ske','🥄',1],['ski','🎿',1],['hat','🎩',1],['pil','🏹',1],['sok','🧦',1],['ring','💍',1],['fisk','🐟',1],['gris','🐷',1],['hest','🐴',1],['kop','☕',1],['ur','⌚',1],['sko','👟',1],['måne','🌙',1],['næse','👃',1],['lys','🕯️',1],['pære','🍐',1],
+['hund','🐶',2],['and','🦆',2],['tand','🦷',2],['mund','👄',2],['bog','📖',2],['tog','🚂',2],['ugle','🦉',2],['kage','🍰',2],['æble','🍎',2],['ræv','🦊',2],['fugl','🐦',2],['blomst','🌸',2],['banan','🍌',2],['cykel','🚲',2],['stjerne','⭐',2],['nøgle','🔑',2],['båd','⛵',2],['abe','🐵',2],['frø','🐸',2],['løve','🦁',2],['kanin','🐰',2],['tiger','🐯',2],['panda','🐼',2],['gave','🎁',2],['ballon','🎈',2],
+['elefant','🐘',3],['paraply','☂️',3],['sommerfugl','🦋',3],['skildpadde','🐢',3],['krokodille','🐊',3],['jordbær','🍓',3],['gulerod','🥕',3],['regnbue','🌈',3],['raket','🚀',3],['edderkop','🕷️',3],['pingvin','🐧',3],['giraf','🦒',3],['slange','🐍',3],['appelsin','🍊',3],['ananas','🍍',3],['citron','🍋',3],['kartoffel','🥔',3],['agurk','🥒',3],['tomat','🍅',3],['tromme','🥁',3],['guitar','🎸',3],['telefon','📱',3],['kamera','📷',3],['hjerte','❤️',3]];
+const lev=L=>W.filter(w=>w[2]<=L);
+const LYDRET=W.filter(w=>w[2]===1);
+
+const bogstav=L=>{const up=L===1,a=pick(ALF.slice(0,26+(L>1?3:0))),o=L>=2&&'bdpq'.includes(a)?'bdpq'.split('').filter(x=>x!==a):sample(ALF.filter(x=>x!==a),3);
+  return q.mc('Hvilket bogstav er det?',up?a.toUpperCase():a,(L>=2&&'bdpq'.includes(a)?o:o).map(x=>up?x.toUpperCase():x),{visual:`<div class="emo bogst">${up?a.toUpperCase():a}</div>`,noEval:true})};
+bogstav.pool=L=>L===1?26:29;
+const storLille=L=>{const a=pick(ALF),o=sample(ALF.filter(x=>x!==a),3);
+  return L===1?q.mc(`Hvilket lille bogstav hører sammen med <b>${a.toUpperCase()}</b>?`,a,o):q.mc(`Hvilket stort bogstav hører sammen med <b>${a}</b>?`,a.toUpperCase(),o.map(x=>x.toUpperCase()))};
+storLille.pool=()=>29;
+const forlyd=L=>{const [w,e]=pick(L===1?LYDRET:lev(2).filter(x=>x[0]!=='hjerte')),a=w[0];
+  return q.mc(L===1?'Hvilken lyd starter ordet med? Sig ordet højt.':`Hvilket bogstav starter ordet <b>${w}</b> med?`,a,sample(ALF.filter(x=>x!==a&&!(VOK.includes(a)!==VOK.includes(x)&&L===1&&false)),3),{bigEmoji:e})};
+forlyd.pool=L=>L===1?LYDRET.length:lev(2).length;
+const udlyd=L=>{const [w,e]=pick(LYDRET),a=w[w.length-1];return q.mc('Hvilken lyd hører du til sidst i ordet? Sig det langsomt.',a,sample(ALF.filter(x=>x!==a),3),{bigEmoji:e,explain:`Ordet er ${w}. Det slutter med ${a}.`})};
+udlyd.pool=()=>LYDRET.length;
+const sammeLyd=L=>{
+  const pool=lev(L===1?1:2),groups={};pool.forEach(w=>(groups[w[0][0]]=groups[w[0][0]]||[]).push(w));
+  const ok=Object.values(groups).filter(g=>g.length>=2),g=pick(ok),[a,b]=sample(g,2),others=sample(pool.filter(w=>w[0][0]!==a[0][0]),3);
+  return q.mc(`Hvilket ord starter med samme lyd som ${pe(a[1])} <b>${a[0]}</b>?`,`${pe(b[1])} ${b[0]}`,others.map(w=>`${pe(w[1])} ${w[0]}`),{art:true});
+};
+sammeLyd.pool=L=>L===1?12:24;
+const RIMP=[['hus','🏠','mus','🐭'],['hat','🎩','kat','🐱'],['sol','☀️','stol','🪑'],['ko','🐮','sko','👟'],['bi','🐝','ski','🎿'],['is','🍦','gris','🐷'],['tand','🦷','vand','💧'],['bil','🚗','pil','🏹'],['ring','💍','ting','🎁'],['ræv','🦊','bræt','🛹']];
+const RIMOK=RIMP.filter(r=>r[0]!=='ræv');  // ræv/bræt rimer kun næsten
+const rimBillede=()=>{const r=pick(RIMOK),others=sample(RIMOK.filter(x=>x!==r&&x[2]!==r[2]&&x[0]!==r[2]),3);
+  return q.mc(`Hvad rimer på ${pe(r[1])} <b>${r[0]}</b>?`,`${pe(r[3])} ${r[2]}`,others.map(x=>`${pe(x[3])} ${x[2]}`),{art:true})};
+rimBillede.pool=()=>RIMOK.length;
+const mangler=L=>{
+  const [w,e]=pick(lev(L)),all=[...w].map((c,i)=>i);let cand=all.filter(i=>L===1?i===0:L===2?VOK.includes(w[i])&&i>0:true);if(!cand.length)cand=all;const i=pick(cand),c=w[i];
+  const pool=VOK.includes(c)?VOK.filter(x=>x!==c):KON.filter(x=>x!==c);
+  return q.mc(`Hvilket bogstav mangler? <b class="gapw">${w.slice(0,i)}<span class="gap">_</span>${w.slice(i+1)}</b>`,c,sample(pool,3),{bigEmoji:e,explain:`Ordet staves ${w}.`})};
+mangler.pool=L=>lev(L).length;
+const taelBogstaver=L=>{const [w,e]=pick(lev(L));return q.num(`Hvor mange bogstaver er der i ordet <b>${w}</b>?`,w.length,{bigEmoji:e,noEval:true})};
+taelBogstaver.pool=L=>lev(L).length;
+const laengst=L=>{
+  for(let k=0;k<30;k++){const ws=sample(lev(L),4),m=Math.max(...ws.map(w=>w[0].length));if(ws.filter(w=>w[0].length===m).length===1){const a=ws.find(w=>w[0].length===m);return q.mc('Hvilket ord er <b>længst</b>?',a[0],ws.filter(w=>w!==a).map(w=>w[0]),{hint:'Tæl bogstaverne i hvert ord.'})}}
+  return q.mc('Hvilket ord er <b>længst</b>?','elefant',['is','ko','bi']);
+};
+laengst.pool=L=>20;
+const skrivOrd=L=>{const [w,e]=pick(L===1?LYDRET:L===2?W.filter(x=>x[2]===2):W.filter(x=>x[2]>=2));return q.text('Hvad hedder det? Skriv ordet.',w,{bigEmoji:e,explain:`Ordet staves: ${w}.`})};
+skrivOrd.pool=L=>L===1?LYDRET.length:L===2?25:50;
+const forbogstav=()=>{const [w,e]=pick(LYDRET);return q.text('Skriv det første bogstav i ordet.',w[0],{bigEmoji:e,explain:`Ordet er ${w}. Det starter med ${w[0]}.`})};
+forbogstav.pool=()=>LYDRET.length;
+const ALFW=['abe','bil','cykel','drage','elefant','fisk','gris','hest','is','jakke','kat','løve','mus','næse','ost','pære','ræv','sol','tog','ugle','vand','æble','ørn','å'];
+const ALF2=[['bil','bog','bus','båd','bær'],['kat','ko','kage','kop','kanin'],['sol','sko','ske','sok','slange'],['hest','hat','hus','hund','hjerte'],['mus','mor','måne','mund','mælk'],['tog','tand','tiger','tromme','tomat']];
+const alfOrden=L=>{
+  if(L<=1){const ws=sample(ALFW,4),s=[...ws].sort((a,b)=>a.localeCompare(b,'da'))[0];return q.mc('Hvilket ord står <b>først</b> i alfabetet?',s,ws.filter(x=>x!==s),{hint:'Se på det første bogstav i hvert ord.'})}
+  const g=pick(ALF2),ws=sample(g,4),sorted=[...ws].sort((a,b)=>a.localeCompare(b,'da'));
+  if(L===3&&Math.random()<.5){const right=sorted.join(', '),w=uniq([...Array(10)].map(()=>shuffle(ws).join(', '))).filter(x=>x!==right).slice(0,3);if(w.length===3)return q.mc('Hvilken række står i alfabetisk orden?',right,w,{hint:'Alle ord starter med samme bogstav. Se på det andet bogstav.'})}
+  return q.mc('Hvilket ord står <b>først</b> i alfabetet?',sorted[0],ws.filter(x=>x!==sorted[0]),{hint:'Alle ord starter med samme bogstav. Se på det andet bogstav.'});
+};
+alfOrden.pool=L=>L===1?40:30;
+
+/* Ordklasser i sætninger. Kun de ordklasser, der står præcis én gang i sætningen, bliver spurgt om. */
+const SAET=[['Den glade pige synger.',{n:'pige',u:'synger',t:'glade'}],['Hunden løber over den våde græsplæne.',{u:'løber',t:'våde'}],['Pigen spiser et rødt æble.',{u:'spiser',t:'rødt'}],['Min lille bror sover.',{n:'bror',u:'sover',t:'lille'}],['Far bager en stor kage.',{u:'bager',t:'stor'}],['Den gamle kat ligger i solen.',{u:'ligger',t:'gamle'}],['Vi bygger et højt tårn.',{n:'tårn',u:'bygger',t:'højt'}],['Fuglen synger en smuk sang.',{u:'synger',t:'smuk'}],['Drengen cykler hjem.',{n:'Drengen',u:'cykler'}],['Mor drikker varm kaffe.',{u:'drikker',t:'varm'}],['Den sjove klovn danser.',{n:'klovn',u:'danser',t:'sjove'}],['Børnene leger i den store sandkasse.',{u:'leger',t:'store'}],['Bedstefar læser en spændende bog.',{u:'læser',t:'spændende'}],['Den trætte hest sover.',{n:'hest',u:'sover',t:'trætte'}],['Ella tegner en blå blomst.',{u:'tegner',t:'blå'}],['Vi spiser kolde jordbær.',{n:'jordbær',u:'spiser',t:'kolde'}],['Katten fanger en lille mus.',{u:'fanger',t:'lille'}],['Den søde baby griner.',{n:'baby',u:'griner',t:'søde'}],['Læreren skriver på den hvide tavle.',{u:'skriver',t:'hvide'}],['Hunden gnaver en stor knogle.',{u:'gnaver',t:'stor'}],['Den gule sol skinner.',{n:'sol',u:'skinner',t:'gule'}],['Ida hopper i den dybe vandpyt.',{u:'hopper',t:'dybe'}]];
+const KLN={n:'navneordet',u:'udsagnsordet',t:'tillægsordet'},KLH={n:'Navneord er ting, dyr og mennesker.',u:'Udsagnsord er noget, man gør.',t:'Tillægsord fortæller, hvordan noget er.'};
+const findOrdklasse=L=>{
+  const types=L===1?['u']:L===2?['u','n']:['u','n','t'];
+  const [s,m]=pick(SAET.filter(x=>types.some(k=>x[1][k]))),k=pick(types.filter(k=>m[k])),ans=m[k];
+  const others=uniq(s.replace(/[.!?]/g,'').split(' ')).filter(w=>w!==ans&&!(k==='n'&&/^[A-ZÆØÅ]/.test(w)&&w!==s.split(' ')[0]));
+  return mcOf(`Find <b>${KLN[k]}</b> i sætningen: <i>${s}</i>`,ans,others,{hint:KLH[k],explain:KLH[k],count:Math.min(4,others.length+1)});
+};
+findOrdklasse.pool=L=>L===1?22:40;
+const NAVNE=[['Vi skal besøge farmor i odense.','odense'],['Min bedste ven hedder noah.','noah'],['Til sommer kører vi til sverige.','sverige'],['Vores hund hedder bølle.','bølle'],['Vi bor i en lille by tæt på aarhus.','aarhus'],['Min lærer hedder karen.','karen'],['Vi så en film om pippi.','pippi'],['Jeg har en ven fra norge.','norge'],['Det regnede hele dagen i københavn.','københavn'],['Vi skal til bornholm i ferien.','bornholm'],['Min kusine hedder sofie.','sofie'],['Vi bor i danmark.','danmark'],['I går legede jeg med william.','william'],['Katten hedder mis og er sort.','mis']];
+const stortBog=L=>{const [s,a]=pick(L===1?NAVNE.filter(x=>!['sverige','norge','danmark','bornholm'].includes(x[1])):NAVNE);
+  const ws=uniq(s.replace(/[.!?]/g,'').split(' ').slice(1)).filter(w=>w!==a);
+  return mcOf(`Hvilket ord skal skrives med stort? <i>${s}</i>`,a,ws,{explain:'Navne på mennesker, dyr, byer og lande skrives med stort.',count:Math.min(4,ws.length+1)});
+};
+stortBog.pool=()=>NAVNE.length;
+const BEST=[['en bil','bilen'],['en stol','stolen'],['en hund','hunden'],['en kat','katten'],['en bog','bogen'],['en pige','pigen'],['en dreng','drengen'],['en skole','skolen'],['en blyant','blyanten'],['en fugl','fuglen'],['en kage','kagen'],['en sol','solen'],['et hus','huset'],['et træ','træet'],['et æble','æblet'],['et bord','bordet'],['et barn','barnet'],['et vindue','vinduet'],['et tog','toget'],['et dyr','dyret'],['et glas','glasset'],['et ur','uret'],['et billede','billedet'],['en ven','vennen'],['en sok','sokken']];
+const bestemt=L=>{const [u,b]=pick(L===1?BEST.slice(0,16):BEST),w=u.split(' ')[1];
+  const wr=uniq([w+'en',w+'et',w+'n',w+'t',w+w.slice(-1)+'en',w+w.slice(-1)+'et',w+'ne']).filter(x=>x!==b);
+  if(L===3)return q.text(`Skriv ordet i bestemt form: <b>${u}</b> → ?`,b,{hint:'En bil → bilen. Et hus → huset.',explain:`Det hedder ${b}.`});
+  return q.mc(`<b>${u}</b>. Hvad hedder det, når vi taler om den bestemte?`,b,sample(wr,3),{explain:`${u} → ${b}`});
+};
+bestemt.pool=L=>L===1?16:BEST.length;
+const TILL=[['stor','stort','store'],['rød','rødt','røde'],['varm','varmt','varme'],['kold','koldt','kolde'],['blød','blødt','bløde'],['sød','sødt','søde'],['sjov','sjovt','sjove'],['grøn','grønt','grønne'],['lang','langt','lange'],['ny','nyt','nye'],['høj','højt','høje'],['fin','fint','fine'],['hvid','hvidt','hvide'],['gul','gult','gule']];
+const NOUN={en:['hund','bil','kage','stol','kat','bog'],et:['hus','æble','tog','bord','træ','glas'],pl:['hunde','huse','biler','æbler','katte','bøger']};
+const tillaeg=L=>{const [a,t,e]=pick(TILL),f=L===1?pick(['en','et']):pick(['en','et','pl','best']);
+  let s,ans;
+  if(f==='en'){s=`en ___ ${pick(NOUN.en)}`;ans=a}else if(f==='et'){s=`et ___ ${pick(NOUN.et)}`;ans=t}else if(f==='pl'){s=`to ___ ${pick(NOUN.pl)}`;ans=e}else{const g=Math.random()<.5;s=`${g?'den':'det'} ___ ${pick(g?NOUN.en:NOUN.et)}`;ans=e}
+  return q.mc(`Hvilket ord passer? <b>${s.replace('___','<span class="gap">?</span>')}</b> (${a})`,ans,[a,t,e].filter(x=>x!==ans),{count:3,explain:'En: stor hund. Et: stort hus. Flere eller den/det: store huse, det store hus.'});
+};
+tillaeg.pool=L=>L===1?28:56;
+const udtryk=bank([
+[2,'Hvad betyder det at have sommerfugle i maven?','At være spændt eller nervøs','At være meget sulten','At have ondt i maven','At have spist en sommerfugl'],
+[2,'Hvad betyder det, at det regner skomagerdrenge?','At det regner meget','At skomagere er ude','At det næsten ikke regner','At det sner'],
+[2,'Hvad betyder det at have travlt som en myre?','At have meget travlt','At være meget lille','At bo i en tue','At være doven'],
+[2,'Hvad betyder det at hænge med næbbet?','At være trist','At være en fugl','At sove i et træ','At være meget glad'],
+[2,'Hvad betyder det at slå to fluer med ét smæk?','At klare to ting på én gang','At jagte fluer','At være vred på dyr','At lave noget dobbelt forkert'],
+[3,'Hvad betyder det at have ben i næsen?','At være modig og bestemt','At have brækket næsen','At være forkølet','At være meget høj'],
+[3,'Hvad betyder det at gå som katten om den varme grød?','At undgå at sige det vigtige','At være sulten','At gå meget stille','At kunne lide grød'],
+[3,'Hvad betyder det at få kolde fødder?','At blive bange og fortryde','At gå uden strømper','At have været ude i sneen','At være træt i benene'],
+[3,'Hvad betyder det at tabe hovedet?','At gå i panik','At falde i søvn','At glemme sin hue','At blive meget klog'],
+[3,'Hvad betyder det at være en gammel ræv?','At være erfaren og snu','At være meget gammel','At have rødt hår','At bo i skoven'],
+[3,'Hvad betyder det at stikke en finger i jorden?','At tænke sig godt om','At plante blomster','At grave efter skatte','At få beskidte hænder'],
+[3,'Hvad betyder det at have en finger med i spillet?','At være med til at bestemme','At spille klaver','At snyde i et spil','At have ondt i en finger'],
+]);
+const tale=bank([
+[2,'Hvad hedder tegnene » og «?','Anførselstegn','Parenteser','Kolon','Bindestreger'],
+[2,'Hvad viser anførselstegn?','At nogen siger noget','At sætningen er slut','At ordet er et navn','At der kommer en liste'],
+[3,'Hvilken sætning er skrevet rigtigt?','»Kom her,« råbte mor.','»Kom her, råbte mor.«','Kom her råbte »mor«.','»Kom« her råbte mor.'],
+[3,'»Hvor er min taske?« spurgte Emil. Hvem siger noget?','Emil','Tasken','Mor','Ingen'],
+[3,'»Godmorgen,« sagde far. Hvilket ord fortæller, at nogen taler?','sagde','far','Godmorgen','morgen'],
+[3,'Hvilket tegn mangler? »Hvor bor du_« spurgte hun.','?','.','!',','],
+[3,'Hvilket tegn mangler? »Pas på_« råbte Lukas.','!','?',':',';'],
+[3,'Hvilken sætning er skrevet rigtigt?','»Jeg er sulten,« sagde Liva.','»Jeg er sulten« sagde Liva,','Jeg er sulten, »sagde Liva«.','»Jeg er sulten, sagde Liva.«'],
+]);
+const lyde=bank([
+[1,'Hvad er en vokal?','a, e, i, o, u, y, æ, ø og å','Alle bogstaver','Kun store bogstaver','b, c og d'],
+[1,'Hvor mange bogstaver er der i det danske alfabet?','29','26','20','30'],
+[1,'Hvilket bogstav er det sidste i alfabetet?','å','z','ø','æ'],
+[1,'Hvad hedder de tre bogstaver, som engelsk ikke har?','æ, ø og å','x, y og z','a, b og c','k, l og m'],
+]);
+
+const D=OLD;
+TF.bookSubject({id:'dan',prefix:'d',name:'Dansk',short:'Dansk',color:'#2f62d6',glyph:'Aa',block:5,
+  skills:{dlyd:['Bogstaver og lyde','Aa'],dstav:['Stavning','✏️'],dord:['Ord og ordforråd','💬'],dgram:['Grammatik og tegn','¶']},
+  tip:'Sig ordene højt for dig selv. Så er det lettere at høre bogstaverne.',
+  about:'Bøgerne dækker fagplanens sprog og skrivning for 1.–3. klasse: bogstaver og lyde, stavning, ordforråd og grammatik. 0. klasse bygger på børnehaveklassens sproglige opmærksomhed. Læsning og læseforståelse har sit eget fag.',
+  books:[
+{g:0,name:'0. klasse',tema:'Bogstaver og lyde',pages:[
+  TF.P('bo','Hvilket bogstav er det?','dlyd',[bogstav,1,1],[bogstav,1,2]),
+  TF.P('sl','Store og små bogstaver','dlyd',[storLille,1,1],[storLille,1,2]),
+  TF.P('fl','Første lyd','dlyd',[forlyd,1,1],[forlyd,1,1]),
+  TF.P('sm','Samme første lyd','dlyd',[sammeLyd,1,1],[sammeLyd,1,2]),
+  TF.P('rb','Rim med billeder','dlyd',[rimBillede,1,1],[rimBillede,1,1]),
+  TF.P('al','Alfabetet','dlyd',[D.d_al,1,1],[D.d_al,1,2]),
+  TF.P('vo','Vokaler','dlyd',[D.d_vo,1,1],[TF.blend(D.d_vo.gen,lyde),1,1]),
+  TF.P('st','Klap stavelserne','dlyd',[D.d_st,1,1],[D.d_st,1,2]),
+  TF.P('ul','Sidste lyd','dlyd',[udlyd,1,1],[udlyd,1,1]),
+  TF.P('ma','Hvilket bogstav mangler?','dstav',[mangler,1,1],[mangler,1,2]),
+  TF.P('tb','Tæl bogstaverne','dlyd',[taelBogstaver,1,1],[taelBogstaver,1,2]),
+  TF.P('fb','Skriv det første bogstav','dstav',[forbogstav,1,1],[forbogstav,1,1]),
+  TF.P('so','Skriv små ord','dstav',[skrivOrd,1,1],[skrivOrd,1,1]),
+  TF.P('ri','Rim','dlyd',[D.d_ri,1,1],[D.d_ri,1,1]),
+  TF.P('lo','Længste ord','dlyd',[laengst,1,1],[laengst,1,2]),
+  TF.P('sl2','Små og store bogstaver','dlyd',[storLille,2,2],[storLille,2,2]),
+  TF.P('ul2','Hvad hører du?','dlyd',[TF.blend(udlyd,forlyd),1,1],[TF.blend(udlyd,forlyd),1,2]),
+  TF.P('bd','b, d og p','dlyd',[bogstav,2,2],[bogstav,2,2]),
+  TF.P('ma2','Find bogstavet, der mangler','dstav',[mangler,1,2],[mangler,2,2]),
+  TF.P('sk','Skriv ordet','dstav',[D.d_sk,1,1],[D.d_sk,1,1]),
+]},
+{g:1,name:'1. klasse',tema:'Lyde, ord og stavning',pages:[
+  TF.P('al','Alfabetet','dlyd',[D.d_al,1,2],[D.d_al,2,2]),
+  TF.P('vo','Vokaler og konsonanter','dlyd',[TF.blend(D.d_vo.gen,lyde),1,2],[D.d_vo,2,3]),
+  TF.P('ri','Rim','dlyd',[TF.blend(D.d_ri.gen,rimBillede),1,1],[D.d_ri,1,1]),
+  TF.P('st','Stavelser','dlyd',[D.d_st,1,2],[D.d_st,2,3]),
+  TF.P('ma','Hvilket bogstav mangler?','dstav',[mangler,2,2],[mangler,2,3]),
+  TF.P('so','Skriv ordet','dstav',[skrivOrd,1,2],[skrivOrd,2,2]),
+  TF.P('lr','Lydrette ord','dstav',[D.d_sk,1,1],[D.d_sk,1,2]),
+  TF.P('tb','Tæl bogstaverne','dlyd',[taelBogstaver,2,2],[taelBogstaver,2,3]),
+  TF.P('ee','En eller et','dgram',[D.d_en,1,1],[D.d_en,1,1]),
+  TF.P('ef','Ental og flertal','dgram',[D.d_fl,1,1],[D.d_fl,1,2]),
+  TF.P('nu','Navneord og udsagnsord','dgram',[D.d_ok,1,1],[D.d_ok,1,2]),
+  TF.P('mo','Modsatte ord','dord',[D.d_mo,1,1],[D.d_mo,1,1]),
+  TF.P('sb','Stort bogstav i navne','dgram',[stortBog,1,1],[stortBog,1,2]),
+  TF.P('te','Punktum og spørgsmålstegn','dgram',[D.d_te,1,1],[D.d_te,1,2]),
+  TF.P('be','Bestemt form','dgram',[bestemt,1,1],[bestemt,1,2]),
+  TF.P('sm','Samme første lyd','dlyd',[sammeLyd,2,2],[sammeLyd,2,2]),
+  TF.P('sa','Sammensatte ord','dord',[D.d_sa,1,1],[D.d_sa,1,2]),
+  TF.P('sy','Ord der ligner hinanden','dord',[D.d_sy,1,1],[D.d_sy,1,1]),
+  TF.P('ao','Alfabetisk rækkefølge','dlyd',[alfOrden,1,1],[alfOrden,1,2]),
+  TF.P('fu','Find udsagnsordet','dgram',[findOrdklasse,1,1],[findOrdklasse,1,2]),
+]},
+{g:2,name:'2. klasse',tema:'Stavning og ordklasser',pages:[
+  TF.P('sd','Stumt d','dstav',[D.d_sd,1,1],[D.d_sd,1,1]),
+  TF.P('hv','Ord med hv','dstav',[D.d_hv,1,1],[D.d_hv,1,1]),
+  TF.P('hj','hj, sj og skj','dstav',[D.d_hj,1,1],[D.d_hj,1,1]),
+  TF.P('do','Dobbelte bogstaver','dstav',[D.d_do,1,1],[D.d_do,1,1]),
+  TF.P('so','Skriv ordet','dstav',[skrivOrd,2,2],[skrivOrd,2,3]),
+  TF.P('ok','Ordklasser','dgram',[D.d_ok,2,2],[D.d_ok,2,3]),
+  TF.P('fo','Find ordklassen i sætningen','dgram',[findOrdklasse,2,2],[findOrdklasse,2,3]),
+  TF.P('fl','Flertal','dgram',[D.d_fl,2,2],[D.d_fl,2,3]),
+  TF.P('da','Nutid og datid','dgram',[D.d_da,1,2],[D.d_da,2,2]),
+  TF.P('be','Bestemt form','dgram',[bestemt,2,2],[bestemt,2,3]),
+  TF.P('gr','Større og størst','dgram',[D.d_gr,1,2],[D.d_gr,2,2]),
+  TF.P('sa','Sammensatte ord','dord',[D.d_sa,1,2],[D.d_sa,2,3]),
+  TF.P('mo','Modsatte ord','dord',[D.d_mo,1,1],[TF.blend(D.d_mo.gen,D.d_sy.gen),1,1]),
+  TF.P('sy','Ord der ligner hinanden','dord',[D.d_sy,1,1],[D.d_sy,1,1]),
+  TF.P('sb','Stort bogstav','dgram',[stortBog,2,2],[stortBog,2,2]),
+  TF.P('te','Tegn','dgram',[D.d_te,2,2],[D.d_te,2,3]),
+  TF.P('ao','Alfabetisk orden','dlyd',[alfOrden,2,2],[alfOrden,2,3]),
+  TF.P('fa','Stavefælder','dstav',[D.d_fa,1,1],[D.d_fa,1,1]),
+  TF.P('tl','Tillægsord der passer','dgram',[tillaeg,1,1],[tillaeg,1,2]),
+  TF.P('ud','Sjove udtryk','dord',[TF.blend(udtryk,D.d_sy.gen),2,2],[udtryk,2,3]),
+]},
+{g:3,name:'3. klasse',tema:'Grammatik og sprog',pages:[
+  TF.P('fa','Stavefælder','dstav',[D.d_fa,1,1],[TF.blend(D.d_fa.gen,skrivOrd),3,3]),
+  TF.P('sb','Stumme bogstaver','dstav',[TF.blend(D.d_sd.gen,D.d_hv.gen,D.d_hj.gen),1,1],[TF.blend(D.d_sd.gen,D.d_hv.gen,D.d_hj.gen),1,1]),
+  TF.P('do','Dobbeltkonsonant','dstav',[D.d_do,1,1],[TF.blend(D.d_do.gen,skrivOrd),1,3]),
+  TF.P('so','Skriv ordet','dstav',[skrivOrd,3,3],[skrivOrd,3,3]),
+  TF.P('ao','Alfabetisk orden','dlyd',[alfOrden,2,3],[alfOrden,3,3]),
+  TF.P('ok','Ordklasser','dgram',[D.d_ok,2,3],[D.d_ok,3,3]),
+  TF.P('fo','Find ordklassen','dgram',[findOrdklasse,3,3],[findOrdklasse,3,3]),
+  TF.P('da','Datid','dgram',[D.d_da,2,3],[D.d_da,3,3]),
+  TF.P('fl','Flertal','dgram',[D.d_fl,2,3],[D.d_fl,3,3]),
+  TF.P('tl','Tillægsord bøjes','dgram',[tillaeg,2,2],[tillaeg,2,2]),
+  TF.P('gr','Gradbøjning','dgram',[D.d_gr,2,3],[D.d_gr,3,3]),
+  TF.P('sa','Sammensatte ord','dord',[D.d_sa,2,3],[D.d_sa,3,3]),
+  TF.P('sm','Synonymer og modsætninger','dord',[TF.blend(D.d_sy.gen,D.d_mo.gen),1,1],[TF.blend(D.d_sy.gen,D.d_mo.gen,udtryk),2,3]),
+  TF.P('ud','Faste udtryk','dord',[udtryk,2,3],[udtryk,3,3]),
+  TF.P('dt','Direkte tale','dgram',[tale,3,3],[tale,3,3]),
+  TF.P('te','Tegn og stort bogstav','dgram',[TF.blend(D.d_te.gen,stortBog),2,3],[TF.blend(D.d_te.gen,stortBog),3,3]),
+  TF.P('be','Bestemt form','dgram',[bestemt,2,3],[bestemt,3,3]),
+  TF.P('vo','Vokaler i ord','dlyd',[D.d_vo,3,3],[D.d_vo,3,3]),
+  TF.P('en','En, et og flere','dgram',[TF.blend(D.d_en.gen,bestemt,D.d_fl.gen),2,2],[TF.blend(bestemt,D.d_fl.gen,tillaeg),2,3]),
+  TF.P('bl','Blandet dansk','dgram',[TF.blend(D.d_ok.gen,D.d_da.gen,D.d_sa.gen,D.d_gr.gen),2,3],[TF.blend(findOrdklasse,D.d_da.gen,tillaeg,udtryk,tale),3,3]),
+]},
+]});
+})();
+
+/* Læsning som årgangsbøger (0.–3. kl.): fra at læse de første ord til H.C. Andersens eventyr.
+   0.–1. kl.: ord og billeder, korte sætninger, læs og gør, små tekster. 2.–3. kl.: tekster, eventyr, ordbog og ordforråd.
+   Spørgsmålene er mærket på linjen / mellem linjerne, så Læseprofilen under Voksne også virker her. Selvskrevet indhold. */
+(function(){
+const {pick,sample,shuffle,q,bank,rnd,uniq,mcOf}=TF;
+const O=TF.OLDL,T=id=>O['l_'+id];
+const pe=e=>`<span class="pe">${e}</span>`;
+
+/* Læseord: [ord, artikel, billede, niveau] */
+const LW=[
+['kat','en','🐱',1],['hus','et','🏠',1],['sol','en','☀️',1],['bil','en','🚗',1],['is','en','🍦',1],['ko','en','🐮',1],['bi','en','🐝',1],['mus','en','🐭',1],['ost','en','🧀',1],['fisk','en','🐟',1],['gris','en','🐷',1],['hat','en','🎩',1],['ske','en','🥄',1],['sko','en','👟',1],['ur','et','⌚',1],['æg','et','🥚',1],['tog','et','🚂',1],['bog','en','📖',1],['sok','en','🧦',1],['ring','en','💍',1],
+['hund','en','🐶',2],['hest','en','🐴',2],['æble','et','🍎',2],['banan','en','🍌',2],['kage','en','🍰',2],['fugl','en','🐦',2],['blomst','en','🌸',2],['stjerne','en','⭐',2],['cykel','en','🚲',2],['nøgle','en','🔑',2],['båd','en','⛵',2],['frø','en','🐸',2],['løve','en','🦁',2],['ugle','en','🦉',2],['træ','et','🌳',2],['måne','en','🌙',2],['ballon','en','🎈',2],['gave','en','🎁',2],['kanin','en','🐰',2],['tand','en','🦷',2],
+['elefant','en','🐘',3],['sommerfugl','en','🦋',3],['skildpadde','en','🐢',3],['krokodille','en','🐊',3],['jordbær','et','🍓',3],['gulerod','en','🥕',3],['paraply','en','☂️',3],['regnbue','en','🌈',3],['flyvemaskine','en','✈️',3],['edderkop','en','🕷️',3],['pingvin','en','🐧',3],['telefon','en','📱',3],['computer','en','💻',3],['appelsin','en','🍊',3],['kartoffel','en','🥔',3],['tromme','en','🥁',3]];
+const lv=L=>LW.filter(w=>w[3]===L);
+const ordBillede=L=>{const pool=lv(L),a=pick(pool),o=sample(pool.filter(w=>w!==a),3);
+  return q.mc(`Læs ordet: <b class="laesord">${a[0]}</b>. Hvilket billede passer?`,pe(a[2]),o.map(w=>pe(w[2])),{art:true,explain:`Der står ${a[0]}.`})};
+ordBillede.pool=L=>lv(L).length;
+const ligner=(a,pool)=>{const same=pool.filter(w=>w!==a&&w[0][0]===a[0][0]),rest=pool.filter(w=>w!==a&&w[0][0]!==a[0][0]);return shuffle(same).concat(shuffle(rest)).slice(0,3)};
+const billedOrd=L=>{const a=pick(lv(Math.min(L,3))),pool=LW.filter(w=>w[3]<=Math.max(L,2));
+  return q.mc('Hvilket ord passer til billedet? Læs alle ordene.',a[0],ligner(a,pool).map(w=>w[0]),{bigEmoji:a[2]})};
+billedOrd.pool=L=>lv(Math.min(L,3)).length;
+const jaNej=L=>{const a=pick(lv(L)),ok=Math.random()<.5,b=ok?a:ligner(a,LW)[0];
+  return q.mc(`Står der det, du ser? <b class="laesord">${b[0]}</b>`,ok?'Ja':'Nej',[ok?'Nej':'Ja'],{count:2,bigEmoji:a[2],explain:`Billedet viser ${a[1]} ${a[0]}.`})};
+jaNej.pool=L=>lv(L).length*2;
+const SENTS=[['🍎','Æblet er rødt.','Æblet er blåt.'],['🍌','Bananen er gul.','Bananen er sort.'],['🐸','Frøen er grøn.','Frøen er lilla.'],['🌧️','Det regner.','Solen skinner.'],['❄️','Det sner.','Det er varmt.'],['☀️','Solen skinner.','Det sner.'],['🌙','Det er nat.','Det er midt på dagen.'],['🐘','Elefanten er stor.','Elefanten er lille.'],['🐭','Musen er lille.','Musen er kæmpestor.'],['🏊','Han svømmer.','Han sover.'],['😴','Hun sover.','Hun danser.'],['🚲','Det er en cykel.','Det er en båd.'],['🍦','Isen er kold.','Isen er varm.'],['🔥','Ilden er varm.','Ilden er kold.'],['🐢','Skildpadden er langsom.','Skildpadden er hurtig.'],['🎈','Ballonen er rød.','Ballonen er grøn.'],['🌳','Træet er grønt.','Træet er blåt.'],['🐟','Fisken svømmer.','Fisken flyver.'],['🐦','Fuglen har fjer.','Fuglen har pels.'],['😢','Hun er ked af det.','Hun er glad.'],['😀','Han er glad.','Han er ked af det.'],['🎂','Der er lys på kagen.','Der er sne på kagen.']];
+const saetJaNej=L=>{
+  if(L===1){const a=pick(lv(1)),ok=Math.random()<.5,b=ok?a:pick(lv(1).filter(w=>w!==a));return q.mc(`Passer sætningen til billedet? <b class="laesord">Det er ${b[1]} ${b[0]}.</b>`,ok?'Ja':'Nej',[ok?'Nej':'Ja'],{count:2,bigEmoji:a[2]})}
+  const [e,t,f]=pick(SENTS),ok=Math.random()<.5;return q.mc(`Passer sætningen til billedet? <b class="laesord">${ok?t:f}</b>`,ok?'Ja':'Nej',[ok?'Nej':'Ja'],{count:2,bigEmoji:e,explain:ok?'':`Det passer bedre at skrive: ${t}`});
+};
+saetJaNej.pool=L=>L===1?40:44;
+const SH=[['cirkel','den',['🔴','🔵','🟢','🟡']],['firkant','den',['🟥','🟦','🟩','🟨']],['hjerte','det',['❤️','💙','💚','💛']]];
+const FV=['røde','blå','grønne','gule'];
+const farveform=L=>{const si=rnd(0,2),ci=rnd(0,3),[nm,ar,em]=SH[si],ans=em[ci];
+  let o;if(L===1)o=sample(SH.flatMap(s=>s[2]).filter(x=>x!==ans),3);else o=shuffle([...em.filter(x=>x!==ans),...SH.filter((s,j)=>j!==si).map(s=>s[2][ci])]).slice(0,3);
+  return q.mc(`Læs og find: <b class="laesord">${ar} ${FV[ci]} ${nm}</b>`,pe(ans),o.map(pe),{art:true})};
+farveform.pool=()=>12;
+/* Små tekster med ét spørgsmål. Niveau 1–2: svaret står i teksten. Niveau 3: svaret skal tænkes frem. */
+const MIC=[
+[1,'Bo har en kat.','Hvem har en kat?','Bo',['Mor','Ida','Far']],
+[1,'Ida har en rød bil.','Hvad farve har bilen?','Rød',['Blå','Gul','Grøn']],
+[1,'Far spiser et æble.','Hvad spiser far?','Et æble',['En kage','En is','En banan']],
+[1,'Hunden sover i sin kurv.','Hvor sover hunden?','I sin kurv',['På sofaen','I haven','I sengen']],
+[1,'Mia er syv år.','Hvor gammel er Mia?','Syv år',['Fem år','Ni år','Ti år']],
+[1,'Solen skinner, og Liv leger i sandet.','Hvor leger Liv?','I sandet',['I vandet','I skolen','I sneen']],
+[1,'Ole har tre fisk.','Hvor mange fisk har Ole?','Tre',['To','Fire','Fem']],
+[1,'Katten drikker mælk.','Hvad drikker katten?','Mælk',['Vand','Saft','Te']],
+[2,'Emil cykler til skole hver dag. I dag regner det, så han tager regntøj på.','Hvorfor tager Emil regntøj på?','Det regner',['Det sner','Han fryser','Han skal i skoven']],
+[2,'Mormor bager boller. Hun giver to til Sofie og en til Sofies lillebror.','Hvor mange boller får Sofie?','To',['En','Tre','Fire']],
+[2,'Rasmus har mistet sin hue. Den er blå med en hvid stjerne.','Hvad har Rasmus mistet?','Sin hue',['Sin vante','Sin taske','Sin bold']],
+[2,'Om lørdagen går Asta til svømning. Om søndagen besøger hun farfar.','Hvad laver Asta om søndagen?','Besøger farfar',['Går til svømning','Går i skole','Spiller fodbold']],
+[2,'Kaninen hedder Trille. Den spiser gulerødder og salat.','Hvad hedder kaninen?','Trille',['Salat','Gulerod','Asta']],
+[2,'Malthe står op klokken syv. Først spiser han morgenmad, så børster han tænder.','Hvad gør Malthe lige efter morgenmaden?','Børster tænder',['Går i seng','Spiser frokost','Står op']],
+[2,'Klassen skal i zoologisk have. Alle skal have madpakke og drikkedunk med.','Hvad skal alle have med?','Madpakke og drikkedunk',['Penge og slik','Cykel og hjelm','Bøger og blyant']],
+[2,'Laura plantede et frø i en potte. Hun vandede det hver dag. Efter en uge kom der en lille spire.','Hvornår kom spiren?','Efter en uge',['Efter en dag','Efter et år','Med det samme']],
+[3,'Johan var den sidste i køen til rutsjebanen. Da det endelig blev hans tur, begyndte det at regne, og rutsjebanen lukkede.','Hvordan har Johan det nok?','Skuffet',['Glad','Træt','Ligeglad']],
+[3,'Nora gemte den sidste kage bag brødkassen. Da hun kom tilbage, var der kun krummer, og hunden slikkede sig om munden.','Hvem har nok spist kagen?','Hunden',['Nora','Mor','Katten']],
+[3,'Viktor tog sin store jakke, hue og vanter på, før han gik ud. Vandpytterne på vejen var frosset til is.','Hvilken årstid er det nok?','Vinter',['Sommer','Forår','Sensommer']],
+[3,'Alma løb hele vejen hjem og råbte: »Jeg har lært at svømme!« Hun smilede over hele ansigtet.','Hvordan har Alma det?','Stolt og glad',['Ked af det','Bange','Sur']],
+[3,'Bedstemor fandt sin brille i køleskabet ved siden af mælken. Hun grinede og sagde: »Nu bliver jeg vist gammel.«','Hvorfor grinede bedstemor?','Hun havde selv lagt brillen et skørt sted',['Mælken var sur','Brillen var gået i stykker','Køleskabet var tomt']],
+[3,'Det bankede på døren. Udenfor stod en mand med en stor pakke og en lille skærm, man skulle skrive under på.','Hvem stod nok udenfor?','Et postbud',['En brandmand','En lærer','En læge']],
+[3,'Sebastian kiggede på uret hele tiden og trippede med fødderne. Om fem minutter ville bussen med hans kusine komme.','Hvordan har Sebastian det?','Utålmodig',['Træt','Vred','Ked af det']],
+[3,'Freja vandede alle blomsterne, men glemte kaktussen. Det gjorde ikke noget, sagde far, for den klarer sig med meget lidt vand.','Hvorfor gjorde det ikke noget?','Kaktussen skal ikke have meget vand',['Kaktussen var død','Far ville vande den','Den stod ude i regnen']],
+];
+const RT={l:'l',m:'m'};
+const microQ=L=>{const pool=MIC.filter(x=>x[0]===L),[,t,qq,a,w]=pick(pool);
+  return q.mc(qq,a,w,{reading:`<p>${t}</p>`,rtype:L===3?'m':'l',hint:L===3?'Svaret står ikke direkte. Tænk over, hvad teksten fortæller.':'Svaret står i teksten. Find stedet.'})};
+microQ.pool=L=>MIC.filter(x=>x[0]===L).length;
+const micro12=TF.blend(microQ,saetJaNej);
+
+const ob=O.l_ob,hu=O.l_hu,dict=TF.LAES.dict,la=O.d_la;
+TF.bookSubject({id:'laes',prefix:'l',name:'Læsning',short:'Læsning',color:'#8a4fc7',glyph:'📖',block:5,
+  skills:{lafk:['Læse ord','🔤'],lfor:['Læseforståelse','📖'],lord:['Ordforråd','📚']},
+  tip:'Læs langsomt, og peg gerne med fingeren. Læs gerne højt for en voksen.',
+  about:'Læsning går fra de første ord og små sætninger i 0.–1. klasse til tekster, H.C. Andersens eventyr (genfortalt) og ordbogen i 2.–3. klasse. Spørgsmålene til teksterne tæller med i Læseprofilen.',
+  books:[
+{g:0,name:'0. klasse',tema:'De første ord',pages:[
+  TF.P('ob','Læs ordet','lafk',[ordBillede,1,1],[ordBillede,1,1]),
+  TF.P('bo','Hvilket ord passer?','lafk',[billedOrd,1,1],[billedOrd,1,1]),
+  TF.P('ff','Læs og find','lafk',[farveform,1,1],[farveform,1,1]),
+  TF.P('jn','Står der det, du ser?','lafk',[jaNej,1,1],[jaNej,1,1]),
+  TF.P('ob2','Flere ord','lafk',[ordBillede,1,1],[ordBillede,1,2]),
+  TF.P('sj','Passer sætningen?','lfor',[saetJaNej,1,1],[saetJaNej,1,1]),
+  TF.P('bo2','Ord der ligner hinanden','lafk',[billedOrd,1,2],[billedOrd,2,2]),
+  TF.P('ff2','Læs og find farven','lafk',[farveform,2,2],[farveform,2,2]),
+  TF.P('mq','Læs og svar','lfor',[microQ,1,1],[microQ,1,1]),
+  TF.P('ob3','Længere ord','lafk',[ordBillede,2,2],[ordBillede,2,2]),
+  TF.P('sj2','Sætninger med billeder','lfor',[saetJaNej,1,2],[saetJaNej,2,2]),
+  TF.P('mq2','Små tekster','lfor',[microQ,1,1],[microQ,1,1]),
+  TF.P('bo3','Find ordet','lafk',[billedOrd,2,2],[billedOrd,2,2]),
+  TF.P('jn2','Står der det?','lafk',[jaNej,1,2],[jaNej,2,2]),
+  TF.P('ob4','Svære ord','lafk',[ordBillede,2,2],[ordBillede,2,3]),
+  TF.P('mq3','Læs og forstå','lfor',[microQ,1,1],[micro12,1,2]),
+  TF.P('sj3','Passer det?','lfor',[saetJaNej,2,2],[saetJaNej,2,2]),
+  TF.P('ff3','Former og farver','lafk',[farveform,1,2],[farveform,2,2]),
+  TF.P('bo4','Læs alle ordene','lafk',[billedOrd,2,2],[billedOrd,2,3]),
+  TF.P('mx','Læsemix','lfor',[TF.blend(ordBillede,saetJaNej,microQ),1,1],[TF.blend(billedOrd,saetJaNej,microQ),1,2]),
+]},
+{g:1,name:'1. klasse',tema:'Ord, sætninger og små tekster',pages:[
+  TF.P('ob','Læs ordet','lafk',[ordBillede,2,2],[ordBillede,2,3]),
+  TF.P('bo','Hvilket ord passer?','lafk',[billedOrd,2,2],[billedOrd,2,3]),
+  TF.P('sj','Passer sætningen?','lfor',[saetJaNej,2,2],[saetJaNej,2,2]),
+  TF.P('ff','Læs og find','lafk',[farveform,2,2],[farveform,2,2]),
+  TF.P('mq','Læs og svar','lfor',[microQ,1,1],[microQ,1,2]),
+  TF.P('mq2','Små tekster','lfor',[microQ,2,2],[microQ,2,2]),
+  TF.P('lf','Læs og forstå','lfor',[la,1,1],[la,1,1]),
+  TF.P('ob2','Lange ord','lafk',[ordBillede,3,3],[ordBillede,3,3]),
+  TF.P('jn','Står der det, du ser?','lafk',[jaNej,2,2],[jaNej,2,3]),
+  TF.P('mq3','Find svaret i teksten','lfor',[microQ,2,2],[microQ,2,2]),
+  TF.P('hb','Hvad betyder ordet?','lord',[ob,1,1],[ob,1,1]),
+  TF.P('mq4','Læs og tænk','lfor',[microQ,2,2],[microQ,2,3]),
+  TF.P('fr','Find det rigtige ord','lord',[hu,1,1],[hu,1,1]),
+  TF.P('lf2','Korte tekster','lfor',[la,1,1],[la,1,2]),
+  TF.P('bo2','Svære ord','lafk',[billedOrd,3,3],[billedOrd,3,3]),
+  TF.P('mq5','Læs mellem linjerne','lfor',[microQ,2,3],[microQ,3,3]),
+  TF.P('hb2','Ord i sætninger','lord',[ob,1,1],[ob,1,2]),
+  TF.P('fr2','Hvilket ord mangler?','lord',[hu,1,1],[hu,1,2]),
+  TF.P('lf3','Tekster med flere spørgsmål','lfor',[la,1,2],[la,2,2]),
+  TF.P('mx','Læsemix','lfor',[TF.blend(microQ,saetJaNej,billedOrd),2,2],[TF.blend(microQ,ob.gen,hu.gen),2,3]),
+]},
+{g:2,name:'2. klasse',tema:'Læs og forstå',pages:[
+  TF.P('hb','Hvad betyder ordet?','lord',[ob,1,2],[ob,2,2]),
+  TF.P('fr','Find det rigtige ord','lord',[hu,1,2],[hu,2,2]),
+  TF.P('lf','Læs og forstå','lfor',[la,2,2],[la,2,3]),
+  TF.P('pr','Prinsessen på ærten','lfor',[T('prins'),1,1],[T('prins'),1,2]),
+  TF.P('mq','Læs mellem linjerne','lfor',[microQ,3,3],[microQ,3,3]),
+  TF.P('ob','Ordbogen','lord',[dict,1,1],[dict,1,2]),
+  TF.P('ke','Kejserens nye klæder','lfor',[T('kejser'),1,1],[T('kejser'),1,2]),
+  TF.P('hb2','Flere svære ord','lord',[ob,2,2],[ob,2,3]),
+  TF.P('fr2','Hvilket ord passer?','lord',[hu,2,2],[hu,2,3]),
+  TF.P('ae','Den grimme ælling','lfor',[T('aelling'),1,1],[T('aelling'),1,2]),
+  TF.P('lf2','Tekster med flere spørgsmål','lfor',[la,2,2],[la,2,3]),
+  TF.P('kh','Klods-Hans','lfor',[T('klods'),1,1],[T('klods'),1,2]),
+  TF.P('ob2','Ordbogen 2','lord',[dict,1,2],[dict,2,2]),
+  TF.P('tl','Tommelise','lfor',[T('tommel'),1,1],[T('tommel'),1,2]),
+  TF.P('hb3','Ord i tekster','lord',[ob,2,3],[ob,3,3]),
+  TF.P('na','Nattergalen','lfor',[T('natter'),1,1],[T('natter'),1,2]),
+  TF.P('fr3','Find ordet','lord',[hu,2,3],[hu,3,3]),
+  TF.P('lf3','Længere tekster','lfor',[la,2,3],[la,3,3]),
+  TF.P('ob3','Ordbogen 3','lord',[dict,2,2],[dict,2,3]),
+  TF.P('mx','Ord og tekster','lord',[TF.blend(ob.gen,hu.gen,microQ),2,2],[TF.blend(ob.gen,hu.gen,microQ),2,3]),
+]},
+{g:3,name:'3. klasse',tema:'Eventyr og ord',pages:[
+  TF.P('pr','Prinsessen på ærten','lfor',[T('prins'),2,2],[T('prins'),2,3]),
+  TF.P('hb','Hvad betyder ordet?','lord',[ob,3,3],[ob,3,3]),
+  TF.P('fr','Find det rigtige ord','lord',[hu,3,3],[hu,3,3]),
+  TF.P('ke','Kejserens nye klæder','lfor',[T('kejser'),2,2],[T('kejser'),2,3]),
+  TF.P('ob','Ordbogen','lord',[dict,2,3],[dict,3,3]),
+  TF.P('ae','Den grimme ælling','lfor',[T('aelling'),2,2],[T('aelling'),2,3]),
+  TF.P('lf','Læs og forstå','lfor',[la,3,3],[la,3,3]),
+  TF.P('kh','Klods-Hans','lfor',[T('klods'),2,2],[T('klods'),2,3]),
+  TF.P('mq','Læs mellem linjerne','lfor',[microQ,3,3],[TF.blend(microQ,la.gen),3,3]),
+  TF.P('tl','Tommelise','lfor',[T('tommel'),2,2],[T('tommel'),2,3]),
+  TF.P('ob2','Ordbogen 2','lord',[dict,3,3],[dict,3,3]),
+  TF.P('na','Nattergalen','lfor',[T('natter'),2,2],[T('natter'),2,3]),
+  TF.P('lf2','Tekster og ord','lfor',[la,3,3],[la,3,3]),
+  TF.P('pr3','Prinsessen på ærten (lang)','lfor',[T('prins'),3,3],[T('prins'),3,3]),
+  TF.P('hb2','Svære ord i tekster','lord',[TF.blend(ob.gen,hu.gen),3,3],[TF.blend(ob.gen,hu.gen),3,3]),
+  TF.P('ke3','Kejserens nye klæder (lang)','lfor',[T('kejser'),3,3],[T('kejser'),3,3]),
+  TF.P('ae3','Den grimme ælling (lang)','lfor',[T('aelling'),3,3],[T('aelling'),3,3]),
+  TF.P('kh3','Klods-Hans (lang)','lfor',[T('klods'),3,3],[T('klods'),3,3]),
+  TF.P('tl3','Tommelise (lang)','lfor',[T('tommel'),3,3],[T('tommel'),3,3]),
+  TF.P('na3','Nattergalen (lang)','lfor',[T('natter'),3,3],[T('natter'),3,3]),
+]},
+]});
+})();
+
+/* Engelsk som årgangsbøger (0.–3. kl.). Engelsk begynder i 1. klasse; 0.-klassebogen er de første ord med billeder.
+   Indholdet er selvskrevet; fordelingen på klassetrin er vores egen. */
+(function(){
+const {pick,sample,shuffle,q,bank,rnd,uniq,mcOf}=TF;
+const OLD={};TF.subjects.forEach(s=>s.units.forEach(u=>u.lessons.forEach(l=>{OLD[l.id]=l})));
+const E=OLD;
+const sp=t=>({speak:{text:t,lang:'en-GB'}});
+
+/* L1: billede → engelsk ord. L2: engelsk → dansk. L3: skriv det engelske ord. (samme form som de gamle gloser) */
+const gloser=list=>{
+  const f=L=>{
+    const it=pick(list),others=list.filter(x=>x!==it),[en,da,emo]=it;
+    if(L===1)return emo?q.mc('What is this? Hvad hedder det på engelsk?',en,sample(others,3).map(x=>x[0]),{bigEmoji:emo}):q.mc(`Hvad hedder <b>${da}</b> på engelsk?`,en,sample(others,3).map(x=>x[0]));
+    if(L===2)return q.mc(`Hvad betyder <b>${en}</b>?`,da,sample(others,3).map(x=>x[1]),sp(en));
+    return q.text(`Skriv på engelsk: <b>${da}</b>`,en,Object.assign({bigEmoji:emo,explain:`På engelsk skrives det: ${en}.`},sp(en)));
+  };
+  f.pool=()=>list.length;return f;
+};
+const FEEL=[['happy','glad','😀'],['sad','ked af det','😢'],['angry','vred','😠'],['tired','træt','😴'],['scared','bange','😱'],['surprised','overrasket','😮'],['sick','syg','🤒'],['silly','fjollet','🤪']];
+const TRANS=[['car','bil','🚗'],['bus','bus','🚌'],['train','tog','🚂'],['plane','fly','✈️'],['boat','båd','⛵'],['bike','cykel','🚲'],['tractor','traktor','🚜'],['rocket','raket','🚀'],['helicopter','helikopter','🚁'],['ambulance','ambulance','🚑']];
+const WEATHER=[['sunny','solrigt','☀️'],['rainy','regnfuldt','🌧️'],['snowy','sne','❄️'],['windy','blæsende','💨'],['cloudy','overskyet','☁️'],['stormy','stormfuldt','⛈️'],['foggy','tåget','🌫️']];
+const ACT=[['run','løbe','🏃'],['swim','svømme','🏊'],['sing','synge','🎤'],['dance','danse','💃'],['sleep','sove','😴'],['eat','spise','🍽️'],['read','læse','📖'],['write','skrive','✍️'],['climb','klatre','🧗'],['ride a bike','cykle','🚴'],['paint','male','🎨'],['cook','lave mad','🍳']];
+const SCHOOL=[['pencil','blyant','✏️'],['book','bog','📖'],['bag','taske','🎒'],['ruler','lineal','📏'],['scissors','saks','✂️'],['crayon','farvekridt','🖍️'],['computer','computer','💻'],['teacher','lærer','👩‍🏫'],['clock','ur','🕐'],['paper','papir','📄']];
+const TOYS=[['ball','bold','⚽'],['doll','dukke','🪆'],['teddy bear','bamse','🧸'],['kite','drage','🪁'],['puzzle','puslespil','🧩'],['balloon','ballon','🎈'],['game','spil','🎲'],['robot','robot','🤖']];
+const feel=gloser(FEEL),trans=gloser(TRANS),weather=gloser(WEATHER),act=gloser(ACT),school=gloser(SCHOOL),toys=gloser(TOYS);
+
+const NUM=TF.enNum;
+const TING=['🍎','⭐','🐟','🎈','🐞','🚗','🍓','⚽','🌸','🐥'];
+const countEn=L=>{const max=L===1?5:L===2?10:12,n=rnd(1,max),e=pick(TING);
+  const o=uniq([n-1,n+1,n+2,n-2,n+3].filter(x=>x>=1&&x<=20&&x!==n)).slice(0,3).map(NUM);
+  return q.mc('How many? Hvor mange er der?',NUM(n),o,{visual:`<div class="emo cnt">${e.repeat(n)}</div>`,noEval:true})};
+countEn.pool=L=>L===1?50:L===2?100:120;
+const COLOF=[['a banana','🍌','yellow'],['an apple','🍎','red'],['a frog','🐸','green'],['the sun','☀️','yellow'],['a snowman','⛄','white'],['a carrot','🥕','orange'],['chocolate','🍫','brown'],['grapes','🍇','purple'],['a strawberry','🍓','red'],['blueberries','🫐','blue'],['grass','🌱','green'],['an orange','🍊','orange'],['a lemon','🍋','yellow'],['a panda','🐼','black and white']];
+const COLS=['red','blue','green','yellow','white','orange','brown','purple','black','pink'];
+const colourOf=L=>{const [a,e,c]=pick(COLOF);return mcOf(`What colour is ${a}?`,c,c==='black and white'?['red and blue','green','yellow']:COLS,Object.assign({bigEmoji:e},sp(`What colour is ${a}?`)))};
+colourOf.pool=()=>COLOF.length;
+const OPP=[['big','small'],['hot','cold'],['happy','sad'],['fast','slow'],['tall','short'],['up','down'],['open','closed'],['day','night'],['black','white'],['yes','no'],['in','out'],['old','young'],['full','empty'],['wet','dry'],['first','last']];
+const opp=L=>{const p=pick(L===1?OPP.slice(0,9):OPP),sw=Math.random()<.5,[a,b]=sw?p:[p[1],p[0]];return mcOf(`What is the opposite of <b>${a}</b>? (det modsatte)`,b,OPP.filter(x=>x!==p).flat(),sp(a))};
+opp.pool=L=>L===1?18:30;
+const SEE=[['a dog','🐶'],['a cat','🐱'],['a bird','🐦'],['a horse','🐴'],['a fish','🐟'],['an elephant','🐘'],['a lion','🦁'],['a monkey','🐵'],['a car','🚗'],['a ball','⚽'],['a tree','🌳'],['an apple','🍎'],['an egg','🥚'],['a house','🏠'],['an owl','🦉'],['a bus','🚌']];
+const seeSentence=L=>{const [a,e]=pick(SEE);return mcOf('I can see ___.',a,SEE.map(x=>x[0]),Object.assign({bigEmoji:e},sp('I can see '+a)))};
+seeSentence.pool=()=>SEE.length;
+const clockEn=L=>{const h=rnd(1,12),half=L>=2&&Math.random()<.5,ans=half?`half past ${NUM(h)}`:`${NUM(h)} o'clock`;
+  const h2=h%12+1,wr=uniq([half?`${NUM(h)} o'clock`:`half past ${NUM(h)}`,half?`half past ${NUM(h2)}`:`${NUM(h2)} o'clock`,half?`half past ${NUM(h===1?12:h-1)}`:`${NUM(h===1?12:h-1)} o'clock`,half?`${NUM(h2)} o'clock`:`half past ${NUM(h2)}`]).filter(x=>x!==ans);
+  return q.mc('What time is it?',ans,sample(wr,3),Object.assign({visual:TF.art.clock(h,half?30:0),explain:'Half past three betyder halv fire på dansk. Englænderne siger »halv over tre«.'},sp(ans)))};
+clockEn.pool=L=>L===1?12:24;
+const pron=bank([
+[1,'👦 ___ is my brother.','He','She','It','They'],
+[1,'👧 ___ is my sister.','She','He','It','They'],
+[1,'🐶 ___ is a dog.','It','He','She','They'],
+[2,'👫 ___ are my friends.','They','He','She','It'],
+[2,'Hvad betyder she?','hun','han','den','de'],
+[2,'Hvad betyder they?','de','vi','han','hun'],
+[2,'Hvad betyder we?','vi','de','jeg','du'],
+[3,'Tom and Lisa are at school. ___ are in class 3.','They','He','She','We'],
+[3,'My mum is a doctor. ___ works at a hospital.','She','He','It','They'],
+[3,'The cat is black. ___ likes milk.','It','She','They','We'],
+[3,'You and I are friends. ___ play football.','We','They','He','She'],
+]);
+const poss=bank([
+[2,'Hvad betyder my?','min','din','hans','hendes'],
+[2,'Hvad betyder your?','din','min','hans','vores'],
+[2,'This is ___ book. (min bog)','my','your','his','her'],
+[2,'Is this ___ bag? (din taske)','your','my','her','our'],
+[3,'Tom has a dog. It is ___ dog.','his','her','my','your'],
+[3,'Lisa has a cat. It is ___ cat.','her','his','my','their'],
+[3,'We have a house. It is ___ house.','our','their','your','his'],
+[3,'Hvad betyder their?','deres','vores','hans','hendes'],
+]);
+const oversaet=bank([
+[2,'Jeg har en hund.','I have a dog.','I has a dog.','I am a dog.','I have dog a.'],
+[2,'Hun er glad.','She is happy.','She are happy.','He is happy.','She happy is.'],
+[2,'Det er en rød bil.','It is a red car.','It is a car red.','It are a red car.','Is it a red car.'],
+[2,'Jeg kan lide is.','I like ice cream.','I likes ice cream.','I am ice cream.','I like ice creams.'],
+[2,'Vi leger i haven.','We play in the garden.','We plays in the garden.','We play on the garden.','We are play in garden.'],
+[3,'Han bor i Danmark.','He lives in Denmark.','He live in Denmark.','He lives on Denmark.','He is live in Denmark.'],
+[3,'Har du en kat?','Do you have a cat?','You have a cat?','Have you a cat?','Do you has a cat?'],
+[3,'Min bror er ti år gammel.','My brother is ten years old.','My brother has ten years.','My brother is ten year old.','My brother are ten years old.'],
+[3,'Hvor er min taske?','Where is my bag?','Where are my bag?','What is my bag?','Where my bag is?'],
+[3,'De spiser morgenmad.','They eat breakfast.','They eats breakfast.','They is eat breakfast.','They eating breakfast.'],
+[3,'Jeg kan ikke svømme.','I cannot swim.','I can swim.','I not can swim.','I do can not swim.'],
+[3,'Hun går i skole hver dag.','She goes to school every day.','She go to school every day.','She goes at school every day.','She going to school every day.'],
+]);
+const thereIs=bank([
+[3,'There ___ a cat on the bed.','is','are','am','be'],
+[3,'There ___ two dogs in the garden.','are','is','am','be'],
+[3,'There ___ three apples on the table.','are','is','am','has'],
+[3,'There ___ a book in my bag.','is','are','am','have'],
+[3,'Hvad betyder There is a bird in the tree?','Der er en fugl i træet','Fuglen er et træ','Der er et træ i fuglen','Fuglen har et træ'],
+[3,'There ___ many stars in the sky.','are','is','am','has'],
+]);
+/* Små engelske tekster med spørgsmål på engelsk */
+const TXT=[
+{d:1,t:'This is Max. Max is a dog. He is brown. He likes to run in the park.',q:[['What is Max?','A dog',['A cat','A boy','A bird']],['What colour is Max?','Brown',['Black','White','Red']],['Where does Max like to run?','In the park',['In the house','In the sea','In the shop']]]},
+{d:1,t:'I am Sara. I am eight years old. I have a red bike. I ride my bike to school.',q:[['How old is Sara?','Eight',['Seven','Nine','Ten']],['What colour is the bike?','Red',['Blue','Green','Yellow']],['Where does Sara ride her bike?','To school',['To the beach','To the zoo','To the park']]]},
+{d:2,t:'It is Saturday. Tom and his dad go to the beach. The sun is hot. Tom swims in the sea. Dad reads a book. They eat ice cream.',q:[['What day is it?','Saturday',['Sunday','Monday','Friday']],['Who swims in the sea?','Tom',['Dad','Mum','The dog']],['What does Dad do?','He reads a book',['He swims','He sleeps','He plays football']],['What do they eat?','Ice cream',['Pizza','Apples','Bread']]]},
+{d:2,t:'Lily has a cat called Snow. Snow is white and very small. Every morning Snow drinks milk. At night Snow sleeps on Lily\'s bed.',q:[['What is the cat called?','Snow',['Lily','Milk','Night']],['What colour is the cat?','White',['Black','Brown','Grey']],['Where does Snow sleep at night?','On Lily\'s bed',['In the garden','In a box','Under the table']]]},
+{d:3,t:'My name is Ali. I live in a big house with my mum, my dad and my two sisters. We have a garden with an apple tree. In the autumn we pick apples and Mum makes apple pie. It is my favourite cake.',q:[['How many sisters does Ali have?','Two',['One','Three','None']],['What is in the garden?','An apple tree',['A pool','A dog house','A car']],['When do they pick apples?','In the autumn',['In the winter','In the spring','At night']],['What is Ali\'s favourite cake?','Apple pie',['Chocolate cake','Ice cream','Bread']]]},
+{d:3,t:'Emma wants to be a vet when she grows up. A vet is a doctor for animals. On Fridays she helps at a farm. She feeds the horses and cleans the rabbit cages. She is never late, because the animals are waiting for her.',q:[['What does Emma want to be?','A vet',['A teacher','A farmer','A pilot']],['What is a vet?','A doctor for animals',['A kind of horse','A big farm','A rabbit cage']],['When does Emma help at the farm?','On Fridays',['On Mondays','Every day','In the summer']],['Why is Emma never late?','The animals are waiting',['She has a fast bike','Her mum drives her','The farm is close to school']]]},
+];
+const enRead=L=>{const pool=TXT.filter(x=>x.d<=L),a=[];pool.forEach(x=>x.q.forEach(y=>a.push([x,y])));const [x,y]=pick(a);
+  return q.mc(y[0],y[1],y[2],{reading:`<p lang="en">${x.t}</p>`,explain:'Find svaret i teksten.'})};
+enRead.pool=L=>TXT.filter(x=>x.d<=L).reduce((n,x)=>n+x.q.length,0);
+
+const g1=(...fs)=>TF.blend(...fs);
+TF.bookSubject({id:'eng',prefix:'e',name:'Engelsk',short:'Engelsk',color:'#9a3fbe',glyph:'Hi!',block:5,
+  skills:{eord:['Words','🔤'],esaet:['Sentences','💬'],elaes:['Reading','📖']},
+  tip:'Sig ordet højt på engelsk. Har din enhed en engelsk stemme, kan du trykke »Hør ordet«.',
+  about:'Engelsk begynder i 1. klasse. 0.-klassebogen er de første ord med billeder. 1.–3. klasse følger fagplanens mål for de første år: ord og hverdagsudtryk, små sætninger og korte tekster.',
+  books:[
+{g:0,name:'0. klasse',tema:'Hello English! De første ord',pages:[
+  TF.P('he','Hello!','esaet',[E.e_he,1,1],[E.e_he,1,1]),
+  TF.P('co','Colours','eord',[E.e_fa,1,1],[E.e_fa,1,1]),
+  TF.P('nu','Numbers 1 to 10','eord',[E.e_ta,1,1],[E.e_ta,1,1]),
+  TF.P('an','Animals','eord',[E.e_dy,1,1],[E.e_dy,1,1]),
+  TF.P('ct','Count in English','eord',[countEn,1,1],[countEn,1,2]),
+  TF.P('fo','Food','eord',[E.e_mt,1,1],[E.e_mt,1,1]),
+  TF.P('bo','My body','eord',[E.e_kr,1,1],[E.e_kr,1,1]),
+  TF.P('to','Toys','eord',[toys,1,1],[toys,1,1]),
+  TF.P('fe','Feelings','eord',[feel,1,1],[feel,1,1]),
+  TF.P('wc','What colour is it?','eord',[colourOf,1,1],[colourOf,1,1]),
+  TF.P('fa','Family','eord',[E.e_fm,1,1],[E.e_fm,1,1]),
+  TF.P('cl','Clothes','eord',[E.e_tj,1,1],[E.e_tj,1,1]),
+  TF.P('tr','Transport','eord',[trans,1,1],[trans,1,1]),
+  TF.P('we','Weather','eord',[weather,1,1],[weather,1,1]),
+  TF.P('op','Big and small','eord',[opp,1,1],[opp,1,1]),
+  TF.P('ac','Actions','eord',[act,1,1],[act,1,1]),
+  TF.P('ct2','Count to 10','eord',[countEn,2,2],[countEn,2,2]),
+  TF.P('an2','Animals again','eord',[E.e_dy,1,2],[E.e_dy,2,2]),
+  TF.P('co2','Colours again','eord',[E.e_fa,1,2],[E.e_fa,2,2]),
+  TF.P('mx','English mix','eord',[g1(E.e_dy.gen,E.e_fa.gen,E.e_mt.gen,toys,feel),1,1],[g1(E.e_dy.gen,E.e_fa.gen,E.e_mt.gen,toys,feel),1,2]),
+]},
+{g:1,name:'1. klasse',tema:'First words',pages:[
+  TF.P('he','Hello and goodbye','esaet',[E.e_he,1,2],[E.e_he,2,2]),
+  TF.P('co','Colours','eord',[E.e_fa,1,2],[E.e_fa,2,2]),
+  TF.P('nu','Numbers to 20','eord',[E.e_ta,2,2],[E.e_ta,2,2]),
+  TF.P('ct','Count in English','eord',[countEn,2,2],[countEn,2,3]),
+  TF.P('an','Animals','eord',[E.e_dy,1,2],[E.e_dy,2,2]),
+  TF.P('fa','Family','eord',[E.e_fm,1,2],[E.e_fm,2,2]),
+  TF.P('bo','My body','eord',[E.e_kr,1,2],[E.e_kr,2,2]),
+  TF.P('fo','Food','eord',[E.e_mt,1,2],[E.e_mt,2,2]),
+  TF.P('sc','School things','eord',[school,1,2],[school,2,2]),
+  TF.P('fe','Feelings','eord',[feel,1,2],[feel,2,2]),
+  TF.P('cl','Clothes','eord',[E.e_tj,1,2],[E.e_tj,2,2]),
+  TF.P('dy','Days of the week','eord',[E.e_dg,1,1],[E.e_dg,1,2]),
+  TF.P('we','Weather','eord',[weather,1,2],[weather,2,2]),
+  TF.P('tr','Transport','eord',[trans,1,2],[trans,2,2]),
+  TF.P('wc','What colour is it?','eord',[colourOf,1,1],[colourOf,1,1]),
+  TF.P('ac','Actions','eord',[act,1,2],[act,2,2]),
+  TF.P('op','Opposites','eord',[opp,1,1],[opp,1,2]),
+  TF.P('aa','a or an','esaet',[E.e_aa,1,1],[E.e_aa,1,1]),
+  TF.P('se','I can see ...','esaet',[seeSentence,1,1],[seeSentence,1,1]),
+  TF.P('th','Things around me','eord',[E.e_ti,1,2],[E.e_ti,2,2]),
+]},
+{g:2,name:'2. klasse',tema:'Around me',pages:[
+  TF.P('nu','Numbers to 100','eord',[E.e_ta,2,3],[E.e_ta,3,3]),
+  TF.P('dm','Days and months','eord',[E.e_dg,2,2],[E.e_dg,2,3]),
+  TF.P('co','Spell the colours','eord',[E.e_fa,2,3],[E.e_fa,3,3]),
+  TF.P('an','Spell the animals','eord',[E.e_dy,2,3],[E.e_dy,3,3]),
+  TF.P('fe','Feelings','eord',[feel,2,2],[feel,2,3]),
+  TF.P('be','I am, you are','esaet',[E.e_be,1,2],[E.e_be,2,2]),
+  TF.P('aa','a or an','esaet',[E.e_aa,1,1],[g1(E.e_aa.gen,seeSentence),1,1]),
+  TF.P('pl','More than one','esaet',[E.e_fl,1,2],[E.e_fl,2,2]),
+  TF.P('hh','have or has','esaet',[E.e_hh,1,2],[E.e_hh,2,2]),
+  TF.P('pr','he, she, it, they','esaet',[pron,1,2],[pron,2,3]),
+  TF.P('my','my and your','esaet',[poss,2,2],[poss,2,3]),
+  TF.P('fo','Food','eord',[E.e_mt,2,3],[E.e_mt,3,3]),
+  TF.P('cl','Clothes','eord',[E.e_tj,2,3],[E.e_tj,3,3]),
+  TF.P('bo','My body','eord',[E.e_kr,2,3],[E.e_kr,3,3]),
+  TF.P('op','Opposites','eord',[opp,2,2],[opp,2,2]),
+  TF.P('ac','Actions','eord',[act,2,3],[act,3,3]),
+  TF.P('oi','on, in, under','esaet',[E.e_pr,1,2],[E.e_pr,2,2]),
+  TF.P('qw','Question words','esaet',[E.e_sp,1,2],[E.e_sp,2,2]),
+  TF.P('ts','Translate','esaet',[oversaet,2,2],[oversaet,2,3]),
+  TF.P('rd','Read and answer','elaes',[enRead,1,1],[enRead,1,2]),
+]},
+{g:3,name:'3. klasse',tema:'Sentences and stories',pages:[
+  TF.P('be','I am, you are','esaet',[E.e_be,2,3],[E.e_be,3,3]),
+  TF.P('hh','have or has','esaet',[E.e_hh,2,3],[E.e_hh,3,3]),
+  TF.P('pl','More than one','esaet',[E.e_fl,2,3],[E.e_fl,3,3]),
+  TF.P('pt','She goes, I go','esaet',[E.e_nu,1,2],[E.e_nu,2,3]),
+  TF.P('qw','Question words','esaet',[E.e_sp,2,3],[E.e_sp,3,3]),
+  TF.P('oi','on, in, under','esaet',[E.e_pr,2,3],[E.e_pr,3,3]),
+  TF.P('ca','I can','esaet',[E.e_ca,1,2],[E.e_ca,2,3]),
+  TF.P('ti','What time is it?','eord',[clockEn,1,2],[clockEn,2,2]),
+  TF.P('mo','Months','eord',[E.e_dg,3,3],[E.e_dg,3,3]),
+  TF.P('bn','Big numbers','eord',[E.e_ta,3,3],[E.e_ta,3,3]),
+  TF.P('ts','Translate sentences','esaet',[oversaet,2,3],[oversaet,3,3]),
+  TF.P('rd','Read and answer','elaes',[enRead,2,2],[enRead,2,3]),
+  TF.P('sp','Spell it','eord',[g1(E.e_dy.gen,E.e_mt.gen,E.e_ti.gen,school),3,3],[g1(E.e_dy.gen,E.e_mt.gen,E.e_ti.gen,school,act,feel),3,3]),
+  TF.P('fa','Family and friends','eord',[E.e_fm,2,3],[E.e_fm,3,3]),
+  TF.P('my','my, your, his, her','esaet',[poss,2,3],[poss,3,3]),
+  TF.P('pr','he, she, it, they','esaet',[pron,2,3],[pron,3,3]),
+  TF.P('te','There is, there are','esaet',[thereIs,3,3],[thereIs,3,3]),
+  TF.P('nt','Present tense','esaet',[E.e_nu,2,3],[E.e_nu,3,3]),
+  TF.P('r2','Read a story','elaes',[enRead,3,3],[enRead,3,3]),
+  TF.P('mx','English mix','esaet',[g1(oversaet,E.e_be.gen,E.e_hh.gen,E.e_fl.gen,pron),2,3],[g1(oversaet,E.e_nu.gen,poss,thereIs,enRead),3,3]),
+]},
 ]});
 })();
 
@@ -3122,8 +4276,8 @@ const DEF=()=>({v:2,name:'',streak:{last:'',n:0},lessons:{},bosses:{},
 /* Gamle gemte data (med have og frø) virker stadig: de ekstra felter bliver bare ikke brugt */
 function fix(s){
   s.book=Object.assign({grade:null,track:'b'},s.book||{});
-  s.mp=s.mp||{};s.mt=s.mt||{};s.skill=s.skill||{};s.skstat=s.skstat||{};s.vseen=s.vseen||{};
-  s.ui=Object.assign({sub:'mat',book:null},s.ui||{});
+  s.mp=s.mp||{};s.mt=s.mt||{};s.skill=s.skill||{};s.skstat=s.skstat||{};s.vseen=s.vseen||{};s.trk=s.trk||{};
+  s.ui=Object.assign({sub:'mat',book:null},s.ui||{});s.ui.bk=s.ui.bk||{};
   s.settings=Object.assign({len:15,sound:true,unlockAll:false},s.settings||{});
   return s;
 }
@@ -3190,19 +4344,28 @@ function bumpStreak(){const t=today();if(S.streak.last===t)return;S.streak.n=S.s
 /* ---------- Matematikbøgerne ----------
    En bog pr. klassetrin, i to spor (Basis og Avanceret). Hver side klares tre gange (trin 1-3, lidt sværere hver gang).
    Efter hver sjette side kommer en prøve. Prøven åbner næste del og kan bruges som springprøve. */
-const MAT=subjects.find(s=>s.book);
-const BLOCK=TF.MATH.BLOCK,SKILLS=TF.MATH.SKILLS;
-const trk=()=>S.book.track==='a'?'a':'b';
-TF.mathTrack=trk;
-const TRK={b:'Basis',a:'Avanceret'};
-const BOOK={},TESTS={};
-MAT.units.forEach(u=>{
-  u.blocks=[];
-  for(let i=0;i<u.lessons.length;i+=BLOCK){const n=u.blocks.length;u.blocks.push({n,unit:u,pages:u.lessons.slice(i,i+BLOCK),test:{id:`${u.id}_p${n+1}`,title:`Prøve ${n+1}`}})}
-  u.blocks.forEach(b=>{TESTS[b.test.id]=b;b.pages.forEach(p=>{p.unit=u;p.block=b})});
-  BOOK[u.grade]=u;
+/* Alle fag med book:true har samme bogmotor. Matematik: 02_matematik.js, de andre fag: 05a_bog.js */
+const BK={},TESTS={};
+subjects.filter(s=>s.book).forEach(sb=>{
+  const BLK=sb.id==='mat'?TF.MATH.BLOCK:(sb.block||5),B={};
+  sb.units.forEach(u=>{
+    u.sb=sb;u.blocks=[];
+    for(let i=0;i<u.lessons.length;i+=BLK){const n=u.blocks.length;u.blocks.push({n,unit:u,pages:u.lessons.slice(i,i+BLK),test:{id:`${u.id}_p${n+1}`,title:`Prøve ${n+1}`}})}
+    u.blocks.forEach(b=>{TESTS[b.test.id]=b;b.pages.forEach(p=>{p.unit=u;p.block=b})});
+    B[u.grade]=u;
+  });
+  BK[sb.id]={sb,BOOK:B};
 });
-const pk=(id,tr)=>id+'|'+(tr||trk());
+const MAT=BK.mat.sb,BOOK=BK.mat.BOOK;
+const skillsOf=sb=>sb.id==='mat'?TF.MATH.SKILLS:(sb.skills||[]);
+const SKILLS=[].concat(...subjects.filter(s=>s.book).map(skillsOf));
+/* Spor pr. fag: matematik bruger S.book.track (som før), de andre S.trk[fag] */
+const trk=sid=>{sid=sid||curSub().id;return (sid==='mat'?S.book.track:S.trk[sid])==='a'?'a':'b'};
+const setTrk=(sid,v)=>{v=v==='a'?'a':'b';if(sid==='mat')S.book.track=v;else S.trk[sid]=v};
+TF.mathTrack=()=>trk('mat');TF.bookTrack=sid=>trk(sid);
+const TRK={b:'Basis',a:'Avanceret'};
+const sidOf=id=>FIND[id]?FIND[id].sb.id:TESTS[id]?TESTS[id].unit.sb.id:'mat';
+const pk=(id,tr)=>id+'|'+(tr||trk(sidOf(id)));
 const passes=(id,tr)=>S.mp[pk(id,tr)]||0;
 const tDone=(id,tr)=>!!S.mt[pk(id,tr)];
 function bookStat(u,tr){
@@ -3212,11 +4375,14 @@ function bookStat(u,tr){
 }
 const blockOpen=(b,tr)=>S.settings.unlockAll||b.n===0||tDone(b.unit.blocks[b.n-1].test.id,tr);
 const pageOpen=(p,tr)=>{const b=p.block,i=b.pages.indexOf(p);return blockOpen(b,tr)&&(i===0||S.settings.unlockAll||passes(b.pages[i-1].id,tr)>=1)};
-const bookOpen=g=>{
+const booksOf=sb=>BK[sb.id].BOOK;
+const bookOpen=(sb,g)=>{
   if(S.settings.unlockAll||(S.book.grade!=null&&g<=S.book.grade))return true;
-  const prev=BOOK[g-1];return !!prev&&(bookStat(prev,'b').done||bookStat(prev,'a').done);
+  const prev=booksOf(sb)[g-1];return !!prev&&(bookStat(prev,'b').done||bookStat(prev,'a').done);
 };
-const curGrade=()=>{const g=S.ui.book;return g!=null&&BOOK[g]?g:(S.book.grade!=null?S.book.grade:0)};
+const curGrade=sb=>{const B=booksOf(sb),g=sb.id==='mat'?S.ui.book:S.ui.bk[sb.id];return g!=null&&B[g]?g:(S.book.grade!=null&&B[S.book.grade]?S.book.grade:0)};
+const setBook=(sb,g)=>{if(sb.id==='mat')S.ui.book=g;else S.ui.bk[sb.id]=g};
+const curBook=sb=>booksOf(sb)[curGrade(sb)];
 /* Næste skridt: først nye sider, så sider med færrest flueben, så prøven */
 function nextUp(u,tr){
   for(const b of u.blocks){
@@ -3242,14 +4408,16 @@ const TIER=RANG.map(r=>r[0]),MAXT=RANG.length-1;
 const STOR=[20,50,100,175,275,400,600,850,1200,1650,2200,3000,4000,5300,7000,9500,13000];
 const LILLE=STOR.map(v=>Math.round(v/2/5)*5);
 const TH={plus:STOR,minus:STOR,gd:STOR,tal:STOR,form:STOR,tid:LILLE,penge:LILLE,data:LILLE};
+/* De andre fags mærker (05a_bog.js: TF.SKN) bruger den halve stige, da der øves færre opgaver i dem end i matematik */
+Object.entries(TF.SKN||{}).forEach(([k,v])=>{SK[k]=[v[0],v[1]];TH[k]=LILLE});
 const tierOf=sk=>{const p=S.skill[sk]||0,th=TH[sk];let i=0;while(i<MAXT&&p>=th[i])i++;return i};
-const ptsFor=g=>g+1+(trk()==='a'?1:0);
+const ptsFor=(g,sid)=>g+1+(trk(sid)==='a'?1:0);
 function badge(sk){
   const [nm,g]=SK[sk],p=S.skill[sk]||0,t=tierOf(sk),th=TH[sk],lo=t?th[t-1]:0,hi=th[Math.min(t,MAXT-1)];
   const pct=t>=MAXT?100:Math.round(100*(p-lo)/(hi-lo)),[,c,bg]=RANG[t];
   return `<div class="bdg t${t}${t>=MAXT?' top':''}"><span class="bi" style="border-color:${c};background:${bg}">${g}</span><div class="bt"><b>${nm} <span class="rn" style="color:${c}">${TIER[t]}</span></b><small>${t>=MAXT?`Platin! Højeste rang. ${p} point`:`${p} af ${hi} point til ${TIER[t+1]}`}</small><div class="bb"><i style="width:${pct}%;background:${c}"></i></div></div></div>`;
 }
-const rangstige=()=>`<details class="rang"><summary>Se alle ${MAXT} rang</summary><ol>${RANG.slice(1).map(([n,c],i)=>`<li><i style="background:${c}"></i><b>${n}</b><small>${STOR[i]} point</small></li>`).join('')}</ol><p class="note2">Klokken, penge og diagrammer kræver halvt så mange point.</p></details>`;
+const rangstige=sb=>{const m=!sb||sb.id==='mat',th=m?STOR:LILLE;return `<details class="rang"><summary>Se alle ${MAXT} rang</summary><ol>${RANG.slice(1).map(([n,c],i)=>`<li><i style="background:${c}"></i><b>${n}</b><small>${th[i]} point</small></li>`).join('')}</ol><p class="note2">${m?'Klokken, penge og diagrammer kræver halvt så mange point.':'Her kræver rangene halvt så mange point som i matematik.'}</p></details>`};
 const pips=n=>`<span class="pips">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
 
 /* Lyd og oplæsning */
@@ -3274,28 +4442,35 @@ function tryAdd(list,seen,lesson,L,t){
   return false;
 }
 /* Bogsider med få varianter må gerne gentage en opgave, bare ikke lige efter hinanden */
-function addRepeat(list,lesson,L,t){
+function addRepeat(list,lesson,L,t,maxPer){
   for(let k=0;k<20;k++){
     const x=lesson.gen(L,t,new Set()),key=keyOf(x);
+    if(maxPer&&list.filter(y=>keyOf(y)===key).length>=maxPer)continue;
     if(!list.slice(-3).some(y=>keyOf(y)===key)){x._src=lesson.id;list.push(x);return true}
   }
   return false;
 }
 function earlier(id){
   const f=FIND[id],out=[];
+  if(f.sb.book)return f.u.lessons.slice(0,f.li);  // bøger: kun tidligere sider i samme bog
   for(let ui=f.ui;ui>=0;ui--)f.sb.units[ui].lessons.forEach((l,li)=>{if(ui<f.ui||li<f.li)out.push(l)});
   return out;
 }
 function buildLesson(l,L){
   if(l.build){const list=l.build(L);list.forEach(x=>x._src=l.id);return list}
   const n=S.settings.len,list=[],seen=new Set(),back=shuffle(earlier(l.id));
+  /* Matematiksider gentager gerne en opgave (tallene skifter sjældent helt). I de andre fags bøger må hvert spørgsmål
+     højst komme to gange; resten fyldes op med repetition fra tidligere sider. */
+  const mathPage=l.genT&&(!l.unit||!l.unit.sb||l.unit.sb.id==='mat');
   for(let i=0;i<n;i++){
     const t=n>1?i/(n-1):0;
     if(tryAdd(list,seen,l,L,t))continue;
-    if(l.genT){if(addRepeat(list,l,L,t))continue}
+    if(mathPage){if(addRepeat(list,l,L,t))continue}
+    else if(l.genT){if(addRepeat(list,l,L,t,2))continue}
     else if(L<3&&tryAdd(list,seen,l,L+1,t))continue;
     let ok=false;
     for(const b of back){if(tryAdd(list,seen,b,Math.min(L,2),t)){list[list.length-1]._rep=true;ok=true;break}}
+    if(!ok&&l.genT&&addRepeat(list,l,L,t))ok=true;
     if(!ok)break;
   }
   return list;
@@ -3323,7 +4498,7 @@ function buildMix(){
     const acc=r.tries?r.correct/r.tries:.5,days=(Date.now()-r.last)/864e5;
     pool.push({l,L:Math.min(r.s,3),w:1+(1-acc)*6+Math.min(days,14)/3});
   })));
-  if(!pool.length)subjects.forEach(sb=>pool.push({l:sb.book?BOOK[curGrade()].lessons[0]:sb.units[0].lessons[0],L:1,w:1}));
+  if(!pool.length)subjects.forEach(sb=>pool.push({l:sb.book?curBook(sb).lessons[0]:sb.units[0].lessons[0],L:1,w:1}));
   const n=S.settings.len,list=[],seen=new Set(),used=new Set(),groups=[];
   let guard=0,texts=0;
   while(list.length<n&&guard++<n*12){
@@ -3344,10 +4519,10 @@ function start(cfg){
 }
 function startLesson(l,L){const f=FIND[l.id];start({type:'lesson',lesson:l,sub:f.sb,color:f.sb.color,L,title:l.title,qs:buildLesson(l,L)})}
 function startPage(p){
-  const trin=Math.min(passes(p.id)+1,3);
-  start({type:'page',lesson:p,unit:p.unit,trin,sub:MAT,color:MAT.color,title:`Side ${p.no}: ${p.title}`,qs:buildLesson(p,trin)});
+  const trin=Math.min(passes(p.id)+1,3),sb=p.unit.sb;
+  start({type:'page',lesson:p,unit:p.unit,trin,sub:sb,color:sb.color,title:`Side ${p.no}: ${p.title}`,qs:buildLesson(p,trin)});
 }
-function startTest(b){start({type:'test',block:b,unit:b.unit,sub:MAT,color:MAT.color,title:`${b.unit.title}: ${b.test.title}`,qs:buildBoss(b.pages)})}
+function startTest(b){const sb=b.unit.sb;start({type:'test',block:b,unit:b.unit,sub:sb,color:sb.color,title:`${sb.id==='mat'?'':sb.short+' '}${b.unit.title}: ${b.test.title}`,qs:buildBoss(b.pages)})}
 
 /* Svartjek */
 function isRight(q,v){
@@ -3429,7 +4604,7 @@ function rec(q,ok){
   if(q.skill&&FIND[id]&&FIND[id].sb.book){
     /* Færdighedsstatistik til forældresiden og ugerapporten: forsøg og rigtige pr. færdighed */
     const st=S.skstat[q.skill]=S.skstat[q.skill]||{t:0,c:0};st.t++;if(ok)st.c++;
-    if(ok){const p=ptsFor(FIND[id].u.grade);S.skill[q.skill]=(S.skill[q.skill]||0)+p;if(SES)SES.gain[q.skill]=(SES.gain[q.skill]||0)+p}
+    if(ok){const p=ptsFor(FIND[id].u.grade,FIND[id].sb.id);S.skill[q.skill]=(S.skill[q.skill]||0)+p;if(SES)SES.gain[q.skill]=(SES.gain[q.skill]||0)+p}
   }
 }
 function next(){
@@ -3440,7 +4615,7 @@ function next(){
   if(SES.i>=SES.order.length)finish();else{SES.state=readState();render()}
 }
 function finish(){
-  const pct=SES.base?SES.firstOK/SES.base:0,tr=trk(),isBook=SES.type==='page'||SES.type==='test';
+  const pct=SES.base?SES.firstOK/SES.base:0,tr=trk(SES.sub&&SES.sub.id),isBook=SES.type==='page'||SES.type==='test';
   const bookBefore=isBook&&bookStat(SES.unit,tr).done;
   let passed=false,newStar=false;
   if(SES.type==='lesson'){
@@ -3477,7 +4652,8 @@ function finish(){
 /* ---------- Skærme ---------- */
 function topbar(){
   let lv='';
-  if(S.book.grade!=null){const u=BOOK[curGrade()],st=bookStat(u,trk());lv=`<div class="lvl"><small>${esc(u.title)} · ${TRK[trk()]} · ${st.pct} %</small><div class="bar"><i style="width:${st.pct}%"></i></div></div>`}
+  const sb0=curSub();
+  if(S.book.grade!=null&&sb0.book){const u=curBook(sb0),tr=trk(sb0.id),st=bookStat(u,tr);lv=`<div class="lvl"><small>${esc(sb0.short)} ${esc(u.title)} · ${TRK[tr]} · ${st.pct} %</small><div class="bar"><i style="width:${st.pct}%"></i></div></div>`}
   return `<header class="top"><div class="top-in">
     <button class="brand" data-a="home" aria-label="Til forsiden">${hog('happy')}<span>Tusindfryd</span></button>
     ${lv}
@@ -3489,7 +4665,7 @@ function topbar(){
 }
 function tabsHtml(sb){
   return `<nav class="tabs">${subjects.map(x=>{
-    const pr=x.book?(S.book.grade!=null?bookStat(BOOK[curGrade()],trk()).pct:0):(()=>{let d=0,t=0;x.units.forEach(u=>u.lessons.forEach(l=>{t+=3;d+=stars(l.id)}));return Math.round(100*d/t)})();
+    const pr=x.book?(S.book.grade!=null?bookStat(curBook(x),trk(x.id)).pct:0):(()=>{let d=0,t=0;x.units.forEach(u=>u.lessons.forEach(l=>{t+=3;d+=stars(l.id)}));return Math.round(100*d/t)})();
     return `<button class="tab ${x.id===sb.id?'on':''}" style="--t:${x.color}" data-a="sub" data-v="${x.id}"><span class="g">${glyph(x)}</span>${x.short}<small>${pr} %</small></button>`;
   }).join('')}</nav>`;
 }
@@ -3530,21 +4706,21 @@ function mapView(){
 }
 function chooser(sb){
   return topbar()+`<div class="wrap">${tabsHtml(sb)}<div class="choose card">${hog('cheer')}<h2>Hvilken klasse går du i?</h2>
-    <p>Så finder vi den rigtige matematikbog. Der er en bog til hvert klassetrin. En voksen kan altid ændre det under Voksne.</p>
+    <p>Så finder vi de rigtige bøger. Der er en bog til hvert klassetrin i hvert fag. En voksen kan altid ændre det under Voksne.</p>
     <div class="chs">${[0,1,2,3].map(g=>`<button class="big" data-a="grade" data-v="${g}">${g}. klasse</button>`).join('')}</div></div></div>`;
 }
 function bookView(sb){
   if(S.book.grade==null)return chooser(sb);
-  const g=curGrade(),u=BOOK[g],tr=trk(),st=bookStat(u,tr),open=bookOpen(g),nx=open?nextUp(u,tr):null;
-  const shelf=MAT.units.map(x=>{const o=bookOpen(x.grade),s=bookStat(x,tr);
+  const B=booksOf(sb),g=curGrade(sb),u=B[g],tr=trk(sb.id),st=bookStat(u,tr),open=bookOpen(sb,g),nx=open?nextUp(u,tr):null;
+  const shelf=sb.units.map(x=>{const o=bookOpen(sb,x.grade),s=bookStat(x,tr);
     return `<button class="bk-b ${x.grade===g?'on':''} ${o?'':'lock'} ${s.done?'done':''}" data-a="book" data-v="${x.grade}"><b>${x.grade}.</b><span>klasse</span><small>${o?(s.done?'Færdig':s.pct+' %'):'Låst'}</small></button>`}).join('');
   const go=nx?`<button class="big" data-a="${nx.page?'page':'test'}" data-v="${nx.page?nx.page.id:nx.test.test.id}" id="fortsaet">${nx.page?`Fortsæt: Side ${nx.page.no} · ${esc(nx.page.title)}`:`Fortsæt: ${nx.test.test.title}`}</button>`:'';
   const cover=`<div class="cover"><div class="cv-n">${g}.</div><div class="cv-t">
-    <small>Matematik · ${TRK[tr]}</small><h1>${esc(u.title)}</h1><p>${esc(u.tema)}</p>
+    <small>${esc(sb.name)} · ${TRK[tr]}</small><h1>${esc(u.title)}</h1><p>${esc(u.tema)}</p>
     <div class="seg" role="group" aria-label="Spor"><button class="${tr==='b'?'on':''}" data-a="track" data-v="b">Basis</button><button class="${tr==='a'?'on':''}" data-a="track" data-v="a">Avanceret</button></div>
     <div class="bar bk"><i style="width:${st.pct}%"></i></div>
     <small class="cv-s">${st.pct} % af bogen · ${st.pages} af ${u.lessons.length} sider færdige · ${st.tests} af ${u.blocks.length} prøver bestået</small>
-    ${!open?`<div class="tip"><span>🔒</span><span>Bogen åbner, når ${esc(BOOK[g-1].title)}-bogen er færdig.</span></div>`:st.done?`<div class="lvup">Hele bogen er klaret!${BOOK[g+1]?` <button class="tbtn" data-a="book" data-v="${g+1}">Åbn ${esc(BOOK[g+1].title)}</button>`:''}</div>`:go}
+    ${!open?`<div class="tip"><span>🔒</span><span>Bogen åbner, når ${esc(B[g-1].title)}-bogen er færdig.</span></div>`:st.done?`<div class="lvup">Hele bogen er klaret!${B[g+1]?` <button class="tbtn" data-a="book" data-v="${g+1}">Åbn ${esc(B[g+1].title)}</button>`:''}</div>`:go}
   </div></div>`;
   const blocks=u.blocks.map(b=>{
     const bo=open&&blockOpen(b,tr);
@@ -3553,10 +4729,10 @@ function bookView(sb){
       return `<button class="pg ${po?'':'lock'} ${n>=3?'done':''} ${isCur?'cur':''}" data-a="${po?'page':'locked'}" data-v="${p.id}"><span class="pn">${p.no}</span><span class="pt">${esc(p.title)}${VID(p.id)?'<i class="pv" title="Har eksempelvideo">▶</i>':''}</span>${po?pips(n):'<span class="pips lk">Låst</span>'}</button>`;
     }).join('');
     const td=tDone(b.test.id,tr),isCur=nx&&nx.test===b;
-    const test=`<button class="pg test ${bo?'':'lock'} ${td?'done':''} ${isCur?'cur':''}" data-a="${bo?'test':'locked'}" data-v="${b.test.id}"><span class="pn">✎</span><span class="pt">${b.test.title}</span><span class="pips lk">${td?'Bestået':'20 opgaver'}</span></button>`;
+    const test=`<button class="pg test ${bo?'':'lock'} ${td?'done':''} ${isCur?'cur':''}" data-a="${bo?'test':'locked'}" data-v="${b.test.id}"><span class="pn">✎</span><span class="pt">${b.test.title}</span><span class="pips lk">${td?'Bestået':'Prøve'}</span></button>`;
     return `<section class="blk ${bo?'':'closed'}"><h2>Del ${b.n+1} <small>Side ${b.pages[0].no}–${b.pages[b.pages.length-1].no}</small></h2><div class="pgs">${tiles}${test}</div></section>`;
   }).join('');
-  const badges=`<div class="card"><h3>Rang-mærker</h3><p>Hvert rigtigt svar giver point. Stig fra Papir hele vejen til Platin. Sværere bøger og Avanceret giver flere point.</p><div class="bdgs">${SKILLS.map(badge).join('')}</div>${rangstige()}</div>`;
+  const badges=`<div class="card"><h3>Rang-mærker</h3><p>Hvert rigtigt svar giver point. Stig fra Papir hele vejen til Platin. Sværere bøger og Avanceret giver flere point.</p><div class="bdgs">${skillsOf(sb).map(badge).join('')}</div>${rangstige(sb)}</div>`;
   return topbar()+`<div class="wrap">${tabsHtml(sb)}
   <div class="shelf" role="group" aria-label="Bøger">${shelf}</div>
   <div class="map bm"><div class="book">${cover}${blocks}</div>
@@ -3589,24 +4765,27 @@ function showVideo(pid){
 }
 const vidBtn=(pid,n)=>{const v=VID(pid);return v?`<button class="vbtn${n===0?' ny':''}" data-a="video" data-v="${pid}"><span class="vp">▶</span><span><b>Se et eksempel</b><small>${n===0?'Nyt emne? Se først, hvordan man gør. ':''}Kort video, ca. ${Math.max(1,Math.round(v.s/60))} min.</small></span></button>`:''};
 function pageModal(){
-  const p=FIND[modal.page].l,n=passes(p.id),trin=Math.min(n+1,3);
+  const p=FIND[modal.page].l,sb=p.unit.sb,n=passes(p.id),trin=Math.min(n+1,3);
   const steps=[1,2,3].map(i=>`<span class="${i<=n?'on':''} ${i===trin&&n<3?'now':''}">Trin ${i}${i<=n?' ✓':''}</span>`).join('');
+  const inf=p.info?p.info(trin):null;
+  const what=inf&&inf.parts?`${inf.texts?`${inf.parts} korte tekster`:inf.parts>1?`En tekst i ${inf.parts} dele`:'En tekst'} med ${inf.qs} spørgsmål (ca. ${Math.round(inf.words/10)*10} ord at læse)`:inf&&inf.text?inf.text:`${S.settings.len} opgaver`;
+  const tip=sb.id==='mat'?['✏️','Find blyant og papir. Regn på papiret, og skriv svaret her bagefter.']:p.story?['📖','Læs teksten først. Du må gerne kigge i den igen, når du svarer. Læs den gerne højt for en voksen.']:['💡',sb.tip||'Tænk dig godt om, før du svarer.'];
   return `<div class="scrim" data-a="close"><div class="modal" data-stop="1" role="dialog" aria-modal="true" aria-label="${esc(p.title)}">
-    <small>${esc(p.unit.title)} · ${TRK[trk()]} · Del ${p.block.n+1}</small><h2>Side ${p.no}: ${esc(p.title)}</h2>
+    <small>${sb.id==='mat'?'':esc(sb.short)+' · '}${esc(p.unit.title)} · ${TRK[trk(sb.id)]} · Del ${p.block.n+1}</small><h2>Side ${p.no}: ${esc(p.title)}</h2>
     <div class="trin">${steps}</div>
     ${vidBtn(p.id,n)}
-    <p>${n>=3?'Siden er færdig. Du må gerne øve den igen.':`Trin ${trin} af 3 med ${S.settings.len} opgaver. Har du 70 % rigtige i første forsøg, får du et flueben. Med tre flueben er siden færdig.`}</p>
-    <div class="tip"><span>✏️</span><span>Find blyant og papir. Regn på papiret, og skriv svaret her bagefter.</span></div>
-    <div class="rowb"><button class="big alt" data-a="close">Tilbage</button><button class="big" id="go" data-a="gopage" style="background:${MAT.color}">Start</button></div>
+    <p>${n>=3?'Siden er færdig. Du må gerne øve den igen.':`Trin ${trin} af 3: ${what}. Har du 70 % rigtige i første forsøg, får du et flueben. Med tre flueben er siden færdig.`}</p>
+    <div class="tip"><span>${tip[0]}</span><span>${tip[1]}</span></div>
+    <div class="rowb"><button class="big alt" data-a="close">Tilbage</button><button class="big" id="go" data-a="gopage" style="background:${sb.color}">Start</button></div>
   </div></div>`;
 }
 function testModal(){
-  const b=TESTS[modal.test],done=tDone(b.test.id),nxt=b.unit.blocks[b.n+1];
+  const b=TESTS[modal.test],sb=b.unit.sb,done=tDone(b.test.id),nxt=b.unit.blocks[b.n+1];
   return `<div class="scrim" data-a="close"><div class="modal" data-stop="1" role="dialog" aria-modal="true" aria-label="${b.test.title}">
-    <small>${esc(b.unit.title)} · ${TRK[trk()]}</small><h2>${b.test.title}</h2>
+    <small>${sb.id==='mat'?'':esc(sb.short)+' · '}${esc(b.unit.title)} · ${TRK[trk(sb.id)]}</small><h2>${b.test.title}</h2>
     <p>${Math.max(20,S.settings.len)} opgaver fra side ${b.pages[0].no} til ${b.pages[b.pages.length-1].no}. Har du 80 % rigtige i første forsøg, er hele del ${b.n+1} klaret${nxt?`, og del ${b.n+2} åbner`:''}.</p>
     ${done?'<p>Du har allerede bestået prøven. Tag den igen, hvis du vil.</p>':'<div class="tip"><span>✏️</span><span>Du må gerne tage prøven nu, selvom du ikke har lavet alle siderne. Består du, tæller siderne som færdige.</span></div>'}
-    <div class="rowb"><button class="big alt" data-a="close">Tilbage</button><button class="big" id="go" data-a="gotest" style="background:${MAT.color}">Start</button></div>
+    <div class="rowb"><button class="big alt" data-a="close">Tilbage</button><button class="big" id="go" data-a="gotest" style="background:${sb.color}">Start</button></div>
   </div></div>`;
 }
 function bossModal(){
@@ -3684,10 +4863,10 @@ function resultView(){
     head=r.type==='test'?(r.passed?'Prøven er bestået!':'Godt forsøgt'):r.passed?(r.newStar?(ps>=3?'Siden er færdig!':`Flueben nummer ${ps}!`):'Flot øvet!'):'Godt forsøgt';
     if(!r.passed)body=`Du skal have ${r.type==='test'?80:70} % for at klare den. Du har fået ${pct} %. Se på dem, der drillede, og prøv igen.`;
     else if(r.type==='test'&&r.newStar)body=`Hele del ${r.block.n+1} er klaret.`;
-    const nx=nextUp(r.unit,trk());
+    const nx=nextUp(r.unit,trk(r.sub.id)),B=booksOf(r.sub);
     if(!r.passed)next=`<button class="big" data-a="${r.type==='page'?'repage':'retest'}">Prøv igen</button>`;
     else if(nx)next=`<button class="big" data-a="${nx.page?'nxpage':'nxtest'}" data-v="${nx.page?nx.page.id:nx.test.test.id}">Næste: ${nx.page?`Side ${nx.page.no} · ${esc(nx.page.title)}`:esc(nx.test.test.title)}</button>`;
-    if(r.bookDone&&BOOK[r.unit.grade+1])next=`<button class="big" data-a="nxbook" data-v="${r.unit.grade+1}">Åbn ${esc(BOOK[r.unit.grade+1].title)}-bogen</button>`;
+    if(r.bookDone&&B[r.unit.grade+1])next=`<button class="big" data-a="nxbook" data-v="${r.unit.grade+1}">Åbn ${esc(B[r.unit.grade+1].title)}-bogen</button>`;
   }else{
     const stage=r.type==='boss'?(r.passed?3:0):(r.type==='mix'?3:(r.passed?r.L:Math.max(0,stars(r.lesson.id))));
     top=flower(stage,r.color||'#2f7a45',r.type==='boss');
@@ -3702,7 +4881,7 @@ function resultView(){
   }
   const gains=Object.entries(r.gain||{}).map(([k,p])=>`<span class="chip">${SK[k][1]} ${SK[k][0]} +${p}</span>`).join('');
   const bdg=r.badges.map(b=>`<div class="lvup">Ny rang: ${TIER[b.t]} i ${SK[b.k][0].toLowerCase()}!${b.t>=MAXT?' Du har nået Platin, den højeste rang!':`  Næste: ${TIER[b.t+1]}.`}</div>`).join('');
-  const bookMsg=r.bookDone?`<div class="lvup big2">Du har klaret hele ${esc(r.unit.title)}-bogen (${TRK[trk()]})!</div>`:'';
+  const bookMsg=r.bookDone?`<div class="lvup big2">Du har klaret hele ${esc(r.unit.title)}-bogen i ${esc(r.sub.short.toLowerCase())} (${TRK[trk(r.sub.id)]})!</div>`:'';
   const miss=r.missed.length?`<div class="miss"><h3>Dem, der drillede</h3><ul>${r.missed.slice(0,8).map(q=>`<li>${plain(q.prompt)}${q.eq?` ${q.eq}`:''}: <b>${q.art?'se opgaven':showAnswer(q)}</b></li>`).join('')}</ul></div>`:'';
   return topbar()+`<div class="res"><div class="panel" style="--c:${r.color||'#2f7a45'}">
     ${top}<h1>${head}</h1><div class="score">${r.ok} af ${r.n}</div>
@@ -3735,20 +4914,24 @@ function readProfile(){
   return `<div><h2>Læseprofil</h2><div class="rpw">${bars}</div><p class="rp-say">${say}</p>${words.length?`<p class="note2"><b>Ord der drillede:</b> ${words.map(esc).join(', ')}</p>`:''}</div>${defList()}`;
 }
 function mathParents(){
-  const rows=MAT.units.map(u=>{const b=bookStat(u,'b'),a=bookStat(u,'a');return `<tr><td>${esc(u.title)}</td><td>${b.pct} %${b.done?' ✓':''}</td><td>${a.pct} %${a.done?' ✓':''}</td></tr>`}).join('');
+  const books=subjects.filter(s=>s.book);
+  const tOpt=sb=>`<select id="pt_${sb.id}" data-c="trk:${sb.id}" aria-label="Spor i ${esc(sb.short)}"><option value="b" ${trk(sb.id)==='b'?'selected':''}>Basis</option><option value="a" ${trk(sb.id)==='a'?'selected':''}>Avanceret</option></select>`;
+  const rows=books.map(sb=>{const c=g=>{const u=booksOf(sb)[g];if(!u)return '<td>-</td>';const b=bookStat(u,'b'),a=bookStat(u,'a');return `<td>${b.pct} %${b.done?' ✓':''} / ${a.pct} %${a.done?' ✓':''}</td>`};
+    return `<tr><td><b>${esc(sb.short)}</b></td><td>${tOpt(sb)}</td>${[0,1,2,3].map(c).join('')}</tr>`}).join('');
   const ss=S.skstat||{};
-  const sk=SKILLS.map(k=>{const s=ss[k];return `<tr><td>${SK[k][0]}</td><td>${TIER[tierOf(k)]}</td><td>${S.skill[k]||0}</td><td>${s&&s.t?Math.round(100*s.c/s.t)+' %':'-'}</td><td>${s?s.t:0}</td></tr>`}).join('');
+  const sk=books.map(sb=>skillsOf(sb).map((k,i)=>{const s=ss[k];return `<tr><td>${i?'':esc(sb.short)}</td><td>${SK[k][0]}</td><td>${TIER[tierOf(k)]}</td><td>${S.skill[k]||0}</td><td>${s&&s.t?Math.round(100*s.c/s.t)+' %':'-'}</td><td>${s?s.t:0}</td></tr>`}).join('')).join('');
   const gOpt=[0,1,2,3].map(g=>`<option value="${g}" ${S.book.grade===g?'selected':''}>${g}. klasse</option>`).join('');
-  return `<div><h2>Matematikbøgerne</h2>
-    <p class="note2">Der er en bog for hvert klassetrin fra 0. til 3. klasse, i to spor. Basis følger det, man forventer på klassetrinnet. Avanceret er sværere, til børn der gerne vil udfordres. Bøgerne under det valgte klassetrin er åbne til repetition. Næste bog åbner, når den nuværende er færdig.</p>
+  return `<div><h2>Bøgerne</h2>
+    <p class="note2">Hvert fag har en bog for hvert klassetrin fra 0. til 3. klasse, i to spor. Basis følger det, man forventer på klassetrinnet. Avanceret er sværere, til børn der gerne vil udfordres. Sporet vælges for hvert fag for sig. Bøgerne under det valgte klassetrin er åbne til repetition. Næste bog åbner, når den nuværende er færdig.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">
       <label class="fld" for="pg">Klassetrin<select id="pg" data-c="grade">${S.book.grade==null?'<option value="">Vælg</option>':''}${gOpt}</select></label>
-      <label class="fld" for="pt">Spor<select id="pt" data-c="track"><option value="b" ${trk()==='b'?'selected':''}>Basis</option><option value="a" ${trk()==='a'?'selected':''}>Avanceret</option></select></label>
     </div>
-    <div class="ptwrap"><table class="ptab"><tr><th>Bog</th><th>Basis</th><th>Avanceret</th></tr>${rows}</table></div>
+    <div class="ptwrap"><table class="ptab"><tr><th>Fag</th><th>Spor</th><th>0. kl.</th><th>1. kl.</th><th>2. kl.</th><th>3. kl.</th></tr>${rows}</table></div>
+    <p class="note2">Tallene er Basis / Avanceret.</p>
     <h2 style="margin-top:12px">Færdigheder</h2>
-    <div class="ptwrap"><table class="ptab"><tr><th>Færdighed</th><th>Mærke</th><th>Point</th><th>Rigtige i første forsøg</th><th>Opgaver</th></tr>${sk}</table></div>
-    <p class="note2">Bøgernes rækkefølge er vores egen fordeling af ministeriets mål for 1.–3. klasse (fagplanen beskriver de tre år samlet). Brøker, decimaltal og koordinatsystem hører til 4.–6. klasse og er derfor ikke med. 0. klasse bygger på børnehaveklassens matematiske opmærksomhed: tælle, sammenligne, former og mønstre.</p>
+    <div class="ptwrap"><table class="ptab"><tr><th>Fag</th><th>Færdighed</th><th>Mærke</th><th>Point</th><th>Rigtige i første forsøg</th><th>Opgaver</th></tr>${sk}</table></div>
+    <p class="note2">Matematik: bøgernes rækkefølge er vores egen fordeling af ministeriets mål for 1.–3. klasse (fagplanen beskriver de tre år samlet). Brøker, decimaltal og koordinatsystem hører til 4.–6. klasse og er derfor ikke med. 0. klasse bygger på børnehaveklassens matematiske opmærksomhed: tælle, sammenligne, former og mønstre.</p>
+    ${books.filter(s=>s.about).map(s=>`<p class="note2">${esc(s.short)}: ${esc(s.about)}</p>`).join('')}
     <p class="note2">Eksempelvideoer set: ${Object.keys(S.vseen).length?Object.entries(S.vseen).map(([k,n])=>`${esc(FIND[k]?FIND[k].l.title:k)}${n>1?` (${n}×)`:''}`).join(', '):'ingen endnu'}.</p></div>`;
 }
 function parentsView(){
@@ -3757,7 +4940,7 @@ function parentsView(){
     return topbar()+`<div class="wrap"><div class="pa"><h1>Til de voksne</h1><p>Regn stykket for at komme ind: <b>${a} × ${b}</b></p><div class="inp"><input id="gate" class="ans-in" inputmode="numeric" autocomplete="off" aria-label="Svar"><button class="big check" data-a="gate">Fortsæt</button></div><button class="big alt" data-a="tohome">Tilbage</button></div></div>`;
   }
   const rows=subjects.map(sb=>{let tr=0,ok=0,dn=0,tot=0;sb.units.forEach(u=>u.lessons.forEach(l=>{const r=REC(l.id);tr+=r.tries;ok+=r.correct;tot++;if(r.s>0)dn++}));return `<tr><td>${sb.short}</td><td>${dn} af ${tot}</td><td>${tr}</td><td>${tr?Math.round(100*ok/tr)+' %':'-'}</td></tr>`}).join('');
-  const weak=Object.entries(S.lessons).filter(([id,r])=>r.tries>=6&&FIND[id]).map(([id,r])=>({t:FIND[id].l.title,s:FIND[id].sb.book?FIND[id].u.title:FIND[id].sb.short,a:r.correct/r.tries,n:r.tries})).sort((a,b)=>a.a-b.a).slice(0,6);
+  const weak=Object.entries(S.lessons).filter(([id,r])=>r.tries>=6&&FIND[id]).map(([id,r])=>({t:FIND[id].l.title,s:FIND[id].sb.book?FIND[id].sb.short+', '+FIND[id].u.title:FIND[id].sb.short,a:r.correct/r.tries,n:r.tries})).sort((a,b)=>a.a-b.a).slice(0,6);
   const logs=S.log.slice(0,10).map(l=>`<tr><td>${new Date(l.t).toLocaleDateString('da-DK')}</td><td>${esc(l.sub)}: ${esc(l.title)}</td><td>${l.ok}/${l.n}</td><td>${l.min} min.</td></tr>`).join('');
   const totals=Object.values(S.lessons).reduce((a,r)=>({t:a.t+r.tries,c:a.c+r.correct}),{t:0,c:0});
   const setL=[10,15,20,30].map(n=>`<option value="${n}" ${S.settings.len===n?'selected':''}>${n} opgaver</option>`).join('');
@@ -3817,16 +5000,16 @@ function act(a,v,el){
   switch(a){
     case 'home':case 'tohome':home();break;
     case 'sub':S.ui.sub=v;save();scrollCur=true;render();break;
-    case 'grade':S.book.grade=+v;S.ui.book=+v;save();render();break;
-    case 'book':if(!bookOpen(+v)&&BOOK[+v-1]){toast(`Bogen åbner, når ${BOOK[+v-1].title}-bogen er færdig.`)}S.ui.book=+v;save();render();break;
-    case 'track':S.book.track=v==='a'?'a':'b';save();render();break;
+    case 'grade':S.book.grade=+v;S.ui.book=+v;S.ui.bk={};save();render();break;
+    case 'book':{const sb=curSub(),B=booksOf(sb);if(!bookOpen(sb,+v)&&B[+v-1]){toast(`Bogen åbner, når ${B[+v-1].title}-bogen er færdig.`)}setBook(sb,+v);save();render();break}
+    case 'track':setTrk(curSub().id,v);save();render();break;
     case 'page':modal={page:v};render();break;
     case 'test':modal={test:v};render();break;
     case 'gopage':startPage(FIND[modal.page].l);break;
     case 'gotest':startTest(TESTS[modal.test]);break;
     case 'nxpage':view='map';modal={page:v};render();break;
     case 'nxtest':view='map';modal={test:v};render();break;
-    case 'nxbook':S.ui.book=+v;save();home();break;
+    case 'nxbook':setBook(lastRes.sub,+v);save();home();break;
     case 'repage':startPage(lastRes.lesson);break;
     case 'retest':startTest(lastRes.block);break;
     case 'open':modal={id:v};render();break;
@@ -3865,10 +5048,11 @@ document.addEventListener('change',e=>{
   if(k==='len')S.settings.len=+e.target.value;
   if(k==='sound')S.settings.sound=e.target.checked;
   if(k==='unlock')S.settings.unlockAll=e.target.checked;
-  if(k==='grade'&&e.target.value!==''){S.book.grade=+e.target.value;S.ui.book=+e.target.value}
-  if(k==='track')S.book.track=e.target.value==='a'?'a':'b';
+  if(k==='grade'&&e.target.value!==''){S.book.grade=+e.target.value;S.ui.book=+e.target.value;S.ui.bk={}}
+  if(k==='track')setTrk('mat',e.target.value);
+  if(k.startsWith('trk:'))setTrk(k.slice(4),e.target.value);
   save();
-  if(k==='grade'||k==='track')render();
+  if(k==='grade'||k==='track'||k.startsWith('trk:'))render();
 });
 document.addEventListener('keydown',e=>{
   if(modal&&e.key==='Escape'){modal=null;render();return}
@@ -3888,7 +5072,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 
-window.__tf={get S(){return S},get SES(){return SES},cur:()=>SES&&cur(),answer,next,readDone,BOOK,TESTS,nextUp:()=>nextUp(BOOK[curGrade()],trk())};
+window.__tf={get S(){return S},get SES(){return SES},cur:()=>SES&&cur(),answer,next,readDone,BOOK,BK,TESTS,nextUp:sid=>{const sb=sid?BK[sid].sb:MAT;return nextUp(curBook(sb),trk(sb.id))}};
 function boot(){
   KT.init({render:()=>render(),toast:m=>toast(m),leave:()=>{view='map';SES=null;modal=null;pg=false},
     onKid:(cid,keep)=>{
