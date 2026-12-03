@@ -2986,7 +2986,8 @@ function tilfoej(){
   <div class="fld">Vælg et dyr<div class="kavs">${ava}</div></div>
   <div class="fld">Billedkode (valgfri): tryk 3 dyr, som barnet skal huske<div class="kavs">${DYR.map(d=>`<button type="button" class="kav" data-k="nykode" data-v="${d}">${d}</button>`).join('')}</div>
     <div class="kkode">${kodeVis.length?kodeVis.join(' '):'Ingen kode'} ${kodeVis.length?'<button type="button" class="lnk" data-k="nulkode">Fjern</button>':''}</div></div>
-  ${forste&&harLokaleData()?`<label class="kchk"><input type="checkbox" id="kf" checked> Overfør fremskridtet, der allerede ligger på denne enhed, til barnet.</label>`:''}
+  ${harLokaleData()?(red?`<label class="kchk"><input type="checkbox" id="kf"> Hent fremskridtet fra denne enhed (fra før kontoen) ind i profilen. Det erstatter det, profilen har nu.</label>`
+    :`<label class="kchk"><input type="checkbox" id="kf" ${forste?'checked':''}> Overfør fremskridtet, der allerede ligger på denne enhed (fra før kontoen), til barnet.</label>`):''}
   <button class="big" data-k="gembarn" ${K.busy?'disabled':''}>${red?'Gem':'Tilføj'}</button>
   ${forste?'<button class="lnk" data-k="logud">Log ud</button>':'<button class="lnk" data-k="annuller">Annuller</button>'}`);
 }
@@ -3043,12 +3044,13 @@ async function handling(a,v){
       const id=K.redig||('b'+Date.now().toString(36)),gl=K.kids[id]||{};
       let kode=K.nyKode&&K.nyKode.length?K.nyKode:(K.fjernKode?null:gl.kode||null);if(kode&&kode.length!==3)kode=null;
       const b={navn,klasse:+$('#kc').value,avatar:K.valgtAva||gl.avatar||AVA[0],kode,oprettet:gl.oprettet||Date.now()};
-      const flyt=!K.redig&&$('#kf')&&$('#kf').checked;
+      const flyt=!!($('#kf')&&$('#kf').checked);
       K.busy=true;
       try{
         await db.ref(BASE+K.user.uid+'/boern/'+id).set(b);K.kids[id]=b;
         if(flyt){const raw=ls.get(OLD);const d=JSON.parse(raw);d.updatedAt=Date.now();ls.set(`${OLD}:${K.user.uid}:${id}`,JSON.stringify(d));await db.ref(BASE+K.user.uid+'/data/'+id).set({json:JSON.stringify(d),updatedAt:d.updatedAt})}
         else if(!K.redig){const st={book:{grade:b.klasse,track:'b'},ui:{sub:'mat',book:b.klasse},updatedAt:Date.now()};ls.set(`${OLD}:${K.user.uid}:${id}`,JSON.stringify(st))}
+        if(flyt)cb.toast('Fremskridtet er overført. Det ligger stadig også på enheden som sikkerhedskopi.');
         if(K.redig&&id===K.aktiv)cb.onKid(id,true);
         const red=K.redig;K.redig=null;K.nyKode=null;K.valgtAva=null;K.fjernKode=false;K.screen='';K.busy=false;
         if(!red&&!K.aktiv)vaelg(id);else cb.render();
