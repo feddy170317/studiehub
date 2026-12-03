@@ -363,6 +363,15 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;text-
 .laesord{font-size:1.35em;letter-spacing:.02em}
 .gapw{font-size:1.4em;letter-spacing:.12em}.gapw .gap{min-width:28px}
 @media (max-width:480px){.emo.cnt{font-size:30px;letter-spacing:3px}}
+
+/* Oplæsning (🔊) */
+.prw{display:flex;gap:10px;align-items:flex-start}.prw .pr{flex:1;min-width:0}
+.sayq,.ops{flex:none;border:2px solid var(--c,#2f7a45);background:#fff;border-radius:50%;cursor:pointer;line-height:1;display:grid;place-items:center;padding:0}
+.sayq{width:46px;height:46px;font-size:22px;margin-top:-4px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.sayq:active,.ops:active{transform:translateY(2px)}
+.opw{position:relative;display:flex;min-width:0}.opw>.op{flex:1;min-width:0}.opw.hs>.op{padding-right:52px}
+.ops{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;font-size:18px;z-index:1}
+.ops:active{transform:translateY(-45%)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -3673,26 +3682,26 @@ const LW=[
 ['elefant','en','🐘',3],['sommerfugl','en','🦋',3],['skildpadde','en','🐢',3],['krokodille','en','🐊',3],['jordbær','et','🍓',3],['gulerod','en','🥕',3],['paraply','en','☂️',3],['regnbue','en','🌈',3],['flyvemaskine','en','✈️',3],['edderkop','en','🕷️',3],['pingvin','en','🐧',3],['telefon','en','📱',3],['computer','en','💻',3],['appelsin','en','🍊',3],['kartoffel','en','🥔',3],['tromme','en','🥁',3]];
 const lv=L=>LW.filter(w=>w[3]===L);
 const ordBillede=L=>{const pool=lv(L),a=pick(pool),o=sample(pool.filter(w=>w!==a),3);
-  return q.mc(`Læs ordet: <b class="laesord">${a[0]}</b>. Hvilket billede passer?`,pe(a[2]),o.map(w=>pe(w[2])),{art:true,explain:`Der står ${a[0]}.`})};
+  return q.mc(`Læs ordet: <b class="laesord">${a[0]}</b>. Hvilket billede passer?`,pe(a[2]),o.map(w=>pe(w[2])),{art:true,noRead:true,explain:`Der står ${a[0]}.`})};
 ordBillede.pool=L=>lv(L).length;
 const ligner=(a,pool)=>{const same=pool.filter(w=>w!==a&&w[0][0]===a[0][0]),rest=pool.filter(w=>w!==a&&w[0][0]!==a[0][0]);return shuffle(same).concat(shuffle(rest)).slice(0,3)};
 const billedOrd=L=>{const a=pick(lv(Math.min(L,3))),pool=LW.filter(w=>w[3]<=Math.max(L,2));
-  return q.mc('Hvilket ord passer til billedet? Læs alle ordene.',a[0],ligner(a,pool).map(w=>w[0]),{bigEmoji:a[2]})};
+  return q.mc('Hvilket ord passer til billedet? Læs alle ordene.',a[0],ligner(a,pool).map(w=>w[0]),{bigEmoji:a[2],noRead:true})};
 billedOrd.pool=L=>lv(Math.min(L,3)).length;
 const jaNej=L=>{const a=pick(lv(L)),ok=Math.random()<.5,b=ok?a:ligner(a,LW)[0];
-  return q.mc(`Står der det, du ser? <b class="laesord">${b[0]}</b>`,ok?'Ja':'Nej',[ok?'Nej':'Ja'],{count:2,bigEmoji:a[2],explain:`Billedet viser ${a[1]} ${a[0]}.`})};
+  return q.mc(`Står der det, du ser? <b class="laesord">${b[0]}</b>`,ok?'Ja':'Nej',[ok?'Nej':'Ja'],{count:2,bigEmoji:a[2],noRead:true,explain:`Billedet viser ${a[1]} ${a[0]}.`})};
 jaNej.pool=L=>lv(L).length*2;
 const SENTS=[['🍎','Æblet er rødt.','Æblet er blåt.'],['🍌','Bananen er gul.','Bananen er sort.'],['🐸','Frøen er grøn.','Frøen er lilla.'],['🌧️','Det regner.','Solen skinner.'],['❄️','Det sner.','Det er varmt.'],['☀️','Solen skinner.','Det sner.'],['🌙','Det er nat.','Det er midt på dagen.'],['🐘','Elefanten er stor.','Elefanten er lille.'],['🐭','Musen er lille.','Musen er kæmpestor.'],['🏊','Han svømmer.','Han sover.'],['😴','Hun sover.','Hun danser.'],['🚲','Det er en cykel.','Det er en båd.'],['🍦','Isen er kold.','Isen er varm.'],['🔥','Ilden er varm.','Ilden er kold.'],['🐢','Skildpadden er langsom.','Skildpadden er hurtig.'],['🎈','Ballonen er rød.','Ballonen er grøn.'],['🌳','Træet er grønt.','Træet er blåt.'],['🐟','Fisken svømmer.','Fisken flyver.'],['🐦','Fuglen har fjer.','Fuglen har pels.'],['😢','Hun er ked af det.','Hun er glad.'],['😀','Han er glad.','Han er ked af det.'],['🎂','Der er lys på kagen.','Der er sne på kagen.']];
 const saetJaNej=L=>{
-  if(L===1){const a=pick(lv(1)),ok=Math.random()<.5,b=ok?a:pick(lv(1).filter(w=>w!==a));return q.mc(`Passer sætningen til billedet? <b class="laesord">Det er ${b[1]} ${b[0]}.</b>`,ok?'Ja':'Nej',[ok?'Nej':'Ja'],{count:2,bigEmoji:a[2]})}
-  const [e,t,f]=pick(SENTS),ok=Math.random()<.5;return q.mc(`Passer sætningen til billedet? <b class="laesord">${ok?t:f}</b>`,ok?'Ja':'Nej',[ok?'Nej':'Ja'],{count:2,bigEmoji:e,explain:ok?'':`Det passer bedre at skrive: ${t}`});
+  if(L===1){const a=pick(lv(1)),ok=Math.random()<.5,b=ok?a:pick(lv(1).filter(w=>w!==a));return q.mc(`Passer sætningen til billedet? <b class="laesord">Det er ${b[1]} ${b[0]}.</b>`,ok?'Ja':'Nej',[ok?'Nej':'Ja'],{count:2,bigEmoji:a[2],noRead:true})}
+  const [e,t,f]=pick(SENTS),ok=Math.random()<.5;return q.mc(`Passer sætningen til billedet? <b class="laesord">${ok?t:f}</b>`,ok?'Ja':'Nej',[ok?'Nej':'Ja'],{count:2,bigEmoji:e,noRead:true,explain:ok?'':`Det passer bedre at skrive: ${t}`});
 };
 saetJaNej.pool=L=>L===1?40:44;
 const SH=[['cirkel','den',['🔴','🔵','🟢','🟡']],['firkant','den',['🟥','🟦','🟩','🟨']],['hjerte','det',['❤️','💙','💚','💛']]];
 const FV=['røde','blå','grønne','gule'];
 const farveform=L=>{const si=rnd(0,2),ci=rnd(0,3),[nm,ar,em]=SH[si],ans=em[ci];
   let o;if(L===1)o=sample(SH.flatMap(s=>s[2]).filter(x=>x!==ans),3);else o=shuffle([...em.filter(x=>x!==ans),...SH.filter((s,j)=>j!==si).map(s=>s[2][ci])]).slice(0,3);
-  return q.mc(`Læs og find: <b class="laesord">${ar} ${FV[ci]} ${nm}</b>`,pe(ans),o.map(pe),{art:true})};
+  return q.mc(`Læs og find: <b class="laesord">${ar} ${FV[ci]} ${nm}</b>`,pe(ans),o.map(pe),{art:true,noRead:true})};
 farveform.pool=()=>12;
 /* Små tekster med ét spørgsmål. Niveau 1–2: svaret står i teksten. Niveau 3: svaret skal tænkes frem. */
 const MIC=[
@@ -4272,13 +4281,13 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 const DEF=()=>({v:2,name:'',streak:{last:'',n:0},lessons:{},bosses:{},
   book:{grade:null,track:'b'},mp:{},mt:{},skill:{},skstat:{},vseen:{},
-  settings:{len:15,sound:true,unlockAll:false},log:[],mixDay:'',ui:{sub:'mat',book:null},rstat:{},ordMiss:[],defs:[],updatedAt:0});
+  settings:{len:15,sound:true,unlockAll:false,tts:true},log:[],mixDay:'',ui:{sub:'mat',book:null},rstat:{},ordMiss:[],defs:[],updatedAt:0});
 /* Gamle gemte data (med have og frø) virker stadig: de ekstra felter bliver bare ikke brugt */
 function fix(s){
   s.book=Object.assign({grade:null,track:'b'},s.book||{});
   s.mp=s.mp||{};s.mt=s.mt||{};s.skill=s.skill||{};s.skstat=s.skstat||{};s.vseen=s.vseen||{};s.trk=s.trk||{};
   s.ui=Object.assign({sub:'mat',book:null},s.ui||{});s.ui.bk=s.ui.bk||{};
-  s.settings=Object.assign({len:15,sound:true,unlockAll:false},s.settings||{});
+  s.settings=Object.assign({len:15,sound:true,unlockAll:false,tts:true},s.settings||{});
   return s;
 }
 let S=fix(Object.assign(DEF(),load()||{}));
@@ -4423,10 +4432,51 @@ const pips=n=>`<span class="pips">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></
 /* Lyd og oplæsning */
 let actx=null;
 function tone(fs){if(!S.settings.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t0=actx.currentTime;fs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t0+i*.09);g.gain.exponentialRampToValueAtTime(.13,t0+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+i*.09+.22);o.connect(g).connect(actx.destination);o.start(t0+i*.09);o.stop(t0+i*.09+.25)})}catch(e){}}
-/* Oplæsning kun på engelsk, og kun når enheden har en rigtig engelsk stemme */
-const voiceFor=lang=>{try{return speechSynthesis.getVoices().find(x=>x.lang.replace('_','-').toLowerCase().startsWith(lang.slice(0,2)))}catch(e){return null}};
-try{speechSynthesis.getVoices()}catch(e){}
-function speak(text,lang){try{const v=voiceFor(lang);if(!v)return;const u=new SpeechSynthesisUtterance(text);u.lang=v.lang;u.voice=v;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* Oplæsning (Duolingo-stil): 🔊 ved spørgsmålet og ved hvert svar.
+   Dansk læses KUN af en dansk stemme og engelsk kun af en engelsk. En engelsk stemme, der læste dansk, var
+   uforståelig (Frederiks test 2026-11-08), så mangler stemmen, siger appen det i stedet for at læse op. */
+let VOICES=[];
+const loadVoices=()=>{try{VOICES=speechSynthesis.getVoices()||[]}catch(e){VOICES=[]}};
+loadVoices();
+try{speechSynthesis.addEventListener('voiceschanged',()=>{const had=VOICES.length;loadVoices();if(!had&&VOICES.length&&(view==='lesson'||view==='parents'))render()})}catch(e){}
+const vScore=v=>(/natural|neural|online/i.test(v.name)?4:0)+(/google/i.test(v.name)?2:0)+(/^(da-dk|en-gb)/i.test(v.lang.replace('_','-'))?1:0);
+const voiceFor=lang=>{const l=lang.slice(0,2).toLowerCase();return VOICES.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(l)).sort((a,b)=>vScore(b)-vScore(a))[0]||null};
+const ttsOn=()=>S.settings.tts!==false&&typeof speechSynthesis!=='undefined';
+const autoRead=()=>S.settings.autoRead!=null?S.settings.autoRead:S.book.grade===0;
+function hush(){try{speechSynthesis.cancel()}catch(e){}}
+function speakSeq(parts){
+  try{
+    hush();let n=0;
+    for(const [t,lang] of parts){if(!t)continue;const v=voiceFor(lang);if(!v)continue;
+      const u=new SpeechSynthesisUtterance(t);u.lang=v.lang;u.voice=v;u.rate=lang.startsWith('da')?.92:.85;speechSynthesis.speak(u);n++}
+    return n>0;
+  }catch(e){return false}
+}
+function speak(text,lang){return speakSeq([[text,lang]])}
+/* HTML og regnetegn → tekst, der kan læses op */
+const sayText=h=>String(h||'')
+  .replace(/<span class="ft"><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/g,'$1 ud af $2')
+  .replace(/<span class="gap">[^<]*<\/span>|_{2,}/g,' … ')
+  .replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,' og ')
+  .replace(/[\p{Extended_Pictographic}\u200d\uFE0F]/gu,'').replace(/[»«"]/g,'')
+  .replace(/\s*→\s*/g,', så ')
+  .replace(/\s×\s/g,' gange ').replace(/\s:\s/g,' divideret med ').replace(/\s[−-]\s/g,' minus ').replace(/−(\d)/g,'minus $1')
+  .replace(/\s\+\s/g,' plus ').replace(/(^|\s)\?(?=\s|$)/g,' hvad ').replace(/\s=\s/g,' er lig med ')
+  .replace(/\bkr\./g,'kroner').replace(/\s+/g,' ').trim();
+/* I engelsk blandes dansk og engelsk: hver sætning læses af den stemme, der passer */
+const DA_W=/[æøå]|\b(hvad|hvilket|hvilken|hvilke|hvor|hvem|hedder|betyder|skriv|det|er|på|engelsk|dansk|mange|den|og|ikke|ord|svar|tæl|find|passer|læs|jeg|har|en|et|hun|han|vi|min|mit|kan|lide|bor|går|hver|dag|med|til|af|som|gammel|år|leger|spiser|nej|ja|tak|farvel)\b/i;
+function sayParts(html,sid,forceLang){
+  const t=sayText(html);if(!t)return [];
+  if(forceLang)return [[t,forceLang]];
+  if(sid!=='eng')return [[t,'da-DK']];
+  return (t.match(/[^.?!]+[.?!]*/g)||[t]).map(s=>s.trim()).filter(Boolean).map(s=>[s,DA_W.test(s)?'da-DK':'en-GB']);
+}
+/* Ord og tekster, barnet skal øve sig i at læse selv, bliver aldrig læst op */
+const canSay=q=>ttsOn()&&q&&!q.noRead&&q.skill!=='lafk';
+const sidNow=()=>SES&&SES.sub?SES.sub.id:'';
+function sayQ(q){const sid=sidNow();return speakSeq([...sayParts(q.prompt,sid),...(q.eq?sayParts(q.eq,sid,'da-DK'):[])])}
+function sayOpt(q,o){const sid=sidNow(),p=sayText(q.prompt);return speakSeq(sayParts(o,sid,sid==='eng'&&/^Hvad (betyder|svarer)/.test(p)?'da-DK':null))}
+const noVoice=()=>toast(voiceFor('da')?'Kunne ikke læse op lige nu.':'Enheden mangler en dansk stemme. Se Voksne → Oplæsning.');
 const plain=h=>String(h).replace(/<span class="ft"><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/g,'$1 ud af $2').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 
 function petals(n=26){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<n;i++){const p=document.createElement('i');p.className='petal';p.style.left=rnd(0,100)+'vw';p.style.animationDuration=(1.6+Math.random()*1.6)+'s';p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3800)}}
@@ -4540,6 +4590,7 @@ function readState(){const q=cur();return q&&q._first&&!q._again?'read':'ask'}
 function readDone(){if(SES&&SES.state==='read'){SES.state='ask';render()}}
 function answer(v){
   if(SES.state!=='ask'&&SES.state!=='retry')return;
+  hush();
   const q=cur();
   if(q.kind==='def'){defCheck(v);return}
   if(q.kind!=='mc'&&String(v).trim()===''){const i=$('#ans');if(i){i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake')}return}
@@ -4813,7 +4864,8 @@ function askView(){
   const done=st==='right'||st==='wrong';
   if(st==='read')return readView(q,prog,idx,n);
   const speakBtn=q.speak&&voiceFor(q.speak.lang)?`<button class="say-b" data-a="spk">Hør ordet</button>`:'';
-  const tags=(q.rtype&&TF.RTYPE?`<span class="tag rt rt-${q.rtype}">${TF.RTYPE[q.rtype].tag}</span>`:'')+(q.paper?'<span class="tag">✏️ Papir og blyant</span>':'')+(q._rep?'<span class="tag">Repetition</span>':'')+(q._again?'<span class="tag ag">Den prøver vi igen</span>':'');
+  const say=canSay(q),selfRead=ttsOn()&&!say&&(q.skill==='lafk'||q.noRead);
+  const tags=(q.rtype&&TF.RTYPE?`<span class="tag rt rt-${q.rtype}">${TF.RTYPE[q.rtype].tag}</span>`:'')+(q.paper?'<span class="tag">✏️ Papir og blyant</span>':'')+(selfRead?'<span class="tag">📖 Her læser du selv</span>':'')+(q._rep?'<span class="tag">Repetition</span>':'')+(q._again?'<span class="tag ag">Den prøver vi igen</span>':'');
   let area='';
   if(q.kind==='def'){
     if(st==='ask')area=`<div class="inp"><input id="ans" class="ans-in txt def-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Din forklaring" placeholder="Ordet betyder ..."></div><div class="letters">${['æ','ø','å'].map(c=>`<button class="key" data-a="ch" data-v="${c}">${c}</button>`).join('')}</div><button class="big check" data-a="chk">Tjek</button>`;
@@ -4822,7 +4874,8 @@ function askView(){
     area=`<div class="mc" id="mcs">`+SES.shuffled(q).map((o,i)=>{
       const isAns=o===q.answer,bad=(SES.wrong||[]).includes(o);
       const cls=(done&&isAns)?'right':bad?'wrong':'';
-      return `<button class="op ${cls}" data-a="pick" data-i="${i}" ${done||bad?'disabled':''}><kbd>${i+1}</kbd>${o}</button>`;
+      const so=say&&sayText(o)?`<button class="ops" data-a="sayo" data-i="${i}" aria-label="Læs svaret op" title="Læs svaret op">🔊</button>`:'';
+      return `<div class="opw${so?' hs':''}"><button class="op ${cls}" data-a="pick" data-i="${i}" ${done||bad?'disabled':''}><kbd>${i+1}</kbd>${o}</button>${so}</div>`;
     }).join('')+'</div>';
   }else{
     const v=st==='right'||st==='wrong'?esc(SES.lastVal):'';
@@ -4848,7 +4901,7 @@ function askView(){
     <div class="lt"><button class="quit" data-a="quit">Stop</button><div class="prog">${prog}</div><span class="cnt">${idx+1}/${n}</span>${SES.type==='page'&&VID(SES.lesson.id)?`<button class="quit vq" data-a="video" data-v="${SES.lesson.id}" title="Se eksempelvideoen igen">▶</button>`:''}</div>
     <div class="sheet"><div class="tags">${tags}${speakBtn}</div>
       ${q.reading?`<div class="read${q.story?' story':''}">${q.reading}</div>`:''}
-      <div class="pr">${q.prompt}</div>
+      <div class="prw">${say?'<button class="sayq" data-a="sayq" aria-label="Læs spørgsmålet op" title="Læs spørgsmålet op">🔊</button>':''}<div class="pr">${q.prompt}</div></div>
       ${q.eq?`<div class="eq">${q.eq}</div>`:''}
       ${hasVis?`<div class="vis">${q.bigEmoji?`<div class="emo">${q.bigEmoji}</div>`:''}${foto?`<img class="foto" src="${foto.src}" alt="Foto af ${esc(q.foto)}"><small class="foto-cap">Foto: ${esc(foto.by||'Ukendt')}, ${esc(foto.lic)}, <a href="${esc(foto.url)}" target="_blank" rel="noopener">kilde</a></small>`:''}${q.visual||''}</div>`:''}
       ${area}${fb}
@@ -4934,6 +4987,24 @@ function mathParents(){
     ${books.filter(s=>s.about).map(s=>`<p class="note2">${esc(s.short)}: ${esc(s.about)}</p>`).join('')}
     <p class="note2">Eksempelvideoer set: ${Object.keys(S.vseen).length?Object.entries(S.vseen).map(([k,n])=>`${esc(FIND[k]?FIND[k].l.title:k)}${n>1?` (${n}×)`:''}`).join(', '):'ingen endnu'}.</p></div>`;
 }
+function ttsParents(){
+  const da=voiceFor('da'),en=voiceFor('en');
+  const st=da?`Dansk stemme på denne enhed: <b>${esc(da.name)}</b>${en?` · engelsk: <b>${esc(en.name)}</b>`:''}.`:'<b>Der er ingen dansk stemme på denne enhed endnu.</b> Uden den bliver der ikke læst op, for en engelsk stemme kan ikke udtale dansk. Se herunder, hvordan du henter en.';
+  return `<div><h2>Oplæsning</h2>
+    <p class="note2">Med 🔊 kan barnet få læst spørgsmålet og hvert svar op, ligesom i Duolingo. Det hjælper børn, der ikke læser sikkert endnu, og børn med ordblindhed. I faget Læsning bliver de ord og tekster, barnet skal øve sig i at læse, aldrig læst op. Der står »Her læser du selv«.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0">
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ptts" data-c="tts" ${S.settings.tts!==false?'checked':''}>🔊-knapper ved spørgsmål og svar</label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pauto" data-c="autoread" ${autoRead()?'checked':''}>Læs spørgsmålet op automatisk (slået til i 0. klasse)</label>
+    </div>
+    <p class="note2">${st}</p>
+    <div class="rowb" style="max-width:360px;margin:6px 0"><button class="big alt" data-a="ttstest">🔊 Prøv stemmen</button></div>
+    <details class="kred"><summary>Sådan får du en dansk stemme</summary><ul>
+      <li><b>iPhone og iPad:</b> Indstillinger → Tilgængelighed → Oplæst indhold → Stemmer → Dansk → hent »Sara«.</li>
+      <li><b>Android:</b> Indstillinger → System → Sprog og input → Tekst til tale → Google → Installer stemmedata → Dansk.</li>
+      <li><b>Windows:</b> Brug helst Microsoft Edge, som har flotte danske stemmer indbygget. Eller: Indstillinger → Tid og sprog → Tale → Tilføj stemmer → Dansk.</li>
+      <li><b>Mac:</b> Systemindstillinger → Tilgængelighed → Oplæst indhold → Systemstemme → Administrer stemmer → Dansk.</li>
+      <li>Genindlæs siden bagefter.</li></ul></details></div>`;
+}
 function parentsView(){
   if(!pg){
     const a=window._pgA||(window._pgA=rnd(12,19)),b=window._pgB||(window._pgB=rnd(13,19));
@@ -4952,6 +5023,7 @@ function parentsView(){
     <div><h2>Hvor det driller mest</h2>${weak.length?`<div class="ptwrap"><table class="ptab"><tr><th>Side eller bane</th><th>Hvor</th><th>Rigtige</th><th>Opgaver</th></tr>${weak.map(w=>`<tr><td>${esc(w.t)}</td><td>${esc(w.s)}</td><td>${Math.round(w.a*100)} %</td><td>${w.n}</td></tr>`).join('')}</table></div>`:'<p class="note2">Vises, når der er lavet mindst 6 opgaver på en side eller bane.</p>'}</div>
     ${readProfile()}
     ${logs?`<div><h2>Seneste sessioner</h2><div class="ptwrap"><table class="ptab">${logs}</table></div></div>`:''}
+    ${ttsParents()}
     <div><h2>Indstillinger</h2>
       <div style="display:flex;flex-direction:column;gap:10px;max-width:360px">
       <label class="fld" for="pn">Barnets navn (kun på denne enhed)<input id="pn" value="${esc(S.name)}" maxlength="20" data-c="name"></label>
@@ -4981,6 +5053,8 @@ function render(){
   if(a&&!a.disabled){a.focus();if(a.classList.contains('txt'))a.select()}
   if(view==='map'&&scrollCur&&!modal){scrollCur=false;const c=$('.node.cur');if(c&&S.log.length)c.scrollIntoView({block:'center'});else window.scrollTo(0,0)}
   if(view==='lesson'||view==='result')window.scrollTo(0,0);
+  /* Læs et nyt spørgsmål op automatisk, hvis det er slået til (standard i 0. klasse) */
+  if(view==='lesson'&&SES&&SES.state==='ask'&&SES._said!==SES.i){SES._said=SES.i;const q=cur();if(autoRead()&&canSay(q))sayQ(q)}
   const mk=view==='lesson'&&$('.read.story mark');
   if(mk){const box=mk.closest('.read');box.scrollTop=Math.max(0,mk.offsetTop-box.clientHeight/3)}
 }
@@ -5021,7 +5095,10 @@ function act(a,v,el){
     case 'go':{const f=FIND[modal.id];startLesson(f.l,modal.L);break}
     case 'goboss':{const sb=curSub(),u=sb.units[+v];start({type:'boss',unit:u,sub:sb,color:sb.color,title:'Kæmpeblomsten: '+u.title,qs:buildBoss(u.lessons)});break}
     case 'mix':start({type:'mix',color:'#2f7a45',title:'Dagens blanding',qs:buildMix()});break;
-    case 'quit':clearTimeout(SES.tm);SES=null;home();break;
+    case 'quit':clearTimeout(SES.tm);hush();SES=null;home();break;
+    case 'sayq':if(!sayQ(cur()))noVoice();break;
+    case 'sayo':{const q=cur();if(!sayOpt(q,SES.shuffled(q)[+el.dataset.i]))noVoice();break}
+    case 'ttstest':if(!speak('Hej! Jeg kan læse spørgsmålene og svarene op for dig.','da-DK'))noVoice();break;
     case 'pick':{const q=cur();answer(SES.shuffled(q)[+el.dataset.i]);break}
     case 'ch':{const i=$('#ans');if(i){i.value+=v;i.focus()}break}
     case 'bs':{const i=$('#ans');if(i){i.value=i.value.slice(0,-1);i.focus()}break}
@@ -5047,6 +5124,8 @@ document.addEventListener('change',e=>{
   if(k==='name')S.name=e.target.value.trim().slice(0,20);
   if(k==='len')S.settings.len=+e.target.value;
   if(k==='sound')S.settings.sound=e.target.checked;
+  if(k==='tts')S.settings.tts=e.target.checked;
+  if(k==='autoread')S.settings.autoRead=e.target.checked;
   if(k==='unlock')S.settings.unlockAll=e.target.checked;
   if(k==='grade'&&e.target.value!==''){S.book.grade=+e.target.value;S.ui.book=+e.target.value;S.ui.bk={}}
   if(k==='track')setTrk('mat',e.target.value);
