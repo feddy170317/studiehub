@@ -2959,20 +2959,22 @@ K.gate=()=>{
   return '';
 };
 const errHtml=()=>K.err?`<p class="kerr" role="alert">${esc(K.err)}</p>`:'';
-function logInd(){return kort(`<h1>Log ind</h1>${errHtml()}
-  <label class="fld">E-mail<input id="ke" type="email" autocomplete="email"></label>
-  <label class="fld">Kodeord<input id="kp" type="password" autocomplete="current-password"></label>
+const emFelt=(t)=>`<label class="fld">${t}<input id="ke" type="email" autocomplete="email" value="${esc(K.email||'')}"></label>`;
+const pwFelt=(t,ac)=>`<label class="fld">${t}<input id="kp" type="password" autocomplete="${ac}"></label><button type="button" class="lnk" data-k="vispw" style="align-self:flex-start">Vis kodeord</button>`;
+function logInd(){return kort(`<h1>Log ind</h1>${K.sendt?`<p class="note2">Vi har sendt et link til <b>${esc(K.sendt)}</b>, hvis der findes en konto med præcis den e-mail. Mailen kommer fra noreply@via-quiz.firebaseapp.com og er på engelsk. Kig også i spam. Kommer der intet, er kontoen nok oprettet med en anden stavning af e-mailen.</p>`:''}${errHtml()}
+  ${emFelt('E-mail')}
+  ${pwFelt('Kodeord','current-password')}
   <button class="big" data-k="login" ${K.busy?'disabled':''}>Log ind</button>
   <div class="krow"><button class="lnk" data-k="ny">Opret konto i stedet</button><button class="lnk" data-k="glemt">Glemt kodeord?</button></div>
   <button class="lnk" data-k="tilbage">Tilbage</button>`)}
 function nyKonto(){return kort(`<h1>Opret forælderkonto</h1><p>Kontoen tilhører en voksen. Bagefter tilføjer du dit barn eller dine børn.</p>${errHtml()}
-  <label class="fld">Din e-mail<input id="ke" type="email" autocomplete="email"></label>
-  <label class="fld">Vælg et kodeord (mindst 6 tegn)<input id="kp" type="password" autocomplete="new-password"></label>
+  ${emFelt('Din e-mail')}
+  ${pwFelt('Vælg et kodeord (mindst 6 tegn)','new-password')}
   <label class="kchk"><input type="checkbox" id="ks"> Jeg er forælder eller værge og accepterer, at barnets fremskridt gemmes som beskrevet herunder.</label>${PRIV}
   <button class="big" data-k="opret" ${K.busy?'disabled':''}>Opret konto</button>
   <button class="lnk" data-k="ind">Har du allerede en konto? Log ind</button>`)}
 function glemt(){return kort(`<h1>Nyt kodeord</h1><p>Skriv din e-mail, så sender vi et link, hvor du kan vælge et nyt kodeord.</p>${errHtml()}
-  <label class="fld">E-mail<input id="ke" type="email" autocomplete="email"></label>
+  ${emFelt('E-mail')}
   <button class="big" data-k="nulstil">Send link</button><button class="lnk" data-k="ind">Tilbage til log ind</button>`)}
 function tilfoej(){
   const red=K.redig&&K.kids[K.redig],b=red||{};
@@ -3024,17 +3026,29 @@ async function handling(a,v){
   K.err='';
   switch(a){
     case 'lokal':K.mode='lokal';ls.set('tf_mode','lokal');K.ready=true;cb.render();break;
-    case 'ny':case 'ind':case 'glemt':K.mode='konto';ls.set('tf_mode','konto');K.screen=a;start();if(K.ready||fb)cb.render();break;
+    case 'ny':case 'ind':case 'glemt':{const e0=val('#ke');if(e0)K.email=e0}if(a!=='ind')K.sendt='';K.mode='konto';ls.set('tf_mode','konto');K.screen=a;start();if(K.ready||fb)cb.render();break;
     case 'tilbage':K.mode='';ls.del('tf_mode');K.screen='';cb.render();break;
     case 'tilkonto':K.mode='konto';ls.set('tf_mode','konto');K.screen='ny';K.flyt=true;start();cb.render();break;
-    case 'login':K.busy=true;cb.render();try{await auth.signInWithEmailAndPassword(val('#ke')||'',$('#kp')?$('#kp').value:'')}catch(e){K.err=fejl(e)}K.busy=false;cb.render();break;
+    case 'login':{
+      // læs felterne FØR genrendering (render tømmer dem)
+      const em=val('#ke'),pw=$('#kp')?$('#kp').value:'';K.email=em;
+      if(!em||!pw){K.err=!em?'Skriv din e-mail.':'Skriv dit kodeord.';cb.render();break}
+      K.busy=true;cb.render();
+      try{await auth.signInWithEmailAndPassword(em,pw)}catch(e){K.err=fejl(e);if(/passer ikke/.test(K.err))K.err+=' Tjek stavningen af e-mailen, eller tryk "Glemt kodeord?".'}
+      K.busy=false;cb.render();break;
+    }
+    case 'vispw':{const p=$('#kp');if(p){p.type=p.type==='password'?'text':'password';const b=$('[data-k="vispw"]');if(b)b.textContent=p.type==='password'?'Vis kodeord':'Skjul kodeord'}break}
     case 'opret':{
+      {const e0=val('#ke');if(e0)K.email=e0}
       if(!$('#ks')||!$('#ks').checked){K.err='Sæt flueben for at give samtykke.';cb.render();break}
-      const em=val('#ke'),pw=$('#kp').value;K.busy=true;cb.render();
+      const em=val('#ke'),pw=$('#kp').value;K.email=em;K.busy=true;cb.render();
       try{const r=await auth.createUserWithEmailAndPassword(em,pw);await db.ref(BASE+r.user.uid+'/profil').set({samtykke:Date.now(),oprettet:Date.now()})}catch(e){K.err=fejl(e)}
       K.busy=false;cb.render();break;
     }
-    case 'nulstil':try{await auth.sendPasswordResetEmail(val('#ke'));cb.toast('Linket er sendt. Tjek din e-mail.');K.screen='ind'}catch(e){K.err=fejl(e)}cb.render();break;
+    case 'nulstil':{
+      const em=val('#ke');K.email=em;if(!em){K.err='Skriv din e-mail.';cb.render();break}
+      try{await auth.sendPasswordResetEmail(em);K.sendt=em;K.screen='ind'}catch(e){K.err=fejl(e)}cb.render();break;
+    }
     case 'logud':try{sessionStorage.removeItem('tf_inde')}catch(e){}if(auth)await auth.signOut();K.screen='';cb.render();break;
     case 'ava':K.valgtAva=v;document.querySelectorAll('[data-k="ava"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));break;
     case 'nykode':{K.nyKode=(K.nyKode||(K.redig&&K.kids[K.redig]&&K.kids[K.redig].kode)||[]).slice(-2).concat(v);if(K.nyKode.length>3)K.nyKode=K.nyKode.slice(-3);const e=$('.kkode');if(e)e.firstChild.nodeValue=K.nyKode.join(' ')+' ';break}
