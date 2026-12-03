@@ -206,14 +206,19 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;text-
 .pips i.on{background:#3fb96b}
 .pips.lk{font-size:12px;color:var(--muted);font-weight:700}
 .bdgs{display:flex;flex-direction:column;gap:8px}
+.rn{font-size:13px;font-weight:800;margin-left:4px;text-transform:uppercase;letter-spacing:.04em}
+.bdg.top .bi{box-shadow:0 0 0 3px #fff,0 0 0 6px #55606d}
+.rang{margin-top:10px;font-size:14px}.rang summary{cursor:pointer;font-weight:700;color:var(--muted)}
+.rang ol{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px 10px}
+.rang li{display:flex;align-items:center;gap:6px}.rang li i{flex:none;width:12px;height:12px;border-radius:50%}.rang li small{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
 .bdg{display:grid;grid-template-columns:46px minmax(0,1fr);gap:9px;align-items:center}
 .bi{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:800;font-size:15px;border:4px solid #cfd8c9;background:#f4f4ef;color:var(--ink)}
 .bt b{display:block;font-size:15px;line-height:1.15}.bt small{display:block;font-size:12px;color:var(--muted)}
 .bb{height:8px;border-radius:5px;background:#eee7d6;overflow:hidden;margin-top:3px}.bb i{display:block;height:100%;background:#9c9184}
-.t1 .bi{border-color:#c98a4b;background:#f6e3cf}.t1 .bb i{background:#c98a4b}
-.t2 .bi{border-color:#8f9ca6;background:#eef2f4}.t2 .bb i{background:#8f9ca6}
-.t3 .bi{border-color:#d4a300;background:#fff3c4}.t3 .bb i{background:#d4a300}
-.t4 .bi{border-color:#7a3fd0;background:#efe4fb;color:#5a2aa0}.t4 .bb i{background:#7a3fd0}
+
+
+
+
 .trin{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
 .trin span{padding:4px 10px;border-radius:10px;background:#eef1ea;font-weight:700;font-size:14px}
 .trin span.on{background:var(--goodbg);color:var(--good)}
@@ -2968,15 +2973,24 @@ function nextUp(u,tr){
 
 /* Ekspert-mærker: point pr. rigtigt svar i første forsøg; sværere bøger giver flere point */
 const SK={plus:['Plus','+'],minus:['Minus','−'],gd:['Gange og division','×÷'],tal:['Tal og mønstre','123'],tid:['Klokken og kalenderen','⏰'],penge:['Penge','kr.'],form:['Former og mål','△'],data:['Diagrammer og chance','▥']};
-const TH={plus:[40,150,400,800],minus:[40,150,400,800],gd:[40,150,400,800],tal:[40,150,400,800],tid:[20,75,200,400],penge:[20,75,200,400],form:[40,150,400,800],data:[20,75,200,400]};
-const TIER=['Begynder','Bronze','Sølv','Guld','Ekspert'];
-const tierOf=sk=>{const p=S.skill[sk]||0,th=TH[sk];let i=0;while(i<4&&p>=th[i])i++;return i};
+/* Rangstige efter bryllupsdagene: de første rang kommer hurtigt, de sidste tager år (lang motivation).
+   [navn, kantfarve, baggrund]. Point = klassetrin + 1 (+1 i Avanceret) pr. rigtigt svar i første forsøg. */
+const RANG=[['Begynder','#9aa596','#f4f4ef'],['Papir','#a8996f','#fbf8f0'],['Bomuld','#8fb0d6','#f3f7fc'],['Læder','#8a5a32','#f1e2d3'],['Træ','#6f8b3a','#ebf3dc'],
+  ['Kobber','#b8642e','#f9e3d3'],['Tin','#7f8c94','#eef1f3'],['Bronze','#c98a4b','#f6e3cf'],['Krystal','#3fa7bf','#e2f6fa'],['Porcelæn','#5b7fd1','#eef2fc'],
+  ['Sølv','#8f9ca6','#eef2f4'],['Perle','#b48bb7','#fbf3fb'],['Rubin','#c8203f','#fde3e8'],['Safir','#1f4fb8','#e1e9fb'],['Guld','#d4a300','#fff3c4'],
+  ['Smaragd','#138a52','#dcf5e8'],['Diamant','#3a9bd0','#e8f6fd'],['Platin','#55606d','#f1f3f6']];
+const TIER=RANG.map(r=>r[0]),MAXT=RANG.length-1;
+const STOR=[20,50,100,175,275,400,600,850,1200,1650,2200,3000,4000,5300,7000,9500,13000];
+const LILLE=STOR.map(v=>Math.round(v/2/5)*5);
+const TH={plus:STOR,minus:STOR,gd:STOR,tal:STOR,form:STOR,tid:LILLE,penge:LILLE,data:LILLE};
+const tierOf=sk=>{const p=S.skill[sk]||0,th=TH[sk];let i=0;while(i<MAXT&&p>=th[i])i++;return i};
 const ptsFor=g=>g+1+(trk()==='a'?1:0);
 function badge(sk){
-  const [nm,g]=SK[sk],p=S.skill[sk]||0,t=tierOf(sk),th=TH[sk],lo=t?th[t-1]:0,hi=th[Math.min(t,3)];
-  const pct=t>=4?100:Math.round(100*(p-lo)/(hi-lo));
-  return `<div class="bdg t${t}"><span class="bi">${g}</span><div class="bt"><b>${nm}</b><small>${t>=4?`Ekspert! ${p} point`:`${TIER[t]} · ${p} af ${hi} point til ${TIER[t+1]}`}</small><div class="bb"><i style="width:${pct}%"></i></div></div></div>`;
+  const [nm,g]=SK[sk],p=S.skill[sk]||0,t=tierOf(sk),th=TH[sk],lo=t?th[t-1]:0,hi=th[Math.min(t,MAXT-1)];
+  const pct=t>=MAXT?100:Math.round(100*(p-lo)/(hi-lo)),[,c,bg]=RANG[t];
+  return `<div class="bdg t${t}${t>=MAXT?' top':''}"><span class="bi" style="border-color:${c};background:${bg}">${g}</span><div class="bt"><b>${nm} <span class="rn" style="color:${c}">${TIER[t]}</span></b><small>${t>=MAXT?`Platin! Højeste rang. ${p} point`:`${p} af ${hi} point til ${TIER[t+1]}`}</small><div class="bb"><i style="width:${pct}%;background:${c}"></i></div></div></div>`;
 }
+const rangstige=()=>`<details class="rang"><summary>Se alle ${MAXT} rang</summary><ol>${RANG.slice(1).map(([n,c],i)=>`<li><i style="background:${c}"></i><b>${n}</b><small>${STOR[i]} point</small></li>`).join('')}</ol><p class="note2">Klokken, penge og diagrammer kræver halvt så mange point.</p></details>`;
 const pips=n=>`<span class="pips">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
 
 /* Lyd og oplæsning */
@@ -3282,7 +3296,7 @@ function bookView(sb){
     const test=`<button class="pg test ${bo?'':'lock'} ${td?'done':''} ${isCur?'cur':''}" data-a="${bo?'test':'locked'}" data-v="${b.test.id}"><span class="pn">✎</span><span class="pt">${b.test.title}</span><span class="pips lk">${td?'Bestået':'20 opgaver'}</span></button>`;
     return `<section class="blk ${bo?'':'closed'}"><h2>Del ${b.n+1} <small>Side ${b.pages[0].no}–${b.pages[b.pages.length-1].no}</small></h2><div class="pgs">${tiles}${test}</div></section>`;
   }).join('');
-  const badges=`<div class="card"><h3>Ekspert-mærker</h3><p>Hvert rigtigt svar giver point. Sværere bøger og Avanceret giver flere.</p><div class="bdgs">${SKILLS.map(badge).join('')}</div></div>`;
+  const badges=`<div class="card"><h3>Rang-mærker</h3><p>Hvert rigtigt svar giver point. Stig fra Papir hele vejen til Platin. Sværere bøger og Avanceret giver flere point.</p><div class="bdgs">${SKILLS.map(badge).join('')}</div>${rangstige()}</div>`;
   return topbar()+`<div class="wrap">${tabsHtml(sb)}
   <div class="shelf" role="group" aria-label="Bøger">${shelf}</div>
   <div class="map bm"><div class="book">${cover}${blocks}</div>
@@ -3427,7 +3441,7 @@ function resultView(){
     else if(r.type==='boss'&&!r.passed)next=`<button class="big" data-a="retryboss">Prøv igen</button>`;
   }
   const gains=Object.entries(r.gain||{}).map(([k,p])=>`<span class="chip">${SK[k][1]} ${SK[k][0]} +${p}</span>`).join('');
-  const bdg=r.badges.map(b=>`<div class="lvup">Nyt mærke: ${TIER[b.t]} i ${SK[b.k][0].toLowerCase()}!${b.t>=4?' Du er ekspert!':''}</div>`).join('');
+  const bdg=r.badges.map(b=>`<div class="lvup">Ny rang: ${TIER[b.t]} i ${SK[b.k][0].toLowerCase()}!${b.t>=MAXT?' Du har nået Platin, den højeste rang!':`  Næste: ${TIER[b.t+1]}.`}</div>`).join('');
   const bookMsg=r.bookDone?`<div class="lvup big2">Du har klaret hele ${esc(r.unit.title)}-bogen (${TRK[trk()]})!</div>`:'';
   const miss=r.missed.length?`<div class="miss"><h3>Dem, der drillede</h3><ul>${r.missed.slice(0,8).map(q=>`<li>${plain(q.prompt)}${q.eq?` ${q.eq}`:''}: <b>${q.art?'se opgaven':showAnswer(q)}</b></li>`).join('')}</ul></div>`:'';
   return topbar()+`<div class="res"><div class="panel" style="--c:${r.color||'#2f7a45'}">
