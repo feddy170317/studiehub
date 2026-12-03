@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rute på kortet · video</title>
+<meta name="description" content="">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Gloria+Hallelujah&family=Inter:wght@300;400;600;800&display=block">
+<link rel="stylesheet" href="../../html/video-motor/afspiller.css">
+</head>
+<body>
+<div class="top"></div>
+<div id="vid">
+  <div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Rute på kortet"></canvas><div id="cap" aria-live="polite"></div>
+    <button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Indlæser …</div></div>
+  <div id="bar">
+    <button id="play" aria-label="Afspil">▶</button>
+    <button id="back" title="10 sekunder tilbage">↺ 10</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje">
+    <span id="time">0:00</span>
+    <select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
+    <button id="cc" title="Undertekster (c)">CC</button>
+    <button id="fs" title="Fuld skærm (f)">⛶</button>
+  </div>
+</div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Tusindfryd · eksempelvideo · AI-stemme (Google Gemini)</p></div>
+<script src="../../html/video-motor/harness.js"></script>
+<script src="../../html/video-motor/motor.js"></script>
+<script src="../../html/video-motor/afspiller.js"></script>
+<script>
+// kid.js: Tusindfryd-eksempelvideoer (Ballpoint-motoren, men til børn i 0.–3. klasse).
+// Én video = titelkort med Snuse → et regnet eksempel i små trin → "Prøv selv" med tænkepause → "Nu er det din tur".
+// Brug: TFK.video({ header }, (K) => { K.titel(...); K.side('replik'); K.skriv(...); ... })
+// Tider: 'replik' = replikkens start, ['replik', 'ord'] = ordets start (n'te forekomst som 3. element), tal = sekunder.
+(function () {
+'use strict';
+const TFK = (window.TFK = {});
+TFK.video = (meta, fn) => BP.scene({ header: meta.header || 'Tusindfryd' }, (B) => {
+  const { L, wt, we, text, bubble, line, arrow, dot, ring, under, box, hatch, ell, dashed, strike, PI, TAU } = B;
+  const S = (id) => L(id).start, E = (id) => L(id).end;
+  const T = (x) => (typeof x === 'number' ? x : Array.isArray(x) ? wt(x[0], x[1], x[2] || 0) : S(x));
+  const TE = (x) => (typeof x === 'number' ? x : Array.isArray(x) ? we(x[0], x[1], x[2] || 0) : E(x));
+  let sec = 0;
+  const K = { B, S, E, T, TE, PI, TAU };
+  K.k = () => sec;
+  K.side = (id) => { sec++; B.goto(id, sec); return sec; };
+
+  // ---------------------------------------------------------------- tekst
+  const dur = (s) => Math.min(2.4, 0.35 + String(s).length * 0.075);
+  K.skriv = (s, x, y, size, col, fra, til, o = {}) => { const a = T(fra), b = til != null ? TE(til) : a + dur(s); return text(sec, String(s), x, y, size, col || 'blue', a, Math.max(b, a + 0.25), o); };
+  K.stor = (s, x, y, size, col, fra, til, o = {}) => { const a = T(fra), b = til != null ? TE(til) : a + 0.9; return bubble(sec, String(s), x, y, size, col || 'blue', a, Math.max(b, a + 0.3), o); };
+  K.ring = (it, fra, col = 'red') => { const a = T(fra); ring(it, col, a, a + 0.6); };
+  K.under = (it, fra, col = 'red') => { const a = T(fra); under(it, col, a, a + 0.4); };
+  K.streg = (it, fra, col = 'red') => { const a = T(fra); strike(it, a, a + 0.4, col); };
+  K.ramme = (x, y, w, h, fra, col = 'green') => { const a = T(fra); box(sec, x, y, w, h, col, a, a + 0.7); };
+  K.pil = (p, q, fra, col = 'red', d = 0.5) => { const a = T(fra); arrow(sec, [p, q], col, 3.4, a, a + d, 16); };
+  K.linje = (pts, fra, col = 'blue', w = 3.2, d = 0.5) => { const a = T(fra); line(sec, pts, col, w, a, a + d); };
+  K.stiplet = (p, q, fra, col = 'red', d = 0.8) => { const a = T(fra); dashed(sec, p, q, col, a, a + d); };
+  K.prik = (x, y, r, col, fra) => dot(sec, x, y, r, col || 'blue', T(fra));
+  K.kryds = (x, y, s, fra, col = 'red') => { const a = T(fra); line(sec, [[x - s, y - s], [x + s, y + s]], col, 4, a, a + 0.2); line(sec, [[x + s, y - s], [x - s, y + s]], col, 4, a + 0.2, a + 0.4); };
+  K.flueben = (x, y, s, fra) => { const a = T(fra); line(sec, [[x - s, y], [x - s * 0.3, y + s * 0.7], [x + s, y - s * 0.9]], 'green', 5, a, a + 0.45); };
+
+  // ---------------------------------------------------------------- Snuse (pindsvinet)
+  K.snuse = (x, y, s, fra, k = sec, glad = true) => {
+    const a = T(fra), P = (px, py) => [x + px * s, y + py * s];
+    line(k, ell(x, y, 70 * s, 48 * s, PI, 2 * PI), 'black', 3, a, a + 0.5);
+    const z = [];
+    for (let j = 0; j <= 16; j++) { const an = PI + 0.08 + j * (0.74 * PI / 16), r = j % 2 ? 1.3 : 1.0; z.push([x + Math.cos(an) * 70 * s * r, y + Math.sin(an) * 48 * s * r]); }
+    line(k, z, 'black', 2.6, a + 0.4, a + 1.2);
+    line(k, ell(x + 62 * s, y - 16 * s, 32 * s, 22 * s, PI * 0.6, PI * 2.45), 'black', 2.8, a + 1.1, a + 1.5);
+    dot(k, x + 92 * s, y - 20 * s, 7 * s, 'red', a + 1.5);
+    dot(k, x + 66 * s, y - 25 * s, 4.2 * s, 'black', a + 1.55);
+    if (glad) line(k, [P(68, -8), P(76, -3), P(86, -8)], 'black', 2.2, a + 1.6, a + 1.75);
+    line(k, [P(-40, 2), P(-46, 14)], 'black', 2.6, a + 1.7, a + 1.8);
+    line(k, [P(30, 2), P(36, 14)], 'black', 2.6, a + 1.8, a + 1.9);
+    line(k, [P(-100, 16), P(120, 17)], 'green', 2.4, a + 1.9, a + 2.3);
+  };
+  K.taleboble = (s, x, y, w, fra, k = sec) => {
+    const a = T(fra), h = 74;
+    line(k, [[x, y], [x + w, y + 2], [x + w - 2, y + h], [x + 60, y + h], [x + 30, y + h + 30], [x + 40, y + h], [x + 2, y + h - 2], [x, y]], 'blue', 2.8, a, a + 0.6);
+    text(k, s, x + w / 2, y + 50, 36, 'blue', a + 0.5, a + 0.5 + dur(s), { align: 'center' });
+  };
+
+  // ---------------------------------------------------------------- kort
+  K.titel = (titel, id, underTitel) => {
+    const a = S(id);
+    bubble(0, titel, 640, 290, titel.length > 22 ? 62 : titel.length > 15 ? 74 : 88, 'blue', a, a + 1.3, { align: 'center', rot: -0.012 });
+    text(0, underTitel || 'Se et eksempel', 640, 380, 40, 'red', a + 1.0, a + 1.8, { align: 'center' });
+    K.snuse(540, 585, 1.35, a + 0.6, 0);
+  };
+  K.proev = (sporg, svar, qId, aId) => {
+    const q = L(qId), s = L(aId);
+    bubble(sec, 'Prøv selv!', 200, 130, 64, 'green', q.start - 0.1, q.start + 1.0);
+    const ls = Array.isArray(sporg) ? sporg : [sporg];
+    ls.forEach((sp, i) => text(sec, sp, 200, 240 + i * 66, 52, 'blue', q.start + 0.8 + i * 0.7, Math.min(q.end, q.start + 2.4 + i * 0.9)));
+    B.clock(sec, 1090, 300, q.end + 0.1, s.start - 0.1);
+    text(sec, 'tænk dig om', 1090, 375, 32, 'blue', q.end + 0.1, q.end + 0.8, { align: 'center' });
+    const sl = Array.isArray(svar) ? svar : [svar], y0 = 240 + ls.length * 66 + 50;
+    sl.forEach((sv, i) => text(sec, sv, 200, y0 + i * 66, 52, 'green', s.start + 0.2 + i * 0.7, Math.min(s.end, s.start + 1.6 + i * 0.9)));
+    K.flueben(200 + 560, y0 - 20, 22, s.end - 0.3);
+  };
+  K.slut = (id, linjer) => {
+    const a = S(id);
+    bubble(sec, 'Nu er det din tur!', 640, 200, 74, 'blue', a - 0.1, a + 1.2, { align: 'center', rot: -0.01 });
+    (linjer || []).forEach((s, i) => text(sec, s, 640, 300 + i * 60, 44, 'black', a + 1.0 + i * 0.6, a + 1.8 + i * 0.6, { align: 'center' }));
+    K.snuse(560, 600, 0.95, a + 0.5, sec);
+    K.taleboble('Du kan godt!', 760, 420, 300, a + 2.2, sec);
+  };
+
+  // ---------------------------------------------------------------- ting at tælle
+  K.aeble = (x, y, r, fra, col = 'red') => {
+    const a = T(fra);
+    line(sec, ell(x, y, r, r * 0.92, -PI / 2 + 0.25, 1.5 * PI + 0.2), col, 3, a, a + 0.3);
+    hatch(sec, ell(x, y, r * 0.82, r * 0.74), col, a + 0.25, a + 0.5, { gap: 7 });
+    line(sec, [[x, y - r * 0.85], [x + 4, y - r * 1.35]], 'black', 3, a + 0.3, a + 0.38);
+    line(sec, [[x + 4, y - r * 1.2], [x + r * 0.6, y - r * 1.45], [x + 6, y - r * 1.05]], 'green', 2.6, a + 0.38, a + 0.48);
+  };
+  // n prikker/æbler i rækker á 5 (som en tælleramme)
+  K.raekke = (n, x, y, fra, o = {}) => {
+    const a = T(fra), g = o.gap || 62, per = o.per || 5, step = o.step ?? 0.22, out = [];
+    for (let i = 0; i < n; i++) {
+      const cx = x + (i % per) * g + (i % per >= 5 ? 18 : 0), cy = y + Math.floor(i / per) * g, t = a + i * step;
+      if (o.form === 'prik') dot(sec, cx, cy, o.r || 15, o.col || 'blue', t); else K.aeble(cx, cy, o.r || 22, t, o.col || 'red');
+      out.push([cx, cy, t]);
+    }
+    return out;
+  };
+  K.tael = (pts, fra, step = 0.45, col = 'black') => pts.forEach(([x, y], i) => text(sec, String(i + 1), x, y + 52, 28, col, T(fra) + i * step, T(fra) + i * step + 0.3, { align: 'center' }));
+
+  // ---------------------------------------------------------------- tallinje
+  K.tallinje = (x0, x1, y, min, max, step, fra, o = {}) => {
+    const a = T(fra), n = Math.round((max - min) / step), dx = (x1 - x0) / n, every = o.hver || 1, X = (v) => x0 + (v - min) / step * dx;
+    arrow(sec, [[x0 - 20, y], [x1 + 40, y]], 'black', 3, a, a + 0.6, 16);
+    for (let i = 0; i <= n; i++) {
+      const t = a + 0.5 + i * (o.fart ?? 0.06);
+      line(sec, [[x0 + i * dx, y - 14], [x0 + i * dx, y + 14]], 'black', 2.4, t, t + 0.08);
+      if (i % every === 0) text(sec, String(min + i * step), x0 + i * dx, y + 52, o.size || 30, 'black', t, t + 0.25, { align: 'center' });
+    }
+    return X;
+  };
+  K.hop = (xa, xb, y, fra, col = 'red', label, d = 0.6) => {
+    const a = T(fra), h = Math.min(70, 18 + Math.abs(xb - xa) * 0.35), pts = xb > xa ? ell((xa + xb) / 2, y - 6, (xb - xa) / 2, h, PI, 2 * PI) : ell((xa + xb) / 2, y - 6, (xa - xb) / 2, h, 2 * PI, PI);
+    arrow(sec, pts, col, 3, a, a + d, 13);
+    if (label) text(sec, label, (xa + xb) / 2, y - h - 18, 30, col, a + d * 0.6, a + d + 0.3, { align: 'center' });
+  };
+
+  // ---------------------------------------------------------------- figurer
+  const ngon = (cx, cy, r, n, rot = -PI / 2) => Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos(rot + i * TAU / n) * r, cy + Math.sin(rot + i * TAU / n) * r]);
+  K.figur = (type, cx, cy, s, fra, col = 'blue', o = {}) => {
+    const a = T(fra), d = o.d || 0.9, F = (pts) => { line(sec, pts, col, 3.6, a, a + d); if (o.fyld) hatch(sec, pts.slice(0, -1), o.fyld, a + d * 0.8, a + d + 0.5, { gap: 9 }); };
+    const R = (w, h) => [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2], [cx - w / 2, cy - h / 2]];
+    const sh = {
+      cirkel: () => F(ell(cx, cy, s, s)), trekant: () => F(ngon(cx, cy + s * 0.15, s * 1.1, 3)), kvadrat: () => F(R(s * 1.6, s * 1.6)),
+      rektangel: () => F(R(s * 2.4, s * 1.3)), femkant: () => F(ngon(cx, cy, s, 5)), sekskant: () => F(ngon(cx, cy, s, 6)),
+      rettrekant: () => F([[cx - s, cy - s], [cx - s, cy + s], [cx + s, cy + s], [cx - s, cy - s]]),
+      parallelogram: () => F([[cx - s * 0.6, cy - s * 0.7], [cx + s * 1.4, cy - s * 0.7], [cx + s * 0.6, cy + s * 0.7], [cx - s * 1.4, cy + s * 0.7], [cx - s * 0.6, cy - s * 0.7]]),
+      terning: () => { const w = s * 1.4, o2 = s * 0.55; line(sec, R(w, w).map(([x, y]) => [x - o2 / 2, y + o2 / 2]), col, 3.4, a, a + d * 0.5); line(sec, [[cx - w / 2 - o2 / 2, cy - w / 2 + o2 / 2], [cx - w / 2 + o2 / 2, cy - w / 2 - o2 / 2], [cx + w / 2 + o2 / 2, cy - w / 2 - o2 / 2], [cx + w / 2 + o2 / 2, cy + w / 2 - o2 / 2], [cx + w / 2 - o2 / 2, cy + w / 2 + o2 / 2]], col, 3.4, a + d * 0.5, a + d); line(sec, [[cx + w / 2 - o2 / 2, cy - w / 2 + o2 / 2], [cx + w / 2 + o2 / 2, cy - w / 2 - o2 / 2]], col, 3.4, a + d, a + d + 0.15); const hb = [cx - w / 2 + o2 / 2, cy + w / 2 - o2 / 2]; dashed(sec, hb, [cx - w / 2 + o2 / 2, cy - w / 2 - o2 / 2], col, a + d + 0.15, a + d + 0.5, 9); dashed(sec, hb, [cx + w / 2 + o2 / 2, cy + w / 2 - o2 / 2], col, a + d + 0.15, a + d + 0.5, 9); dashed(sec, hb, [cx - w / 2 - o2 / 2, cy + w / 2 + o2 / 2], col, a + d + 0.15, a + d + 0.5, 9); },
+      kasse: () => { const w = s * 2.2, h = s * 1.1, o2 = s * 0.55; line(sec, R(w, h).map(([x, y]) => [x - o2 / 2, y + o2 / 2]), col, 3.4, a, a + d * 0.5); line(sec, [[cx - w / 2 - o2 / 2, cy - h / 2 + o2 / 2], [cx - w / 2 + o2 / 2, cy - h / 2 - o2 / 2], [cx + w / 2 + o2 / 2, cy - h / 2 - o2 / 2], [cx + w / 2 + o2 / 2, cy + h / 2 - o2 / 2], [cx + w / 2 - o2 / 2, cy + h / 2 + o2 / 2]], col, 3.4, a + d * 0.5, a + d); line(sec, [[cx + w / 2 - o2 / 2, cy - h / 2 + o2 / 2], [cx + w / 2 + o2 / 2, cy - h / 2 - o2 / 2]], col, 3.4, a + d, a + d + 0.15); },
+      kugle: () => { line(sec, ell(cx, cy, s, s), col, 3.6, a, a + d); dashed(sec, [cx - s, cy], [cx + s, cy], col, a + d, a + d + 0.4, 9); line(sec, ell(cx, cy, s, s * 0.28, 0, PI), col, 2.4, a + d, a + d + 0.4); },
+      cylinder: () => { line(sec, ell(cx, cy - s, s * 0.8, s * 0.25), col, 3.4, a, a + d * 0.4); line(sec, [[cx - s * 0.8, cy - s], [cx - s * 0.8, cy + s]], col, 3.4, a + d * 0.4, a + d * 0.6); line(sec, ell(cx, cy + s, s * 0.8, s * 0.25, 0, PI), col, 3.4, a + d * 0.6, a + d * 0.85); line(sec, [[cx + s * 0.8, cy + s], [cx + s * 0.8, cy - s]], col, 3.4, a + d * 0.85, a + d); },
+      kegle: () => { line(sec, [[cx - s * 0.8, cy + s], [cx, cy - s * 1.2], [cx + s * 0.8, cy + s]], col, 3.4, a, a + d * 0.6); line(sec, ell(cx, cy + s, s * 0.8, s * 0.25, 0, PI), col, 3.4, a + d * 0.6, a + d); dashed(sec, [cx - s * 0.8, cy + s], [cx + s * 0.8, cy + s], col, a + d, a + d + 0.3, 8); },
+      pyramide: () => { line(sec, [[cx - s, cy + s * 0.7], [cx + s * 0.6, cy + s * 0.9], [cx + s * 1.1, cy + s * 0.4], [cx, cy - s * 1.1], [cx - s, cy + s * 0.7]], col, 3.4, a, a + d * 0.7); line(sec, [[cx, cy - s * 1.1], [cx + s * 0.6, cy + s * 0.9]], col, 3.4, a + d * 0.7, a + d); },
+    };
+    sh[type]();
+  };
+  // hjørner som prikker, så man kan tælle dem
+  K.hjoerner = (pts, fra, col = 'red', step = 0.55) => pts.forEach(([x, y], i) => { const t = T(fra) + i * step; dot(sec, x, y, 9, col, t); text(sec, String(i + 1), x + 16, y - 12, 28, col, t, t + 0.25); });
+  K.ngon = ngon;
+
+  // ---------------------------------------------------------------- ur
+  K.ur = (cx, cy, r, h, m, fra, viser) => {
+    const a = T(fra), vt = viser != null ? T(viser) : a + 1.6;
+    line(sec, ell(cx, cy, r, r), 'black', 3.6, a, a + 0.6);
+    for (let i = 1; i <= 12; i++) { const an = -PI / 2 + i * TAU / 12; text(sec, String(i), cx + Math.cos(an) * r * 0.78, cy + Math.sin(an) * r * 0.78 + r * 0.09, Math.round(r * 0.2), 'black', a + 0.5 + i * 0.05, a + 0.6 + i * 0.05, { align: 'center' }); }
+    const ha = -PI / 2 + ((h % 12) + m / 60) * TAU / 12, ma = -PI / 2 + m * TAU / 60;
+    line(sec, [[cx, cy], [cx + Math.cos(ha) * r * 0.5, cy + Math.sin(ha) * r * 0.5]], 'red', 7, vt, vt + 0.4);
+    line(sec, [[cx, cy], [cx + Math.cos(ma) * r * 0.78, cy + Math.sin(ma) * r * 0.78]], 'blue', 4.5, vt + 0.4, vt + 0.8);
+    dot(sec, cx, cy, 7, 'black', vt + 0.8);
+  };
+
+  // ---------------------------------------------------------------- gitter og felter
+  K.gitter = (x, y, R, C, s, fra, col = 'gray') => {
+    const a = T(fra);
+    for (let r = 0; r <= R; r++) line(sec, [[x, y + r * s], [x + C * s, y + r * s]], col, 1.8, a + r * 0.04, a + r * 0.04 + 0.3, { wob: 0.3 });
+    for (let c = 0; c <= C; c++) line(sec, [[x + c * s, y], [x + c * s, y + R * s]], col, 1.8, a + 0.2 + c * 0.04, a + 0.5 + c * 0.04, { wob: 0.3 });
+  };
+  K.felter = (x, y, s, cells, fra, col = 'blue', step = 0.12) => cells.forEach(([r, c], i) => { const t = T(fra) + i * step; hatch(sec, [[x + c * s + 3, y + r * s + 3], [x + (c + 1) * s - 3, y + r * s + 3], [x + (c + 1) * s - 3, y + (r + 1) * s - 3], [x + c * s + 3, y + (r + 1) * s - 3]], col, t, t + 0.3, { gap: 6, w: 2.2, alpha: 0.8 }); });
+
+  // ---------------------------------------------------------------- penge
+  K.moent = (x, y, v, fra, r = 38) => {
+    const a = T(fra), guld = v >= 10;
+    line(sec, ell(x, y, r, r), guld ? 'red' : 'gray', 3.4, a, a + 0.35);
+    line(sec, ell(x, y, r - 7, r - 7), guld ? 'red' : 'gray', 1.6, a + 0.3, a + 0.5);
+    text(sec, String(v), x, y + 12, v >= 10 ? 32 : 36, 'black', a + 0.4, a + 0.6, { align: 'center' });
+  };
+  K.seddel = (x, y, v, fra) => { const a = T(fra); box(sec, x, y, 170, 84, 'green', a, a + 0.5); text(sec, v + ' kr.', x + 85, y + 56, 40, 'green', a + 0.4, a + 0.8, { align: 'center' }); };
+
+  // ---------------------------------------------------------------- søjler
+  K.soejler = (x, yBund, labels, vals, enhed, fra, o = {}) => {
+    const a = T(fra), bw = o.bw || 90, gap = o.gap || 40, max = Math.max(...vals), H = o.h || 330, sc = H / (o.max || max);
+    arrow(sec, [[x - 10, yBund], [x + labels.length * (bw + gap) + 30, yBund]], 'black', 2.6, a, a + 0.5, 14);
+    arrow(sec, [[x, yBund + 10], [x, yBund - H - 40]], 'black', 2.6, a + 0.2, a + 0.7, 14);
+    for (let v = 0; v <= (o.max || max); v += (o.trin || 1)) { const yy = yBund - v * sc; line(sec, [[x - 8, yy], [x + 8, yy]], 'black', 2, a + 0.6, a + 0.7); text(sec, String(v), x - 16, yy + 9, 24, 'black', a + 0.6, a + 0.8, { align: 'right' }); }
+    labels.forEach((l, i) => {
+      const bx = x + gap + i * (bw + gap), t = a + 0.9 + i * 0.5, h = vals[i] * sc;
+      line(sec, [[bx, yBund], [bx, yBund - h], [bx + bw, yBund - h], [bx + bw, yBund]], o.cols ? o.cols[i] : 'blue', 3.2, t, t + 0.4);
+      hatch(sec, [[bx + 3, yBund - h + 3], [bx + bw - 3, yBund - h + 3], [bx + bw - 3, yBund], [bx + 3, yBund]], o.cols ? o.cols[i] : 'blue', t + 0.3, t + 0.6, { gap: 10 });
+      text(sec, l, bx + bw / 2, yBund + 40, 30, 'black', t + 0.2, t + 0.5, { align: 'center' });
+    });
+    return (i) => [x + gap + i * (bw + gap) + bw / 2, yBund - vals[i] * sc];
+  };
+
+  // ---------------------------------------------------------------- stil op (kolonne)
+  K.kolonne = (nums, op, xr, y, size, fra, o = {}) => {
+    const a = T(fra), cw = size * 0.66, lh = size * 1.15, out = [];
+    nums.forEach((n, i) => { const s = String(n); s.split('').forEach((c, j) => out.push(text(sec, c, xr - (s.length - 1 - j) * cw, y + i * lh, size, 'blue', a + i * 0.7 + j * 0.12, a + i * 0.7 + j * 0.12 + 0.2, { align: 'center' }))); });
+    const w = Math.max(...nums.map((n) => String(n).length)) + 1;
+    text(sec, op, xr - (w - 1) * cw - cw * 0.35, y + (nums.length - 1) * lh, size, 'blue', a + nums.length * 0.7, a + nums.length * 0.7 + 0.2, { align: 'center' });
+    line(sec, [[xr - w * cw - cw * 0.4, y + (nums.length - 1) * lh + size * 0.35], [xr + cw * 0.6, y + (nums.length - 1) * lh + size * 0.35]], 'blue', 3.2, a + nums.length * 0.7 + 0.2, a + nums.length * 0.7 + 0.5);
+    // cifferpladser: x for plads p (0 = enere)
+    return { x: (p) => xr - p * cw, y: y + nums.length * lh, cw, lh };
+  };
+
+  fn(K);
+});
+})();
+
+TFK.video({"header": "Tusindfryd"}, (K) => {
+  K.titel('Rute på kortet', 'hej');
+  K.side('start');
+  const x0 = 300, y0 = 130, s = 120; K.gitter(x0, y0, 4, 4, s, 'start', 'gray');
+  const c = (r, cc) => [x0 + cc * s + s / 2, y0 + r * s + s / 2];
+  K.skriv('★', c(2, 1)[0], c(2, 1)[1] + 26, 80, 'red', 'start', null, { align: 'center' });
+  K.figur('cirkel', ...c(1, 3), 34, 'start', 'blue');
+  K.figur('trekant', ...c(3, 0), 34, 'start', 'green');
+  K.figur('kvadrat', ...c(0, 0), 26, 'start', 'black');
+  K.hop(c(2, 1)[0], c(2, 2)[0], c(2, 1)[1] - 30, ['hoejre', 'et'], 'red', '1', 0.4);
+  K.hop(c(2, 2)[0], c(2, 3)[0], c(2, 1)[1] - 30, ['hoejre', 'to', 1], 'red', '2', 0.4);
+  K.pil([c(2, 3)[0] + 40, c(2, 3)[1]], [c(1, 3)[0] + 40, c(1, 3)[1] + 20], 'op', 'red');
+  K.flueben(c(1, 3)[0] + 80, c(1, 3)[1] - 40, 24, 'lander');
+  K.skriv('→ → ↑', 1000, 300, 70, 'red', 'tip');
+  K.side('proev_q');
+  K.proev(['1 til venstre, 2 ned'], ['trekanten'], 'proev_q', 'proev_a');
+  K.side('slut'); K.slut('slut', ['Ét felt ad gangen']);
+});
+
+</script>
+<script>BP.live({"duration":51.132,"audio":"m3-pl.mp3","order":["hej","start","hoejre","op","lander","tip","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.62,"end":6.02,"words":[["Hej",0.62,0.78],["På",2.24,2.36],["et",2.4,2.46],["kort",2.54,2.82],["kan",2.96,3.08],["vi",3.1,3.14],["gå",3.2,3.34],["fra",3.4,3.5],["felt",3.64,3.88],["til",4.06,4.2],["felt",4.26,4.48],["ligesom",5.02,5.28],["på",5.34,5.44],["et",5.46,5.54],["skakbræt",5.58,6.02]],"text":"Hej! På et kort kan vi gå fra felt til felt, ligesom på et skakbræt.","seg":[0.6,6.08]},"start":{"start":7.85,"end":8.95,"words":[["Vi",7.85,7.91],["starter",7.99,8.35],["ved",8.39,8.49],["stjernen",8.49,8.95]],"text":"Vi starter ved stjernen.","seg":[7.78,9.0]},"hoejre":{"start":9.93,"end":14.211,"words":[["Først",9.93,10.17],["går",10.49,10.61],["vi",10.61,10.67],["to",10.75,10.85],["felter",11.01,11.31],["til",11.37,11.47],["højre",11.53,11.831],["Et",13.251,13.371],["to",14.091,14.211]],"text":"Først går vi to felter til højre. Et, to.","seg":[9.88,14.331]},"op":{"start":15.531,"end":16.851,"words":[["Så",15.531,15.651],["går",15.651,15.771],["vi",15.771,15.831],["et",15.991,16.091],["felt",16.311,16.531],["op",16.711,16.851]],"text":"Så går vi et felt op.","seg":[15.431,16.851]},"lander":{"start":17.811,"end":20.751,"words":[["Nu",17.811,17.871],["lander",17.951,18.171],["vi",18.191,18.251],["på",18.331,18.471],["cirklen",18.551,18.931],["Det",20.211,20.291],["var",20.311,20.411],["ruten",20.451,20.751]],"text":"Nu lander vi på cirklen. Det var ruten!","seg":[17.761,20.811]},"tip":{"start":22.291,"end":29.611,"words":[["Tip",22.291,22.491],["Flyt",23.751,23.971],["fingeren",24.031,24.351],["ét",24.511,24.611],["felt",24.811,25.011],["ad",25.091,25.151],["gangen",25.211,25.511],["og",25.691,25.751],["tæl",25.791,25.951],["højt",26.011,26.191],["Først",27.411,27.631],["til",27.651,27.731],["siden",27.811,28.131],["så",28.471,28.591],["op",28.671,28.811],["eller",29.231,29.411],["ned",29.451,29.611]],"text":"Tip: Flyt fingeren ét felt ad gangen, og tæl højt. Først til siden, så op eller ned.","seg":[22.241,29.611]},"proev_q":{"start":31.331,"end":39.872,"words":[["Prøv",31.331,31.491],["selv",31.551,31.711],["Start",33.071,33.311],["ved",33.371,33.471],["stjernen",33.471,33.871],["Gå",35.071,35.191],["et",35.331,35.431],["felt",35.671,35.872],["til",35.992,36.112],["venstre",36.152,36.492],["og",37.012,37.092],["to",37.152,37.272],["felter",37.472,37.772],["ned",37.812,37.972],["Hvad",39.232,39.372],["lander",39.392,39.632],["du",39.652,39.692],["på",39.732,39.872]],"text":"Prøv selv. Start ved stjernen. Gå et felt til venstre og to felter ned. Hvad lander du på?","seg":[31.311,39.922]},"proev_a":{"start":43.152,"end":43.732,"words":[["Trekanten",43.152,43.732]],"text":"Trekanten.","seg":[43.122,43.792]},"slut":{"start":45.972,"end":49.032,"words":[["Nu",45.972,46.052],["er",46.092,46.132],["det",46.132,46.212],["din",46.252,46.412],["tur",46.452,46.632],["Ét",47.832,47.952],["felt",48.212,48.432],["ad",48.652,48.712],["gangen",48.772,49.032]],"text":"Nu er det din tur. Ét felt ad gangen.","seg":[45.492,49.082]}}}, { audio: 'm3-pl.mp3', id: 'm3-pl' });</script>
+</body>
+</html>

@@ -236,6 +236,30 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;text-
 .pe{font-size:34px;line-height:1}
 .bag{display:flex;flex-wrap:wrap;gap:4px;max-width:250px;font-size:30px;background:#f3e2c2;border:3px solid var(--soil);border-radius:22px 22px 44px 44px;padding:14px 16px}
 .vis .maal{width:320px}
+.op .pe{font-size:36px}
+/* Eksempelvideoer */
+.vbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:#eef3ff;border:2px solid #9fb2ea;border-radius:14px;padding:10px 12px;cursor:pointer}
+.vbtn b{display:block;font-family:var(--disp);font-size:19px}.vbtn small{color:var(--muted);font-size:14px}
+.vbtn .vp{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#1c329e;color:#fff;font-size:20px;padding-left:3px}
+.vbtn.ny{background:#fff4c9;border-color:#e0b100;box-shadow:0 0 0 4px #ffe27a66}
+.vbtn:hover{filter:brightness(.97)}
+.pv{font-style:normal;font-size:11px;color:#1c329e;margin-left:5px;vertical-align:2px}
+.vq{margin-left:6px}
+.vov{position:fixed;inset:0;z-index:95;background:#0b0d14e6;display:flex;align-items:center;justify-content:center;padding:10px}
+.vbox{--w:min(960px,calc(100vw - 20px),calc((100vh - 230px) * 16 / 9));width:var(--w);display:flex;flex-direction:column;gap:6px}
+.vtop{display:flex;align-items:center;gap:10px;color:#fff}.vtop b{flex:1;font-family:var(--disp);font-size:18px;min-width:0}
+.vx{font:700 16px var(--body);background:#fff;color:#1c1c24;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+.vfr iframe{display:block;width:100%;height:calc(var(--w) * .5625 + 150px);border:0;border-radius:10px;background:#101116}
+/* Geometri, måling og data */
+.par{display:flex;gap:12px;flex-wrap:wrap;padding:6px}.par span{display:flex;flex-direction:column;gap:6px}
+.ko{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:34px}.ko b{font:700 15px var(--body);color:var(--muted);margin-right:4px}
+.pg3{display:grid;grid-template-columns:repeat(var(--c),52px);gap:4px}.pg3 span{display:grid;place-items:center;height:52px;font-size:32px;background:#fff;border:2px solid #cfd8c9;border-radius:10px}
+.tb{border-collapse:collapse;font-size:18px}.tb td{border:2px solid #cfd8c9;padding:4px 10px;background:#fff}.tb td:first-child{font-weight:700;white-space:nowrap}.tb .tally{height:36px;width:auto}
+.pk{display:flex;flex-direction:column;gap:6px;font-size:17px}.pk div{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:8px;background:#fff;border:2px solid #cfd8c9;border-radius:10px;padding:4px 8px}.pk span{font-size:24px;letter-spacing:2px}.pk small{color:var(--muted);font-weight:700}
+.kb{display:flex;gap:18px;flex-wrap:wrap;font-size:34px}
+.kal{display:grid;grid-template-columns:repeat(7,42px);gap:3px;font-size:17px;text-align:center}.kal b{font-size:13px;color:var(--muted)}.kal span{background:#fff;border:1px solid #cfd8c9;border-radius:6px;line-height:32px;font-variant-numeric:tabular-nums}.kal span.mk{background:#ffe27a;border-color:#d6a400;font-weight:800}
+.vis .sg{width:230px}.op .sg{width:84px}.vis .tally{width:auto;height:46px}.vis .bager{width:150px}.vis .termo{width:160px}.vis .vinkel{width:260px}.vis .skaal{width:300px}
+.op .pen{width:auto;height:30px;max-width:100%}.op .grid{width:130px}.op .shape{width:84px}
 
 /* Forældre */
 .pa{max-width:760px;margin:18px auto;background:var(--paper);border:3px solid var(--leaf);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:16px}
@@ -272,7 +296,9 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;text-
   .check{width:100%}
   .column{grid-template-columns:repeat(var(--w),32px);font-size:30px}
   .tab{font-size:13px}
-  .vis .bars,.vis .line,.vis .rect,.vis .coord,.vis .maal{width:100%}
+  .vis .bars,.vis .line,.vis .rect,.vis .coord,.vis .maal,.vis .skaal,.vis .vinkel{width:100%}
+  .pg3{grid-template-columns:repeat(var(--c),44px)}.pg3 span{height:44px;font-size:27px}
+  .kal{grid-template-columns:repeat(7,32px)}.pk div{grid-template-columns:96px 1fr}
   .shelf{gap:6px}.bk-b{padding:6px 7px;border-left-width:8px}.bk-b b{font-size:22px}.bk-b span{font-size:12px}.bk-b small{font-size:11px;padding:1px 5px}
   .cover{grid-template-columns:minmax(0,1fr);padding:12px}.cv-n{display:none}.cv-t h1{font-size:26px}
   .pgs{grid-template-columns:repeat(2,minmax(0,1fr))}.pt{font-size:14px}.pn{width:28px;height:28px;font-size:15px}
@@ -495,6 +521,10 @@ art.shape=name=>{
     cylinder:`<path d="M35 35v90a45 15 0 0 0 90 0v-90" ${st}/><ellipse cx="80" cy="35" rx="45" ry="15" ${st}/>`,
     kegle:`<path d="M80 15L30 125a50 16 0 0 0 100 0z" ${st}/><path d="M30 125a50 16 0 0 1 100 0" fill="none" stroke="#22402a" stroke-width="2" stroke-dasharray="5 5"/>`,
     pyramide:`<polygon points="80,15 25,120 100,140" ${st}/><polygon points="80,15 100,140 140,105" ${st}/>`,
+    kasse:`<path d="M12 70h100v60h-100z" ${st}/><path d="M12 70l30-26h100l-30 26z" ${st}/><path d="M112 70l30-26v60l-30 26z" ${st}/>`,
+    hjerte:`<path d="M80 140C20 98 10 70 22 48c12-22 44-22 58 4c14-26 46-26 58-4c12 22 2 50-58 92z" ${st}/>`,
+    parallelogram:`<polygon points="45,40 150,40 115,120 10,120" ${st}/>`,
+    rettrekant:`<polygon points="25,20 25,135 140,135" ${st}/>`,
   };
   return svg(160,160,S[name],'shape');
 };
@@ -1045,6 +1075,299 @@ const klok5=klokLektion([5,10,20,25,35,40,50,55],(h,m)=>m===25||m===35?'Når den
 const cmM=(L)=>L===1?laengdeMaal(2):L===2?laengdeMaal(3):laengde(1);
 const ALLE=[2,3,4,5,6,7,8,9,10];
 
+/* ---------- Geometri, måling, tal og data (udvidelse 2026-12-03) ----------
+   Fagplanens 1.–3. kl. rummer mere end regning: figurer i 2D og 3D, placering og retning, spejling,
+   måling (længde, vægt, rumfang, tid, temperatur), skøn, data i tabeller/diagrammer og kombinatorik. */
+const svg=TF.svg;
+const ENER=['nul','en','to','tre','fire','fem','seks','syv','otte','ni','ti','elleve','tolv','tretten','fjorten','femten','seksten','sytten','atten','nitten'];
+const TIORD={2:'tyve',3:'tredive',4:'fyrre',5:'halvtreds',6:'tres',7:'halvfjerds',8:'firs',9:'halvfems'};
+const talord=TF.talord=n=>{
+  if(n<20)return ENER[n];
+  if(n<100){const t=Math.floor(n/10),e=n%10;return e?ENER[e]+'og'+TIORD[t]:TIORD[t]}
+  const h=Math.floor(n/100),r=n%100;return (h===1?'et':ENER[h])+' hundrede'+(r?' og '+talord(r):'');
+};
+const talOrd=(L)=>{
+  if(L===1){const n=rnd(0,20);return q.num(`Skriv tallet <b>${talord(n)}</b> med cifre`,n,{hint:'Sig tallet højt, og tænk på, hvordan det ser ud.'})}
+  if(L===2){
+    const n=rnd(2,9)*10+rnd(1,9),hint='På dansk siger vi eneren først: fem-og-tyve er 25.';
+    if(Math.random()<.5)return q.num(`Skriv tallet <b>${talord(n)}</b> med cifre`,n,{hint});
+    const w=TF.uniq([(n%10)*10+Math.floor(n/10),n+10<100?n+10:n-10,n%10===9?n-1:n+1].filter(v=>v!==n&&v>=20&&v<100)).map(talord);
+    return q.mc(`Hvordan siger man <b>${n}</b>?`,talord(n),w,{count:Math.min(4,w.length+1),hint});
+  }
+  let n;do n=rnd(1,9)*100+rnd(0,99);while(n%100===1);
+  return q.num(`Skriv tallet <b>${talord(n)}</b> med cifre`,n,{hint:'Skriv hundrederne først, så tierne og til sidst enerne.'});
+};
+const parHtml=n=>`<div class="par">${Array.from({length:Math.ceil(n/2)},(_,i)=>`<span>${'<i class="dot d1"></i>'.repeat(Math.min(2,n-2*i))}</span>`).join('')}</div>`;
+const ligeUlige=(L)=>{
+  const hint='Kan tallet deles i to lige store bunker, er det lige. Lige tal ender på 0, 2, 4, 6 eller 8.';
+  if(L<3){const n=L===1?rnd(1,10):rnd(11,99),ans=n%2?'Ulige':'Lige';
+    return q.mc(`Er ${n} et lige eller et ulige tal?`,ans,[ans==='Lige'?'Ulige':'Lige'],{count:2,visual:L===1?parHtml(n):'',hint})}
+  const odd=Math.random()<.5,mk=p=>{let v;do v=rnd(10,999);while(v%2!==p);return v};
+  const ans=mk(odd?1:0),w=new Set();while(w.size<3)w.add(mk(odd?0:1));
+  return q.mc(`Hvilket tal er <b>${odd?'ulige':'lige'}</b>?`,ans,[...w],{hint});
+};
+const ORDT=['første','anden','tredje','fjerde','femte','sjette','syvende','ottende'];
+const pe=e=>`<span class="pe">${e}</span>`;
+const koe=l=>`<div class="ko"><b>start →</b>${l.map(e=>`<span>${e}</span>`).join('')}</div>`;
+const ordenstal=(L)=>{
+  const n=L===1?5:L===2?6:8,l=sample(DYR,n).map(d=>d[0]),i=rnd(0,n-1),hint='Tæl fra start: første, anden, tredje …';
+  const near=j=>TF.uniq([j-1,j+1,j-2,j+2].filter(x=>x>=0&&x<n).concat(TF.shuffle([...Array(n).keys()]))).filter(x=>x!==j);
+  if(L===1)return q.mc(`Hvad er <b>nummer ${i+1}</b> i rækken?`,pe(l[i]),near(i).slice(0,2).map(j=>pe(l[j])),{count:3,art:true,visual:koe(l),hint});
+  if(L===2||Math.random()<.5)return q.mc(`Hvad er det <b>${ORDT[i]}</b> i rækken?`,pe(l[i]),near(i).slice(0,3).map(j=>pe(l[j])),{art:true,visual:koe(l),hint});
+  return q.mc(`Hvilken plads har ${l[i]} i rækken?`,cap(ORDT[i]),near(i).slice(0,3).map(j=>cap(ORDT[j])),{visual:koe(l),hint});
+};
+const EMJ=['🍎','⭐','🌸','🐞','🍓','🐟','🚗','⚽','🦆','🐝','🍌','🎈','🐸','🌙','🍪','🐢','🎁','🦋','🐱','🌵'];
+const gridHtml=(g,C)=>`<div class="pg3" style="--c:${C}">${g.map(e=>`<span>${e}</span>`).join('')}</div>`;
+const DIRS=[['over',-1,0],['under',1,0],['til venstre for',0,-1],['til højre for',0,1]];
+const felt=n=>n===1?'felt':'felter';
+const placering=(L)=>{
+  const R=L===1?2:L===2?3:4,C=L===3?4:3,g=sample(EMJ,R*C),at=(r,c)=>g[r*C+c],ok=(r,c)=>r>=0&&r<R&&c>=0&&c<C;
+  if(L<3){
+    const dirs=L===1?DIRS.slice(0,2):DIRS;
+    for(;;){
+      const r=rnd(0,R-1),c=rnd(0,C-1),[w,dr,dc]=pick(dirs);if(!ok(r+dr,c+dc))continue;
+      const ans=at(r+dr,c+dc),near=DIRS.map(([,a,b])=>ok(r+a,c+b)?at(r+a,c+b):null).filter(x=>x&&x!==ans);
+      const wr=TF.uniq(near.concat(TF.shuffle(g.filter(x=>x!==ans&&x!==at(r,c))))).slice(0,L===1?2:3);
+      return q.mc(`Hvad er <b>${w}</b> ${at(r,c)}?`,pe(ans),wr.map(pe),{art:true,count:L===1?3:4,visual:gridHtml(g,C),hint:L===1?'Over er oppe. Under er nede.':'Venstre er den side, hvor du begynder at læse.'});
+    }
+  }
+  for(;;){
+    const r=rnd(0,R-1),c=rnd(0,C-1),dc=pick([-3,-2,-1,1,2,3]),dr=pick([-2,-1,1,2]);if(!ok(r+dr,c+dc))continue;
+    const ans=at(r+dr,c+dc);
+    const cand=[[r-dr,c+dc],[r+dr,c-dc],[r-dr,c-dc],[r,c+dc],[r+dr,c]].filter(([a,b])=>ok(a,b)).map(([a,b])=>at(a,b));
+    const wr=TF.uniq(cand.concat(TF.shuffle(g))).filter(x=>x!==ans).slice(0,3);
+    return q.mc(`Start ved ${at(r,c)}. Gå ${Math.abs(dc)} ${felt(Math.abs(dc))} ${dc>0?'til højre':'til venstre'} og ${Math.abs(dr)} ${felt(Math.abs(dr))} ${dr<0?'op':'ned'}. Hvor lander du?`,pe(ans),wr.map(pe),{art:true,visual:gridHtml(g,C),hint:'Flyt fingeren ét felt ad gangen. Først til siden, så op eller ned.'});
+  }
+};
+/* Spejling: felter på et kvadratnet med en rød spejlingslinje */
+const cellsSvg=(R,C,on,o={})=>{
+  const s=26;let b='';
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++)b+=`<rect x="${4+c*s}" y="${4+r*s}" width="${s}" height="${s}" fill="${on.has(r+','+c)?'#3f6fe0':'#fffdf4'}" stroke="#22402a66" stroke-width="1.5"/>`;
+  if(o.mid!=null)b+=`<line x1="${4+o.mid*s}" y1="0" x2="${4+o.mid*s}" y2="${R*s+8}" stroke="#d6402b" stroke-width="3.5" stroke-dasharray="7 5"/>`;
+  return svg(C*s+8,R*s+8,b,'sg');
+};
+const cellOf=k=>k.split(',').map(Number);
+const halvdel=(R,H)=>{let on;do{on=new Set();for(let r=0;r<R;r++)for(let c=0;c<H;c++)if(Math.random()<.45)on.add(r+','+c)}while(on.size<3||on.size>R*H-2);return on};
+const spejl=(on,H)=>new Set([...on].map(k=>{const [r,c]=cellOf(k);return r+','+(2*H-1-c)}));
+const flyt=(on,d)=>new Set([...on].map(k=>{const [r,c]=cellOf(k);return r+','+(c+d)}));
+const vend=(on,R)=>new Set([...on].map(k=>{const [r,c]=cellOf(k);return (R-1-r)+','+c}));
+const skift=(on,R,C)=>{const s=new Set(on),k=rnd(0,R-1)+','+rnd(0,C-1);s.has(k)?s.delete(k):s.add(k);return s};
+const nkey=s=>[...s].sort().join(';');
+const AKSER={kvadrat:4,rektangel:2,trekant:3,femkant:5,sekskant:6,hjerte:1,parallelogram:0};
+const symmetri=(L)=>{
+  if(L===1){
+    const H=3,R=3,left=halvdel(R,H),sym=Math.random()<.5;let right=spejl(left,H);
+    if(!sym)right=flyt(skift(flyt(right,-H),R,H),H);
+    return q.mc('Er figuren symmetrisk om den røde linje?',sym?'Ja':'Nej',[sym?'Nej':'Ja'],{count:2,visual:cellsSvg(R,2*H,new Set([...left,...right]),{mid:H}),hint:'Fold papiret i tankerne langs den røde linje. Dækker de to halvdele hinanden?'});
+  }
+  if(L===2){
+    const H=3,R=4;
+    for(;;){
+      const left=halvdel(R,H),ok=flyt(spejl(left,H),-H),opts=[ok,left,vend(ok,R),skift(ok,R,H)];
+      if(new Set(opts.map(nkey)).size<4)continue;
+      return q.mc('Hvilken højre halvdel gør figuren symmetrisk?',cellsSvg(R,H,ok),opts.slice(1).map(o=>cellsSvg(R,H,o)),{art:true,visual:cellsSvg(R,2*H,left,{mid:H}),hint:'Det, der rører linjen i venstre side, skal også røre linjen i højre side.'});
+    }
+  }
+  const n=pick(Object.keys(AKSER));
+  return q.num('Hvor mange symmetriakser har figuren?',AKSER[n],{visual:art.shape(n),hint:'En symmetriakse er en linje, du kan folde figuren om, så de to halvdele dækker hinanden præcist.'});
+};
+const RUM={kugle:['⚽','🌍','🍊'],terning:['🎲','🧊'],cylinder:['🥫','🔋'],kegle:['🍦'],kasse:['🎁','📦']};
+const RUMFIG={kugle:'kugle',terning:'kube',cylinder:'cylinder',kegle:'kegle',kasse:'kasse',pyramide:'pyramide'};
+const former3d=(L)=>{
+  if(L===1){
+    const n=pick(Object.keys(RUM)),w=sample(Object.keys(RUM).filter(x=>x!==n),2).map(x=>pick(RUM[x]));
+    return q.mc(`Hvilken ting har form som en <b>${n}</b>?`,pe(pick(RUM[n])),w.map(pe),{art:true,count:3,visual:art.shape(RUMFIG[n]),hint:'Se på figuren. Hvilken ting ligner den mest?'});
+  }
+  const names=Object.keys(RUMFIG);
+  if(L===2){const n=pick(names);return q.mc('Hvad hedder figuren?',cap(n),sample(names.filter(x=>x!==n),3).map(cap),{visual:art.shape(RUMFIG[n]),hint:'En terning har firkanter overalt. En cylinder er rund som en dåse.'})}
+  if(Math.random()<.25){const r=pick(['kugle','cylinder','kegle']);return q.mc('Hvilken figur kan <b>trille</b>?',cap(r),['Terning','Kasse','Pyramide'],{hint:'Figurer med en rund side kan trille.'})}
+  const [w,n,v]=pick([['flader','terning',6],['flader','kasse',6],['flader','pyramide',5],['hjørner','terning',8],['hjørner','kasse',8],['hjørner','pyramide',5],['kanter','terning',12],['kanter','pyramide',8]]);
+  return q.num(`Hvor mange <b>${w}</b> har en ${n}?`,v,{visual:art.shape(RUMFIG[n]),hint:w==='flader'?'Husk også de flader, du ikke kan se på tegningen.':w==='hjørner'?'Et hjørne er der, hvor kanterne mødes.':'En kant er der, hvor to flader mødes.'});
+};
+const talLinje=(L)=>{
+  const [min,max,step]=L===1?[0,10,1]:L===2?pick([[0,100,10],[0,20,1]]):pick([[0,1000,100],[100,200,10],[0,100,5]]);
+  const n=Math.round((max-min)/step),v=min+rnd(1,n-1)*step;
+  return q.num('Hvilket tal peger pilen på?',v,{visual:art.numberline(min,max,step,v),skill:'tal',hint:`Tæl stregerne fra ${min}. Hver streg er ${step} mere.`});
+};
+const tallySvg=n=>{
+  let b='',x=8;
+  for(let g=0;g<Math.ceil(n/5);g++){
+    const k=Math.min(5,n-g*5);
+    for(let i=0;i<Math.min(4,k);i++)b+=`<line x1="${x+i*9}" y1="6" x2="${x+i*9}" y2="40" stroke="#22402a" stroke-width="3.5" stroke-linecap="round"/>`;
+    if(k===5)b+=`<line x1="${x-6}" y1="34" x2="${x+33}" y2="12" stroke="#d6402b" stroke-width="3.5" stroke-linecap="round"/>`;
+    x+=50;
+  }
+  return svg(Math.max(x,30),46,b,'tally');
+};
+const FRUGT=[['🍌','banan'],['🍎','æble'],['🍓','jordbær'],['🍐','pære'],['🍊','appelsin'],['🍇','vindruer']];
+const tbl=rows=>`<table class="tb">${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`;
+const taellestreger=(L)=>{
+  if(L===1){const n=rnd(2,12);return q.num('Hvor mange streger er der?',n,{visual:tallySvg(n),hint:'Et bundt med en streg på tværs er 5. Tæl bundterne først.'})}
+  const k=L===2?3:4,fr=sample(FRUGT,k),vals=fr.map(()=>rnd(2,L===2?12:19)),i=rnd(0,k-1);
+  const o={visual:tbl(fr.map((f,j)=>[`${f[0]} ${f[1]}`,tallySvg(vals[j])])),hint:'Tæl bundterne med fem først, og læg så de enkelte streger til.'};
+  const intro='Klassen har stemt om deres yndlingsfrugt.';
+  if(L===2||Math.random()<.35)return q.num(`${intro} Hvor mange stemte på <b>${fr[i][1]}</b>?`,vals[i],o);
+  const j=(i+1)%k;
+  if(vals[i]===vals[j]||Math.random()<.4)return q.num(`${intro} Hvor mange stemte i alt?`,sum(vals),Object.assign({paper:true},o));
+  const [b,s]=vals[i]>vals[j]?[i,j]:[j,i];
+  return q.num(`${intro} Hvor mange flere stemte på <b>${fr[b][1]}</b> end på <b>${fr[s][1]}</b>?`,vals[b]-vals[s],o);
+};
+const piktogram=(L)=>{
+  const fr=sample(FRUGT,3),per=L===1?1:2,vals=fr.map(()=>per*rnd(1,L===3?8:6)),i=rnd(0,2),f=rnd(0,2);
+  const o={visual:`<div class="pk">${fr.map((x,j)=>`<div><b>${x[0]} ${x[1]}</b><span>${'🙂'.repeat(vals[j]/per)}</span></div>`).join('')}${per>1?`<small>🙂 = ${per} børn</small>`:''}</div>`,
+    hint:per>1?'Hvert ansigt er 2 børn. Tæl i toere: 2, 4, 6 …':'Hvert ansigt er ét barn.'};
+  const mx=Math.max(...vals);
+  if(f===1&&vals.filter(v=>v===mx).length===1){const w=vals.indexOf(mx);return q.mc('Hvilken frugt har flest stemmer?',cap(fr[w][1]),fr.filter((_,j)=>j!==w).map(x=>cap(x[1])),Object.assign({count:3},o))}
+  if(f===2)return q.num('Hvor mange børn har stemt i alt?',sum(vals),o);
+  return q.num(`Hvor mange børn valgte <b>${fr[i][1]}</b>?`,vals[i],o);
+};
+const BEH=['en teske 🥄','et glas 🥛','en tekande 🫖','en spand 🪣','et badekar 🛁'];
+const bager=v=>{
+  const y0=220,dy=20;let b=`<rect x="42" y="${y0-v*dy}" width="86" height="${v*dy}" fill="#7fb2ee"/><path d="M40 12v210h90v-210" fill="none" stroke="#22402a" stroke-width="4"/>`;
+  for(let i=1;i<=10;i++){const y=y0-i*dy;b+=`<line x1="108" y1="${y}" x2="130" y2="${y}" stroke="#22402a" stroke-width="2.5"/><text x="138" y="${y+5}" font-size="14" font-weight="700" fill="#22402a">${i} dl</text>`}
+  return svg(190,232,b,'bager');
+};
+const rumfang=(L)=>{
+  if(L===1){const k=3,ids=sample([0,1,2,3,4],k).sort((x,y)=>x-y),most=Math.random()<.5,ans=most?ids[k-1]:ids[0];
+    return q.mc(`Hvad kan der være <b>${most?'mest':'mindst'}</b> vand i?`,BEH[ans],ids.filter(i=>i!==ans).map(i=>BEH[i]),{count:k,hint:'Forestil dig, at du hælder vand i dem.'})}
+  if(L===2){const v=rnd(1,9);return q.num('Hvor mange dl vand er der i målebægeret?',v,{visual:bager(v),suffix:'dl',hint:'Se, hvilken streg vandet når op til.'})}
+  const f=rnd(0,3),a=rnd(1,4),hint='1 liter er det samme som 10 dl.';
+  if(f===0)return q.num(`Hvor mange dl er ${a} liter?`,a*10,{suffix:'dl',hint});
+  if(f===1)return q.num(`Hvor mange liter er ${a*10} dl?`,a,{suffix:'liter',hint});
+  if(f===2)return q.num(`Et glas rummer 2 dl. Hvor mange glas kan du fylde med ${a} liter saft?`,a*5,{hint,paper:true});
+  const b=pick([2,5]);return q.num(`En flaske rummer ${b} dl. Hvor mange flasker skal der til, for at du har ${a} liter?`,a*10/b,{hint,paper:true});
+};
+const blyant=(n,col)=>svg(n*24+30,26,`<rect x="2" y="4" width="${n*24}" height="18" rx="3" fill="${col}" stroke="#22402a" stroke-width="2"/><polygon points="${n*24+2},4 ${n*24+24},13 ${n*24+2},22" fill="#f3d8ae" stroke="#22402a" stroke-width="2"/>`,'pen');
+const laengst=(L)=>{
+  const k=L===1?2:L===2?3:4,lens=sample(L===1?[2,4,6,8,10]:[2,3,4,5,6,7,8,9,10],k),cols=sample(['#ffc933','#f2543d','#2ea56a','#3f6fe0','#a44bc9'],k);
+  const most=Math.random()<.5,a=lens.indexOf(most?Math.max(...lens):Math.min(...lens));
+  return q.mc(`Hvilken blyant er <b>${most?'længst':'kortest'}</b>?`,blyant(lens[a],cols[a]),lens.map((n,i)=>i===a?null:blyant(n,cols[i])).filter(Boolean),{art:true,count:k,hint:'Blyanterne starter samme sted. Se, hvor spidserne er.'});
+};
+const FARV=['#8fd0f2','#ffc933','#f7a35c','#8fd16f','#e79bd0'];
+const farvet=(n,c)=>art.shape(n).replace(/#8fd0f2/g,c);
+const udenfor=(L)=>{
+  const hint='Find det, som de tre andre har til fælles.';
+  if(L===1){const [a,b]=sample(['cirkel','trekant','kvadrat','femkant','sekskant'],2),cs=sample(FARV,4);
+    return q.mc('Hvilken passer <b>ikke</b> ind?',farvet(b,cs[3]),cs.slice(0,3).map(c=>farvet(a,c)),{art:true,skill:'form',hint})}
+  const t=L===2?2:pick([3,5,10]),ws=new Set();while(ws.size<3)ws.add(t*rnd(L===2?2:2,L===2?20:12));
+  let x;do x=rnd(5,L===2?40:100);while(x%t===0);
+  return q.mc('Hvilket tal passer <b>ikke</b> ind?',x,[...ws],{skill:L===2?'tal':'gd',hint:L===2?'Er tallene lige eller ulige?':'Tænk på gangetabellerne.'});
+};
+const AAR=[['forår','🌷'],['sommer','☀️'],['efterår','🍂'],['vinter','❄️']];
+const SAESON=[3,3,0,0,0,1,1,1,2,2,2,3];
+const aarTxt=i=>`${AAR[i][1]} ${cap(AAR[i][0])}`;
+const aarstid=(L)=>{
+  if(L===1){const i=rnd(0,3),efter=Math.random()<.5,ans=efter?(i+1)%4:(i+3)%4;
+    return q.mc(`Hvilken årstid kommer lige <b>${efter?'efter':'før'}</b> ${AAR[i][0]}?`,aarTxt(ans),[0,1,2,3].filter(j=>j!==ans).map(aarTxt),{hint:'Forår, sommer, efterår, vinter … og så forfra.'})}
+  if(L===2){const m=rnd(0,11);return q.mc(`Hvilken årstid er <b>${MDR[m]}</b> i?`,aarTxt(SAESON[m]),[0,1,2,3].filter(j=>j!==SAESON[m]).map(aarTxt),{hint:'Vinter er december, januar og februar.'})}
+  if(Math.random()<.5){const m=rnd(0,11);return q.mc(`Hvilken måned kommer lige efter <b>${MDR[m]}</b>?`,cap(MDR[(m+1)%12]),[MDR[(m+2)%12],MDR[(m+11)%12],MDR[(m+3)%12]].map(cap),{hint:'Sig månederne i rækkefølge.'})}
+  const a=rnd(2,4);return q.num(`Hvor mange måneder er der på ${a} år?`,12*a,{hint:'Der er 12 måneder på ét år.'});
+};
+const SKOEN=[
+  ['En dør er ca. … høj.','2 m',['20 cm','20 m','2 cm']],['En blyant er ca. … lang.','15 cm',['15 m','1 cm','150 cm']],
+  ['En fodboldbane er ca. … lang.','100 m',['100 cm','10 cm','10 km']],['Et æble vejer ca. …','150 g',['150 kg','15 kg','1 g']],
+  ['En hund kan veje ca. …','20 kg',['20 g','2000 kg','2 g']],['En mælkekarton rummer …','1 liter',['1 dl','10 liter','100 liter']],
+  ['Et glas rummer ca. …','2 dl',['2 liter','20 liter','20 dl']],['Det tager ca. … at børste tænder.','2 minutter',['2 timer','2 sekunder','2 dage']],
+  ['En skoledag varer ca. …','6 timer',['6 minutter','60 timer','6 dage']],['En bil er ca. … lang.','4 m',['4 cm','40 m','400 m']],
+  ['Et barn i 3. klasse er ca. … høj.','130 cm',['13 cm','13 m','1300 cm']],['Et badekar rummer ca. …','150 liter',['15 dl','1 liter','1500 liter']],
+  ['En tyk bog vejer ca. …','1 kg',['1 g','10 kg','100 kg']],['En sommerferie varer ca. …','6 uger',['6 dage','6 timer','6 måneder']],
+  ['En elefant vejer ca. …','4000 kg',['40 kg','4 kg','400 g']],['Et viskelæder vejer ca. …','10 g',['10 kg','1 kg','100 kg']],
+];
+const skoen=(L)=>{const [s,c,w]=pick(L===1?SKOEN.slice(0,10):SKOEN);return q.mc(`Hvad passer bedst? ${s}`,c,w,{hint:'Sammenlign med noget, du kender. En voksen er ca. 2 m høj, og en liter mælk vejer 1 kg.'})};
+const termo=v=>{
+  const y0=228,dy=5;let b=`<rect x="40" y="14" width="26" height="${y0-14+8}" rx="13" fill="#fffdf4" stroke="#22402a" stroke-width="3"/><rect x="47" y="${y0-v*dy}" width="12" height="${v*dy+16}" fill="#d6402b"/><circle cx="53" cy="${y0+22}" r="18" fill="#d6402b" stroke="#22402a" stroke-width="3"/>`;
+  for(let i=0;i<=40;i++){const y=y0-i*dy,big=i%5===0;b+=`<line x1="66" y1="${y}" x2="${i%10===0?88:big?82:74}" y2="${y}" stroke="#22402a" stroke-width="${big?2.5:1.2}"/>`;if(i%10===0)b+=`<text x="94" y="${y+5}" font-size="15" font-weight="700" fill="#22402a">${i} °C</text>`}
+  return svg(150,272,b,'termo');
+};
+const termometer=(L)=>{
+  const hint='De lange streger er 10 og 5. Hver lille streg er 1 grad.';
+  if(L<3){const v=L===1?5*rnd(1,7):rnd(1,39);return q.num('Hvor mange grader viser termometeret?',v,{visual:termo(v),suffix:'°C',hint})}
+  const v=rnd(4,30),d=rnd(2,9),up=Math.random()<.5||v-d<0;
+  return q.num(`Termometeret viser det her. Så bliver det ${d} grader ${up?'varmere':'koldere'}. Hvad viser termometeret nu?`,up?v+d:v-d,{visual:termo(v),suffix:'°C',hint:'Aflæs først termometeret. Læg så til eller træk fra.'});
+};
+const vinkelSvg=deg=>{
+  const a=deg*Math.PI/180,x0=120,y0=130,L=105,x=(x0+Math.cos(a)*L).toFixed(1),y=(y0-Math.sin(a)*L).toFixed(1);
+  return svg(270,150,`<line x1="${x0}" y1="${y0}" x2="${x0+140}" y2="${y0}" stroke="#22402a" stroke-width="5" stroke-linecap="round"/><line x1="${x0}" y1="${y0}" x2="${x}" y2="${y}" stroke="#22402a" stroke-width="5" stroke-linecap="round"/><path d="M${x0+30} ${y0} A30 30 0 0 0 ${(x0+Math.cos(a)*30).toFixed(1)} ${(y0-Math.sin(a)*30).toFixed(1)}" fill="none" stroke="#d6402b" stroke-width="3.5"/>`,'vinkel');
+};
+const RETTE={kvadrat:4,rektangel:4,rettrekant:1,trekant:0,femkant:0,sekskant:0,parallelogram:0};
+const vinkler=(L)=>{
+  const hint='Hold hjørnet af et stykke papir ind i vinklen. Passer det præcist, er vinklen ret.';
+  if(L===1){const d=pick([90,90,90,35,50,65,115,130,150]);return q.mc('Er vinklen en <b>ret vinkel</b>?',d===90?'Ja':'Nej',[d===90?'Nej':'Ja'],{count:2,visual:vinkelSvg(d),hint})}
+  if(L===2){const d=pick([30,45,60,75,90,90,105,120,135,150]),ans=d<90?'Spids':d===90?'Ret':'Stump';
+    return q.mc('Er vinklen spids, ret eller stump?',ans,['Spids','Ret','Stump'].filter(x=>x!==ans),{count:3,visual:vinkelSvg(d),hint:'Spids er mindre end en ret vinkel. Stump er større.'})}
+  const n=pick(Object.keys(RETTE));return q.num('Hvor mange <b>rette vinkler</b> har figuren?',RETTE[n],{visual:art.shape(n),hint});
+};
+const kombinatorik=(L)=>{
+  const hint='Tag én ting ad gangen, og tæl, hvor mange den kan sættes sammen med.';
+  if(L===1){const a=rnd(2,3),b=rnd(2,4),[x,y,ex,ey]=pick([['trøjer','par bukser','👕','👖'],['kasketter','par sko','🧢','👟'],['huer','halstørklæder','🧶','🧣']]);
+    return q.num(`Du har ${a} ${x} og ${b} ${y}. Hvor mange forskellige måder kan du klæde dig på?`,a*b,{visual:`<div class="kb"><span>${ex.repeat(a)}</span><span>${ey.repeat(b)}</span></div>`,hint})}
+  if(L===2){const a=rnd(2,4),b=rnd(2,3);return q.num(`Isbutikken har ${a} slags is og ${b} slags vafler. Hvor mange forskellige is med én kugle kan du vælge?`,a*b,{visual:`<div class="kb"><span>${'🍨'.repeat(a)}</span><span>${'🍦'.repeat(b)}</span></div>`,hint})}
+  if(Math.random()<.35)return q.num('På hvor mange forskellige måder kan 3 børn stille sig i kø?',6,{hint:'Hvem kan stå forrest? Hvem kan så stå som nummer to?',visual:'<div class="kb"><span>🧒👧👦</span></div>'});
+  const a=rnd(2,3),b=rnd(2,3),c=2;return q.num(`En sandwich laves af ${a} slags brød, ${b} slags fyld og ${c} slags dressing. Hvor mange forskellige sandwich kan man lave?`,a*b*c,{hint,paper:true});
+};
+const regnestykkeValg=(L)=>{
+  const n=pick(NAVNE),t=pick(TING),f=L===1?rnd(0,1):L===2?rnd(0,2):rnd(0,3),cnt=L===1?3:4;
+  const a=rnd(L===1?6:12,L===1?12:30),b=rnd(2,L===1?5:9),ask=' Hvilket regnestykke passer?';
+  if(f===0)return q.mc(`${n} har ${a} ${t} og får ${b} mere.${ask}`,`${a} + ${b}`,[`${a} − ${b}`,`${a} + ${a}`,`${a} × ${b}`],{count:cnt,skill:'plus',hint:'Får man mere, bliver der flere.'});
+  if(f===1)return q.mc(`${n} har ${a} ${t} og giver ${b} væk.${ask}`,`${a} − ${b}`,[`${a} + ${b}`,`${b} − ${a}`,`${a} × ${b}`],{count:cnt,skill:'minus',hint:'Giver man noget væk, bliver der færre.'});
+  const g=rnd(2,6),p=rnd(2,6);
+  if(f===2)return q.mc(`${n} har ${g} poser med ${p} ${t} i hver.${ask}`,`${g} × ${p}`,[`${g} + ${p}`,g===p?`${g} + ${g} + ${g}`:`${Math.max(g,p)} − ${Math.min(g,p)}`,`${g*p} : ${g}`],{count:cnt,skill:'gd',hint:'Lige mange i hver pose: det er gange.'});
+  return q.mc(`${n} deler ${g*p} ${t} ligeligt mellem ${g} børn.${ask}`,`${g*p} : ${g}`,[`${g*p} − ${g}`,`${g*p} × ${g}`,`${g} : ${g*p}`],{count:cnt,skill:'gd',hint:'At dele lige over er division.'});
+};
+const triSvg=(a,b,c)=>svg(260,172,`<polygon points="30,150 230,150 110,22" fill="#ffe28a" stroke="#22402a" stroke-width="4"/><text x="130" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#22402a">${a} cm</text><text x="62" y="82" text-anchor="end" font-size="16" font-weight="700" fill="#22402a">${b} cm</text><text x="178" y="82" font-size="16" font-weight="700" fill="#22402a">${c} cm</text>`,'rect');
+const omkreds2=(L)=>{
+  if(L===1){const w=rnd(2,5),h=rnd(1,4);return q.num('Hvert felt er 1 cm langt. Hvor lang er kanten hele vejen rundt om figuren?',2*(w+h),{visual:art.grid(w,h),suffix:'cm',hint:'Tæl langs kanten: øverst, i højre side, nederst og i venstre side.'})}
+  if(L===2){if(Math.random()<.5)return omkreds(2);const a=rnd(6,14),b=rnd(4,10),c=rnd(4,10);return q.num('Hvad er omkredsen af trekanten?',a+b+c,{visual:triSvg(a,b,c),suffix:'cm',hint:'Omkreds er alle siderne lagt sammen.'})}
+  const w=rnd(6,15),h=rnd(2,w-1),P=2*(w+h);
+  return q.num(`Omkredsen af rektanglet er ${P} cm. Den lange side er ${w} cm. Hvor lang er den korte side?`,h,{visual:art.rect(w,h,w,'?','cm'),suffix:'cm',paper:true,hint:'Træk de to lange sider fra omkredsen. Det, der er tilbage, er de to korte sider tilsammen.'});
+};
+const polyomino=(n,R,C)=>{
+  for(;;){
+    const s=new Set([rnd(0,R-1)+','+rnd(0,C-1)]);let tries=0;
+    while(s.size<n&&tries++<200){const [r,c]=cellOf(pick([...s])),[dr,dc]=pick([[1,0],[-1,0],[0,1],[0,-1]]),k=(r+dr)+','+(c+dc);if(r+dr>=0&&r+dr<R&&c+dc>=0&&c+dc<C)s.add(k)}
+    if(s.size===n)return s;
+  }
+};
+const polySvg=(cells,R,C,col='#ffc933')=>{
+  const s=28;let b='';
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const on=cells.has(r+','+c);b+=`<rect x="${4+c*s}" y="${4+r*s}" width="${s}" height="${s}" fill="${on?col:'none'}" stroke="${on?'#22402a':'#22402a2e'}" stroke-width="${on?2:1}"/>`}
+  return svg(C*s+8,R*s+8,b,'grid');
+};
+const arealFig=(L)=>{
+  if(L===1){const n=rnd(4,8);return q.num('Hvor mange felter dækker figuren?',n,{visual:polySvg(polyomino(n,3,4),3,4),suffix:'felter',hint:'Sæt en finger på hvert felt, mens du tæller.'})}
+  if(L===2){const n=rnd(6,14);return q.num('Hvert felt er 1 cm². Hvad er arealet af figuren?',n,{visual:polySvg(polyomino(n,4,5),4,5),suffix:'cm²',hint:'Arealet er, hvor mange felter figuren dækker.'})}
+  const ns=sample([6,7,8,9,10,11,12,13],3),big=Math.random()<.5,cols=sample(['#ffc933','#8fd16f','#8fd0f2'],3),a=ns.indexOf(big?Math.max(...ns):Math.min(...ns));
+  return q.mc(`Hvilken figur har det <b>${big?'største':'mindste'}</b> areal?`,polySvg(polyomino(ns[a],4,5),4,5,cols[a]),ns.map((n,i)=>i===a?null:polySvg(polyomino(n,4,5),4,5,cols[i])).filter(Boolean),{art:true,count:3,hint:'Tæl felterne i hver figur.'});
+};
+const TUNGT=[['🐁','musen'],['🍎','æblet'],['🐈','katten'],['🐕','hunden'],['🧒','barnet'],['🐎','hesten']];
+const skaal=(left,right,tilt)=>{
+  const ly=62+16*tilt,ry=62-16*tilt;
+  const pan=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x-34}" y2="${y+40}" stroke="#22402a" stroke-width="2"/><line x1="${x}" y1="${y}" x2="${x+34}" y2="${y+40}" stroke="#22402a" stroke-width="2"/><path d="M${x-44} ${y+40}h88a44 14 0 0 1 -88 0z" fill="#ffc933" stroke="#22402a" stroke-width="3"/>`;
+  return svg(300,176,`<polygon points="150,66 128,170 172,170" fill="#a07e16" stroke="#22402a" stroke-width="3"/><line x1="54" y1="${ly}" x2="246" y2="${ry}" stroke="#22402a" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="62" r="7" fill="#22402a"/>${pan(54,ly)}${pan(246,ry)}<g transform="translate(54 ${ly+36})">${left}</g><g transform="translate(246 ${ry+36})">${right}</g>`,'skaal');
+};
+const emo=(e,s=34)=>`<text x="0" y="0" text-anchor="middle" font-size="${s}">${e}</text>`;
+const klodser=n=>Array.from({length:n},(_,i)=>{const row=Math.floor(i/4),col=i%4,inRow=Math.min(4,n-row*4);return `<rect x="${(col-inRow/2)*18}" y="${-16-row*17}" width="16" height="16" fill="#7c7268" stroke="#22402a" stroke-width="1.5"/>`}).join('');
+const vaegtSkaal=(L)=>{
+  if(L===1){const [i,j]=sample([0,1,2,3,4,5],2),hv=i>j?i:j,lt=i>j?j:i,leftHeavy=Math.random()<.5,[A,B]=leftHeavy?[hv,lt]:[lt,hv];
+    return q.mc('Hvad er <b>tungest</b>?',pe(TUNGT[hv][0]),[pe(TUNGT[lt][0])],{art:true,count:2,visual:skaal(emo(TUNGT[A][0]),emo(TUNGT[B][0]),leftHeavy?1:-1),hint:'Den tunge side af vægten går ned.'})}
+  const [e,nm,fl]=pick([['🎃','græskarret','græskar'],['🍉','melonen','meloner'],['🎒','skoletasken','skoletasker'],['🐈','katten','katte'],['🪨','stenen','sten']]);
+  if(L===2){const n=rnd(2,8);return q.num(`Vægten er i balance. Hver klods vejer 1 kg. Hvor mange kg vejer ${nm}?`,n,{visual:skaal(emo(e),klodser(n),0),suffix:'kg',hint:'I balance betyder, at begge sider vejer lige meget.'})}
+  if(Math.random()<.5){const m=rnd(2,5);return q.num(`Vægten er i balance. Hver klods vejer 1 kg. De to ${fl} vejer lige meget. Hvor mange kg vejer den ene?`,m,{visual:skaal(emo(e+e,30),klodser(2*m),0),suffix:'kg',hint:'Del klodserne i to lige store bunker.'})}
+  const x=rnd(2,6),k=rnd(1,3);return q.num(`Vægten er i balance. Hver klods vejer 1 kg. Hvor mange kg vejer ${nm}?`,x,{visual:skaal(`${emo(e,30)}<g transform="translate(0 30)">${klodser(k)}</g>`,klodser(x+k),0),suffix:'kg',hint:'Tag lige mange klodser væk fra begge sider.'});
+};
+const kal=(st,days,mark)=>`<div class="kal">${['Ma','Ti','On','To','Fr','Lø','Sø'].map(d=>`<b>${d}</b>`).join('')}${'<i></i>'.repeat(st)}${Array.from({length:days},(_,i)=>`<span${i+1===mark?' class="mk"':''}>${i+1}</span>`).join('')}</div>`;
+const DAGE_I=[31,28,31,30,31,30,31,31,30,31,30,31];
+const kalenderLaes=(L)=>{
+  const m=rnd(0,11),days=DAGE_I[m],st=rnd(0,6),wd=d=>(st+d-1)%7,o={visual:kal(st,days),hint:'Hver søjle er en ugedag. Én række ned er én uge senere.'};
+  if(L===1){const d=rnd(1,days);return q.mc(`Kalenderen viser ${MDR[m]}. Hvilken ugedag er den <b>${d}.</b>?`,cap(DAGE[wd(d)]),sample(DAGE.filter((_,i)=>i!==wd(d)),3).map(cap),Object.assign(o,{visual:kal(st,days,d)}))}
+  const w=rnd(0,6),first=(w-st+7)%7+1;
+  if(L===2)return q.num(`Kalenderen viser ${MDR[m]}. Hvilken dato er den første <b>${DAGE[w]}</b>?`,first,o);
+  const f=rnd(0,2);
+  if(f===0)return q.num(`Kalenderen viser ${MDR[m]}. Hvor mange <b>${DAGE[w]}e</b> er der i måneden?`,Math.floor((days-first)/7)+1,o);
+  if(f===1){const d=rnd(1,days-7);return q.num(`Kalenderen viser ${MDR[m]}. Hvilken dato er det præcis én uge efter den ${d}.?`,d+7,Object.assign(o,{visual:kal(st,days,d)}))}
+  const d=rnd(1,days-3);return q.num(`I dag er det den ${d}. ${MDR[m]}. Hvor mange dage er der til den sidste dag i måneden?`,days-d,o);
+};
+
 /* ---------- Årgangsbøgerne ----------
    Hver side: [nøgle, titel, færdighed, [opgavetype, niveau i trin 1, niveau i trin 3] for Basis, ... for Avanceret].
    Rækkefølgen inden for 1.–3. klasse er vores egen; ministeriets fagplan beskriver 1.–3. klasse samlet
@@ -1054,113 +1377,177 @@ const P=(k,title,skill,b,a)=>({k,title,skill,b,a});
 const BOOKS=[
 {g:0,name:'0. klasse',tema:'Tal, former og mønstre',pages:[
   P('t5','Tæl til 5','tal',[taelle,1,1],[taelle,1,2]),
-  P('t10','Tæl til 10','tal',[taelle,2,2],[taelle,2,3]),
   P('fb','Find billedet','tal',[findAntal,1,1],[findAntal,1,2]),
   P('fe','Før og efter','tal',[foerEfter,1,1],[foerEfter,1,2]),
-  P('fl','Flest og færrest','tal',[flest,1,1],[flest,1,2]),
   P('fo','Former','form',[former0,1,1],[former0,1,2]),
+  P('pl','Over og under','form',[placering,1,1],[placering,1,2]),
+  P('t10','Tæl til 10','tal',[taelle,2,2],[taelle,2,3]),
+  P('fl','Flest og færrest','tal',[flest,1,1],[flest,1,2]),
   P('mo','Mønstre','tal',[moenster,1,1],[moenster,1,2]),
+  P('os','Hvem er nummer 1?','tal',[ordenstal,1,1],[ordenstal,1,2]),
+  P('kl','Hvor lang er den?','form',[laengdeMaal,1,1],[laengdeMaal,1,2]),
   P('pb','Plus med billeder','plus',[plus10,1,1],[plus10,1,2]),
   P('mb','Minus med billeder','minus',[minus10,1,1],[minus10,1,2]),
   P('v5','Talvenner til 5','plus',[venner5,1,1],[venner5,1,2]),
-  P('kl','Hvor lang er den?','form',[laengdeMaal,1,1],[laengdeMaal,1,2]),
+  P('lo','Længst og kortest','form',[laengst,1,1],[laengst,1,2]),
+  P('sy','Spejlbilleder','form',[symmetri,1,1],[symmetri,1,2]),
+  P('tl','Tallinjen','tal',[talLinje,1,1],[talLinje,1,2]),
+  P('ts','Tællestreger','data',[taellestreger,1,1],[taellestreger,1,2]),
+  P('vg','Hvad vejer mest?','form',[tungest,1,1],[tungest,1,2]),
+  P('rf','Kugle, terning og kegle','form',[former3d,1,1],[former3d,1,2]),
+  P('hp','Plus-historier','plus',[tekst0(false),1,1],[tekst0(false),1,2]),
+  P('hm','Minus-historier','minus',[tekst0(true),1,1],[tekst0(true),1,2]),
   P('t20','Tallene op til 20','tal',[foerEfter,2,2],[taelle,3,3]),
   P('p10','Plus til 10','plus',[plus10,1,2],[plus10,2,2]),
   P('m10','Minus til 10','minus',[minus10,1,2],[minus10,2,2]),
   P('db','Dobbelt','auto',[dobbeltHalv,1,1],[dobbeltHalv,1,2]),
-  P('vg','Hvad vejer mest?','form',[tungest,1,1],[tungest,1,2]),
   P('ud','Ugens dage','tid',[kalender,1,1],[kalender,1,2]),
   P('m2','Flere mønstre','tal',[moenster,2,2],[moenster,2,3]),
   P('pe','Tæl penge','penge',[penge0,1,1],[penge0,1,2]),
-  P('hp','Plus-historier','plus',[tekst0(false),1,1],[tekst0(false),1,2]),
-  P('hm','Minus-historier','minus',[tekst0(true),1,1],[tekst0(true),1,2]),
+  P('rm','Hvad kan der være mest i?','form',[rumfang,1,1],[rumfang,1,2]),
+  P('pt','Billeddiagrammer','data',[piktogram,1,1],[piktogram,1,2]),
   P('sm','Største og mindste tal','tal',[sammenlign,1,1],[sammenlign,1,2]),
   P('fs','Former og sider','form',[former0,2,2],[figurer,1,2]),
   P('v10','Talvenner til 10','plus',[venner5,2,2],[venner,1,2]),
+  P('vh','Venstre og højre','form',[placering,2,2],[placering,2,2]),
+  P('tt','Tæl til 20','tal',[taelle,3,3],[taelle,3,3]),
+  P('vs','Vægtskålen','form',[vaegtSkaal,1,1],[vaegtSkaal,1,2]),
+  P('aa','Årstiderne','tid',[aarstid,1,1],[aarstid,1,2]),
+  P('uf','Hvad passer ikke ind?','form',[udenfor,1,1],[udenfor,1,1]),
+  P('ph','Plus- og minus-historier','auto',[blend(tekst0(false),tekst0(true)),1,1],[blend(tekst0(false),tekst0(true)),1,2]),
+  P('ch','Kan det ske?','data',[chance,1,1],[chance,1,1]),
 ]},
-{g:1,name:'1. klasse',tema:'Tal og regning til 20',pages:[
+{g:1,name:'1. klasse',tema:'Tal til 20, figurer og måling',pages:[
   P('t20','Tal til 20','tal',[tal20,1,2],[tal20,2,2]),
+  P('to','Tal i ord','tal',[talOrd,1,1],[talOrd,1,2]),
   P('p10','Plus til 10','plus',[plus10,1,2],[plus10,2,3]),
   P('m10','Minus til 10','minus',[minus10,1,2],[minus10,2,3]),
   P('v10','Talvenner til 10','plus',[venner,1,1],[venner,1,2]),
+  P('fi','Figurer','form',[figurer,1,1],[figurer,1,2]),
+  P('pl','Over, under, venstre og højre','form',[placering,2,2],[placering,2,3]),
   P('db','Dobbelt og halv','auto',[dobbeltHalv,1,2],[dobbeltHalv,2,2]),
+  P('os','Første, anden og tredje','tal',[ordenstal,2,2],[ordenstal,2,3]),
+  P('lu','Lige og ulige tal','tal',[ligeUlige,1,1],[ligeUlige,1,2]),
   P('ma','Det manglende tal','auto',[mangler,1,1],[mangler,1,2]),
   P('p20','Plus til 20','plus',[plus20,1,2],[plus20,2,3]),
   P('m20','Minus til 20','minus',[minus20,1,2],[minus20,2,3]),
   P('kh','Hele og halve timer','tid',[klokHalv,1,2],[klokHalv,2,3]),
   P('tr','Talrækker','tal',[raekker,1,1],[raekker,1,2]),
+  P('sy','Symmetri','form',[symmetri,1,2],[symmetri,2,2]),
   P('rh','Regnehistorier','auto',[tekst2,1,1],[tekst2,1,2]),
   P('li','Lighedstegnet','auto',[lighed,1,2],[lighed,2,3]),
+  P('ts','Tællestreger','data',[taellestreger,1,2],[taellestreger,2,2]),
+  P('la','Hvor lang er den?','form',[laengdeMaal,1,2],[laengdeMaal,2,2]),
   P('te','Tiere og enere','tal',[tiereEnere,1,2],[tiereEnere,2,3]),
   P('ti','Tæl i tiere','auto',[tiere100,1,1],[tiere100,1,2]),
+  P('tl','Tallinjen','tal',[talLinje,1,2],[talLinje,2,2]),
   P('mo','Figurfølger','tal',[moenster,2,3],[moenster,3,3]),
   P('pe','Tæl penge','penge',[taelPenge,1,1],[taelPenge,1,2]),
-  P('fi','Figurer','form',[figurer,1,1],[figurer,1,2]),
-  P('la','Hvor lang er den?','form',[laengdeMaal,1,2],[laengdeMaal,2,2]),
-  P('p3','Plus med tre tal','plus',[plus10,3,3],[plus20,3,3]),
+  P('rf','Rumlige figurer','form',[former3d,1,2],[former3d,2,2]),
+  P('vs','Vægtskålen','form',[vaegtSkaal,1,2],[vaegtSkaal,2,2]),
+  P('rv','Hvilket regnestykke?','auto',[regnestykkeValg,1,1],[regnestykkeValg,1,2]),
   P('sd','Søjlediagrammer','data',[diagram,1,1],[diagram,1,2]),
+  P('pt','Billeddiagrammer','data',[piktogram,1,2],[piktogram,2,2]),
   P('ka','Ugedage og måneder','tid',[kalender,1,2],[kalender,2,2]),
+  P('ku','Kalenderen','tid',[kalenderLaes,1,1],[kalenderLaes,1,2]),
   P('pm','Plus og minus til 20','auto',[blend(plus20,minus20),1,2],[blend(plus20,minus20,mangler),2,3]),
   P('ar','Tæl felterne','form',[areal,1,1],[areal,1,2]),
+  P('rm','Liter og deciliter','form',[rumfang,1,2],[rumfang,2,2]),
   P('st','Størst og mindst','tal',[sammenlign,2,3],[stoerst,1,1]),
+  P('p3','Plus med tre tal','plus',[plus10,3,3],[plus20,3,3]),
+  P('sk','Hvad passer bedst?','form',[skoen,1,1],[skoen,1,2]),
+  P('uf','Hvad passer ikke ind?','auto',[udenfor,1,2],[udenfor,2,2]),
+  P('ch','Chance','data',[chance,1,1],[chance,1,2]),
 ]},
-{g:2,name:'2. klasse',tema:'Tal til 100 og de første tabeller',pages:[
+{g:2,name:'2. klasse',tema:'Tal til 100, tabeller og måling',pages:[
   P('te','Tal til 100','tal',[tiereEnere,2,3],[blend(tiereEnere,hundreder),2,3]),
+  P('to','Tal i ord til 100','tal',[talOrd,2,2],[talOrd,2,3]),
   P('ts','Tæl i spring','tal',[raekker,1,2],[raekker,2,2]),
+  P('lu','Lige og ulige tal','tal',[ligeUlige,2,2],[ligeUlige,2,3]),
   P('21p','Plus: to cifre og et ciffer','plus',[to1p,1,2],[to1p,2,3]),
   P('21m','Minus: to cifre og et ciffer','minus',[to1m,1,2],[to1m,2,3]),
   P('ve','Talvenner til 20 og 100','plus',[venner,2,3],[venner,3,3]),
   P('ti','10 mere og 10 mindre','auto',[tiere100,2,2],[tiere100,2,3]),
+  P('sy','Spejling','form',[symmetri,2,2],[symmetri,2,3]),
+  P('kv','Kvart over og kvart i','tid',[klokLektion([15,45]),1,2],[klokLektion([0,15,30,45]),2,3]),
   P('22p','Plus med to cifre','plus',[to2p,1,1],[to2p,1,2]),
   P('22m','Minus med to cifre','minus',[to2m,1,1],[to2m,1,2]),
-  P('kv','Kvart over og kvart i','tid',[klokLektion([15,45]),1,2],[klokLektion([0,15,30,45]),2,3]),
   P('ma','Det manglende tal','auto',[mangler,2,2],[mangler,2,3]),
   P('li','Lighedstegnet','auto',[lighed,2,3],[lighed,3,3]),
   P('rh','Regnehistorier','auto',[tekst2,1,2],[tekst2,2,3]),
+  P('tl','Tallinjen','tal',[talLinje,2,2],[talLinje,2,3]),
+  P('rf','Rumlige figurer','form',[former3d,2,2],[former3d,2,3]),
+  P('cm','Centimeter og meter','form',[cmM,1,2],[cmM,2,3]),
+  P('sd','Søjlediagrammer','data',[diagram,1,2],[diagram,2,2]),
+  P('tb','Tællestreger og tabeller','data',[taellestreger,2,2],[taellestreger,2,3]),
   P('gb','Gange med billeder','gd',[grupper,1,2],[grupper,2,3]),
   P('t25','2-, 5- og 10-tabellen','gd',[tabel([2,5,10]),1,1],[tabel([2,5,10]),1,2]),
   P('dl','Del lige over','gd',[deling,1,2],[deling,2,3]),
   P('dh','Dobbelt og halv','auto',[dobbeltHalv,2,2],[dobbeltHalv,2,3]),
   P('pe','Penge','penge',[taelPenge,2,2],[blend(taelPenge,tilsammen),2,2]),
   P('bp','Byttepenge','penge',[byttepenge,1,2],[byttepenge,2,2]),
-  P('hu','Hundreder','tal',[hundreder,1,2],[hundreder,2,3]),
+  P('om','Omkreds','form',[omkreds2,1,2],[omkreds2,2,2]),
+  P('ar','Areal','form',[arealFig,1,2],[arealFig,2,2]),
+  P('vi','Rette vinkler','form',[vinkler,1,1],[vinkler,1,2]),
   P('k5','Fem minutter ad gangen','tid',[klok5,1,1],[klok5,1,2]),
-  P('cm','Centimeter og meter','form',[cmM,1,2],[cmM,2,3]),
+  P('hu','Hundreder','tal',[hundreder,1,2],[hundreder,2,3]),
   P('fh','Figurer og hjørner','form',[figurer,2,2],[figurer,2,3]),
-  P('sd','Søjlediagrammer','data',[diagram,1,2],[diagram,2,2]),
+  P('vs','Vægt i kilo','form',[vaegtSkaal,2,2],[vaegtSkaal,2,3]),
+  P('rm','Liter og deciliter','form',[rumfang,2,2],[rumfang,2,3]),
+  P('tm','Termometeret','form',[termometer,1,2],[termometer,2,2]),
+  P('ku','Kalenderen','tid',[kalenderLaes,1,2],[kalenderLaes,2,2]),
+  P('pt','Billeddiagrammer','data',[piktogram,2,2],[piktogram,2,3]),
+  P('sk','Hvad passer bedst?','form',[skoen,1,2],[skoen,2,2]),
+  P('rv','Hvilket regnestykke?','auto',[regnestykkeValg,2,2],[regnestykkeValg,2,3]),
   P('ch','Chance','data',[chance,1,1],[chance,1,2]),
 ]},
-{g:3,name:'3. klasse',tema:'Tal til 1000, gange og division',pages:[
+{g:3,name:'3. klasse',tema:'Tal til 1000, gange, division og geometri',pages:[
   P('hu','Hundreder, tiere og enere','tal',[hundreder,2,3],[blend(hundreder,tusinder),2,3]),
+  P('to','Store tal i ord','tal',[talOrd,3,3],[talOrd,3,3]),
   P('af','Afrunding og overslag','tal',[afrund,1,2],[afrund,2,3]),
+  P('tl','Tallinjen','tal',[talLinje,3,3],[talLinje,3,3]),
   P('3p','Plus med store tal','plus',[tre_p,1,2],[tre_p,2,3]),
   P('3m','Minus med store tal','minus',[tre_m,1,2],[tre_m,2,3]),
   P('33','Tre tal i træk','plus',[tre_tre,1,2],[tre_tre,2,3]),
   P('rh','Regnehistorier med store tal','auto',[tekst3,1,2],[tekst3,2,3]),
+  P('sy','Symmetriakser','form',[symmetri,2,3],[symmetri,3,3]),
+  P('km','Klokken på minuttet','tid',[anyMin,1,2],[anyMin,2,3]),
   P('t34','3- og 4-tabellen','gd',[tabel([3,4]),1,2],[tabel([3,4]),2,3]),
   P('t6','6-tabellen','gd',[tabel([6]),1,2],[tabel([6]),2,3]),
   P('d25','Del med 2, 5 og 10','gd',[divT([2,5,10]),1,2],[divT([2,5,10]),2,3]),
   P('d34','Del med 3 og 4','gd',[divT([3,4]),1,2],[divT([3,4]),2,3]),
-  P('km','Klokken på minuttet','tid',[anyMin,1,2],[anyMin,2,3]),
+  P('rf','Flader, kanter og hjørner','form',[former3d,3,3],[former3d,3,3]),
+  P('vi','Vinkler','form',[vinkler,2,2],[vinkler,2,3]),
   P('k24','24-timers uret','tid',[digital,1,2],[digital,2,3]),
+  P('pl','Rute på kortet','form',[placering,3,3],[placering,3,3]),
+  P('tb','Tabeller og tællestreger','data',[taellestreger,2,3],[taellestreger,3,3]),
+  P('pe','Penge i hverdagen','penge',[blend(byttepenge,tilsammen,raad,styk),2,2],[blend(byttepenge,tilsammen,raad,styk),2,3]),
   P('t78','7- og 8-tabellen','gd',[tabel([7,8]),1,2],[tabel([7,8]),2,3]),
   P('t9','9-tabellen','gd',[tabel([9]),1,2],[tabel([9]),2,3]),
   P('ta','Alle tabeller','gd',[tabel(ALLE),2,2],[tabel(ALLE),2,3]),
   P('d69','Del med 6, 7, 8 og 9','gd',[divT([6,7,8,9]),1,2],[divT([6,7,8,9]),2,3]),
   P('hg','Gange-historier','gd',[tekst5,1,2],[tekst5,2,3]),
   P('hd','Dele-historier','gd',[tekst6,1,2],[tekst6,2,3]),
+  P('om','Omkreds','form',[omkreds2,2,3],[omkreds2,3,3]),
+  P('ar','Areal','form',[arealFig,2,3],[blend(arealFig,areal),3,3]),
+  P('vs','Vægt og vægtskåle','form',[vaegtSkaal,2,3],[blend(vaegtSkaal,vaegt),3,3]),
+  P('rm','Rumfang','form',[rumfang,2,3],[rumfang,3,3]),
   P('gs','Gange med store tal','gd',[gange2c,1,1],[gange2c,1,2]),
   P('re','Division med rest','gd',[rest,1,1],[rest,1,2]),
   P('tid','Hvor lang tid?','tid',[varighed,1,2],[varighed,2,3]),
-  P('pe','Penge i hverdagen','penge',[blend(byttepenge,tilsammen,raad,styk),2,2],[blend(byttepenge,tilsammen,raad,styk),2,3]),
-  P('ma','Længde, vægt og areal','form',[blend(laengde,vaegt,areal),1,2],[blend(laengde,vaegt,areal),2,3]),
+  P('ku','Kalenderen','tid',[kalenderLaes,2,3],[kalenderLaes,3,3]),
+  P('tm','Termometeret','form',[termometer,2,2],[termometer,2,3]),
+  P('sk','Skøn: hvad passer bedst?','form',[skoen,2,2],[skoen,2,2]),
+  P('ma','Længde og vægt','form',[blend(laengde,vaegt),1,2],[blend(laengde,vaegt),2,3]),
+  P('ko','Hvor mange muligheder?','data',[kombinatorik,1,2],[kombinatorik,2,3]),
+  P('rv','Hvilket regnestykke?','auto',[regnestykkeValg,2,3],[regnestykkeValg,3,3]),
   P('dc','Diagrammer og chance','data',[blend(diagram,chance),2,2],[blend(diagram,chance),2,3]),
 ]},
 ];
 
 /* Færdighed ud fra regnestykket, når en side blander regningsarter */
 const detect=x=>{const e=x.eq||'';return /×|:/.test(e)?'gd':/−/.test(e)?'minus':'plus'};
-TF.MATH={BLOCK:6,SKILLS:['plus','minus','gd','tal','tid','penge','form','data']};
+TF.MATH={BLOCK:10,SKILLS:['plus','minus','gd','tal','tid','penge','form','data']};
 TF.subjects.push({id:'mat',name:'Matematik',short:'Matematik',color:'#e4492f',glyph:'1+2',book:true,units:BOOKS.map(bk=>({
   id:'g'+bk.g,title:bk.name,tema:bk.tema,grade:bk.g,
   lessons:bk.pages.map((p,i)=>{
@@ -1174,6 +1561,9 @@ TF.subjects.push({id:'mat',name:'Matematik',short:'Matematik',color:'#e4492f',gl
   })
 }))});
 })();
+
+/* Genereret af video/tfv.py pub: eksempelvideo pr. bogside (id = fil i studiehub/tusindfryd/video/) */
+TF.VIDEO={"m2_21m":{"id":"m2-21m","s":48},"m2_21p":{"id":"m2-21p","s":46},"m2_lu":{"id":"m2-lu","s":50},"m1_lu":{"id":"m2-lu","s":50},"m2_te":{"id":"m2-te","s":40},"m1_te":{"id":"m2-te","s":40},"m2_to":{"id":"m2-to","s":55},"m2_ts":{"id":"m2-ts","s":43},"m1_tr":{"id":"m2-ts","s":43},"m3_33":{"id":"m3-33","s":63},"m3_3m":{"id":"m3-3m","s":62},"m3_3p":{"id":"m3-3p","s":58},"m3_af":{"id":"m3-af","s":59},"m3_ar":{"id":"m3-ar","s":53},"m2_ar":{"id":"m3-ar","s":53},"m1_ar":{"id":"m3-ar","s":53},"m3_d25":{"id":"m3-d25","s":64},"m3_d34":{"id":"m3-d34","s":69},"m3_d69":{"id":"m3-d69","s":54},"m3_dc":{"id":"m3-dc","s":49},"m3_gs":{"id":"m3-gs","s":55},"m3_hd":{"id":"m3-hd","s":54},"m3_hg":{"id":"m3-hg","s":46},"m3_hu":{"id":"m3-hu","s":50},"m2_hu":{"id":"m3-hu","s":50},"m3_k24":{"id":"m3-k24","s":55},"m3_km":{"id":"m3-km","s":55},"m3_ko":{"id":"m3-ko","s":51},"m3_ku":{"id":"m3-ku","s":43},"m2_ku":{"id":"m3-ku","s":43},"m1_ku":{"id":"m3-ku","s":43},"m3_ma":{"id":"m3-ma","s":48},"m3_om":{"id":"m3-om","s":51},"m2_om":{"id":"m3-om","s":51},"m3_pe":{"id":"m3-pe","s":48},"m2_bp":{"id":"m3-pe","s":48},"m3_pl":{"id":"m3-pl","s":51},"m3_re":{"id":"m3-re","s":49},"m3_rf":{"id":"m3-rf","s":56},"m3_rh":{"id":"m3-rh","s":57},"m3_rm":{"id":"m3-rm","s":47},"m2_rm":{"id":"m3-rm","s":47},"m1_rm":{"id":"m3-rm","s":47},"m3_rv":{"id":"m3-rv","s":52},"m2_rv":{"id":"m3-rv","s":52},"m1_rv":{"id":"m3-rv","s":52},"m3_sk":{"id":"m3-sk","s":53},"m2_sk":{"id":"m3-sk","s":53},"m1_sk":{"id":"m3-sk","s":53},"m3_sy":{"id":"m3-sy","s":47},"m3_t34":{"id":"m3-t34","s":45},"m3_t6":{"id":"m3-t6","s":42},"m3_t78":{"id":"m3-t78","s":54},"m3_t9":{"id":"m3-t9","s":46},"m3_ta":{"id":"m3-ta","s":51},"m3_tb":{"id":"m3-tb","s":52},"m2_tb":{"id":"m3-tb","s":52},"m1_ts":{"id":"m3-tb","s":52},"m0_ts":{"id":"m3-tb","s":52},"m3_tid":{"id":"m3-tid","s":51},"m3_tl":{"id":"m3-tl","s":55},"m3_tm":{"id":"m3-tm","s":53},"m2_tm":{"id":"m3-tm","s":53},"m3_to":{"id":"m3-to","s":54},"m3_vi":{"id":"m3-vi","s":40},"m2_vi":{"id":"m3-vi","s":40},"m3_vs":{"id":"m3-vs","s":41},"m2_vs":{"id":"m3-vs","s":41},"m1_vs":{"id":"m3-vs","s":41}};
 
 /* Natur/teknologi: datadrevne opgaver og håndskrevne faktabanker */
 (function(){
@@ -2465,12 +2855,12 @@ const app=()=>document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 const DEF=()=>({v:2,name:'',streak:{last:'',n:0},lessons:{},bosses:{},
-  book:{grade:null,track:'b'},mp:{},mt:{},skill:{},skstat:{},
+  book:{grade:null,track:'b'},mp:{},mt:{},skill:{},skstat:{},vseen:{},
   settings:{len:15,sound:true,unlockAll:false},log:[],mixDay:'',ui:{sub:'mat',book:null},rstat:{},ordMiss:[],defs:[],updatedAt:0});
 /* Gamle gemte data (med have og frø) virker stadig: de ekstra felter bliver bare ikke brugt */
 function fix(s){
   s.book=Object.assign({grade:null,track:'b'},s.book||{});
-  s.mp=s.mp||{};s.mt=s.mt||{};s.skill=s.skill||{};s.skstat=s.skstat||{};
+  s.mp=s.mp||{};s.mt=s.mt||{};s.skill=s.skill||{};s.skstat=s.skstat||{};s.vseen=s.vseen||{};
   s.ui=Object.assign({sub:'mat',book:null},s.ui||{});
   s.settings=Object.assign({len:15,sound:true,unlockAll:false},s.settings||{});
   return s;
@@ -2578,7 +2968,7 @@ function nextUp(u,tr){
 
 /* Ekspert-mærker: point pr. rigtigt svar i første forsøg; sværere bøger giver flere point */
 const SK={plus:['Plus','+'],minus:['Minus','−'],gd:['Gange og division','×÷'],tal:['Tal og mønstre','123'],tid:['Klokken og kalenderen','⏰'],penge:['Penge','kr.'],form:['Former og mål','△'],data:['Diagrammer og chance','▥']};
-const TH={plus:[40,150,400,800],minus:[40,150,400,800],gd:[40,150,400,800],tal:[40,150,400,800],tid:[20,75,200,400],penge:[20,75,200,400],form:[20,75,200,400],data:[20,75,200,400]};
+const TH={plus:[40,150,400,800],minus:[40,150,400,800],gd:[40,150,400,800],tal:[40,150,400,800],tid:[20,75,200,400],penge:[20,75,200,400],form:[40,150,400,800],data:[20,75,200,400]};
 const TIER=['Begynder','Bronze','Sølv','Guld','Ekspert'];
 const tierOf=sk=>{const p=S.skill[sk]||0,th=TH[sk];let i=0;while(i<4&&p>=th[i])i++;return i};
 const ptsFor=g=>g+1+(trk()==='a'?1:0);
@@ -2886,7 +3276,7 @@ function bookView(sb){
     const bo=open&&blockOpen(b,tr);
     const tiles=b.pages.map(p=>{
       const n=passes(p.id,tr),po=bo&&pageOpen(p,tr),isCur=nx&&nx.page===p;
-      return `<button class="pg ${po?'':'lock'} ${n>=3?'done':''} ${isCur?'cur':''}" data-a="${po?'page':'locked'}" data-v="${p.id}"><span class="pn">${p.no}</span><span class="pt">${esc(p.title)}</span>${po?pips(n):'<span class="pips lk">Låst</span>'}</button>`;
+      return `<button class="pg ${po?'':'lock'} ${n>=3?'done':''} ${isCur?'cur':''}" data-a="${po?'page':'locked'}" data-v="${p.id}"><span class="pn">${p.no}</span><span class="pt">${esc(p.title)}${VID(p.id)?'<i class="pv" title="Har eksempelvideo">▶</i>':''}</span>${po?pips(n):'<span class="pips lk">Låst</span>'}</button>`;
     }).join('');
     const td=tDone(b.test.id,tr),isCur=nx&&nx.test===b;
     const test=`<button class="pg test ${bo?'':'lock'} ${td?'done':''} ${isCur?'cur':''}" data-a="${bo?'test':'locked'}" data-v="${b.test.id}"><span class="pn">✎</span><span class="pt">${b.test.title}</span><span class="pips lk">${td?'Bestået':'20 opgaver'}</span></button>`;
@@ -2912,12 +3302,25 @@ function openModal(){
     <div class="rowb"><button class="big alt" data-a="close">Tilbage</button><button class="big" id="go" data-a="go" style="background:${f.sb.color}">Start</button></div>
   </div></div>`;
 }
+/* Eksempelvideoer: studiehub/tusindfryd/video/<id>.html (Ballpoint-motoren, Gemini-stemmen Orus). TF.VIDEO kommer fra 02v_video.js */
+const VID=id=>TF.VIDEO&&TF.VIDEO[id];
+const VURL=v=>(/github\.io$/.test(location.hostname)&&/\/tusindfryd\//.test(location.pathname)?'video/':'https://feddy170317.github.io/studiehub/tusindfryd/video/')+v.id+'.html';
+function showVideo(pid){
+  const v=VID(pid);if(!v)return;
+  S.vseen[pid]=(S.vseen[pid]||0)+1;save();
+  const o=document.createElement('div');o.className='vov';
+  o.innerHTML=`<div class="vbox" role="dialog" aria-modal="true" aria-label="Eksempelvideo"><div class="vtop"><b>▶ ${esc(FIND[pid]?FIND[pid].l.title:'Eksempel')}</b><button class="vx" type="button">Luk ✕</button></div><div class="vfr"><iframe src="${VURL(v)}" title="Eksempelvideo" allow="autoplay; fullscreen" allowfullscreen></iframe></div></div>`;
+  o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.vx'))o.remove()});
+  document.body.appendChild(o);o.querySelector('.vx').focus();
+}
+const vidBtn=(pid,n)=>{const v=VID(pid);return v?`<button class="vbtn${n===0?' ny':''}" data-a="video" data-v="${pid}"><span class="vp">▶</span><span><b>Se et eksempel</b><small>${n===0?'Nyt emne? Se først, hvordan man gør. ':''}Kort video, ca. ${Math.max(1,Math.round(v.s/60))} min.</small></span></button>`:''};
 function pageModal(){
   const p=FIND[modal.page].l,n=passes(p.id),trin=Math.min(n+1,3);
   const steps=[1,2,3].map(i=>`<span class="${i<=n?'on':''} ${i===trin&&n<3?'now':''}">Trin ${i}${i<=n?' ✓':''}</span>`).join('');
   return `<div class="scrim" data-a="close"><div class="modal" data-stop="1" role="dialog" aria-modal="true" aria-label="${esc(p.title)}">
     <small>${esc(p.unit.title)} · ${TRK[trk()]} · Del ${p.block.n+1}</small><h2>Side ${p.no}: ${esc(p.title)}</h2>
     <div class="trin">${steps}</div>
+    ${vidBtn(p.id,n)}
     <p>${n>=3?'Siden er færdig. Du må gerne øve den igen.':`Trin ${trin} af 3 med ${S.settings.len} opgaver. Har du 70 % rigtige i første forsøg, får du et flueben. Med tre flueben er siden færdig.`}</p>
     <div class="tip"><span>✏️</span><span>Find blyant og papir. Regn på papiret, og skriv svaret her bagefter.</span></div>
     <div class="rowb"><button class="big alt" data-a="close">Tilbage</button><button class="big" id="go" data-a="gopage" style="background:${MAT.color}">Start</button></div>
@@ -2989,7 +3392,7 @@ function askView(){
   const foto=q.foto&&TF.FOTO&&TF.FOTO[q.foto];
   const hasVis=q.visual||q.bigEmoji||foto;
   return `<div class="les" style="--c:${SES.color}">
-    <div class="lt"><button class="quit" data-a="quit">Stop</button><div class="prog">${prog}</div><span class="cnt">${idx+1}/${n}</span></div>
+    <div class="lt"><button class="quit" data-a="quit">Stop</button><div class="prog">${prog}</div><span class="cnt">${idx+1}/${n}</span>${SES.type==='page'&&VID(SES.lesson.id)?`<button class="quit vq" data-a="video" data-v="${SES.lesson.id}" title="Se eksempelvideoen igen">▶</button>`:''}</div>
     <div class="sheet"><div class="tags">${tags}${speakBtn}</div>
       ${q.reading?`<div class="read${q.story?' story':''}">${q.reading}</div>`:''}
       <div class="pr">${q.prompt}</div>
@@ -3071,7 +3474,8 @@ function mathParents(){
     <div class="ptwrap"><table class="ptab"><tr><th>Bog</th><th>Basis</th><th>Avanceret</th></tr>${rows}</table></div>
     <h2 style="margin-top:12px">Færdigheder</h2>
     <div class="ptwrap"><table class="ptab"><tr><th>Færdighed</th><th>Mærke</th><th>Point</th><th>Rigtige i første forsøg</th><th>Opgaver</th></tr>${sk}</table></div>
-    <p class="note2">Bøgernes rækkefølge er vores egen fordeling af ministeriets mål for 1.–3. klasse (fagplanen beskriver de tre år samlet). Brøker, decimaltal og koordinatsystem hører til 4.–6. klasse og er derfor ikke med. 0. klasse bygger på børnehaveklassens matematiske opmærksomhed: tælle, sammenligne, former og mønstre.</p></div>`;
+    <p class="note2">Bøgernes rækkefølge er vores egen fordeling af ministeriets mål for 1.–3. klasse (fagplanen beskriver de tre år samlet). Brøker, decimaltal og koordinatsystem hører til 4.–6. klasse og er derfor ikke med. 0. klasse bygger på børnehaveklassens matematiske opmærksomhed: tælle, sammenligne, former og mønstre.</p>
+    <p class="note2">Eksempelvideoer set: ${Object.keys(S.vseen).length?Object.entries(S.vseen).map(([k,n])=>`${esc(FIND[k]?FIND[k].l.title:k)}${n>1?` (${n}×)`:''}`).join(', '):'ingen endnu'}.</p></div>`;
 }
 function parentsView(){
   if(!pg){
@@ -3151,6 +3555,7 @@ function act(a,v,el){
     case 'retest':startTest(lastRes.block);break;
     case 'open':modal={id:v};render();break;
     case 'locked':toast('Klar den forrige først.');break;
+    case 'video':showVideo(v);break;
     case 'bossmodal':modal={boss:+v};render();break;
     case 'close':modal=null;render();break;
     case 'lv':modal.L=+v;render();break;
