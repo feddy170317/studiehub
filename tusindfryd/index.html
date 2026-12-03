@@ -2905,7 +2905,7 @@ K.init=c=>{
 };
 function start(){
   if(fb)return;
-  try{fb=root.firebase.initializeApp(CFG,'tusindfryd');auth=fb.auth();db=fb.database()}catch(e){K.err='Login kunne ikke starte. Prøv at genindlæse siden.';K.ready=true;return}
+  try{fb=root.firebase.initializeApp(CFG,'tusindfryd');auth=fb.auth();auth.languageCode='da';db=fb.database()}catch(e){K.err='Login kunne ikke starte. Prøv at genindlæse siden.';K.ready=true;return}
   K.ready=false;
   auth.onAuthStateChanged(async u=>{
     K.user=u;K.kids=null;K.aktiv=null;
@@ -2961,7 +2961,7 @@ K.gate=()=>{
 const errHtml=()=>K.err?`<p class="kerr" role="alert">${esc(K.err)}</p>`:'';
 const emFelt=(t)=>`<label class="fld">${t}<input id="ke" type="email" autocomplete="email" value="${esc(K.email||'')}"></label>`;
 const pwFelt=(t,ac)=>`<label class="fld">${t}<input id="kp" type="password" autocomplete="${ac}"></label><button type="button" class="lnk" data-k="vispw" style="align-self:flex-start">Vis kodeord</button>`;
-function logInd(){return kort(`<h1>Log ind</h1>${K.sendt?`<p class="note2">Vi har sendt et link til <b>${esc(K.sendt)}</b>, hvis der findes en konto med præcis den e-mail. Mailen kommer fra noreply@via-quiz.firebaseapp.com og er på engelsk. Kig også i spam. Kommer der intet, er kontoen nok oprettet med en anden stavning af e-mailen.</p>`:''}${errHtml()}
+function logInd(){return kort(`<h1>Log ind</h1>${K.sendt?`<p class="note2">Vi har sendt et link til <b>${esc(K.sendt)}</b>, hvis der findes en konto med præcis den e-mail. Mailen kommer fra noreply@via-quiz.firebaseapp.com. Kig også i spam. Kommer der intet, er kontoen nok oprettet med en anden stavning af e-mailen.</p>`:''}${errHtml()}
   ${emFelt('E-mail')}
   ${pwFelt('Kodeord','current-password')}
   <button class="big" data-k="login" ${K.busy?'disabled':''}>Log ind</button>
