@@ -265,6 +265,12 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;text-
 .kal{display:grid;grid-template-columns:repeat(7,42px);gap:3px;font-size:17px;text-align:center}.kal b{font-size:13px;color:var(--muted)}.kal span{background:#fff;border:1px solid #cfd8c9;border-radius:6px;line-height:32px;font-variant-numeric:tabular-nums}.kal span.mk{background:#ffe27a;border-color:#d6a400;font-weight:800}
 .vis .sg{width:230px}.op .sg{width:84px}.vis .tally{width:auto;height:46px}.vis .bager{width:150px}.vis .termo{width:160px}.vis .vinkel{width:260px}.vis .skaal{width:300px}
 .op .pen{width:auto;height:30px;max-width:100%}.op .grid{width:130px}.op .shape{width:84px}
+/* Avanceret matematik: brøker, decimaltal, talmaskine, omgange */
+.brk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-weight:800;margin:0 2px}.brk i{font-style:normal;padding:0 3px}.brk i:first-child{border-bottom:2.5px solid currentColor}
+.brkm{display:inline-flex;align-items:center;gap:3px}.brkm b{font-size:1.15em}
+.vis .brkfig{width:150px}.op .brkfig{width:74px}.vis .strip,.vis .strip2{width:280px}.vis .nl2{width:340px}.vis .hgrid{width:190px}.vis .skoen{width:300px}.vis .pil{width:110px}
+.pilrk{display:flex;align-items:center;gap:14px;font-size:30px;color:var(--muted)}.pilrk .pil{width:96px}
+.tmask{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:800}.tmask span{min-width:54px;text-align:center;background:#fff;border:2px solid #cfd8c9;border-radius:10px;padding:6px 10px}.tmask b{background:var(--sun);border-radius:12px;padding:10px 14px;border:3px solid var(--ink);font-size:21px}
 
 /* Forældre */
 .pa{max-width:760px;margin:18px auto;background:var(--paper);border:3px solid var(--leaf);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:16px}
@@ -594,9 +600,205 @@ art.coord=(px,py,size)=>{
 TF.svg=svg;
 })();
 
+/* Matematik til Avanceret-sporet: emner, som jævnaldrende i Australien møder et år før den danske plan
+   (brøker, decimaltal, algoritmer, skøn, omgange) og danske algebra-mål. Bruges i 02_matematik.js som TF.AV. */
+(function(){
+const TF=(typeof window!=='undefined'?window:globalThis).TF;
+const {rnd,pick,sample,shuffle,q,fmt,uniq}=TF,svg=TF.svg;
+const BL='#3f6fe0',BG='#fffdf4',LN='#22402a',RD='#d6402b';
+const brk=(k,n)=>`<span class="brk"><i>${k}</i><i>${n}</i></span>`;
+const blandet=(h,k,n)=>k?`<span class="brkm">${h?`<b>${h}</b>`:''}${brk(k,n)}</span>`:String(h);
+const TAL=['nul','en','to','tre','fire','fem','seks','syv','otte','ni','ti'];
+const ENT={2:'halv',3:'tredjedel',4:'fjerdedel',5:'femtedel',6:'sjettedel',8:'ottendedel',10:'tiendedel'};
+const FL={2:'halve',3:'tredjedele',4:'fjerdedele',5:'femtedele',6:'sjettedele',8:'ottendedele',10:'tiendedele'};
+const ord=(k,n)=>n===2?(k===1?'en halv':TAL[k]+' halve'):(k===1?'en '+ENT[n]:TAL[k]+' '+FL[n]);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* Tegninger */
+const pie=(n,on)=>{const r=46,c=50;let b='';for(let i=0;i<n;i++){const a0=2*Math.PI*i/n-Math.PI/2,a1=2*Math.PI*(i+1)/n-Math.PI/2;
+  b+=`<path d="M${c} ${c}L${(c+r*Math.cos(a0)).toFixed(1)} ${(c+r*Math.sin(a0)).toFixed(1)}A${r} ${r} 0 0 1 ${(c+r*Math.cos(a1)).toFixed(1)} ${(c+r*Math.sin(a1)).toFixed(1)}Z" fill="${on.has(i)?BL:BG}" stroke="${LN}" stroke-width="2"/>`}
+  return svg(100,100,b,'brkfig')};
+const strip=(n,on,w=240,h=40,y=4)=>{let b='';const s=w/n;for(let i=0;i<n;i++)b+=`<rect x="${(4+i*s).toFixed(1)}" y="${y}" width="${s.toFixed(1)}" height="${h}" fill="${on.has(i)?BL:BG}" stroke="${LN}" stroke-width="2"/>`;return b};
+const stripSvg=(n,on)=>svg(248,48,strip(n,on),'strip');
+const first=k=>new Set([...Array(k).keys()]);
+const somePos=(n,k)=>new Set(sample([...Array(n).keys()],k));
+const fig=(n,on)=>Math.random()<.5?pie(n,on):stripSvg(n,on);
+
+/* Brøker som del af en figur (Year 2 halve/kvarte/ottendedele, Year 3 stambrøker) */
+const brokFigur=L=>{
+  const hint='Tæl, hvor mange lige store dele figuren har. Det er tallet under stregen. Tæl så de farvede dele.';
+  if(L===1){
+    const n=pick([2,4,4,8]),k=n===4?pick([1,3]):1,ans=ord(k,n);
+    const w=uniq(['en halv','en fjerdedel','tre fjerdedele','en ottendedel','en tredjedel'].filter(x=>x!==ans));
+    return q.mc('Hvor stor en del af figuren er farvet?',ans,sample(w,3),{visual:fig(n,somePos(n,k)),skill:'tal',hint,explain:n===4?'En fjerdedel kaldes også en kvart.':''});
+  }
+  if(L===2){
+    const n=pick([2,4,8]),k=rnd(1,n-1),ans=brk(k,n);
+    const w=uniq([brk(n-k,n),brk(k,n===8?4:8),brk(n,k),brk(k+1,n),brk(Math.max(1,k-1),n)]).filter(x=>x!==ans);
+    return q.mc('Hvilken brøk viser den farvede del?',ans,sample(w,3),{art:true,visual:fig(n,somePos(n,k)),skill:'tal',hint});
+  }
+  const n=pick([3,5,6,10]),k=rnd(1,n-1),f=rnd(0,2);
+  if(f===0)return q.num(`Hvor mange ${FL[n]} mangler der, før figuren er helt farvet?`,n-k,{visual:fig(n,first(k)),skill:'tal',hint:`En hel er ${TAL[n]||n} ${FL[n]}.`});
+  if(f===1)return q.num(`Hvor mange ${FL[n]} er der i en hel?`,n,{visual:pie(n,new Set()),skill:'tal',hint:'Tæl delene.'});
+  const opts=[[n,k],[n,n-k],[n===10?5:10,k],[n+1,k]].filter(([a,b])=>b>0&&b<a);
+  const svgs=uniq(opts.map(([a,b])=>pie(a,first(b))));
+  return q.mc(`Hvilken figur viser <b>${ord(k,n)}</b>?`,svgs[0],svgs.slice(1),{art:true,count:Math.min(4,svgs.length),skill:'tal',hint});
+};
+
+/* Brøkdel af et antal */
+const brokAfAntal=L=>{
+  const [n,k,m]=L===1?[2,1,2*rnd(2,10)]:L===2?pick([[4,1,4*rnd(2,10)],[2,1,2*rnd(11,50)],[4,3,4*rnd(2,6)]]):pick([[3,1,3*rnd(2,10)],[5,1,5*rnd(2,10)],[10,1,10*rnd(2,12)],[3,2,3*rnd(2,8)],[5,2,5*rnd(2,6)]]);
+  const v=m/n*k,hint=`Del ${m} i ${n} lige store bunker. Hver bunke er ${ENT[n]==='halv'?'en halvdel':'en '+ENT[n]}.`;
+  return q.num(`Hvad er <b>${ord(k,n)}</b> af ${m}?`,v,{visual:m<=20?`<div class="dots"><span>${'<i class="dot d1"></i>'.repeat(m)}</span></div>`:'',skill:'tal',hint,explain:`${m} delt i ${n} er ${m/n}.${k>1?` Og ${k} gange ${m/n} er ${v}.`:''}`});
+};
+
+/* Brøker på tallinjen (Year 4) */
+const nlSvg=(max,n,k)=>{
+  const x0=20,x1=330,steps=max*n,dx=(x1-x0)/steps;let b=`<line x1="${x0}" y1="44" x2="${x1}" y2="44" stroke="${LN}" stroke-width="3"/>`;
+  for(let i=0;i<=steps;i++){const x=x0+i*dx,whole=i%n===0;b+=`<line x1="${x.toFixed(1)}" y1="${whole?32:37}" x2="${x.toFixed(1)}" y2="${whole?56:51}" stroke="${LN}" stroke-width="${whole?3:2}"/>`;if(whole)b+=`<text x="${x.toFixed(1)}" y="76" text-anchor="middle" font-size="18" font-weight="700" fill="${LN}">${i/n}</text>`}
+  const xa=x0+k*dx;b+=`<path d="M${xa.toFixed(1)} 28 l-8 -14 h16 Z" fill="${RD}"/>`;
+  return svg(350,84,b,'nl2');
+};
+const brokLinje=L=>{
+  const n=L===1?pick([2,4,5,10]):pick([2,3,4,5]),max=L===1?1:2;let k;do k=rnd(1,max*n-1);while(k%n===0);
+  const show=(a,b)=>{const h=Math.floor(a/b),r=a%b;return blandet(h,r,b)};
+  if(L===3&&Math.random()<.5)return q.num(`Hvor mange ${FL[n]} er der fra 0 til pilen?`,k,{visual:nlSvg(max,n,k),skill:'tal',hint:'Tæl de små spring fra 0.'});
+  const ans=show(k,n),w=uniq([show(k+1,n),show(k-1,n),show(k,n+1),show(k+n,n),show(Math.max(1,k-n),n)].filter(x=>x!==ans&&x!=='0'));
+  return q.mc('Hvilket tal peger pilen på?',ans,sample(w,3),{art:true,visual:nlSvg(max,n,k),skill:'tal',hint:`Afstanden fra 0 til 1 er delt i ${n} lige store spring. Hvert spring er ${ord(1,n)}.`});
+};
+
+/* Brøker der er lige store (Year 4) */
+const brokLige=L=>{
+  const PAR=L===1?[[2,4],[2,8],[4,8]]:[[3,6],[5,10],[2,10],[2,6],[4,8]];
+  if(L===1&&Math.random()<.5){
+    const [k,n]=pick([[1,2],[1,4],[3,4]]),f=n===2?pick([2,4]):2,ans=brk(k*f,n*f);
+    const w=uniq([brk(k,n*f),brk(k*f,n),brk(k*f+1,n*f),brk(k+1,n*f),brk(n*f-k*f,n*f)]).filter(x=>x!==ans);
+    return q.mc(`Hvilken brøk er det samme som ${brk(k,n)}?`,ans,sample(w,3),{art:true,visual:svg(248,92,strip(n,first(k))+strip(n*f,first(k*f),240,40,48),'strip2'),skill:'tal',hint:'Den farvede del er lige lang i begge strimler. Tæl felterne i den nederste.'});
+  }
+  if(L<3){
+    const [n,m]=pick(PAR),k=rnd(1,n-1),v=k*m/n;
+    const vis=svg(248,92,strip(n,first(k))+strip(m,new Set(),240,40,48),'strip2');
+    return q.num(`Den øverste strimmel viser ${brk(k,n)}. Hvor mange <b>${FL[m]}</b> er lige så meget?`,v,{visual:vis,skill:'tal',hint:'Se, hvor langt den farvede del når. Tæl de små felter nedenunder, der når lige så langt.'});
+  }
+  if(Math.random()<.35){const k=rnd(1,9);return q.num(`Skriv ${brk(k,10)} som decimaltal.`,k/10,{skill:'tal',hint:'En tiendedel skrives 0,1.'})}
+  const [n,k]=pick([[2,1],[3,1],[3,2],[4,1],[4,3],[5,2],[5,3]]),f=rnd(2,4),ans=brk(k*f,n*f);
+  const w=uniq([brk(k+f,n+f),brk(k*f,n),brk(k,n*f),brk(k*f+1,n*f)]).filter(x=>x!==ans);
+  return q.mc(`Hvilken brøk er lige så stor som ${brk(k,n)}?`,ans,sample(w,3),{art:true,skill:'tal',hint:'Gang både tallet over og under stregen med det samme tal.'});
+};
+
+/* Decimaltal: tiendedele og hundrededele (Year 4) */
+const hgrid=m=>{let b='';for(let i=0;i<100;i++){const r=Math.floor(i/10),c=i%10;b+=`<rect x="${4+c*17}" y="${4+r*17}" width="17" height="17" fill="${i<m?BL:BG}" stroke="${LN}" stroke-width="1"/>`}return svg(178,178,b,'hgrid')};
+const decimal=L=>{
+  if(L===1){const k=rnd(1,9);return Math.random()<.6
+    ?q.num('Hele strimlen er 1. Skriv den farvede del som decimaltal.',k/10,{visual:stripSvg(10,first(k)),skill:'tal',hint:'Strimlen er delt i 10. Hver del er 0,1.'})
+    :q.num(`Hvor mange tiendedele er ${fmt(k/10)}?`,k,{skill:'tal',hint:'0,1 er en tiendedel.'})}
+  if(L===2){
+    if(Math.random()<.5){const m=rnd(11,99);return q.num('Hele firkanten er 1. Skriv den farvede del som decimaltal.',m/100,{visual:hgrid(m),skill:'tal',hint:'Firkanten har 100 små felter. Hvert felt er 0,01. En hel række er 0,1.'})}
+    const base=rnd(1,8),hs=uniq([base*10,base*10+rnd(1,8),rnd(1,9),base*10+9]),mx=Math.max(...hs);
+    return q.mc('Hvilket tal er størst?',fmt(mx/100),hs.filter(v=>v!==mx).map(v=>fmt(v/100)),{count:hs.length,skill:'tal',hint:'Se først på tiendedelene, altså cifferet lige efter kommaet.'});
+  }
+  const f=rnd(0,2);
+  if(f===0){const m=rnd(1,4),c=rnd(5,95);return q.num(`${m} m og ${c} cm er hvor mange meter?`,m+c/100,{suffix:'m',skill:'tal',hint:'100 cm er 1 m, så 1 cm er 0,01 m.'})}
+  if(f===1){const k=rnd(1,49),o=pick([25,50,75]);return q.num(`${k} kr. og ${o} øre er hvor mange kroner?`,k+o/100,{suffix:'kr.',comma:true,skill:'penge',hint:'100 øre er 1 krone. 50 øre er 0,50 kr.'})}
+  const h=rnd(1,9),t=rnd(1,9),d=rnd(1,9),n=h+t/10+d/100,w=pick([['tiendedelenes',t],['hundrededelenes',d],['enernes',h]]);
+  return q.num(`I tallet ${fmt(n)}: hvilket ciffer står på <b>${w[0]}</b> plads?`,w[1],{skill:'tal',hint:'Første ciffer efter kommaet er tiendedele, det næste er hundrededele.'});
+};
+
+/* Gange og dele med 10 og 100 (Year 4) */
+const gange10=L=>{
+  const hint='Ganger du med 10, rykker cifrene én plads til venstre, og der kommer et 0 på. Deler du med 10, rykker de én plads til højre.';
+  const f=rnd(0,L===1?1:3);
+  if(L===1){const a=rnd(2,99);return f?q.num('Regn ud',a,{eq:`${fmt(a*10)} : 10 = ?`,skill:'gd',hint}):q.num('Regn ud',a*10,{eq:`${a} × 10 = ?`,skill:'gd',hint})}
+  const a=rnd(2,L===2?99:250),p=L===2?100:pick([10,100,1000]);
+  if(f===0)return q.num('Regn ud',a*p,{eq:`${a} × ${fmt(p)} = ?`,skill:'gd',hint});
+  if(f===1)return q.num('Regn ud',a,{eq:`${fmt(a*p)} : ${fmt(p)} = ?`,skill:'gd',hint});
+  if(f===2)return q.num('Find tallet',p,{eq:`${a} × ? = ${fmt(a*p)}`,skill:'gd',hint:'Hvor mange 0-cifre er der kommet på?'});
+  return q.num('Find tallet',a*p,{eq:`? : ${fmt(p)} = ${a}`,skill:'gd',hint:'Gang tilbage for at finde starttallet.'});
+};
+
+/* Talmaskiner og algoritmer (Year 3–4 + dansk algebra: én størrelse afhænger af en anden) */
+const RULES=[[n=>n+2,'+ 2'],[n=>n+5,'+ 5'],[n=>n+10,'+ 10'],[n=>n*2,'× 2'],[n=>n*3,'× 3'],[n=>n-1,'− 1'],[n=>n-3,'− 3'],[n=>n*5,'× 5']];
+const maskine=(inp,rule,out)=>`<div class="tmask"><span>${inp}</span><b>${rule}</b><span>${out}</span></div>`;
+const talmaskine=L=>{
+  const hint='Talmaskinen gør det samme ved hvert tal, der kommer ind.';
+  if(L===1){const [f,r]=pick(RULES),x=rnd(4,20);return q.num(`Talmaskinen regner <b>${r}</b>. Hvad kommer ud, når ${x} kommer ind?`,f(x),{visual:maskine(x,r,'?'),skill:'tal',hint})}
+  if(L===2){
+    for(;;){
+      const i=rnd(0,RULES.length-1),[f,r]=RULES[i],xs=sample([3,4,5,6,7,8,9,10,12],3).sort((a,b)=>a-b);
+      const others=RULES.filter((_,j)=>j!==i&&xs.some(x=>RULES[j][0](x)!==f(x)));
+      const rows=xs.map(x=>`<tr><td>${x}</td><td>${f(x)}</td></tr>`).join('');
+      if(Math.random()<.5)return q.mc('Hvad gør talmaskinen?',r,sample(others.map(o=>o[1]),3),{visual:`<table class="tb"><tr><td>Ind</td><td>Ud</td></tr>${rows}</table>`,skill:'tal',hint:'Prøv reglen på alle rækkerne. Den skal passe hver gang.'});
+      const y=rnd(11,15);return q.num(`Hvad kommer ud, når ${y} kommer ind?`,f(y),{visual:`<table class="tb"><tr><td>Ind</td><td>Ud</td></tr>${rows}</table>`,skill:'tal',hint:'Find først reglen i tabellen.'});
+    }
+  }
+  if(Math.random()<.5){
+    const [f1,r1]=pick(RULES.slice(3,5)),[f2,r2]=pick(RULES.slice(0,3)),x=rnd(2,12);
+    return q.num(`Talmaskinen regner først <b>${r1}</b> og derefter <b>${r2}</b>. Hvad kommer ud, når ${x} kommer ind?`,f2(f1(x)),{visual:maskine(x,`${r1}, så ${r2}`,'?'),skill:'tal',hint:'Tag ét trin ad gangen.'});
+  }
+  const s=rnd(6,40),t=rnd(3,4);let v=s;const steps=[];for(let i=0;i<t;i++){v=v%2===0?v/2:v+1;steps.push(v)}
+  return q.num(`Følg trinene. Er tallet lige, så del det med 2. Er det ulige, så læg 1 til. Start med ${s}. Hvilket tal har du efter ${t} trin?`,v,{skill:'tal',hint:'Skriv hvert tal ned, før du tager næste trin.',explain:`${s} → ${steps.join(' → ')}`});
+};
+
+/* Skøn over et antal (Year 3) */
+const skoenAntal=L=>{
+  const N=L===1?rnd(15,30):L===2?rnd(35,80):rnd(90,160);let b='';
+  for(let i=0;i<N;i++)b+=`<circle cx="${rnd(8,272)}" cy="${rnd(8,152)}" r="5" fill="${BL}"/>`;
+  const R=Math.round(N/10)*10||10,ans='ca. '+R;
+  const w=uniq([Math.max(5,Math.round(R/3/5)*5),R*3,R*6,Math.round(R/2/5)*5,R*2+50].filter(x=>x!==R&&Math.abs(x-R)>=R*.45)).map(x=>'ca. '+x);
+  return q.mc('Cirka hvor mange prikker er der? Giv et godt skøn uden at tælle dem alle.',ans,sample(w,3),{visual:svg(280,160,b,'skoen'),skill:'tal',hint:'Tæl prikkerne i en lille del, og gæt, hvor mange gange den del er der.'});
+};
+
+/* Kvarte og halve omgange (Year 2) */
+const RET=['op','til højre','ned','til venstre'];
+const pil=d=>svg(100,100,`<circle cx="50" cy="50" r="44" fill="${BG}" stroke="${LN}" stroke-width="2"/><g transform="rotate(${d*90} 50 50)"><line x1="50" y1="78" x2="50" y2="26" stroke="${RD}" stroke-width="7" stroke-linecap="round"/><path d="M50 12 L36 32 H64 Z" fill="${RD}"/></g>`,'pil');
+const OMG={1:'en kvart omgang',2:'en halv omgang',3:'tre kvart omgang',4:'en hel omgang'};
+const omgang=L=>{
+  const d=rnd(0,3),hint='En kvart omgang er som fra 12 til 3 på uret. En halv omgang vender pilen om.';
+  if(L<3){
+    const k=L===1?pick([2,4]):pick([1,3]),uret=L===1||Math.random()<.5,nd=((d+(uret?k:-k))%4+4)%4;
+    return q.mc(`Pilen peger ${RET[d]}. Den drejer <b>${OMG[k]}</b>${L===1?'':uret?' med uret':' mod uret'}. Hvor peger den nu?`,cap(RET[nd]),RET.filter(x=>x!==RET[nd]).map(cap),{visual:pil(d),skill:'form',hint});
+  }
+  const k=rnd(1,3),nd=(d+k)%4;
+  return q.mc('Pilen drejer med uret fra den første til den anden stilling. Hvor meget har den drejet?',cap(OMG[k]),[1,2,3,4].filter(x=>x!==k).map(x=>cap(OMG[x])),{visual:`<div class="pilrk">${pil(d)}<b>→</b>${pil(nd)}</div>`,skill:'form',hint});
+};
+
+/* Regler for lige og ulige (Year 4) */
+const REGLER=[['lige + lige','Lige'],['ulige + ulige','Lige'],['lige + ulige','Ulige'],['lige × ulige','Lige'],['ulige × ulige','Ulige'],['lige − lige','Lige'],['ulige − lige','Ulige'],['ulige − ulige','Lige'],['lige × lige','Lige']];
+const odd=p=>{let v;do v=rnd(11,99);while(v%2!==p);return v};
+const ligeRegler=L=>{
+  const hint='Et lige tal kan deles i par. Lægger du to ulige tal sammen, kan de to ensomme passe sammen til et par.';
+  if(L===1){const [r,a]=pick(REGLER);return q.mc(`Et <b>${r.split(' ')[0]}</b> tal ${r.includes('×')?'gange':r.includes('−')?'minus':'plus'} et <b>${r.split(' ')[2]}</b> tal giver altid et …`,a+' tal',[(a==='Lige'?'Ulige':'Lige')+' tal'],{count:2,skill:'tal',hint})}
+  if(L===2){const a=odd(rnd(0,1)),b=odd(rnd(0,1)),op=pick(['+','×']),v=op==='+'?a+b:a*b;
+    return q.mc(`Er ${a} ${op} ${b} lige eller ulige? Prøv uden at regne det hele ud.`,v%2?'Ulige':'Lige',[v%2?'Lige':'Ulige'],{count:2,skill:'tal',hint})}
+  const want=rnd(0,1),mk=()=>{const a=odd(rnd(0,1)),b=odd(rnd(0,1)),op=pick(['+','×']);return [`${a} ${op} ${b}`,(op==='+'?a+b:a*b)%2]};
+  let ans;do ans=mk();while(ans[1]!==want);const w=new Set();while(w.size<3){const x=mk();if(x[1]!==want)w.add(x[0])}
+  return q.mc(`Hvilket regnestykke giver et <b>${want?'ulige':'lige'}</b> tal?`,ans[0],[...w],{skill:'tal',hint});
+};
+
+/* Det ubekendte tal (dansk algebra 1.–3. kl. og Year 4) */
+const ubekendt=L=>{
+  const f=rnd(0,1);
+  if(L===1){const a=rnd(12,70),b=rnd(10,99-a),s=a+b;
+    return f?q.num('Find det tal, der mangler',b,{eq:`${a} + ? = ${s}`,skill:'plus',hint:'Hvor meget mangler der fra det første tal op til resultatet?'})
+            :q.num('Find det tal, der mangler',s,{eq:`? − ${a} = ${b}`,skill:'minus',hint:'Læg de to tal sammen for at finde starttallet.'})}
+  if(L===2){const a=rnd(2,9),b=rnd(2,10);
+    return f?q.num('Find det tal, der mangler',b,{eq:`${a} × ? = ${a*b}`,skill:'gd',hint:'Hvilket tal i tabellen giver resultatet?'})
+            :q.num('Find det tal, der mangler',a*b,{eq:`? : ${a} = ${b}`,skill:'gd',hint:'Gang tilbage: deling og gange hænger sammen.'})}
+  const g=rnd(0,2);
+  if(g===0){const b=rnd(10,40),c=rnd(5,30),a=rnd(5,b+c-1);return q.num('Begge sider skal være lige meget værd. Find tallet.',b+c-a,{eq:`${a} + ? = ${b} + ${c}`,skill:'plus',hint:'Regn den side ud, du kender, først.'})}
+  if(g===1){const a=rnd(3,9),b=rnd(2,9),c=rnd(2,a*b-1);return q.num('Begge sider skal være lige meget værd. Find tallet.',a*b-c,{eq:`${a} × ${b} = ${c} + ?`,skill:'gd',hint:'Regn gangestykket ud først.'})}
+  const v=rnd(4,25);return q.num('Det skjulte tal står to gange. Find tallet.',v,{eq:`? + ? = ${2*v}`,skill:'plus',hint:'To ens tal giver resultatet. Halvér det.'});
+};
+
+/* Brøk til ord til oplæsning: 3/4 -> "tre fjerdedele" (ukendte nævnere: "5 ud af 12") */
+TF.brokOrd=(k,n)=>ENT[n]&&TAL[k]?ord(k,n):`${k} ud af ${n}`;
+TF.brokTale=h=>String(h).replace(/<span class="brkm"><b>(\d+)<\/b>/g,'$1 og ').replace(/<span class="brk"><i>(\d+)<\/i><i>(\d+)<\/i><\/span>/g,(m,k,n)=>' '+TF.brokOrd(+k,+n)+' ');
+TF.AV={brokFigur,brokAfAntal,brokLinje,brokLige,decimal,gange10,talmaskine,skoenAntal,omgang,ligeRegler,ubekendt};
+})();
+
 /* Matematik: alle opgaver genereres, så der aldrig kommer til at mangle nogen */
 (function(){
-const {rnd,pick,sample,fmt,art,q,distract,kr}=TF;
+const {rnd,pick,sample,fmt,art,q,distract,kr}=TF,AV=TF.AV;
 const NAVNE=['Alma','Noah','Ida','Oscar','Freja','Karl','Liv','Malthe','Asta','Viggo','Ella','Aksel'];
 const TING=['klistermærker','kugler','perler','kort','blyanter','æbler','bolsjer','sten'];
 
@@ -1417,8 +1619,11 @@ const kalenderLaes=(L)=>{
    Hver side: [nøgle, titel, færdighed, [opgavetype, niveau i trin 1, niveau i trin 3] for Basis, ... for Avanceret].
    Rækkefølgen inden for 1.–3. klasse er vores egen; ministeriets fagplan beskriver 1.–3. klasse samlet
    (naturlige tal, +, −, ×, begyndende division, mønstre, figurer, længde/areal/vægt, data, uformel chance).
-   Brøker, decimaltal og koordinatsystem hører til 4.–6. klasse og er derfor ikke med. */
-const P=(k,title,skill,b,a)=>({k,title,skill,b,a});
+   Brøker, decimaltal og koordinatsystem hører til 4.–6. klasse i den danske plan og er derfor ikke i Basis.
+   Avanceret: en side med 'at' får sin egen titel og et emne fra året efter i Australian Curriculum v9
+   (se standarder/niveauliste.html), så sporet følger jævnaldrende i andre lande. */
+const P=(k,title,skill,b,a,at)=>({k,title,skill,b,a,at});
+const sk=(fn,skill)=>{const f=(L,t,s)=>{const x=fn(L,t,s);if(!x.skill)x.skill=skill;return x};f.pool=fn.pool;return f};
 const BOOKS=[
 {g:0,name:'0. klasse',tema:'Tal, former og mønstre',pages:[
   P('t5','Tæl til 5','tal',[taelle,1,1],[taelle,1,2]),
@@ -1454,11 +1659,11 @@ const BOOKS=[
   P('sm','Største og mindste tal','tal',[sammenlign,1,1],[sammenlign,1,2]),
   P('fs','Former og sider','form',[former0,2,2],[figurer,1,2]),
   P('v10','Talvenner til 10','plus',[venner5,2,2],[venner,1,2]),
-  P('vh','Venstre og højre','form',[placering,2,2],[placering,2,2]),
-  P('tt','Tæl til 20','tal',[taelle,3,3],[taelle,3,3]),
+  P('vh','Venstre og højre','form',[placering,2,2],[sk(raekker,'tal'),1,1],'Tæl i spring'),
+  P('tt','Tæl til 20','tal',[taelle,3,3],[sk(tiereEnere,'tal'),1,1],'Tiere og enere'),
   P('vs','Vægtskålen','form',[vaegtSkaal,1,1],[vaegtSkaal,1,2]),
   P('aa','Årstiderne','tid',[aarstid,1,1],[aarstid,1,2]),
-  P('uf','Hvad passer ikke ind?','form',[udenfor,1,1],[udenfor,1,1]),
+  P('uf','Hvad passer ikke ind?','form',[udenfor,1,1],[sk(grupper,'gd'),1,1],'Lige store grupper'),
   P('ph','Plus- og minus-historier','auto',[blend(tekst0(false),tekst0(true)),1,1],[blend(tekst0(false),tekst0(true)),1,2]),
   P('ch','Kan det ske?','data',[chance,1,1],[chance,1,1]),
 ]},
@@ -1471,7 +1676,7 @@ const BOOKS=[
   P('fi','Figurer','form',[figurer,1,1],[figurer,1,2]),
   P('pl','Over, under, venstre og højre','form',[placering,2,2],[placering,2,3]),
   P('db','Dobbelt og halv','auto',[dobbeltHalv,1,2],[dobbeltHalv,2,2]),
-  P('os','Første, anden og tredje','tal',[ordenstal,2,2],[ordenstal,2,3]),
+  P('os','Første, anden og tredje','tal',[ordenstal,2,2],[AV.omgang,1,2],'Kvart og halv omgang'),
   P('lu','Lige og ulige tal','tal',[ligeUlige,1,1],[ligeUlige,1,2]),
   P('ma','Det manglende tal','auto',[mangler,1,1],[mangler,1,2]),
   P('p20','Plus til 20','plus',[plus20,1,2],[plus20,2,3]),
@@ -1498,15 +1703,15 @@ const BOOKS=[
   P('pm','Plus og minus til 20','auto',[blend(plus20,minus20),1,2],[blend(plus20,minus20,mangler),2,3]),
   P('ar','Tæl felterne','form',[areal,1,1],[areal,1,2]),
   P('rm','Liter og deciliter','form',[rumfang,1,2],[rumfang,2,2]),
-  P('st','Størst og mindst','tal',[sammenlign,2,3],[stoerst,1,1]),
+  P('st','Størst og mindst','tal',[sammenlign,2,3],[AV.brokFigur,1,2],'Halve, kvarte og ottendedele'),
   P('p3','Plus med tre tal','plus',[plus10,3,3],[plus20,3,3]),
   P('sk','Hvad passer bedst?','form',[skoen,1,1],[skoen,1,2]),
-  P('uf','Hvad passer ikke ind?','auto',[udenfor,1,2],[udenfor,2,2]),
+  P('uf','Hvad passer ikke ind?','auto',[udenfor,1,2],[sk(blend(grupper,deling),'gd'),1,2],'Gange og dele med billeder'),
   P('ch','Chance','data',[chance,1,1],[chance,1,2]),
 ]},
 {g:2,name:'2. klasse',tema:'Tal til 100, tabeller og måling',pages:[
   P('te','Tal til 100','tal',[tiereEnere,2,3],[blend(tiereEnere,hundreder),2,3]),
-  P('to','Tal i ord til 100','tal',[talOrd,2,2],[talOrd,2,3]),
+  P('to','Tal i ord til 100','tal',[talOrd,2,2],[AV.talmaskine,1,2],'Talmaskinen'),
   P('ts','Tæl i spring','tal',[raekker,1,2],[raekker,2,2]),
   P('lu','Lige og ulige tal','tal',[ligeUlige,2,2],[ligeUlige,2,3]),
   P('21p','Plus: to cifre og et ciffer','plus',[to1p,1,2],[to1p,2,3]),
@@ -1522,13 +1727,13 @@ const BOOKS=[
   P('rh','Regnehistorier','auto',[tekst2,1,2],[tekst2,2,3]),
   P('tl','Tallinjen','tal',[talLinje,2,2],[talLinje,2,3]),
   P('rf','Rumlige figurer','form',[former3d,2,2],[former3d,2,3]),
-  P('cm','Centimeter og meter','form',[cmM,1,2],[cmM,2,3]),
+  P('cm','Centimeter og meter','form',[cmM,1,2],[blend(cmM,skoen),2,3]),
   P('sd','Søjlediagrammer','data',[diagram,1,2],[diagram,2,2]),
-  P('tb','Tællestreger og tabeller','data',[taellestreger,2,2],[taellestreger,2,3]),
+  P('tb','Tællestreger og tabeller','data',[taellestreger,2,2],[AV.skoenAntal,1,2],'Skøn: hvor mange?'),
   P('gb','Gange med billeder','gd',[grupper,1,2],[grupper,2,3]),
   P('t25','2-, 5- og 10-tabellen','gd',[tabel([2,5,10]),1,1],[tabel([2,5,10]),1,2]),
   P('dl','Del lige over','gd',[deling,1,2],[deling,2,3]),
-  P('dh','Dobbelt og halv','auto',[dobbeltHalv,2,2],[dobbeltHalv,2,3]),
+  P('dh','Dobbelt og halv','auto',[dobbeltHalv,2,2],[blend(AV.brokFigur,AV.brokAfAntal),2,3],'Brøker: tredjedele og femtedele'),
   P('pe','Penge','penge',[taelPenge,2,2],[blend(taelPenge,tilsammen),2,2]),
   P('bp','Byttepenge','penge',[byttepenge,1,2],[byttepenge,2,2]),
   P('om','Omkreds','form',[omkreds2,1,2],[omkreds2,2,2]),
@@ -1542,30 +1747,30 @@ const BOOKS=[
   P('tm','Termometeret','form',[termometer,1,2],[termometer,2,2]),
   P('ku','Kalenderen','tid',[kalenderLaes,1,2],[kalenderLaes,2,2]),
   P('pt','Billeddiagrammer','data',[piktogram,2,2],[piktogram,2,3]),
-  P('sk','Hvad passer bedst?','form',[skoen,1,2],[skoen,2,2]),
+  P('sk','Hvad passer bedst?','form',[skoen,1,2],[sk(placering,'form'),3,3],'Kort og ruter'),
   P('rv','Hvilket regnestykke?','auto',[regnestykkeValg,2,2],[regnestykkeValg,2,3]),
   P('ch','Chance','data',[chance,1,1],[chance,1,2]),
 ]},
 {g:3,name:'3. klasse',tema:'Tal til 1000, gange, division og geometri',pages:[
   P('hu','Hundreder, tiere og enere','tal',[hundreder,2,3],[blend(hundreder,tusinder),2,3]),
-  P('to','Store tal i ord','tal',[talOrd,3,3],[talOrd,3,3]),
+  P('to','Store tal i ord','tal',[talOrd,3,3],[AV.decimal,1,3],'Decimaltal'),
   P('af','Afrunding og overslag','tal',[afrund,1,2],[afrund,2,3]),
-  P('tl','Tallinjen','tal',[talLinje,3,3],[talLinje,3,3]),
+  P('tl','Tallinjen','tal',[talLinje,3,3],[AV.brokLinje,1,3],'Brøker på tallinjen'),
   P('3p','Plus med store tal','plus',[tre_p,1,2],[tre_p,2,3]),
   P('3m','Minus med store tal','minus',[tre_m,1,2],[tre_m,2,3]),
   P('33','Tre tal i træk','plus',[tre_tre,1,2],[tre_tre,2,3]),
   P('rh','Regnehistorier med store tal','auto',[tekst3,1,2],[tekst3,2,3]),
   P('sy','Symmetriakser','form',[symmetri,2,3],[symmetri,3,3]),
   P('km','Klokken på minuttet','tid',[anyMin,1,2],[anyMin,2,3]),
-  P('t34','3- og 4-tabellen','gd',[tabel([3,4]),1,2],[tabel([3,4]),2,3]),
+  P('t34','3- og 4-tabellen','gd',[tabel([3,4]),1,2],[AV.brokLige,1,3],'Brøker, der er lige store'),
   P('t6','6-tabellen','gd',[tabel([6]),1,2],[tabel([6]),2,3]),
-  P('d25','Del med 2, 5 og 10','gd',[divT([2,5,10]),1,2],[divT([2,5,10]),2,3]),
+  P('d25','Del med 2, 5 og 10','gd',[divT([2,5,10]),1,2],[AV.gange10,1,3],'Gange og dele med 10 og 100'),
   P('d34','Del med 3 og 4','gd',[divT([3,4]),1,2],[divT([3,4]),2,3]),
   P('rf','Flader, kanter og hjørner','form',[former3d,3,3],[former3d,3,3]),
   P('vi','Vinkler','form',[vinkler,2,2],[vinkler,2,3]),
   P('k24','24-timers uret','tid',[digital,1,2],[digital,2,3]),
   P('pl','Rute på kortet','form',[placering,3,3],[placering,3,3]),
-  P('tb','Tabeller og tællestreger','data',[taellestreger,2,3],[taellestreger,3,3]),
+  P('tb','Tabeller og tællestreger','data',[taellestreger,2,3],[AV.ligeRegler,1,3],'Lige og ulige: regler'),
   P('pe','Penge i hverdagen','penge',[blend(byttepenge,tilsammen,raad,styk),2,2],[blend(byttepenge,tilsammen,raad,styk),2,3]),
   P('t78','7- og 8-tabellen','gd',[tabel([7,8]),1,2],[tabel([7,8]),2,3]),
   P('t9','9-tabellen','gd',[tabel([9]),1,2],[tabel([9]),2,3]),
@@ -1581,11 +1786,11 @@ const BOOKS=[
   P('re','Division med rest','gd',[rest,1,1],[rest,1,2]),
   P('tid','Hvor lang tid?','tid',[varighed,1,2],[varighed,2,3]),
   P('ku','Kalenderen','tid',[kalenderLaes,2,3],[kalenderLaes,3,3]),
-  P('tm','Termometeret','form',[termometer,2,2],[termometer,2,3]),
-  P('sk','Skøn: hvad passer bedst?','form',[skoen,2,2],[skoen,2,2]),
-  P('ma','Længde og vægt','form',[blend(laengde,vaegt),1,2],[blend(laengde,vaegt),2,3]),
+  P('ub','Det ubekendte tal','auto',[AV.ubekendt,1,2],[AV.ubekendt,2,3]),
+  P('tf','Talfølger og talmaskiner','tal',[blend(raekker,moenster,AV.talmaskine),1,2],[blend(raekker,AV.talmaskine),2,3]),
+  P('ma','Mål, grader og skøn','form',[blend(laengde,vaegt,termometer,skoen),1,2],[blend(laengde,vaegt,termometer,skoen),2,3]),
   P('ko','Hvor mange muligheder?','data',[kombinatorik,1,2],[kombinatorik,2,3]),
-  P('rv','Hvilket regnestykke?','auto',[regnestykkeValg,2,3],[regnestykkeValg,3,3]),
+  P('rv','Hvilket regnestykke?','auto',[regnestykkeValg,2,3],[AV.talmaskine,3,3],'Algoritmer: følg trinene'),
   P('dc','Diagrammer og chance','data',[blend(diagram,chance),2,2],[blend(diagram,chance),2,3]),
 ]},
 ];
@@ -1602,7 +1807,9 @@ TF.subjects.push({id:'mat',name:'Matematik',short:'Matematik',color:'#e4492f',gl
       if(!x.skill)x.skill=p.skill==='auto'?detect(x):p.skill;
       return x;
     };
-    return {id:`m${bk.g}_${p.k}`,title:p.title,no:i+1,grade:bk.g,skill:p.skill,genT,gen:(L,t,seen)=>genT(TF.mathTrack?TF.mathTrack():'b',L,t,seen)};
+    const les={id:`m${bk.g}_${p.k}`,no:i+1,grade:bk.g,skill:p.skill,at:p.at||null,genT,gen:(L,t,seen)=>genT(TF.mathTrack?TF.mathTrack():'b',L,t,seen)};
+    Object.defineProperty(les,'title',{enumerable:true,get:()=>p.at&&TF.mathTrack&&TF.mathTrack()==='a'?p.at:p.title});
+    return les;
   })
 }))});
 })();
@@ -1972,8 +2179,8 @@ const flertal=(L)=>{
   const svaere=['barn','mand','ko','bog','tand','fod','hånd','øje','gås','fisk','sko'];
   const pool=L===1?FLERTAL.filter(x=>!svaere.includes(x[0])):L===2?FLERTAL:FLERTAL.filter(x=>svaere.includes(x[0]));
   const [a,b]=pick(pool);
-  const wr=[a+'er',a+'e',a+'r',a+'ere'].filter(x=>x!==b);
-  return L===3?q.text(`Skriv flertal: en <b>${a}</b>, to ...`,b,{explain:`Det hedder ${b}.`}):q.mc(`Én <b>${a}</b>, to ...`,b,sample(wr,3));
+  const wr=[a+'er',a+'e',a+'r',a+'ere'].filter(x=>x!==b),et=['barn','æble','hus','træ','øje','øre'].includes(a);
+  return L===3?q.text(`Skriv flertal: ${et?'et':'en'} <b>${a}</b>, to ...`,b,{explain:`Det hedder ${b}.`}):q.mc(`${et?'Ét':'Én'} <b>${a}</b>, to ...`,b,sample(wr,3));
 };
 const DATID=[['løber','løb','løbede'],['spiser','spiste','spisede'],['leger','legede','legte'],['hopper','hoppede','hoppte'],['synger','sang','syngede'],['sover','sov','sovede'],['går','gik','gåede'],['ser','så','sede'],['kommer','kom','kommede'],['tager','tog','tagede'],['drikker','drak','drikkede'],['skriver','skrev','skrivede'],['læser','læste','læsede'],['tegner','tegnede','tegnte'],['cykler','cyklede','cyklte'],['siger','sagde','sigede'],['er','var','ered'],['har','havde','harede'],['kan','kunne','kande'],['giver','gav','givede'],['finder','fandt','findede'],['står','stod','stårede'],['flyver','fløj','flyvede'],['falder','faldt','faldede'],['bager','bagte','bagede']];
 const datid=(L)=>{
@@ -3867,7 +4074,7 @@ const countEn=L=>{const max=L===1?5:L===2?10:12,n=rnd(1,max),e=pick(TING);
 countEn.pool=L=>L===1?50:L===2?100:120;
 const COLOF=[['a banana','🍌','yellow'],['an apple','🍎','red'],['a frog','🐸','green'],['the sun','☀️','yellow'],['a snowman','⛄','white'],['a carrot','🥕','orange'],['chocolate','🍫','brown'],['grapes','🍇','purple'],['a strawberry','🍓','red'],['blueberries','🫐','blue'],['grass','🌱','green'],['an orange','🍊','orange'],['a lemon','🍋','yellow'],['a panda','🐼','black and white']];
 const COLS=['red','blue','green','yellow','white','orange','brown','purple','black','pink'];
-const colourOf=L=>{const [a,e,c]=pick(COLOF);return mcOf(`What colour is ${a}?`,c,c==='black and white'?['red and blue','green','yellow']:COLS,Object.assign({bigEmoji:e},sp(`What colour is ${a}?`)))};
+const colourOf=L=>{const [a,e,c]=pick(COLOF),v=['grapes','blueberries'].includes(a)?'are':'is';return mcOf(`What colour ${v} ${a}?`,c,c==='black and white'?['red and blue','green','yellow']:COLS,Object.assign({bigEmoji:e},sp(`What colour ${v} ${a}?`)))};
 colourOf.pool=()=>COLOF.length;
 const OPP=[['big','small'],['hot','cold'],['happy','sad'],['fast','slow'],['tall','short'],['up','down'],['open','closed'],['day','night'],['black','white'],['yes','no'],['in','out'],['old','young'],['full','empty'],['wet','dry'],['first','last']];
 const opp=L=>{const p=pick(L===1?OPP.slice(0,9):OPP),sw=Math.random()<.5,[a,b]=sw?p:[p[1],p[0]];return mcOf(`What is the opposite of <b>${a}</b>? (det modsatte)`,b,OPP.filter(x=>x!==p).flat(),sp(a))};
@@ -4454,7 +4661,7 @@ function speakSeq(parts){
 }
 function speak(text,lang){return speakSeq([[text,lang]])}
 /* HTML og regnetegn → tekst, der kan læses op */
-const sayText=h=>String(h||'')
+const sayText=h=>(TF.brokTale?TF.brokTale(h||''):String(h||''))
   .replace(/<span class="ft"><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/g,'$1 ud af $2')
   .replace(/<span class="gap">[^<]*<\/span>|_{2,}/g,' … ')
   .replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,' og ')
@@ -4477,7 +4684,7 @@ const sidNow=()=>SES&&SES.sub?SES.sub.id:'';
 function sayQ(q){const sid=sidNow();return speakSeq([...sayParts(q.prompt,sid),...(q.eq?sayParts(q.eq,sid,'da-DK'):[])])}
 function sayOpt(q,o){const sid=sidNow(),p=sayText(q.prompt);return speakSeq(sayParts(o,sid,sid==='eng'&&/^Hvad (betyder|svarer)/.test(p)?'da-DK':null))}
 const noVoice=()=>toast(voiceFor('da')?'Kunne ikke læse op lige nu.':'Enheden mangler en dansk stemme. Se Voksne → Oplæsning.');
-const plain=h=>String(h).replace(/<span class="ft"><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/g,'$1 ud af $2').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+const plain=h=>(TF.brokTale?TF.brokTale(h):String(h)).replace(/<span class="ft"><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/g,'$1 ud af $2').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 
 function petals(n=26){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<n;i++){const p=document.createElement('i');p.className='petal';p.style.left=rnd(0,100)+'vw';p.style.animationDuration=(1.6+Math.random()*1.6)+'s';p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3800)}}
 function toast(m){const old=$('.toast');if(old)old.remove();const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
@@ -4804,7 +5011,8 @@ function openModal(){
   </div></div>`;
 }
 /* Eksempelvideoer: studiehub/tusindfryd/video/<id>.html (Ballpoint-motoren, Gemini-stemmen Orus). TF.VIDEO kommer fra 02v_video.js */
-const VID=id=>TF.VIDEO&&TF.VIDEO[id];
+/* En side med eget Avanceret-indhold viser kun Basis-videoen i Basis; Avanceret har sin egen nøgle 'id|a' */
+const VID=id=>{const f=FIND[id];if(!TF.VIDEO)return null;return f&&f.l.at&&trk(f.sb.id)==='a'?TF.VIDEO[id+'|a']:TF.VIDEO[id]};
 const VURL=v=>(/github\.io$/.test(location.hostname)&&/\/tusindfryd\//.test(location.pathname)?'video/':'https://feddy170317.github.io/studiehub/tusindfryd/video/')+v.id+'.html';
 function showVideo(pid){
   const v=VID(pid);if(!v)return;
