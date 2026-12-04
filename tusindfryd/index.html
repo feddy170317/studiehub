@@ -378,6 +378,12 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;text-
 .opw{position:relative;display:flex;min-width:0}.opw>.op{flex:1;min-width:0}.opw.hs>.op{padding-right:52px}
 .ops{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;font-size:18px;z-index:1}
 .ops:active{transform:translateY(-45%)}
+/* Hjælp efter første forkerte svar */
+.fb.hjf{text-align:left}
+.hjf .hjt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hjf .sayfb{width:38px;height:38px;font-size:18px;margin:0;border-color:#8d2a16}
+.hjf .ex{margin-top:5px}
+.hjf .hj{background:rgba(255,255,255,.6);border-radius:9px;padding:6px 9px;color:#5a2410}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -598,6 +604,441 @@ art.coord=(px,py,size)=>{
   return svg(o+size*s+20,o+size*s+30,b,'coord');
 };
 TF.svg=svg;
+})();
+
+/* Tusindfryd: hjælp efter første forkerte svar.
+   TF.hvorfor(q,v): hvorfor netop dét svar er forkert (ud fra svaret selv).
+   TF.ledetraad(q): en ledetråd mod det rigtige uden at give svaret.
+   Rækkefølge for ledetråd: opgavens egen q.hint → banken (TF.BHINT) → regler her. */
+(function(){
+const TF=(typeof window!=='undefined'?window:globalThis).TF;
+const strip=s=>String(s==null?'':s).replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+const ENHED=/\s*(kr\.?|cm|mm|km|m|kg|g|dl|l|°C?|grader)$/;
+const num=s=>{if(/<svg|<img/.test(String(s)))return NaN;const t=strip(s).replace(ENHED,'');return /\d\s+\d/.test(t)?NaN:TF.parseNum(t)};
+const enhed=s=>(strip(s).match(ENHED)||['',''])[1];
+const isNum=s=>Number.isFinite(num(s));
+const flt=s=>strip(s).replace(/−/g,'-').replace(/×/g,'*').replace(/:/g,'/');
+
+/* ---------- Regnestykket bag opgaven ---------- */
+const N='(\\d{1,3}(?:\\.\\d{3})*|\\d+)',toN=s=>+String(s).replace(/\./g,'');
+function arit(q){
+  if(q._ar!==undefined)return q._ar;
+  let A=null;
+  const e=q.eq&&strip(q.eq).replace(/\s+/g,' ');
+  if(e){
+    let m;
+    if((m=e.match(new RegExp(`^${N} ([+−×:]) ${N} = \\?$`))))A={a:toN(m[1]),op:m[2],b:toN(m[3]),f:'res'};
+    else if((m=e.match(new RegExp(`^${N} ([+−]) ${N} ([+−]) ${N} = \\?$`))))A={a:toN(m[1]),op:m[2],b:toN(m[3]),op2:m[4],c:toN(m[5]),f:'tre'};
+    else if((m=e.match(new RegExp(`^\\? ([+−×:]) ${N} = ${N}$`))))A={op:m[1],b:toN(m[2]),c:toN(m[3]),f:'x1'};
+    else if((m=e.match(new RegExp(`^${N} ([+−×:]) \\? = ${N}$`))))A={a:toN(m[1]),op:m[2],c:toN(m[3]),f:'x2'};
+  }
+  if(!A&&q.visual&&q.visual.includes('class="column"')){
+    const cells=[...q.visual.matchAll(/<span class="([^"]*)">([^<]*)<\/span>/g)],w=+(q.visual.match(/--w:(\d+)/)||[])[1];
+    if(w){const rows=[];for(let r=0;r+w<=cells.length;r+=w)rows.push(cells.slice(r,r+w));
+      const ns=rows.map(r=>r.map(c=>/\d/.test(c[2])?c[2]:'').join('')).filter(Boolean).map(Number);
+      const op=(cells.find(c=>c[1]==='sg')||[])[2];
+      if(ns.length===2&&op)A={a:ns[0],op,b:ns[1],f:'res',col:true};
+      else if(ns.length===3&&op==='+')A={a:ns[0],op,b:ns[1],c:ns[2],f:'tre',col:true};}
+  }
+  if(!A&&!q.eq&&q.kind==='num'&&/^(plus|minus|gd|penge|tid)$/.test(q.skill||'')){
+    const ns=(strip(q.prompt).match(/\d+/g)||[]).map(Number);
+    if(ns.length===2){const [x,y]=ns,ans=q.answer,hi=Math.max(x,y),lo=Math.min(x,y);
+      const c=[['+',x,y],['−',hi,lo],['×',x,y],[':',x,y],[':',y,x]].find(([o,a,b])=>regn({a,b},o)===ans);
+      if(c)A={op:c[0],a:c[1],b:c[2],f:'res',word:true}}
+    else if(ns.length===3&&ns[0]+ns[1]+ns[2]===q.answer)A={a:ns[0],op:'+',b:ns[1],op2:'+',c:ns[2],f:'tre',word:true};
+  }
+  return q._ar=A;
+}
+const regn=(A,op)=>{const {a,b}=A;return op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:b?a/b:NaN};
+const OPN={'+':'lagt sammen','−':'trukket fra','×':'ganget',':':'delt'},OPS={'+':'lægge sammen','−':'trække fra','×':'gange',':':'dele'};
+
+/* ---------- Hvorfor er svaret forkert? ---------- */
+const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+const TIMER=['tolv','et','to','tre','fire','fem','seks','syv','otte','ni','ti','elleve','tolv'];
+
+function hvorforTal(q,v,ans){
+  const A=arit(q);
+  if(A&&A.f==='res'){
+    for(const op of ['+','−','×',':']){if(op===A.op)continue;const r=regn(A,op);
+      if(Number.isFinite(r)&&r===v&&r!==ans)return A.word?`Du har ${OPN[op]}. Læs historien igen. Hvad sker der med tallene?`:`Du har ${OPN[op]}, men der står ${A.op==='+'?'plus':A.op==='−'?'minus':A.op==='×'?'gange':'dele'}.`}
+    if(A.op==='×'&&A.a>1&&A.b>1&&(v===A.a*(A.b+1)||v===A.a*(A.b-1)||v===(A.a+1)*A.b||v===(A.a-1)*A.b))return `Du har talt én gruppe for ${v>ans?'meget':'lidt'}. Tæl grupperne igen.`;
+  }
+  if(A&&A.f==='tre'&&!A.word){const first=A.op==='+'?A.a+A.b:A.a-A.b;
+    if(v===first||v===A.a+A.c||v===A.a-A.c)return 'Du har kun regnet med to af tallene. Husk det sidste.';
+    if(A.op2==='−'&&v===first+A.c)return 'Det sidste tal skal trækkes fra, ikke lægges til.';}
+  if(A&&A.f==='x2'){if(v===A.c)return 'Det er resultatet. Du skal finde det tal, der mangler.';
+    if(A.op==='+'&&v===A.a+A.c)return 'Du har lagt alle tallene sammen. Find i stedet, hvor mange der mangler.'}
+  if(A&&A.f==='x1'){if(v===A.c)return 'Det er resultatet. Du skal finde starttallet.';
+    if(A.op==='+'&&v===A.b+A.c)return 'Du har lagt sammen. Det tal, der mangler, er mindre end resultatet.'}
+  const s=String(v),t=String(ans);
+  if(Number.isInteger(ans)&&t.length>1&&s.length===t.length&&s.split('').reverse().join('')===t&&s!==t)
+    return t.length===2?'Du har byttet om på cifrene. Vi siger eneren først, men vi skriver tieren først.':'Du har byttet om på cifrene. Se, hvilket ciffer der står på hvilken plads.';
+  if(A&&(v===A.a||v===A.b)&&v!==ans)return 'Du har skrevet et af tallene fra opgaven. Nu skal du regne.';
+  if(Number.isInteger(ans)&&Number.isInteger(v)&&Math.abs(v-ans)>=10&&ans>=10&&v%10===ans%10){
+    if(A&&A.f==='res'&&A.op==='+'&&v<ans)return 'Enerne er rigtige, men tierne passer ikke. Har du husket menten?';
+    if(A&&A.f==='res'&&A.op==='−'&&v>ans)return 'Enerne er rigtige, men tierne passer ikke. Har du husket, at du lånte en tier?';
+    return Math.abs(v-ans)%100===0&&ans>=100?'Enerne og tierne er rigtige. Se på hundrederne igen.':'Enerne er rigtige. Se på tierne igen.';
+  }
+  const d=Math.abs(v-ans);
+  if(ans>=4&&Number.isInteger(ans)&&d<=2)return `Tæt på, men lidt for ${v>ans?'meget':'lidt'}. Tæl efter en gang til.`;
+  if(!Number.isInteger(ans)||!Number.isInteger(v))return `Dit svar er for ${v>ans?'stort':'lille'}.`;
+  return `Dit svar er for ${v>ans?'stort':'lille'}.`;
+}
+function hvorforTid(q,v){
+  const p=s=>{const m=String(s).trim().replace(/[.,]/,':').match(/^(\d{1,2}):(\d{2})$/);return m?[+m[1]%12,+m[2]]:null};
+  const a=p(q.answer),b=p(v);
+  if(!b)return 'Skriv timer, kolon og minutter, fx 7:20.';
+  if(b[1]===a[1]&&b[0]!==a[0])return a[1]>=30&&(b[0]===(a[0]+1)%12)?'Minutterne er rigtige. Ved »halv« og »kvart i« er den korte viser endnu ikke nået hen til timen.':'Minutterne er rigtige. Se på den korte viser igen.';
+  if(b[0]===a[0]&&b[1]!==a[1])return 'Timen er rigtig. Tæl minutterne på den lange viser igen. Hvert tal er 5 minutter.';
+  if(b[0]*5%60===a[1]||b[1]===a[0]*5)return 'Har du byttet om på viserne? Den korte viser timen, den lange viser minutterne.';
+  return '';
+}
+function hvorforTekst(q,v){
+  const n=TF.normText(v),all=[q.answer,...(q.accept||[])].map(TF.normText);
+  const a=all.reduce((best,x)=>lev(n,x)<lev(n,best)?x:best,all[0]);
+  const src=strip(q.prompt).match(/:\s*([a-zæøå ]+)$/i);
+  if(src&&TF.normText(src[1])===n&&/engelsk/i.test(q.prompt))return 'Du har skrevet det danske ord. Hvad hedder det på engelsk?';
+  if(n.length===a.length&&n.split('').sort().join('')===a.split('').sort().join(''))return 'Du har de rigtige bogstaver, men i forkert rækkefølge.';
+  const d=lev(n,a);
+  if(d===1)return n.length<a.length?'Næsten! Der mangler ét bogstav.':n.length>a.length?'Næsten! Der er ét bogstav for meget.':'Næsten! Ét bogstav er forkert.';
+  if(d===2&&a.length>=5)return 'Tæt på! To bogstaver er forkerte.';
+  if(a.length>=4&&n.slice(0,2)===a.slice(0,2))return 'Begyndelsen er rigtig. Sig ordet langsomt, og lyt efter resten.';
+  if(a.length>=2&&n[0]!==a[0]&&/^[a-zæøå]+$/.test(a))return 'Ordet starter med en anden lyd. Sig det højt.';
+  return '';
+}
+function hvorforMC(q,v){
+  const a=strip(q.answer),w=strip(v);
+  if(isNum(a)&&isNum(w)){
+    if(enhed(a)!==enhed(w))return enhed(a)&&enhed(w)?'Se på enheden bag tallet. Passer den til det, der skal måles?':'';
+    return hvorforTal(q,num(w),num(a));
+  }
+  /* Klokken i ord: samme time eller samme minutdel? */
+  const tm=s=>{const m=s.toLowerCase().match(/^(.*?)\s*(et|en|to|tre|fire|fem|seks|syv|otte|ni|ti|elleve|tolv)$/);return m?[m[1].trim(),m[2]]:null};
+  if(q.skill==='tid'){const x=tm(a),y=tm(w);if(x&&y){
+    if(x[1]===y[1]&&x[0]!==y[0])return 'Timen er rigtig. Se på den lange viser igen.';
+    if(x[0]===y[0]&&x[1]!==y[1])return /halv|kvart i|i halv|over halv/.test(x[0])?'Minutterne er rigtige. Husk: ved »halv« og »kvart i« siger vi den time, der kommer.':'Minutterne er rigtige. Se på den korte viser igen.';}}
+  /* Regnestykke som svar: forkert regningsart? */
+  const ra=a.match(/^(\d+) ([+−×:]) (\d+)$/),rw=w.match(/^(\d+) ([+−×:]) (\d+)$/);
+  if(ra&&rw){if(ra[2]!==rw[2])return `Her skal du ikke ${OPS[rw[2]]}. Tænk på, hvad der sker i historien.`;
+    if(ra[1]===rw[3]&&ra[3]===rw[1]&&ra[2]==='−')return 'Ved minus skal det største tal stå først.';
+    return 'Regningsarten er rigtig, men se på tallene igen.'}
+  /* Stavning: næsten samme ord */
+  if(/^[a-zæøåA-ZÆØÅ]+$/.test(a)&&/^[a-zæøåA-ZÆØÅ]+$/.test(w)&&a.length>=3&&!/^(Ja|Nej)$/.test(a)){
+    if(a[0].toLowerCase()===w[0].toLowerCase()&&lev(a.toLowerCase(),w.toLowerCase())<=2&&/stav|flertal|form|ord/i.test(strip(q.prompt)+q.skill))return 'Det ligner, men et af bogstaverne er forkert. Sig ordet langsomt.';
+  }
+  const m=q.why&&q.why[v];if(m)return m;
+  return '';
+}
+TF.hvorfor=(q,v)=>{
+  try{
+    if(q.kind==='num'){const x=TF.parseNum(v);return Number.isFinite(x)?hvorforTal(q,x,q.answer):''}
+    if(q.kind==='time')return hvorforTid(q,v);
+    if(q.kind==='text')return hvorforTekst(q,v);
+    if(q.kind==='mc')return hvorforMC(q,v);
+  }catch(e){}
+  return '';
+};
+
+/* ---------- Ledetråd ---------- */
+function regneTraad(q){
+  const A=arit(q);if(!A)return '';
+  const {a,b,c,op}=A;
+  if(/rest/.test(strip(q.answer)))return `Find det største tal i ${b}-tabellen, der ikke er større end ${a}. Det, der bliver tilbage, er resten.`;
+  if(A.word){
+    if(op==='+')return 'Tegn historien. Kommer der flere til? Så skal du lægge sammen.';
+    if(op==='−')return 'Tegn historien. Bliver der færre, eller skal du finde forskellen? Så skal du trække fra.';
+    if(op==='×')return 'Er der lige mange i hver gruppe? Tæl i hop, en gruppe ad gangen.';
+    return 'Del dem ud én ad gangen, som når man deler kort ud. Hvor mange får hver?';
+  }
+  if(A.f==='tre'){
+    if(A.word)return 'Der er tre tal, der skal lægges sammen. Tag to ad gangen, og læg så det sidste til.';
+    if(op==='−'&&A.op2==='−')return `Tag ét tal væk ad gangen: først ${b}, og så ${c}.`;
+    if(op!==A.op2)return 'Regn fra venstre mod højre: først de to første tal, så det sidste.';
+    return 'Find to tal, der er lette at lægge sammen først, fx to der giver 10. Læg så det sidste tal til.';
+  }
+  if(A.f==='x1'){
+    if(op==='+')return `Hvilket tal plus ${b} giver ${c}? Du kan trække ${b} fra ${c}.`;
+    if(op==='−')return 'Læg de to tal sammen for at finde starttallet.';
+    if(op==='×')return `Hvilket tal gange ${b} giver ${c}? Tænk på ${b}-tabellen.`;
+    return `Hvilket tal delt med ${b} giver ${c}? Tænk på ${b}-tabellen.`;
+  }
+  if(A.f==='x2'){
+    if(op==='+')return `Hvor mange mangler fra ${a} op til ${c}? Tæl op fra ${a}.`;
+    if(op==='−')return `Hvor mange skal du tage fra ${a} for at komme ned på ${c}? Tæl fra ${c} op til ${a}.`;
+    if(op==='×')return `${a} gange hvad giver ${c}? Tæl i ${a}-hop, til du når ${c}.`;
+    return `Hvor mange grupper skal ${a} deles i, for at der er ${c} i hver?`;
+  }
+  const big=Math.max(a,b),small=Math.min(a,b);
+  if(op==='+'){
+    if(A.col||a+b>=100)return (a%10)+(b%10)>=10?'Stil tallene op: enere under enere. Begynd med enerne, og husk menten, når en kolonne bliver 10 eller mere.':'Stil tallene op: enere under enere, tiere under tiere. Begynd med enerne.';
+    if(small<=3)return `Start ved ${big}, og tæl ${small} frem.`;
+    if(a+b<=10)return `Start ved ${big}, og tæl ${small} frem på fingrene.`;
+    if(a<10&&b<10)return `Gør 10 færdigt først: ${big} + ${10-big} er 10. Hvor meget er der så tilbage af ${small}?`;
+    if(a%10===0&&b%10===0)return `Tænk i tiere: ${a/10} tiere og ${b/10} tiere.`;
+    if(b%10===0||a%10===0)return 'Kun tierne ændrer sig. Enerne bliver stående.';
+    return (a%10)+(b%10)>=10?'Læg enerne sammen først. Bliver det 10 eller mere, så giver det en tier ekstra.':'Læg tierne sammen for sig og enerne for sig.';
+  }
+  if(op==='−'){
+    if(A.col||a>=100)return a%10<b%10?'Stil tallene op. Er der for få enere, så lån en tier fra naboen.':'Stil tallene op: enere under enere. Begynd med enerne.';
+    if(b<=3)return `Start ved ${a}, og tæl ${b} tilbage.`;
+    if(a-b<=3)return `Tallene ligger tæt på hinanden. Tæl op fra ${b} til ${a}.`;
+    if(a<=10)return `Start ved ${a}, og tæl ${b} tilbage på fingrene.`;
+    if(a<=20&&b<10&&a%10<b)return `Tag først ned til 10: ${a} − ${a%10} er 10. Hvor meget mere skal du så tage væk?`;
+    if(b%10===0)return 'Kun tierne ændrer sig. Enerne bliver stående.';
+    return a%10<b%10?`Der er for få enere til at tage ${b%10} væk. Lån en tier.`:'Træk tierne fra for sig og enerne for sig.';
+  }
+  if(op==='×'){
+    const o=x=>a===x?b:b===x?a:null;
+    if(a===0||b===0)return `Tænk på ${a} poser med ${b} i hver. Hvor mange er der i alt?`;
+    if(o(1)!=null)return `Tænk på ${a} poser med ${b} i hver.`;
+    if(o(10)!=null)return 'Gange med 10: hver ener bliver til en tier.';
+    if(o(100)!=null)return 'Gange med 100: hver ener bliver til et hundrede.';
+    if(o(2)!=null)return 'Gange med 2 er det samme som det dobbelte.';
+    if(o(5)!=null)return 'Tæl i femmere. Det er også det halve af det samme gange 10.';
+    if(o(9)!=null)return `Ni gange er ti gange minus én gang: regn ${o(9)} × 10, og træk ${o(9)} fra.`;
+    if(o(4)!=null)return 'Gange med 4: tag det dobbelte, og tag så det dobbelte igen.';
+    if(a===b)return `${a} × ${a} er ${a} rækker med ${a} i hver. Tæl i ${a}-hop.`;
+    return `${a} × ${b} er ${a} grupper med ${b} i hver. Tæl i ${b}-hop: ${b}, ${2*b}, …`;
+  }
+  if(op===':'){
+    if(b===10)return 'Dele med 10: hver tier bliver til en ener.';
+    if(b===2)return 'Dele med 2 er det samme som at finde det halve.';
+    return `Hvor mange gange går ${b} op i ${a}? Tæl i ${b}-hop, til du når ${a}.`;
+  }
+  return '';
+}
+/* Regler efter opgavens tekst, til opgavetyper uden egen hint */
+const R=(re,f)=>[re,f];
+const REGLER=[
+  /* Matematik */
+  R(/rest/,(q)=>'Find det største tal i tabellen, der ikke er større end tallet. Det, der bliver tilbage, er resten.'),
+  R(/^Find billedet med/,()=>'Peg på hver ting i billedet, mens du tæller.'),
+  R(/Hvad hedder figuren\?/,q=>q.skill==='form'?'Tæl hjørner og sider. Er den rund, har den ingen hjørner.':''),
+  R(/sider har|hjørner har/,()=>'Tegn figuren i luften med en finger, og tæl undervejs.'),
+  R(/(færrest|flest) .* eller/,()=>'Sæt dem parvis, én fra hver slags. Hvilken slags løber først tør?'),
+  R(/(størst|mindst) \?|tal er (størst|mindst)/,()=>'Se først på tierne. Er de ens, så se på enerne.'),
+  R(/vejer (mest|mindst)|tungest|lettest/,()=>'Forestil dig, at du løfter tingene. Hvilken er sværest at løfte?'),
+  R(/måned kommer (efter|før)/,q=>`Sig årets måneder i rækkefølge, og stop ved ${(strip(q.prompt).match(/(efter|før) (\S+)/)||[])[2]||'måneden'}. Hvilken måned kommer ${/før/.test(q.prompt)?'lige før':'så'}?`),
+  R(/(lige|altid) (ulige|lige)? ?tal .* giver altid|giver altid et/,()=>'Prøv med to små tal, du selv vælger. Er resultatet lige eller ulige? Prøv så med to andre.'),
+  R(/Find uret der viser/,()=>'Den lange viser står på 12 ved hel time, på 6 ved halv, på 3 ved kvart over og på 9 ved kvart i.'),
+  R(/^Find (kvadratet|trekanten|rektanglet|cirklen|femkanten|sekskanten)/,()=>'Tæl siderne. Et kvadrat har 4 lige lange sider. Et rektangel har 2 lange og 2 korte. En cirkel har ingen hjørner.'),
+  R(/-?pladsen i/,()=>'Pladserne er, fra højre: enere, tiere, hundreder, tusinder. Peg på dem bagfra.'),
+  R(/minutter varede|minutter vare/,()=>'Gå først frem til næste hele time, og læg så resten af minutterne til.'),
+  R(/Hvor mange (mm|cm|m|meter|g|gram|kg|dl|l|liter) er/,q=>{const p=strip(q.prompt),f=[];
+    if(/mm/.test(p))f.push('1 cm er 10 mm');if(/\bcm\b/.test(p)&&/\bm\b|meter/.test(p))f.push('1 m er 100 cm');if(/km/.test(p))f.push('1 km er 1000 m');
+    if(/kg/.test(p))f.push('1 kg er 1000 g');if(/dl|liter/.test(p))f.push('1 liter er 10 dl');
+    return (f.length?f.join('. ')+'.':'Find ud af, hvor mange af de små enheder der er i én stor.')+(/ og /.test(p)?' Læg resten til bagefter.':'')}),
+  R(/poser med \d+ i hver|fyldte poser/,()=>'Tæl i hop med det antal, der skal i hver pose. Det, der er tilbage, fylder ikke en hel pose.'),
+  R(/gange-stykket/,()=>'Plusstykket og gangestykket giver det samme. Regn plusstykket.'),
+  R(/dag kommer (efter|før)/,q=>`Sig ugens dage i rækkefølge, og stop ved ${(strip(q.prompt).match(/(efter|før) (\S+)/)||[])[2]||'dagen'}. Hvilken dag kommer ${/før/.test(q.prompt)?'lige før':'så'}?`),
+  R(/Hvilken dag kommer/,()=>'Sig ugens dage i rækkefølge, og stop ved den dag, der står i opgaven.'),
+  R(/Hvad er klokken\?|Skriv klokken|Hvordan siger man \d/,()=>'Den korte viser timen. Den lange viser minutterne. Halv betyder en halv time før den næste time.'),
+  R(/Hvor mange (tiere|enere|hundreder)/,q=>{const w=(strip(q.prompt).match(/tiere|enere|hundreder/)||[''])[0];return `Skriv tallet, og find pladserne: hundreder, tiere, enere. Hvilket ciffer står på ${w}nes plads?`}),
+  R(/tier(e)? og \d+ enere?|tiere og/,()=>'Tierne skrives først og enerne bagefter.'),
+  R(/regnestykke viser tallet/,()=>'Del tallet i tiere og enere.'),
+  R(/Rund .* af/,()=>'Se på enerne. Er de 5 eller mere, runder du op. Ellers runder du ned.'),
+  R(/regnestykke passer til billedet/,()=>'Tæl grupperne, og tæl hvor mange der er i hver gruppe.'),
+  R(/grupper med \d+ i hver/,()=>'Tæl i hop: lige så mange hop, som der er grupper.'),
+  R(/deles i \d+ lige store/,()=>'Del dem ud én ad gangen, som når man deler kort ud. Hvor mange får hver gruppe?'),
+  R(/Du betaler med|får du tilbage|penge får du/,()=>'Tæl op fra prisen til det beløb, du betaler med.'),
+  R(/Kan du købe/,()=>'Læg priserne sammen først. Er det mere end de penge, du har?'),
+  R(/felter dækker|arealet/,()=>'Sæt en finger på hvert felt, mens du tæller. Halve felter tæller sammen to og to.'),
+  R(/hvor mange cm er|hvor mange m er|hvor mange g er|hvor mange kg|dl er|liter er/i,()=>'1 m er 100 cm. 1 kg er 1000 g. 1 liter er 10 dl.'),
+  R(/Hvor mange timer|starter klokken .* slutter/,()=>'Tæl timerne fra start til slut på et ur.'),
+  R(/dage er der på|\buger\b/,()=>'Lige mange dage i hver uge. Det er gange.'),
+  R(/deler .* lige mellem/,()=>'Del ud én ad gangen, som når man deler kort ud.'),
+  R(/passer ikke ind/,()=>'Find det, som de andre har til fælles. Hvilken mangler det?'),
+  R(/Hvad passer bedst\?/,()=>'Sammenlign med noget, du kender. Er det på størrelse med en finger, en dør eller et hus?'),
+  /* Dansk: lyde og bogstaver */
+  R(/^Hvilket bogstav er det\?/,()=>'Se på formen. Hvilke streger og buer har bogstavet?'),
+  R(/lille bogstav hører sammen|stort bogstav hører sammen/,()=>'Sig bogstavets navn. Store og små bogstaver siger den samme lyd.'),
+  R(/bogstav kommer (efter|før)/,()=>'Syng alfabetet stille for dig selv: a, b, c, d …'),
+  R(/en vokal/,()=>'En vokal kan du synge længe med åben mund, sådan her: aaaa. Prøv at synge hvert bogstav.'),
+  R(/en konsonant/,()=>'En vokal kan du synge længe med åben mund. En konsonant kan du ikke synge på samme måde. Prøv hvert bogstav.'),
+  R(/bogstaver er der i det danske alfabet/,()=>'Syng alfabetet, og tæl på fingrene undervejs.'),
+  R(/sidste i alfabetet/,()=>'Syng alfabetet helt til ende.'),
+  R(/engelsk ikke har/,()=>'Tænk på de bogstaver, der kun bruges i danske ord, fx i ordet »blåbærgrød«.'),
+  R(/vokaler er der i ordet/,()=>'Peg på hvert bogstav. Vokalerne er a, e, i, o, u, y, æ, ø og å.'),
+  R(/starter ordet|første bogstav i ordet|starter med samme lyd/,()=>'Sig ordet langsomt, og mærk den første lyd i munden.'),
+  R(/til sidst i ordet/,()=>'Sig ordet langsomt, og stop ved den sidste lyd.'),
+  R(/bogstav mangler/,()=>'Sig ordet højt, og lyt efter den lyd, der mangler.'),
+  R(/bogstaver er der i ordet/,()=>'Peg på hvert bogstav, mens du tæller.'),
+  R(/rimer på/,q=>{const w=(strip(q.prompt).match(/rimer på (?:\S+ )?([a-zæøå]+)\s*\?/i)||[])[1];return w?`Ord, der rimer, slutter med samme lyd. Hvilket ord slutter som ${w}?`:'Ord, der rimer, slutter med samme lyd.'}),
+  R(/står først i alfabetet/,()=>'Se på det første bogstav i hvert ord. Er de ens, så se på det næste.'),
+  R(/Hvad hedder det\?|Hvad hedder det her\?/,()=>'Sig ordet langsomt, lyd for lyd, og skriv en lyd ad gangen.'),
+  /* Dansk: grammatik og ord */
+  R(/___/,q=>/ur|stol|hus|bord/.test(q.prompt)||/^(en|et)$/.test(q.answer)?'Prøv at sige »den« og »det« foran ordet. »Den« hører til en, »det« hører til et.':''),
+  R(/^(Én|Ét) .*, to/,()=>'Sig: »Jeg har to …«. Hvilket ord lyder rigtigt?'),
+  R(/Skriv flertal/,()=>'Sig: »Jeg har to …«. Nogle ord ændrer også lyden inde i ordet.'),
+  R(/er et navneord/,()=>'Navneord er ting, dyr og mennesker. Kan du sige »en« eller »et« foran ordet?'),
+  R(/er et udsagnsord/,()=>'Udsagnsord er noget, man gør. Kan du sige »at« foran ordet?'),
+  R(/er et tillægsord/,()=>'Tillægsord fortæller, hvordan noget er. Kan du sige »en … bil« med ordet?'),
+  R(/modsatte af/,()=>'Det modsatte er så langt væk som muligt, ligesom stor og lille.'),
+  R(/modsatte af/,()=>'Tænk på et ord, der betyder det helt omvendte, ligesom dag og nat.'),
+  R(/betyder næsten det samme/,()=>'Sæt hvert ord ind i en sætning. Hvilket ord kan bytte plads uden at sætningen ændrer mening?'),
+  R(/sat sammen af|Sæt ordene sammen/,()=>'Sæt de to ord lige efter hinanden. Skriv dem som ét ord.'),
+  R(/skrives med stort/,()=>'Navne på mennesker, byer og lande skrives med stort.'),
+  R(/tegn skal der stå til sidst/,()=>'Spørger sætningen om noget? Råber den? Eller fortæller den bare?'),
+  R(/bestemte|bestemt form/,()=>'En bil → bilen. Et hus → huset. Sæt den lille endelse bag på ordet.'),
+  R(/I dag .* I går/,()=>'Sig: »I går ...«. Mange ord får -ede eller -te, men nogle ændrer sig helt.'),
+  R(/, \.\.\., |, …, /,()=>'Sig: »stor, større, størst«. Hvilket ord passer i midten?'),
+  R(/, \.\.\., |, …, /,()=>'Det midterste ord bruger man, når man sammenligner to ting. Det ender tit på -ere.'),
+  R(/bestemte|bestemt form/,()=>'Sig »den« eller »det« foran, og sæt så den lille endelse bag på ordet i stedet.'),
+  R(/Hvilket ord passer\? (en|et|den|det|to|tre|de|mange) \?/,()=>'Se på ordet foran. Efter »et« får ordet tit et -t. Efter »den«, »det« og flere får det tit et -e.'),
+  R(/Hvilken ordklasse/,()=>'Kan du sige »en« eller »et« foran? Så er det et navneord. »At« foran: udsagnsord. »En … bil«: tillægsord.'),
+  R(/Hvor sætter man punktum/,()=>'Læs højt. Hvor holder du en pause og sænker stemmen?'),
+  R(/sætning er skrevet rigtigt/,()=>'Tjek tre ting: stort bogstav først, navne med stort og det rigtige tegn til sidst.'),
+  R(/stavet rigtigt/,()=>'Sig ordet langsomt. Nogle bogstaver kan man ikke høre, men de står der alligevel.'),
+  R(/stavet rigtigt/,()=>'Se godt på hvert ord. Hvilket har du set skrevet i en bog?'),
+  R(/, \S+, (\.\.\.|…)\s*$/,()=>'Det sidste ord bruger man, når noget er mest af alle. Det ender tit på -est eller -st.'),
+  R(/Hvilket ord fortæller, at/,()=>'Find det ord, der står lige efter det, der bliver sagt.'),
+  R(/Hvilket tegn mangler\?/,()=>'Hvordan bliver det sagt? Spørger man, råber man, eller fortæller man bare?'),
+  R(/anførselstegn|tegnene » og «/,()=>'Se på en tekst, hvor nogen taler. Hvor står de små tegn, og hvad står der imellem dem?'),
+  R(/Hvem siger noget\?/,()=>'Det, der står mellem »«, bliver sagt. Se efter, hvem der står bagefter.'),
+  R(/Hvad betyder det,? at/,()=>'Forestil dig billedet. Hvad vil man sige med det?'),
+  R(/Find (udsagnsordet|navneordet|tillægsordet)/,q=>/udsagn/.test(q.prompt)?'Udsagnsord er noget, man gør.':/navne/.test(q.prompt)?'Navneord er ting, dyr og mennesker.':'Tillægsord fortæller, hvordan noget er.'),
+  /* Læsning */
+  R(/Læs ordet: .* billede passer/,()=>'Læs ordet lyd for lyd. Sig det så hurtigt. Hvilket billede hedder det?'),
+  R(/ord passer til billedet/,()=>'Sig, hvad billedet hedder. Hvilket ord starter med den lyd?'),
+  R(/^Læs og find/,()=>'Læs både farven og formen. Begge dele skal passe.'),
+  R(/Står der det, du ser\?|Passer sætningen til billedet/,()=>'Læs hvert ord for sig, og se på billedet igen.'),
+  R(/Hvilket ord passer ind\?/,()=>'Læs sætningen med hvert ord. Hvilken giver mening?'),
+  R(/Hvad betyder .* \??$/,q=>q.reading||q.story?'Find ordet i teksten, og læs hele sætningen. Hvad giver mening der?':''),
+  /* Engelsk */
+  R(/Hvilket tal er|Skriv tallet: /,()=>'Sig tallet langsomt. -teen er tallene fra tretten til nitten, og -ty er tierne: twenty, thirty …'),
+  R(/How many\?/,()=>'Tæl tingene først på dansk. Hvad hedder tallet på engelsk?'),
+  R(/What colour/,()=>'Forestil dig tingen. Hvilken farve har den?'),
+  R(/opposite/,()=>'Det modsatte er så langt væk som muligt, ligesom big og small.'),
+  R(/^___ |___ (car|apple)/,()=>'Starter ordet med en vokallyd (a, e, i, o, u), skal der stå »an«.'),
+  R(/one .*, (two|three|four|five|six) ___/,()=>'Flere af noget får som regel et -s til sidst.'),
+  R(/^(I|You|We|They|He|She|It) ___ |___ (a girl|a boy|nine|happy)/,q=>/am|is|are/.test(q.answer)?'I am, you are, he/she/it is, we/they are.':/has|have/.test(q.answer)?'I/you/we/they have. He/she/it has.':'Med he, she og it får udsagnsordet et -s.'),
+  R(/There ___/,()=>'There is om én ting. There are om flere.'),
+  R(/___ to school|___ a book|every day/,()=>'Med he, she og it får udsagnsordet et -s i nutid.'),
+  R(/___ is a|___ are/,()=>'He om en dreng, she om en pige, it om en ting eller et dyr.'),
+  R(/___ (book|bag)/,()=>'Se på den danske hjælp i parentesen: min = my, din = your.'),
+  R(/the (bed|table|box|chair)\. \(/,()=>'Se på den danske hjælp i parentesen. Hvilket lille ord betyder det?'),
+  R(/day comes after|Which day/,()=>'Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday.'),
+  R(/month comes/,()=>'January, February, March, April, May, June …'),
+  R(/What time is it/,()=>'o\'clock er hel time. half past er halv time efter.'),
+  R(/Hvad betyder .*\?$/,q=>(q.skill||'').startsWith('e')?'Sig ordet højt. Ligner det et dansk ord? Hvor har du hørt det?':''),
+  R(/Hvad betyder .*\?$/,()=>'Sig ordet i en sætning, du kender. Hvilken forklaring kan bytte plads med ordet, uden at sætningen ændrer mening?'),
+  R(/Skriv på engelsk/,()=>'Sig det engelske ord højt, og skriv lyd for lyd. Engelsk staves ikke altid, som det lyder.'),
+  R(/What is this\? Hvad hedder det på engelsk/,()=>'Sig ordene højt ét ad gangen. Hvilket passer til billedet?'),
+  R(/Hvad siger du, når|Hvad betyder (thank you|hello|goodbye|sorry|please)/i,()=>'Tænk på, hvad du ville sige på dansk.'),
+  R(/I can see ___/,()=>'Se godt på billedet, og læs hvert svar.'),
+  /* Natur: datadrevne opgaver */
+  R(/Hvilket dyr er det\?/,()=>'Se på kroppen: ben, vinger, pels eller skæl? Hvilket dyr ligner det?'),
+  R(/Hvor bor/,()=>'Tænk på, hvordan dyret bevæger sig: svømmer, flyver eller går det?'),
+  R(/Hvilket dyr bor/,()=>'Tænk på, hvordan dyrene bevæger sig: svømmer, flyver eller går de?'),
+  R(/ungen af/,()=>'Dyr i samme familie har tit samme navn til ungerne. Hvilket dyr ligner det mest: en hund, en hest, en ko, en kat eller en fugl?'),
+  R(/Hvilken del af planten spiser vi/,()=>'Tænk på, hvor det vokser: nede i jorden, som blade, som en stilk, eller med kerner indeni.'),
+  R(/→/,()=>'Se på kæden. Pilen peger mod den, der spiser. Hvad passer på pladsen med spørgsmålstegnet?'),
+  R(/Hvor i kroppen finder man/,()=>'Peg på dig selv. Hvor mærker du den, når den arbejder?'),
+  R(/^Hvad spiser/,()=>'Se på tænderne eller næbbet. Jager dyret, eller spiser det planter?'),
+  R(/planteæder, et rovdyr eller en altæder/,()=>'Hvad spiser dyret? Kun planter, kun andre dyr, eller begge dele?'),
+  R(/Hvilken dyregruppe/,()=>'Se på kroppen: Har dyret finner og gæller, fjer, pels eller tør hud med skæl? Føder det levende unger?'),
+  R(/Hvad får .* til at virke/,()=>'Hvad skal der til, for at den bevæger sig eller tænder? Kommer kraften fra vejret, fra noget der giver strøm, eller fra kroppen?'),
+  R(/rækkefølge er rigtig i/,()=>'Tænk på, hvordan livet starter, og hvad der sker trin for trin, indtil det er voksent.'),
+  R(/^Hvor mange .* har du\?/,()=>'Tæl på dig selv. Peg på hver enkelt.'),
+  R(/Solen står op i|Solen går ned i|solen i Danmark mod/,()=>'Solen står op over Sverige og går ned over Vesterhavet. Midt på dagen står den over Tyskland.'),
+  R(/drejer en kvart omgang/,()=>'Tegn et kompas: nord øverst, øst til højre, syd nederst, vest til venstre. Til højre er samme vej som urets visere.'),
+  R(/^Hvad gør \S+ \?$/,()=>'Tænk på, hvad du ville mangle, hvis den del ikke var der.'),
+  R(/^Hvad kommer fra/,()=>'Se på træet om efteråret. Hvad falder ned fra det?'),
+  R(/er en padde\?/,()=>'Padder lever både i vand og på land og har glat, fugtig hud.'),
+  R(/er vand, der er/,()=>'Tænk på, hvad der sker med vand i fryseren og i en gryde, der koger.'),
+  R(/nummer er .* fra Solen/,()=>'Tæl planeterne fra Solen og udad på fingrene: Merkur er den første.'),
+  R(/Hvad skal du bruge for at/,()=>'Forestil dig, at du gør det. Hvilket redskab holder du i hånden?'),
+  R(/kommer efter .* i (en|et) .*liv/,()=>'Tænk på, hvordan livet starter, og hvad der sker trin for trin, indtil det er voksent.'),
+  R(/dækker kroppen/,()=>'Forestil dig, at du klapper dyret. Hvordan føles det?'),
+  R(/ben har/,()=>'Insekter har 6 ben, edderkopper 8, fugle 2 og de fleste pattedyr 4.'),
+  R(/del af kroppen|Hvad hedder den del/,()=>'Peg på dig selv, samme sted som på billedet.'),
+  R(/bruger du, når du skal|sans bruger du|bruger du til at/,()=>'Forestil dig, at du gør det. Hvilken del af kroppen bruger du? Peg på dig selv.'),
+  R(/Hvad bruger man .* til\?/,()=>'Forestil dig, at du holder den i hånden. Hvad gør du med den?'),
+  R(/dyregruppe|er en fisk\?|er et krybdyr|er en fugl\?|er et pattedyr|er et insekt/,()=>'Se på kroppen: fisk har finner og gæller, fugle har fjer, pattedyr har pels, krybdyr har skæl.'),
+  R(/spiser .* mest|Hvem spiser/,()=>'Se på tænderne eller næbbet. Er det et dyr, der jager, eller et dyr, der græsser?'),
+  R(/fødekæde/,()=>'En fødekæde starter altid med en plante. Pilen peger mod den, der spiser.'),
+  R(/kommer efter .* i en plantes liv|plantes liv/,()=>'En plante starter som et frø. Hvad sker der så?'),
+  R(/årstid kommer/,()=>'Tænk på året rundt: hvornår springer knopperne ud, hvornår er det varmt, hvornår falder bladene, og hvornår sner det?'),
+  R(/årstid/,()=>'Tænk på vejret og naturen: er det koldt eller varmt? Gror tingene, eller falder bladene?'),
+  R(/nummer måned/,()=>'Tæl månederne på fingrene: januar, februar, marts …'),
+  R(/Flyder eller synker/,()=>'Er tingen tung for sin størrelse? Er den lavet af træ, luft eller metal?'),
+  R(/lavet af\?|laves .* af/,()=>'Mærk på tingen i tankerne. Er den hård, blød, gennemsigtig eller bøjelig?'),
+  R(/sorteres/,()=>'Hvad er tingen lavet af? Det bestemmer, hvilken spand den skal i.'),
+  R(/magnet/,()=>'En magnet trækker kun i jern og stål.'),
+  R(/strømmen løbe|leder/,()=>'Metal leder strøm. Plast, træ, stof og gummi gør ikke.'),
+  R(/planet/,()=>'Merkur, Venus, Jorden, Mars, Jupiter, Saturn, Uranus, Neptun.'),
+  R(/måle/,()=>'Hvad vil du vide: hvor langt, hvor tungt, hvor varmt eller hvor lang tid?'),
+  R(/vinteren\?|om vinteren/,()=>'Om vinteren er det koldt, og der er lidt mad. Hvad gør dyret så?'),
+  R(/Hvad viser billedet\?/,()=>'Se på himlen og jorden på billedet. Hvad sker der?'),
+  R(/have på, når/,()=>'Tænk på vejret: kulde, regn, sol eller mørke. Hvad beskytter dig?'),
+  R(/solen (ned|op)|Hvor går solen/,()=>'Solen står op i øst og går ned i vest.'),
+  R(/Kompas/,()=>'Kompasnålen er en lille magnet, der altid peger samme vej.'),
+  R(/Hvad gør (huden|hjertet|lungerne|nyrerne|maven|musklerne|skelettet|hjernen)|del af kroppen holder/,()=>'Tænk på, hvad du ville mangle, hvis den del ikke var der.'),
+  R(/Hvad sker der/,()=>'Forestil dig, at du prøver det. Hvad ser du?'),
+  /* Generelle til sidst */
+  R(/^Hvad (spiser|drikker|gør|laver|får|hedder|siger)|^Hvor|^Hvem|^Hvorfor|^Hvornår|^Hvad/,q=>q.reading||q.story||q.textRef?'Find stedet i teksten, der handler om det, spørgsmålet spørger om. Læs det igen.':''),
+];
+/* En ledetråd, der indeholder selve svaret (fx »en voksen er ca. 2 m høj« når svaret er 2 m), springes over */
+const afsloerer=(h,q)=>{const W=x=>' '+strip(x).toLowerCase().replace(/[^a-zæøå0-9]+/g,' ').trim()+' ',a=W(q.answer),H=W(h);
+  if(!(a.trim().length>=2&&/[a-zæøå]/.test(a)&&!/^ (ja|nej) $/.test(a)&&H.includes(a)&&!W(q.prompt+' '+(q.eq||'')).includes(a)))return false;
+  /* Nævner ledetråden alle svarmulighederne lige meget, peger den ikke på et bestemt svar */
+  if(q.kind==='mc'){const o=q.options.filter(x=>x!==q.answer).map(W).filter(x=>x.trim());if(o.length&&o.every(x=>H.includes(x)))return false}
+  return true};
+/* Engelsk grammatik ud fra hvilket ord der mangler */
+function engelsk(q,p){
+  if(/^d/.test(q.skill||'')||/^(en|et)$/.test(strip(q.answer)))return '';
+  const A=strip(q.answer),lo=A.toLowerCase(),opts=(q.options||[]).map(x=>strip(x).toLowerCase());
+  if(/___/.test(p)){
+    if(/^(am|is|are|be)$/.test(lo))return 'Hvem handler sætningen om: dig selv, én anden person eller ting, eller flere? Hver af dem har sit eget ord. Sig sætningen højt.';
+    if(/^(have|has)$/.test(lo))return /^(does|do)\b/i.test(p)?'Efter »do« og »does« står ordet uden -s.':'Handler det om dig selv eller flere, eller om én anden person eller ting? De to bruger hver sit ord. Sig sætningen højt.';
+    if(/^(he|she|it|they|we|you|i)$/.test(lo))return 'Hvem eller hvad handler det om: en dreng, en pige, et dyr eller en ting, eller flere?';
+    if(/^(my|your|his|her|its|our|their)$/.test(lo))return 'Hvem ejer det? min = my, din = your, hans = his, hendes = her, dens = its, vores = our, deres = their.';
+    if(/^(a|an)$/.test(lo))return 'Starter det næste ord med en vokallyd (a, e, i, o, u), skal der stå »an«. Ellers »a«.';
+    if(/^(in|on|under|behind|next to|over|between|in front of|above|near)$/.test(lo))return 'Se på den danske hjælp i parentesen. Hvilket lille engelsk ord betyder det?';
+    if(/^(what|where|who|when|why|how)$/.test(lo))return 'Hvad spørger man om: en ting, et sted, en person, en tid eller en grund?';
+    if(/^one .*, \w+ ___/i.test(p))return 'Er der én eller flere? Flere af noget får som regel -s eller -es til sidst. Nogle ord ændrer sig helt.';
+    if(/\b(does|do)\s+\S+\s+___/i.test(p))return 'Efter »do« og »does« står ordet uden -s.';
+    if(opts.some(o=>o===lo+'s'||o===lo+'es')||opts.some(o=>o+'s'===lo||o+'es'===lo||o.replace(/y$/,'ies')===lo))return 'Hvem gør det? Med he, she, it og ét navn får ordet et -s i nutid. Med I, you, we og they gør det ikke.';
+  }
+  if(/What is this\?/.test(p))return 'Sig hvert engelsk ord højt, og tænk på, hvad det betyder på dansk. Hvilket passer til billedet?';
+  if(/^Which month comes/i.test(p))return `Sig årets måneder på engelsk i rækkefølge, og stop ved ${(p.match(/after (\w+)/i)||[])[1]||'måneden'}.`;
+  if(/opposite/i.test(p))return 'Tænk først på det modsatte ord på dansk. Hvad hedder det på engelsk?';
+  if(/Hvad hedder .* på engelsk\?/.test(p))return 'Sig ordet på dansk. Har du hørt det engelske ord i en sang, en film eller et spil?';
+  if(/Hvordan svarer du på|Hvad svarer du på/.test(p))return 'Læs spørgsmålet igen. Hvilket svar passer, hvis du selv skulle svare?';
+  if(/^Hvad betyder (where|what|who|why|when|how)\b/i.test(p))return 'Forestil dig, at nogen spørger dig med det ord. Spørger de om en ting, en person, et sted, en tid eller en grund?';
+  if(q.kind==='mc'&&opts.length&&opts.every(o=>/^[a-z' ,.!?-]+$/i.test(o)&&o.split(' ').length>=2)&&/[æøå]|^(jeg|han|hun|vi|de|det|har|min|hvor)\b/i.test(p))return 'Oversæt ord for ord. Tjek så to ting: står ordene i rigtig rækkefølge, og passer am, is, are eller -s?';
+  return '';
+}
+/* Læsespørgsmål: peg på et ord fra spørgsmålet, der også står i teksten */
+const STOP=new Set('hvad hvem hvor hvorfor hvornår hvordan hvilken hvilket hvilke mange meget lang lange tid står teksten hedder siger gør gjorde gøre være blev bliver efter først lige nok hele alle andre noget nogen der som har havde hun han hans hendes dem deres sig sin sit sine skal ville vil kunne kan går gik'.split(' '));
+function noegleord(q){
+  const t=strip(q.reading||'');if(!t)return '';
+  const tw=t.split(/[^A-Za-zÆØÅæøå]+/).filter(Boolean),aw=strip(q.answer).toLowerCase();
+  const kand=strip(q.prompt).toLowerCase().split(/[^a-zæøå]+/).filter(w=>w.length>=4&&!STOP.has(w));
+  let best='';
+  for(const w of kand){const st=w.slice(0,Math.max(4,w.length-2));
+    const hit=tw.find(x=>x.toLowerCase().startsWith(st));
+    if(hit&&!aw.includes(hit.toLowerCase())&&hit.length>best.length)best=hit}
+  return best;
+}
+TF.ledetraad=q=>{
+  if(q.reading&&(!q.hint||/Find stedet|står i teksten/.test(q.hint))&&q.rtype!=='m'){const w=noegleord(q);
+    if(w)return `Find ordet »${w}« i teksten, og læs hele sætningen igen.`}
+  if(q.hint&&!afsloerer(q.hint,q))return q.hint;
+  const b=TF.BHINT&&TF.BHINT[strip(q.prompt)];if(b&&!afsloerer(b,q))return b;
+  const r=regneTraad(q);if(r)return r;
+  const p=strip(q.prompt);
+  const eng=engelsk(q,p);if(eng)return eng; /* engelsk-reglerne nævner alle former lige meget */
+  if(q.skill==='dstav'&&/class="gap"/.test(q.prompt)){
+    if(/^hv/i.test(q.answer))return 'Spørgeord starter med et h, som man ikke kan høre.';
+    return 'Læs sætningen, og sig ordet langsomt. Er der et bogstav, man ikke kan høre, eller en dobbelt konsonant?';
+  }
+  for(const [re,f] of REGLER)if(re.test(p)){const t=f(q);if(t&&!afsloerer(t,q))return t}
+  if(q.reading)return 'Læs teksten igen, og find den sætning, der svarer på spørgsmålet.';
+  return '';
+};
+TF.HJ={arit,strip,engelsk,afsloerer};
 })();
 
 /* Matematik til Avanceret-sporet: emner, som jævnaldrende i Australien møder et år før den danske plan
@@ -1505,7 +1946,7 @@ const SAESON=[3,3,0,0,0,1,1,1,2,2,2,3];
 const aarTxt=i=>`${AAR[i][1]} ${cap(AAR[i][0])}`;
 const aarstid=(L)=>{
   if(L===1){const i=rnd(0,3),efter=Math.random()<.5,ans=efter?(i+1)%4:(i+3)%4;
-    return q.mc(`Hvilken årstid kommer lige <b>${efter?'efter':'før'}</b> ${AAR[i][0]}?`,aarTxt(ans),[0,1,2,3].filter(j=>j!==ans).map(aarTxt),{hint:'Forår, sommer, efterår, vinter … og så forfra.'})}
+    return q.mc(`Hvilken årstid kommer lige <b>${efter?'efter':'før'}</b> ${AAR[i][0]}?`,aarTxt(ans),[0,1,2,3].filter(j=>j!==ans).map(aarTxt),{hint:'Tænk på året rundt: hvornår springer knopperne ud, hvornår er det varmt, hvornår falder bladene, og hvornår sner det?'})}
   if(L===2){const m=rnd(0,11);return q.mc(`Hvilken årstid er <b>${MDR[m]}</b> i?`,aarTxt(SAESON[m]),[0,1,2,3].filter(j=>j!==SAESON[m]).map(aarTxt),{hint:'Vinter er december, januar og februar.'})}
   if(Math.random()<.5){const m=rnd(0,11);return q.mc(`Hvilken måned kommer lige efter <b>${MDR[m]}</b>?`,cap(MDR[(m+1)%12]),[MDR[(m+2)%12],MDR[(m+11)%12],MDR[(m+3)%12]].map(cap),{hint:'Sig månederne i rækkefølge.'})}
   const a=rnd(2,4);return q.num(`Hvor mange måneder er der på ${a} år?`,12*a,{hint:'Der er 12 måneder på ét år.'});
@@ -4241,6 +4682,335 @@ TF.bookSubject({id:'eng',prefix:'e',name:'Engelsk',short:'Engelsk',color:'#9a3fb
 ]});
 })();
 
+/* Tusindfryd: ledetråde til natur-spørgsmålene i bankerne.
+   Nøglen er spørgsmålets tekst uden HTML. Ledetråden må aldrig indeholde svaret;
+   tests/validate.js tjekker det. */
+(function(){
+const TF=(typeof window!=='undefined'?window:globalThis).TF;
+TF.BHINT=Object.assign(TF.BHINT||{},{
+/* Dyr: kendetegn */
+'Hvor mange ben har et insekt?':'Tænk på en myre eller en bi. Tæl benene: tre på hver side.',
+'Hvor mange ben har en edderkop?':'En edderkop har flere ben end et insekt. Tæl fire på hver side.',
+'Hvad har alle fugle?':'Hvad er det, en fugl taber, når den letter? Det sidder over hele kroppen.',
+'Hvad dækker kroppen på en fisk?':'Forestil dig, at du rører ved en fisk. Den er glat og har små plader.',
+'Hvad drikker pattedyrs unger først?':'Tænk på en kalv eller en baby. Hvad får de fra deres mor?',
+'Hvordan ånder en fisk?':'En fisk kan ikke trække vejret i luften. Se på åbningerne bag hovedet.',
+'Hvilke dyr føder levende unger og giver mælk?':'Mennesker, køer og hunde hører til den gruppe. Hvad hedder den?',
+'Hvad kalder man en frø, når den er ung og lever i vand?':'Den lille frø har hale og svømmer rundt i vandpytten.',
+'Hvad bliver en larve til?':'Larven pakker sig ind i en puppe. Ud kommer et dyr med store, flotte vinger.',
+'Hvilke dele består et insekt af?':'Et insekt har tre dele. Benene sidder på den midterste del.',
+'Hvad har krybdyr på huden?':'Tænk på en slange eller en firben. Huden er tør og har små plader.',
+'Hvad er en padde god til?':'En frø er en padde. Hvor kan du finde frøer?',
+'Hvilket pattedyr kan flyve?':'Dyret hænger med hovedet nedad i en hule om dagen.',
+'Hvad er et rovdyr?':'Tænk på en ulv eller en løve. Hvad jager de?',
+'Hvad betyder det at et dyr er vekselvarmt?':'En firben ligger i solen for at blive varm. Hvad sker der med den, når det bliver koldt?',
+/* Dyr i Danmark */
+'Hvilket dyr har pigge på ryggen?':'Dyret ruller sig sammen til en kugle, når det bliver bange.',
+'Hvilket dyr samler nødder og har en stor busket hale?':'Dyret klatrer hurtigt i træerne og gemmer mad til vinteren.',
+'Hvilket dyr laver gange under jorden og skubber jord op i små bunker?':'Dyret er næsten blindt og har store graveklør.',
+'Hvor bor bier?':'Biavleren har et hus til bierne med mange små voksrum.',
+'Hvad laver bier af nektar?':'Det er gult og sødt, og du kan smøre det på brød.',
+'Hvilken slange er giftig og lever i Danmark?':'Den har et mørkt zigzag-mønster ned ad ryggen.',
+'Hvad kalder man ræveunger?':'Ræven er i familie med hunden. Hvad kalder man hundens unger?',
+'Hvad kaldes et ungt rådyr?':'Det samme ord bruger man om ungen af et får.',
+'Hvilket stort dyr bor i skovene i Danmark og har gevir?':'Det er Danmarks største vilde dyr. Hannen brøler om efteråret.',
+'Hvilken fugl er Danmarks nationalfugl?':'Den er stor og hvid og svømmer i søer. Den har en sort knop på næbbet.',
+'Hvilket dyr hjælper med at bestøve blomster?':'Dyret flyver fra blomst til blomst og samler nektar.',
+'Hvad gør regnorme godt for jorden?':'Regnormen kryber rundt i jorden og spiser døde blade. Hvad gør det ved jorden?',
+'Hvilket dyr laver en dæmning i vandløb?':'Dyret har store fortænder og fælder træer med dem.',
+/* Fødekæder */
+'Hvad spiser en ko mest?':'Se på marken, hvor koen går. Hvad er der masser af?',
+'Hvad spiser en ræv blandt andet?':'Ræven er et rovdyr. Den jager små dyr på marken.',
+'Hvad står altid først i en fødekæde?':'Alt liv har brug for energi fra solen. Hvad kan bruge sollyset direkte?',
+'Hvilken række er en rigtig fødekæde?':'Start med det, der ikke spiser andre. Pilen peger mod den, der spiser.',
+'Hvad kalder man et dyr, der kun spiser planter?':'Navnet fortæller, hvad dyret æder.',
+'Hvad kalder man et dyr, der spiser både planter og dyr?':'Dyret æder lidt af det hele. Navnet siger det.',
+'Hvad sker der med ræven, hvis alle mus og harer forsvinder?':'Hvad spiser ræven? Hvad sker der, hvis det er væk?',
+'Hvad laver svampe og bakterier i skovbunden?':'Hvad sker der med de visne blade i skovbunden over tid?',
+'Hvorfor er planter vigtige for dyr?':'Hvad ville dyrene mangle, hvis der ikke var nogen planter? Tænk på både mad og luft.',
+/* Vinter */
+'Hvad gør pindsvinet om vinteren?':'Om vinteren er der ingen insekter at spise. Pindsvinet laver en rede af blade og …',
+'Hvad gør storken om efteråret?':'Storken spiser frøer. Om vinteren er frøerne væk. Hvad gør storken så?',
+'Hvad kalder man fugle, der flyver sydpå om vinteren?':'Fuglene trækker af sted i store flokke.',
+'Hvilken af disse fugle er en trækfugl?':'Den fugl kommer tilbage om foråret og bygger rede under tagudhænget.',
+'Hvad gør egernet for at klare vinteren?':'Om efteråret har egernet travlt med nødder. Hvad gør det med dem?',
+'Hvorfor flyver trækfugle sydpå?':'Hvad er der mangel på om vinteren for en fugl, der spiser insekter?',
+'Hvad sker der med pelsen på mange dyr om vinteren?':'Dyrene skal holde varmen. Hvordan kan pelsen hjælpe?',
+'Hvordan overlever frøer vinteren?':'Frøen kan ikke flyve væk. Den gemmer sig og sover.',
+/* Planter */
+'Hvad suger planten vand op med?':'Hvilken del af planten sidder nede i jorden, hvor vandet er?',
+'Hvad skal en plante bruge for at vokse?':'Hvad giver du en plante i vindueskarmen, så den har det godt?',
+'Hvad er det grønne på en plante?':'Det sidder på stilken og fanger sollyset.',
+'Hvad kommer der ud af et frø?':'Læg et frø i våd jord. Hvad stikker op efter nogle dage?',
+'Hvad er stilkens opgave?':'Stilken er som et sugerør mellem roden og bladene.',
+'Hvad laver planter af sollys, vand og luft?':'Planten laver sin egen mad. Maden smager sødt.',
+'Hvorfor har blomster flotte farver?':'Hvem kommer flyvende hen til en flot blomst?',
+'Hvad kaldes det, når planter laver sukker med sollys?':'Ordet begynder med »foto«, ligesom når man tager et billede med lys.',
+'Hvilken luftart laver planter til os?':'Det er den luft, vi trækker ind, når vi ånder.',
+'Hvad er bestøvning?':'Bien får gult støv på benene og flyver videre til den næste blomst.',
+'Hvad skal en plante have for at vokse?':'Hvad giver du en plante i vindueskarmen, så den har det godt?',
+'Hvad sker der med en plante, der ikke får vand?':'Tænk på en blomst, der har stået i en vase uden vand.',
+'Hvad kommer en plante fra?':'Hvad lægger man i jorden om foråret, når man vil have nye planter?',
+'Hvor sidder rødderne?':'Rødderne skal finde vand og holde planten fast.',
+'Hvad farve har bladene oftest om sommeren?':'Se ud ad vinduet om sommeren. Hvilken farve har græsset og træerne?',
+'Hvad gør du, når du sår et frø?':'Et frø skal bruge jord, vand og lys for at spire.',
+'Hvad vokser der på et æbletræ?':'Læs navnet på træet langsomt.',
+'Hvor vokser gulerødder?':'Gulerødder er rødder. Hvor sidder rødder?',
+'Hvad laver bierne ved blomsterne?':'Bierne laver honning. Hvad skal de bruge fra blomsten?',
+'Hvad gør rødderne for planten?':'Tænk på to ting: Hvor er vandet, og hvad sker der, når det blæser?',
+'Hvorfor bøjer en plante i vindueskarmen sig mod vinduet?':'Hvad kommer der ind ad vinduet, som planten skal bruge?',
+'Hvad gør bladene for planten?':'Bladene vender sig mod solen. Hvad bruger planten solen til?',
+'Hvilken luftart optager planter fra luften?':'Det er den luft, vi ånder ud, og som også kommer fra biler.',
+'Hvorfor er bier vigtige for mange planter?':'Bien får gult støv på sig og tager det med til den næste blomst.',
+'Hvad hedder det, når en plante laver sukker af sollys?':'Ordet begynder med »foto«, ligesom når man tager et billede med lys.',
+/* Træer */
+'Hvilket træ har nåle?':'Det er det træ, vi har i stuen til jul.',
+'Hvilket træ er Danmarks nationaltræ?':'Træet har glatte, grå stammer og er det mest almindelige løvtræ i de danske skove.',
+'Hvornår får bøgen nye blade?':'Hvornår springer træerne ud, efter at det har været koldt?',
+'Hvad er et løvtræ?':'Løv er et andet ord for de flade, grønne ting på træet.',
+'Hvad kan vi få af træer?':'Tænk på ting, der er lavet af træ, også dem du skriver på.',
+'Hvordan kan man se et træs alder?':'Se på en træstub. Den har ringe. Træet får én ny hvert år.',
+'Hvorfor taber løvtræer bladene om efteråret?':'Om vinteren er jorden frossen, og træet kan ikke få vand op. Bladene ville give vandet væk.',
+'Hvad gør barken for træet?':'Barken sidder uden på træet, ligesom huden på dig.',
+/* Årstider */
+'Hvorfor har vi årstider?':'Jorden står lidt skævt, mens den kører rundt om solen. Så får vi skiftevis mere og mindre sollys.',
+'Hvornår er dagen længst i Danmark?':'Det er midt på sommeren, lige før sankthans.',
+'Hvornår er dagen kortest i Danmark?':'Det er midt om vinteren, lige før jul.',
+'Hvad sker der med træerne om efteråret?':'Se på skoven om efteråret. Hvilke farver ser du?',
+'Hvornår klækker fugleungerne oftest?':'Fuglene bygger rede, når det bliver lunt, og der kommer insekter.',
+/* Vejr */
+'Hvad måler et termometer?':'Du bruger det til at finde ud af, om du har feber.',
+'Hvornår kommer der sne?':'Sne er frosne vanddråber. Hvornår fryser vand?',
+'Hvad er tåge?':'Når der er tåge, er luften grå og våd. Det er, som om himlen er kommet ned.',
+'Hvad kommer først i tordenvejr?':'Tæl langsomt fra du ser glimtet, til du hører braget.',
+'Hvad består skyer af?':'Når skyerne bliver tunge, falder de ned som regn.',
+'Hvad viser en vejrhane?':'Vejrhanen drejer på taget, når det blæser.',
+'Hvad er en regnbue?':'Regnbuen kommer, når solen skinner, mens det regner.',
+'Hvad betyder minus 5 grader?':'Minus betyder, at det er koldere end det punkt, hvor vand fryser.',
+'Hvad bruger man til at måle lufttryk?':'Ordet begynder med »baro«.',
+/* Kroppen */
+'Hvad pumper blodet rundt i kroppen?':'Læg hånden på brystet. Hvad kan du mærke banke?',
+'Hvad bruger vi til at trække vejret med?':'Træk vejret dybt. Hvad bliver større i dit bryst?',
+'Hvor sidder hjernen?':'Du tænker med den. Hvor har du den beskyttet af en hård skal?',
+'Hvad holder kroppen oppe?':'Uden den ville du falde sammen som en sæk. Den er hård og består af knogler.',
+'Hvor mange tænder har et voksent menneske?':'En voksen har flere tænder end et barn. Det er et tal over 30.',
+'Hvor mange mælketænder har et barn?':'Tæl dine egne tænder, hvis du stadig har alle mælketænderne: ti foroven og ti forneden.',
+'Hvad hjælper dig med at bevæge dig?':'Spænd armen. Hvad bliver hårdt?',
+'Hvad gør huden for kroppen?':'Huden er kroppens yderste lag, ligesom en skal.',
+'Hvad gør maven med maden?':'Maden skal laves om, så kroppen kan bruge den.',
+'Hvad transporterer blodet rundt?':'Musklerne skal bruge to ting: luft fra lungerne og noget fra maden.',
+'Hvor mange knogler har et voksent menneske omtrent?':'Det er et tal mellem 200 og 210.',
+'Hvad er nyrernes opgave?':'Nyrerne laver tis. Hvad fjerner de fra blodet?',
+'Hvor mange sanser taler man oftest om?':'Tæl: se, høre, lugte, smage og føle.',
+'Hvad sker der med pupillen i mørke?':'Øjet skal have mere lys ind, når det er mørkt.',
+'Hvad hjælper øret dig også med?':'Prøv at snurre rundt mange gange. Hvorfor bliver du svimmel?',
+'Hvorfor smager maden af mindre, når du er forkølet?':'Hold dig for næsen, mens du spiser. Hvad sker der med smagen?',
+/* Sundhed */
+'Hvilken mad er god at spise hver dag?':'Hvad giver kroppen vitaminer uden en masse sukker?',
+'Hvad skal du gøre med dine tænder morgen og aften?':'Du gør det med en tandbørste.',
+'Hvorfor skal du vaske hænder før mad?':'Hvad kan der sidde på hænderne, som man ikke kan se, og som kan gøre dig syg?',
+'Hvor længe skal børn sove om natten?':'Børn skal sove længere end voksne. Gå i seng kl. 20 og stå op kl. 6–7.',
+'Hvad får du af at bevæge dig?':'Hvad sker der med musklerne, når du bruger dem tit?',
+'Hvilken drik er bedst til tørst?':'Den kommer ud af hanen og har intet sukker.',
+'Hvad indeholder fuldkornsbrød meget af?':'Det er det, der gør brødet groft og mætter maven længe.',
+'Hvad kan for meget sukker gøre ved tænderne?':'Bakterierne i munden elsker sukker. Hvad gør de ved tanden?',
+'Hvad er sundt at spise hver dag?':'Hvad giver kroppen vitaminer uden en masse sukker?',
+'Hvornår skal du børste tænder?':'Du gør det to gange hver dag, når dagen begynder og slutter.',
+'Hvorfor vasker vi hænder, før vi spiser?':'Hvad kan der sidde på hænderne, som man ikke kan se, og som kan gøre dig syg?',
+'Hvad er bedst at drikke, når du er tørstig?':'Den kommer ud af hanen og har intet sukker.',
+'Hvad har kroppen brug for om natten?':'Du lukker øjnene og ligger i sengen.',
+'Hvad gør dig glad og stærk?':'Hvad gør du i frikvarteret, som får hjertet til at banke?',
+'Hvad er en god madpakke?':'En god madpakke har brød, der mætter, og noget grønt og noget sødt fra naturen.',
+'Hvad skal du gøre, når du har været på toilettet?':'Der er bakterier på toilettet. Hvad fjerner dem fra hænderne?',
+'Hvad skal du gøre, når du hoster?':'Hvordan undgår du, at bakterierne kommer ud på andre?',
+'Hvilken frugt er sund?':'Kun én af tingene vokser på et træ.',
+'Hvad hjælper, når du er træt om aftenen?':'Hvad har kroppen brug for, når den er træt?',
+'Hvad gør du, før du cykler?':'Hvad beskytter dit hoved, hvis du falder?',
+'Hvor længe skal du børste tænder?':'Det tager lige så lang tid som en kort sang. Brug et timeglas.',
+'Hvor meget skal børn bevæge sig hver dag?':'Det svarer til en hel lektion i skolen eller mere.',
+'Hvad sker der, når du løber stærkt?':'Læg hånden på brystet efter et løb. Hvad mærker du?',
+'Hvorfor skal man nyse i ærmet?':'Når du nyser, kommer der små dråber ud. Hvor skal de ikke hen?',
+'Hvor mange timer skal børn i din alder cirka sove?':'Børn skal sove længere end voksne. Gå i seng kl. 20 og stå op kl. 6–7.',
+'Hvad er fuldkorn godt for?':'Groft brød mætter længe. Hvor mærker du det?',
+'Hvad kan sukker gøre ved tænderne?':'Bakterierne i munden elsker sukker. Hvad gør de ved tanden?',
+'Hvad betyder det at have puls?':'Mærk på håndleddet eller halsen. Hvad banker?',
+'Hvorfor skal du spise varieret?':'Forskellig mad giver forskellige ting til kroppen.',
+/* Tænder */
+'Hvad kalder man de første tænder, som børn får?':'Babyen drikker mælk, når tænderne kommer. Navnet passer til det.',
+'Hvad bruger du til at børste tænder?':'Du har en børste med lang skaft og noget, der skummer.',
+'Hvad sker der, når en mælketand bliver løs?':'Hvad sker der i munden, efter at tanden er væk?',
+'Hvem passer på dine tænder, når du er til tjek?':'Du sidder i en stol, der kan vippe, og der er en lampe over dig.',
+'Hvad er godt for tænderne?':'Hvilken drik har intet sukker?',
+'Hvad bruger du tænderne til?':'Hvad gør du med en gulerod, før du synker den?',
+'Hvad kommer der, når mælketænderne falder ud?':'De nye tænder skal holde resten af livet.',
+'Hvad laver bakterier i munden af sukker?':'Bakterierne laver noget surt, der skader tanden.',
+'Hvor mange tænder har en voksen med visdomstænder?':'En voksen har flere tænder end et barn. Det er et tal over 30.',
+'Hvad hedder det hvide, hårde lag uden på tanden?':'Det er det hårdeste stof i kroppen. Ordet minder om noget, man maler med.',
+'Hvorfor bruger man tandtråd?':'Tandbørsten kan ikke nå helt ind mellem tænderne.',
+/* Lys og lyd */
+'Hvornår får du en skygge?':'Skyggen er det sted, hvor lyset ikke kan komme hen.',
+'Hvad giver lys?':'Hvad lyser selv, så det bliver dag?',
+'Hvad bruger du ørerne til?':'Hold dig for ørerne. Hvad bliver svært?',
+'Hvad kan du høre?':'Kun én af tingene laver en lyd.',
+'Hvad bruger du til at lyse i mørke?':'Den har et batteri og en pære.',
+'Hvilken lyd er højest?':'Hvilken lyd ville få dig til at holde dig for ørerne?',
+'Hvad lyser i en lampe?':'Den er rund og bliver varm, når den lyser.',
+'Hvornår er din skygge sort og tydelig?':'Skyggen bliver skarpest, når lyset er stærkt.',
+'Hvad laver lyd i et klaver?':'Inde i klaveret slår små hamre på noget, der svinger.',
+'Hvornår er din skygge længst?':'Skyggen er lang, når solen står lavt på himlen.',
+'Hvad sker der med lyset, når det rammer et spejl?':'Hvorfor kan du se dig selv i et spejl?',
+'Hvad er lyd?':'Læg fingrene på halsen, mens du synger. Hvad mærker du?',
+'Hvorfor hører du torden efter lynet?':'Lynet og tordenen sker på samme tid. Hvad af det kommer hurtigst frem til dig?',
+'Hvad kan lyd bevæge sig igennem?':'Kan du høre en lyd under vand? Kan du høre naboen gennem væggen?',
+'Hvilket af disse kan man se igennem?':'Hvad er vinduer lavet af?',
+'Hvad gør en lup?':'Detektiver bruger den til at se fingeraftryk.',
+'Hvad sker der med en skygge, når lampen kommer tættere på tingen?':'Prøv at lave skyggefigurer med hånden. Hvad sker der, når hånden kommer tæt på lampen?',
+/* Strøm */
+'Hvad skal en lommelygte have for at lyse?':'Lommelygten har ingen ledning. Hvor får den strøm fra?',
+'Hvad må du aldrig stikke ind i en stikkontakt?':'Hvad er lavet af metal og leder strøm ind i kroppen?',
+'Hvad kaldes det, når strømmen kan løbe hele vejen rundt?':'Strømmen skal have en hel ring at løbe i, uden huller.',
+'Hvilket materiale leder strøm godt?':'Hvad er ledningerne lavet af indeni?',
+'Hvorfor er ledninger dækket af plastik?':'Hvad ville der ske, hvis du rørte ved metallet, mens der går strøm i det?',
+'Hvad kan vindmøller lave?':'Vingerne drejer en generator. Hvad bruger vi den til i stikkontakten?',
+'Hvad er en kontakt til?':'Når du trykker på den, tænder og slukker lyset. Hvad sker der med strømmen?',
+'Hvilken af disse er vedvarende energi?':'Vedvarende betyder, at det aldrig slipper op.',
+'Hvordan kommer strømmen hen til lampen derhjemme?':'Strømmen løber i noget langt og tyndt, der går fra stikkontakten.',
+'Hvad skal en mobiltelefon have, når batteriet er tomt?':'Hvad sætter du telefonen i om aftenen?',
+'Hvad gør du, når du forlader et rum?':'Hvordan sparer du på strømmen?',
+'Hvilken ting bruger strøm?':'Kun én af tingene skal sættes i stikkontakten.',
+'Hvad betyder et skilt med et gult lyn?':'Gule skilte advarer om noget farligt. Lynet viser hvad.',
+'Hvad sker der, hvis ledningen til pæren går i stykker?':'Strømmen skal have en hel ring at løbe i. Hvad sker der, hvis ringen bliver brudt?',
+'Hvad har et batteri?':'Se på enderne af et batteri. Der står et tegn på hver ende.',
+'Hvad skal der til, for at en pære lyser med et batteri?':'Strømmen skal kunne løbe hele vejen rundt.',
+'Hvilket materiale leder strøm?':'Hvad er ledningerne lavet af indeni?',
+'Hvorfor er der plastik uden om ledninger?':'Hvad ville der ske, hvis du rørte ved metallet, mens der går strøm i det?',
+'Hvorfor må man ikke bruge en hårtørrer i badekarret?':'Vand leder strøm. Hvad sker der, hvis strømmen går gennem vandet og dig?',
+'Hvad gør en kontakt i et kredsløb?':'Når du trykker på den, tænder og slukker lyset. Hvad sker der med strømmen?',
+'Hvad laver en vindmølle?':'Hvad driver vingerne rundt, og hvad kommer ud af møllen?',
+'Hvad laver et solcellepanel?':'Panelet ligger på taget og fanger solen.',
+'Hvilken energi bliver aldrig brugt op?':'Hvad kommer igen hver dag af sig selv?',
+/* Materialer */
+'Hvad er vinduer lavet af?':'Materialet er klart, så du kan se igennem det.',
+'Hvad er en T-shirt lavet af?':'Stoffet kommer fra en plante med hvide totter.',
+'Hvad laves papir af?':'Papir laves af noget fra skoven.',
+'Hvad laves glas af?':'Det findes på stranden og smeltes ved meget høj varme.',
+'Hvad laves plastik oftest af?':'Det pumpes op fra undergrunden, ligesom benzin.',
+'Hvilket materiale ruster?':'Rust er brun og kommer på metal, der står ude i regnen.',
+'Hvilket metal bruges tit i ledninger?':'Metallet er rødbrunt og leder strøm godt.',
+'Hvorfor bruger man træ til grydeskeer?':'Hvad sker der med en metalske, hvis den står længe i en varm gryde?',
+'Hvad er en legering?':'Messing og bronze er lavet ved at smelte flere ting sammen.',
+/* Vand */
+'Hvad sker der med vand, når det fryser?':'Tænk på, hvad der sker med vandet i en isterningbakke i fryseren.',
+'Hvad kalder vi vand, når det koger og stiger op?':'Se på gryden, når vandet koger. Hvad stiger op?',
+'Ved hvor mange grader fryser vand?':'Det er der, hvor termometeret skifter fra plus til minus.',
+'Ved hvor mange grader koger vand?':'Det er et rundt tal, meget varmere end en varm sommerdag.',
+'Hvad kaldes det, når vand i en vandpyt forsvinder op i luften?':'Vandet bliver til damp. Ordet ligner »damp«.',
+'Hvor kommer regnen fra?':'Se op, når det regner. Hvad hænger over dig?',
+'Hvad sker der med is, der bliver varmet op?':'Tænk på en is i solen en varm dag.',
+'Hvad hedder det, når vanddamp bliver til dråber?':'Pust på en kold rude. Der kommer små dråber. Ordet begynder med »kon«.',
+'Hvad driver vandets kredsløb?':'Hvad får vandet til at stige op fra havet?',
+'Hvorfor flyder is på vand?':'Ting, der flyder, er lettere end vandet, de ligger i.',
+/* Flyde og synke */
+'Hvorfor kan et stort stålskib flyde?':'Hvad er der inde i skibet? Tænk på en tom flaske i vandet.',
+'Hvad gør vandet ved tingene, der ligger i det?':'Prøv at trykke en bold ned under vand. Hvad gør den?',
+'Hvor er det nemmest at flyde?':'I Det Døde Hav kan man ligge og læse avis på vandet. Hvad er der meget af i det vand?',
+/* Magneter */
+'Hvad kan en magnet trække i?':'En magnet trækker kun i jern og stål.',
+'Hvilket af disse bliver ikke trukket af en magnet?':'En magnet trækker kun i jern og stål. Hvad er ikke lavet af metal?',
+'Hvad hedder magnetens to ender?':'Enderne har samme navne som enderne af Jorden.',
+'Hvad sker der, når to nordpoler mødes?':'To ens poler kan ikke lide hinanden.',
+'Hvad sker der, når nordpol møder sydpol?':'To forskellige poler kan godt lide hinanden.',
+'Hvad bruger et kompas?':'Kompasnålen er en lille magnet. Hvad er Jorden selv?',
+'Hvilken retning peger kompasnålen?':'Nålen peger altid den samme vej, mod toppen af kortet.',
+/* Rummet */
+'Hvad er Solen?':'Solen lyser selv, ligesom de små prikker på himlen om natten.',
+'Hvilken planet er størst?':'Den er en kæmpe af gas og har en stor rød plet.',
+'Hvilken planet har de store synlige ringe?':'Den er nummer seks fra Solen.',
+'Hvilken planet kaldes den røde planet?':'Den er nummer fire fra Solen og har rødt støv.',
+'Hvor mange planeter er der i vores solsystem?':'Tæl: Merkur, Venus, Jorden, Mars, Jupiter, Saturn, Uranus, Neptun.',
+'Hvilken planet er nærmest Solen?':'Den er den mindste planet og den første i rækken.',
+'Hvad gør Jorden på ét år?':'Et døgn er én omgang om sig selv. Hvad tager et helt år?',
+'Hvad er tyngdekraft?':'Hvorfor falder et æble ned og ikke op?',
+'Hvem var det første menneske på Månen?':'Han var amerikaner og landede med Apollo 11 i 1969.',
+'Hvorfor bliver det nat?':'Solen er der stadig. Det er Jorden, der bevæger sig.',
+'Hvor lang tid tager det Jorden at dreje én gang om sig selv?':'Det tager fra en morgen til den næste morgen.',
+'Hvad lyser om natten på himlen?':'Kig op på en klar nat. Hvad ser du?',
+'Hvor lang tid tager det Månen at kredse om Jorden?':'Fra fuldmåne til næste fuldmåne går der cirka 30 dage.',
+'Hvorfor ser Månen ud til at skifte form?':'Månen lyser ikke selv. Hvad lyser på den?',
+'Hvor står Solen op?':'Solen står op i samme retning som Sverige ligger fra Danmark.',
+'Hvor går Solen ned?':'Solen går ned over Vesterhavet i Jylland.',
+'Hvad er en solformørkelse?':'Noget kommer ind foran Solen, så det bliver mørkt midt på dagen.',
+'Hvad er tidevand?':'Ved Vadehavet kan du gå ud på havbunden, og nogle timer senere er der vand igen.',
+'Hvornår skinner solen?':'Hvornår er det lyst udenfor?',
+'Hvad kan du se på himlen om natten?':'Kig op på en klar nat. Hvad ser du?',
+'Hvad gør de fleste mennesker om natten?':'Hvad gør du, når det er mørkt, og du ligger i sengen?',
+'Hvilket dyr er vågen om natten?':'Fuglen har store øjne og siger »uhu«.',
+'Hvor står solen op?':'Solen står op i samme retning som Sverige ligger fra Danmark.',
+'Hvornår er det mørkt udenfor?':'Hvornår er solen væk?',
+'Hvornår spiser du morgenmad?':'Navnet på måltidet fortæller det.',
+'Hvilket dyr sover om dagen og flyver om natten?':'Det er et pattedyr med vinger, der hænger med hovedet nedad.',
+'Hvad kalder man dagen og natten tilsammen?':'Det er 24 timer.',
+'Hvor går solen ned?':'Solen går ned over Vesterhavet i Jylland.',
+'Hvor lang tid tager det Jorden at dreje en gang rundt?':'Det tager fra en morgen til den næste morgen.',
+'Hvor lang tid tager det Jorden at komme rundt om Solen?':'Fra din fødselsdag til din næste fødselsdag.',
+'Hvorfor lyser Månen?':'Månen er en stor sten. Den lyser ikke selv.',
+/* Danmark og verden */
+'Hvad hedder Danmarks hovedstad?':'Det er der, dronningen og kongen bor, og hvor Tivoli ligger.',
+'Hvilken ø ligger København på?':'Det er Danmarks største ø.',
+'Hvilken landsdel hænger sammen med Tyskland?':'Det er den eneste del af Danmark, der ikke er en ø.',
+'Hvilken by ligger på Fyn?':'Byen er H.C. Andersens fødeby.',
+'Hvilket land grænser Danmark op til?':'Man kan køre derover uden at tage en bro eller færge. Landet ligger mod syd.',
+'Hvad hedder Danmarks længste å?':'Åen løber gennem Silkeborg og Randers.',
+'Hvilken bro forbinder Fyn og Sjælland?':'Broen går over det store bælt mellem de to øer.',
+'Hvad hedder Grønlands hovedstad?':'Navnet er kort og har to u\'er.',
+'Hvor mange verdensdele taler vi om?':'Tæl: Europa, Asien, Afrika, Nordamerika, Sydamerika, Oceanien og Antarktis.',
+'Hvilket verdenshav er størst?':'Havet ligger mellem Amerika og Asien. Navnet lyder roligt.',
+'Hvilken verdensdel ligger Danmark i?':'Danmark ligger sammen med Tyskland, Frankrig og Spanien.',
+'Hvad er en ø?':'Tænk på Bornholm. Hvad er der rundt om den?',
+'Hvad er en halvø?':'Halv betyder, at der mangler noget. Vandet går næsten hele vejen rundt.',
+'Hvad er Jylland?':'Jylland hænger sammen med Tyskland. Der er vand på tre sider.',
+'Hvad hedder den største ø i Danmark?':'København ligger på den.',
+'Hvad er en å?':'Den er mindre end en flod, og vandet løber mod havet.',
+'Hvilket land ligger lige syd for Danmark?':'Man kan køre derover uden at tage en bro eller færge.',
+'Hvad viser et kort?':'Forestil dig, at du er en fugl og kigger ned.',
+'Hvor mange verdensdele taler man om?':'Tæl: Europa, Asien, Afrika, Nordamerika, Sydamerika, Oceanien og Antarktis.',
+'Hvad er det største hav på Jorden?':'Havet ligger mellem Amerika og Asien. Navnet lyder roligt.',
+'Hvor er det koldest på Jorden?':'Hvor bor isbjørne og pingviner?',
+/* Affald og miljø */
+'Hvor skal en tom glasflaske hen?':'Flasken er lavet af glas. Hvilken container passer?',
+'Hvor skal gamle aviser hen?':'Aviser er lavet af papir.',
+'Hvor skal en bananskræl hen?':'Skrællen kommer fra noget, du spiser.',
+'Hvad betyder genbrug?':'Ordet er sat sammen af »gen« (igen) og »brug«.',
+'Hvad må man ikke smide i naturen?':'Kun én af tingene forsvinder ikke af sig selv.',
+'Hvor længe kan en plastikflaske ligge i naturen?':'Plastik forsvinder meget, meget langsomt. Det tager længere end et menneskeliv.',
+'Hvad betyder CO₂ for klimaet?':'CO₂ ligger som et tæppe om Jorden.',
+'Hvilken af disse sparer mest energi?':'Hvilken måde bruger kun dine egne muskler?',
+'Hvad sker der med dåser, der bliver afleveret?':'Dåsen er lavet af metal. Den kan smeltes om.',
+'Hvorfor sorterer vi affald?':'Hvad kan der ske med et glas eller en dåse, der bliver sorteret rigtigt?',
+'Hvad gør du med en dåse med pant?':'Pant betyder, at du får penge tilbage. Hvor får du dem?',
+'Hvad sker der med madaffald, der bliver sorteret?':'Rester af mad kan rådne og lave gas og god jord.',
+'Hvor lang tid tager det en plastikpose at forsvinde i naturen?':'Plastik forsvinder meget, meget langsomt. Det tager længere end et menneskeliv.',
+'Hvad er bedst at have med på indkøb?':'Hvilken pose kan du bruge igen og igen?',
+'Hvad kan du gøre med legetøj, du ikke bruger mere?':'Andre børn kunne måske glæde sig over det.',
+'Hvad kan gamle plastikflasker blive til?':'Når plastik bliver smeltet, kan det formes til noget af samme slags.',
+'Hvorfor er plastik i havet et problem?':'Tænk på en skildpadde, der ser en plastikpose i vandet.',
+'Hvad kan du gøre for at spare på strømmen?':'Hvad gør du med lyset, når ingen er i rummet?',
+/* Forsøg */
+'Du vil vide, om bønner vokser bedst i lys eller mørke. Hvad skal være ens for begge bønner?':'Kun lyset må være forskelligt. Alt det andet skal være det samme.',
+'Hvad kalder man et gæt på, hvad der vil ske, før man undersøger det?':'Man siger det, før man ved det. Ordet begynder med »for«.',
+'Hvorfor skriver en forsker ned, hvad hun ser?':'Hvad sker der med det, man har set, hvis man ikke skriver det ned?',
+'Du vil vide, hvor mange fugle der kommer til foderbrættet. Hvad gør du?':'En forsker gætter ikke. Hun undersøger selv og noterer.',
+'Hvad kan du bruge et skema til i et forsøg?':'Et skema har rubrikker til tal.',
+'Hvad gør du, hvis forsøget ikke går, som du havde gættet?':'En god forsker er ærlig, også når hun tog fejl.',
+'Du vil måle, hvor meget en plante vokser. Hvad skal du bruge?':'Hvad måler man længde med?',
+'Du tester, hvilken bold der hopper højest. Hvad skal være ens?':'Det er kun boldene, der må være forskellige. Hvad kunne ellers gøre forsøget uretfærdigt?',
+'Hvorfor gentager man et forsøg flere gange?':'Hvad nu hvis det første forsøg var held?',
+'Hvad kalder man det, man finder ud af til sidst i et forsøg?':'Det er det, man slutter med. Ordet begynder med »kon«.',
+'Isterningerne i solen smeltede hurtigst. Hvad er det?':'Det er noget, man har set ske i forsøget, ikke et gæt.',
+'Hvad er et godt spørgsmål at undersøge?':'Et godt spørgsmål kan man finde svaret på ved at lave et forsøg.',
+});
+})();
+
 /* Tusindfryd: forælderkonto + børneprofiler.
    Firebase Auth (e-mail/kodeord) + Realtime Database i projektet via-quiz (europe-west1, EU).
    Data:  tusindfryd/families/<uid>/boern/<cid> = {navn, klasse, avatar, kode, oprettet}
@@ -4682,6 +5452,7 @@ function sayParts(html,sid,forceLang){
 const canSay=q=>ttsOn()&&q&&!q.noRead&&q.skill!=='lafk';
 const sidNow=()=>SES&&SES.sub?SES.sub.id:'';
 function sayQ(q){const sid=sidNow();return speakSeq([...sayParts(q.prompt,sid),...(q.eq?sayParts(q.eq,sid,'da-DK'):[])])}
+function sayFb(){const sid=sidNow();return speakSeq([['Ikke helt.','da-DK'],...(SES.fbWhy?sayParts(SES.fbWhy,sid):[]),...sayParts(SES.fbText,sid)])}
 function sayOpt(q,o){const sid=sidNow(),p=sayText(q.prompt);return speakSeq(sayParts(o,sid,sid==='eng'&&/^Hvad (betyder|svarer)/.test(p)?'da-DK':null))}
 const noVoice=()=>toast(voiceFor('da')?'Kunne ikke læse op lige nu.':'Enheden mangler en dansk stemme. Se Voksne → Oplæsning.');
 const plain=h=>(TF.brokTale?TF.brokTale(h):String(h)).replace(/<span class="ft"><span>(\d+)<\/span><span>(\d+)<\/span><\/span>/g,'$1 ud af $2').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
@@ -4821,8 +5592,11 @@ function answer(v){
   SES.combo=0;
   if(SES.state==='ask'){
     SES.tries=1;SES.state='retry';SES.wrong=[v];
-    SES.fbText=q.hint||'Ikke helt. Regn det igen, gerne på papir.';
+    /* Første forkerte svar: hvorfor netop dét er forkert + en ledetråd, der ikke giver svaret */
+    SES.fbWhy=TF.hvorfor?TF.hvorfor(q,v):'';
+    SES.fbText=(TF.ledetraad&&TF.ledetraad(q))||'Læs opgaven igen, og prøv en gang til.';
     render();
+    if(autoRead()&&canSay(q))sayFb();
     return;
   }
   (SES.wrong=SES.wrong||[]).push(v);
@@ -5100,7 +5874,7 @@ function askView(){
   }
   let fb='';
   if(st==='right')fb=`<div class="fb good" role="status">${SES.fbText}</div>`;
-  else if(st==='retry')fb=`<div class="fb bad" role="status">Næsten. <span class="ex">${SES.fbText}</span></div>`;
+  else if(st==='retry')fb=`<div class="fb bad hjf" role="status"><div class="hjt"><b>Ikke helt.</b>${ttsOn()?'<button class="sayq sayfb" data-a="sayfb" aria-label="Læs hjælpen op" title="Læs hjælpen op">🔊</button>':''}</div>${SES.fbWhy?`<span class="ex">${SES.fbWhy}</span>`:''}<span class="ex hj"><span aria-hidden="true">💡</span> ${SES.fbText}</span></div>`;
   else if(st==='wrong'&&q.kind==='def')fb=`<div class="fb ${SES.defG===1?'mid':'bad'}" role="status">${SES.fbText}</div><button class="big check" data-a="next" id="nx">Næste ord</button>`;
   else if(st==='wrong')fb=`<div class="fb bad" role="status">${q.art&&q.kind==='mc'?'Det rigtige svar er markeret med grønt.':`Det rigtige svar er ${showAnswer(q)}.`}${q.explain?`<span class="ex">${q.explain}</span>`:''}</div><button class="big check" data-a="next" id="nx">Næste opgave</button>`;
   const foto=q.foto&&TF.FOTO&&TF.FOTO[q.foto];
@@ -5305,6 +6079,7 @@ function act(a,v,el){
     case 'mix':start({type:'mix',color:'#2f7a45',title:'Dagens blanding',qs:buildMix()});break;
     case 'quit':clearTimeout(SES.tm);hush();SES=null;home();break;
     case 'sayq':if(!sayQ(cur()))noVoice();break;
+    case 'sayfb':if(!sayFb())noVoice();break;
     case 'sayo':{const q=cur();if(!sayOpt(q,SES.shuffled(q)[+el.dataset.i]))noVoice();break}
     case 'ttstest':if(!speak('Hej! Jeg kan læse spørgsmålene og svarene op for dig.','da-DK'))noVoice();break;
     case 'pick':{const q=cur();answer(SES.shuffled(q)[+el.dataset.i]);break}
