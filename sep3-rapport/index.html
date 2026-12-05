@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SEP3 rapport</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{
+  --paper:#e9ecea; --sheet:#fff; --ink:#16212b; --muted:#5b6872; --line:#d3d9dd;
+  --accent:#d9680f; --accent-soft:#fbe7d6; --bar:#ffffffee; --shadow:0 1px 3px rgba(0,0,0,.18);
+  --f-disp:"Barlow Condensed","Arial Narrow",Arial,sans-serif; --f-body:"Barlow","Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#11171c; --sheet:#182128; --ink:#e4eaee; --muted:#93a1ab; --line:#2c3842;
+  --accent:#f08a3a; --accent-soft:#3a2617; --bar:#182128ee; --shadow:0 1px 3px rgba(0,0,0,.6); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11171c; --sheet:#182128; --ink:#e4eaee; --muted:#93a1ab; --line:#2c3842;
+  --accent:#f08a3a; --accent-soft:#3a2617; --bar:#182128ee; --shadow:0 1px 3px rgba(0,0,0,.6); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);padding:8px 16px calc(8px);padding-top:max(8px,env(safe-area-inset-top))}
+.top{display:flex;align-items:center;gap:8px;max-width:1100px;margin:0 auto}
+.titel{flex:1;min-width:0}
+.titel h1{font-family:var(--f-disp);font-size:1.25rem;line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titel .sub{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.knap{border:1px solid var(--line);background:var(--sheet);border-radius:8px;min-width:40px;height:40px;padding:0 10px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:.9rem;text-decoration:none;color:var(--ink)}
+.knap:active{background:var(--accent-soft)}
+.knap svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.knap.lille{min-width:36px;padding:0 6px}
+.zoom{display:flex;gap:4px;align-items:center}
+.zoom output{font-size:.8rem;color:var(--muted);min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
+@media (max-width:420px){.knap .tekst{display:none}}
+
+main{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:12px 0 96px}
+#sider{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 8px;min-width:min-content}
+.side{position:relative;background:#fff;box-shadow:var(--shadow);flex:none}
+.side canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.side .nr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#9aa5ad;font-size:.85rem}
+
+#sidetal{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));z-index:20;
+  background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:8px 16px;font-weight:600;font-size:.9rem;
+  font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+
+#skuffe{position:fixed;inset:0;z-index:40;display:none}
+#skuffe.aaben{display:block}
+#skuffe .bag{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+#skuffe nav{position:absolute;top:0;bottom:0;left:0;width:min(88vw,380px);background:var(--sheet);overflow-y:auto;
+  padding:max(12px,env(safe-area-inset-top)) 0 24px;box-shadow:2px 0 12px rgba(0,0,0,.3)}
+#skuffe h2{font-family:var(--f-disp);font-size:1.2rem;margin:4px 16px 8px;display:flex;justify-content:space-between;align-items:center}
+#indhold a{display:flex;gap:8px;padding:9px 16px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font-size:.92rem}
+#indhold a:active,#indhold a.her{background:var(--accent-soft)}
+#indhold a .s{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+#indhold a.l1{font-weight:600}
+#indhold a.l2{padding-left:28px}
+#indhold a.l3{padding-left:40px;font-size:.86rem;color:var(--muted)}
+#indhold a.l3 .s{color:var(--muted)}
+
+#hop{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.4);padding:16px}
+#hop.aaben{display:flex}
+#hop form{background:var(--sheet);border-radius:12px;padding:16px;width:min(100%,320px);display:grid;gap:10px}
+#hop label{font-weight:600}
+#hop input{font:inherit;font-size:1.1rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);width:100%}
+#hop .r{display:flex;gap:8px;justify-content:flex-end}
+.knap.primaer{background:var(--accent);border-color:var(--accent);color:#fff}
+
+#status{max-width:520px;margin:40px auto;padding:0 16px;text-align:center;color:var(--muted)}
+#status.fejl{color:#b3362f}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <button class="knap" id="aabn-indhold" aria-label="Indholdsfortegnelse">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="tekst">Indhold</span>
+    </button>
+    <div class="titel">
+      <h1>SEP3 drivlinje</h1>
+      <div class="sub" id="sub">Henter rapporten …</div>
+    </div>
+    <div class="zoom">
+      <button class="knap lille" id="ud" aria-label="Zoom ud"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <output id="zoomtal">100 %</output>
+      <button class="knap lille" id="ind" aria-label="Zoom ind"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <a class="knap" id="hent" href="#" download aria-label="Hent PDF">
+      <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="tekst">PDF</span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+  <div id="status">Henter rapporten …</div>
+  <div id="sider"></div>
+</main>
+
+<button id="sidetal" hidden>– / –</button>
+
+<div id="skuffe" aria-hidden="true">
+  <div class="bag"></div>
+  <nav>
+    <h2>Indhold <button class="knap lille" id="luk-indhold" aria-label="Luk"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+    <div id="indhold"></div>
+  </nav>
+</div>
+
+<div id="hop">
+  <form id="hopform">
+    <label for="hopnr">Gå til side</label>
+    <input id="hopnr" type="number" inputmode="numeric" min="1">
+    <div class="r"><button type="button" class="knap" id="hopluk">Annullér</button><button class="knap primaer">Gå</button></div>
+  </form>
+</div>
+
+<script src="lib/pdf.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var ZOOM = [1, 1.5, 2, 3, 4];
+  var zi = 0;
+  var meta = null, pdf = null;
+  var sider = [];          // {el, w, h, canvas, renderedAt, task}
+  var aktuel = 1;
+  var NOEGLE = 'sep3-rapport-side';
+
+  function gem(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function hent(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+
+  fetch('meta.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('meta.json ' + r.status); return r.json(); })
+    .then(function (m) {
+      meta = m;
+      var url = m.pdf + '?v=' + m.v;
+      $('hent').href = url;
+      $('hent').setAttribute('download', m.filnavn || m.pdf);
+      var d = new Date(m.opdateret);
+      $('sub').textContent = d.toLocaleDateString('da-DK', { day: 'numeric', month: 'numeric' }) + ' kl. ' +
+        d.toLocaleTimeString('da-DK', { hour: '2-digit', minute: '2-digit' }) + ' · ' + m.sider.length + ' s.';
+      $('sub').title = 'Opdateret ' + d.toLocaleString('da-DK') + ', gruppe-repo ' + (m.gruppe_commit || '');
+      byggSider();
+      byggIndhold();
+      $('status').textContent = 'Åbner PDF …';
+      return pdfjsLib.getDocument({ url: url, disableAutoFetch: true, rangeChunkSize: 262144 }).promise;
+    })
+    .then(function (doc) {
+      pdf = doc;
+      $('status').remove();
+      $('sidetal').hidden = false;
+      var husk = parseInt(hent(NOEGLE + ':' + meta.v) || hent(NOEGLE) || '1', 10);
+      if (husk > 1 && husk <= sider.length) gaaTil(husk, true);
+      opdater();
+    })
+    .catch(function (e) {
+      $('status').className = 'fejl';
+      $('status').textContent = 'Rapporten kunne ikke hentes (' + e.message + '). Prøv at genindlæse siden.';
+    });
+
+  // ---------- sider (pladsholdere med rigtigt format fra meta.json)
+  function bredde() {
+    var vw = document.documentElement.clientWidth - 16;
+    return Math.min(vw, 900);
+  }
+  function byggSider() {
+    var c = $('sider');
+    meta.sider.forEach(function (s, i) {
+      var el = document.createElement('div');
+      el.className = 'side';
+      el.dataset.n = i + 1;
+      var nr = document.createElement('span'); nr.className = 'nr'; nr.textContent = i + 1;
+      el.appendChild(nr);
+      c.appendChild(el);
+      sider.push({ el: el, w: s[0], h: s[1], canvas: null, renderedAt: 0, task: null });
+    });
+    tilpas();
+  }
+  function sidebredde(s) {
+    // liggende sider (tegninger, Mathcad) fylder samme bredde som stående
+    return bredde() * ZOOM[zi];
+  }
+  function tilpas() {
+    sider.forEach(function (s) {
+      var w = sidebredde(s);
+      s.el.style.width = w + 'px';
+      s.el.style.height = (w * s.h / s.w) + 'px';
+    });
+    $('zoomtal').textContent = Math.round(ZOOM[zi] * 100) + ' %';
+  }
+
+  // ---------- tegning af synlige sider, frigiv fjerne (telefonens hukommelse)
+  function synlige() {
+    var vh = window.innerHeight, ud = [];
+    for (var i = 0; i < sider.length; i++) {
+      var r = sider[i].el.getBoundingClientRect();
+      if (r.bottom > -vh * 1.5 && r.top < vh * 2.5) ud.push(i);
+    }
+    return ud;
+  }
+  function tegn(i) {
+    var s = sider[i];
+    var cssW = s.el.clientWidth;
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var maal = cssW * dpr;
+    if (s.canvas && Math.abs(s.renderedAt - maal) < 2) return;
+    if (s.task) return;
+    s.task = pdf.getPage(i + 1).then(function (page) {
+      var vp1 = page.getViewport({ scale: 1 });
+      var skala = maal / vp1.width;
+      var maxPx = 16e6;                                   // iOS-grænse for canvas-areal
+      if (vp1.width * vp1.height * skala * skala > maxPx) skala = Math.sqrt(maxPx / (vp1.width * vp1.height));
+      var vp = page.getViewport({ scale: skala });
+      var cv = document.createElement('canvas');
+      cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+      return page.render({ canvasContext: cv.getContext('2d', { alpha: false }), viewport: vp }).promise.then(function () {
+        if (s.canvas) s.canvas.remove();
+        s.canvas = cv; s.renderedAt = maal;
+        s.el.appendChild(cv);
+        page.cleanup();
+      });
+    }).catch(function () {}).then(function () { s.task = null; });
+  }
+  function frigiv(i) {
+    var s = sider[i];
+    if (s.canvas) { s.canvas.width = 0; s.canvas.height = 0; s.canvas.remove(); s.canvas = null; s.renderedAt = 0; }
+  }
+  var planlagt = false;
+  function opdater() {
+    if (planlagt || !pdf) return;
+    planlagt = true;
+    requestAnimationFrame(function () {
+      planlagt = false;
+      var vis = synlige(), saet = {};
+      vis.forEach(function (i) { saet[i] = 1; });
+      // tegn de nærmeste først
+      var midt = window.innerHeight / 2;
+      vis.sort(function (a, b) {
+        var ra = sider[a].el.getBoundingClientRect(), rb = sider[b].el.getBoundingClientRect();
+        return Math.abs(ra.top + ra.height / 2 - midt) - Math.abs(rb.top + rb.height / 2 - midt);
+      }).forEach(tegn);
+      sider.forEach(function (s, i) { if (!saet[i] && s.canvas) frigiv(i); });
+      // aktuel side = den der dækker midten af skærmen
+      for (var k = 0; k < vis.length; k++) {
+        var r = sider[vis[k]].el.getBoundingClientRect();
+        if (r.top <= midt && r.bottom >= midt) { aktuel = vis[k] + 1; break; }
+      }
+      $('sidetal').textContent = aktuel + ' / ' + sider.length;
+      gem(NOEGLE, aktuel); if (meta) gem(NOEGLE + ':' + meta.v, aktuel);
+    });
+  }
+  window.addEventListener('scroll', opdater, { passive: true });
+  $('main').addEventListener('scroll', opdater, { passive: true });
+  var rt;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { var a = aktuel; tilpas(); gaaTil(a, true); opdater(); }, 150);
+  });
+
+  function gaaTil(n, straks) {
+    var s = sider[n - 1]; if (!s) return;
+    var y = s.el.getBoundingClientRect().top + window.scrollY - document.querySelector('header').offsetHeight - 8;
+    window.scrollTo({ top: y, behavior: straks ? 'auto' : 'smooth' });
+    aktuel = n;
+    setTimeout(opdater, straks ? 0 : 400);
+  }
+
+  // ---------- zoom (holder samme side på skærmen)
+  function zoom(d) {
+    var ny = Math.max(0, Math.min(ZOOM.length - 1, zi + d));
+    if (ny === zi) return;
+    var a = aktuel, s = sider[a - 1];
+    var r = s.el.getBoundingClientRect();
+    var andel = (window.innerHeight / 2 - r.top) / r.height;
+    zi = ny; tilpas();
+    var r2 = s.el.getBoundingClientRect();
+    window.scrollTo({ top: window.scrollY + r2.top + andel * r2.height - window.innerHeight / 2 });
+    var m = $('main'); m.scrollLeft = (m.scrollWidth - m.clientWidth) / 2;
+    sider.forEach(function (x) { x.renderedAt = x.canvas ? -1 : 0; });
+    opdater();
+  }
+  $('ind').onclick = function () { zoom(1); };
+  $('ud').onclick = function () { zoom(-1); };
+
+  // ---------- indholdsfortegnelse
+  function byggIndhold() {
+    var c = $('indhold');
+    meta.toc.forEach(function (t) {
+      var a = document.createElement('a');
+      a.href = '#side-' + t[2];
+      a.className = 'l' + Math.min(t[0], 3);
+      var tx = document.createElement('span'); tx.textContent = t[1];
+      var s = document.createElement('span'); s.className = 's'; s.textContent = t[2];
+      a.appendChild(tx); a.appendChild(s);
+      a.onclick = function (e) { e.preventDefault(); lukSkuffe(); gaaTil(t[2], true); };
+      a.dataset.side = t[2];
+      c.appendChild(a);
+    });
+  }
+  function aabnSkuffe() {
+    $('skuffe').classList.add('aaben'); $('skuffe').setAttribute('aria-hidden', 'false');
+    // marker det afsnit man er i
+    var links = $('indhold').querySelectorAll('a'), her = null;
+    links.forEach(function (l) { l.classList.remove('her'); if (+l.dataset.side <= aktuel) her = l; });
+    if (her) { her.classList.add('her'); her.scrollIntoView({ block: 'center' }); }
+  }
+  function lukSkuffe() { $('skuffe').classList.remove('aaben'); $('skuffe').setAttribute('aria-hidden', 'true'); }
+  $('aabn-indhold').onclick = aabnSkuffe;
+  $('luk-indhold').onclick = lukSkuffe;
+  document.querySelector('#skuffe .bag').onclick = lukSkuffe;
+
+  // ---------- gå til side
+  $('sidetal').onclick = function () {
+    $('hop').classList.add('aaben'); var i = $('hopnr'); i.max = sider.length; i.value = aktuel; i.focus(); i.select();
+  };
+  $('hopluk').onclick = function () { $('hop').classList.remove('aaben'); };
+  $('hopform').onsubmit = function (e) {
+    e.preventDefault();
+    var n = parseInt($('hopnr').value, 10);
+    $('hop').classList.remove('aaben');
+    if (n >= 1 && n <= sider.length) gaaTil(n, true);
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { lukSkuffe(); $('hop').classList.remove('aaben'); }
+  });
+})();
+</script>
+</body>
+</html>

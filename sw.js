@@ -1,5 +1,5 @@
 // Auto-increment version: updated on each deploy
-const CACHE_VERSION = '20261201-002'; // Format: YYYYMMDD-NNN
+const CACHE_VERSION = '20261205-001'; // Format: YYYYMMDD-NNN
 const CACHE_NAME = `studiehub-${CACHE_VERSION}`;
 const urlsToCache = [
   '/',
@@ -52,7 +52,9 @@ self.addEventListener('fetch', event => {
   }
 
   // Network-first for undervisningsvideoerne, ELE1-træningen/tavlen og den fælles videomotor (opdateres løbende; mp4/mp3 hentes med Range og caches ikke)
-  if (/\/html\/(.+\/(video|opgaver|traening)|video-motor)\//.test(event.request.url) || /\.(mp4|mp3)$/.test(event.request.url)) {
+  // SEP3-rapporten (sep3-rapport/) opdateres løbende: altid nyeste PDF og meta.json
+  if (/\/html\/(.+\/(video|opgaver|traening)|video-motor)\//.test(event.request.url) || /\.(mp4|mp3)$/.test(event.request.url) ||
+      /\/sep3-rapport\//.test(event.request.url)) {
     // Sider og undertekster: forbi browserens HTTP-cache (GitHub Pages: max-age=600), så nye videoer ses med det samme
     const frisk = event.request.method === 'GET' && !event.request.headers.has('range') && !/\.(mp4|mp3)$/.test(event.request.url);
     return event.respondWith(
