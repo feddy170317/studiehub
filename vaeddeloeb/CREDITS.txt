@@ -1,0 +1,3 @@
+3D-figurer: Quaternius (quaternius.com), CC0 1.0 - via poly.pizza (Animated Animal Pack m.fl.).
+Three.js 0.160.0 (MIT).
+Spil, regler og evner: egne.

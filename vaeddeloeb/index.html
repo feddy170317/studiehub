@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2a1d14">
+<title>Vilde Væddeløb</title>
+<meta name="description" content="Brætspil i 3D for 2–6 venner: vælg et dyr med en særlig evne, slå med terningen og saml mønter. Spilles i browseren, også på mobilen.">
+<meta property="og:title" content="Vilde Væddeløb">
+<meta property="og:description" content="Kom og vær med! Tryk på linket for at hoppe ind i spillet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/" } }</script>
+</head>
+<body>
+<canvas id="c3d"></canvas>
+<div id="labels"></div>
+
+<!-- Forside -->
+<section id="home" class="screen show">
+  <div class="panel hero">
+    <h1>Vilde<br>Væddeløb</h1>
+    <p class="tag">Vælg et dyr med en særlig evne, slå med terningen og vær først i mål. Saml mønter undervejs.</p>
+    <label class="fld">Dit navn<input id="inName" maxlength="16" autocomplete="nickname" placeholder="Fx Frederik"></label>
+    <div id="joinBox" class="hide">
+      <p class="big">Du er inviteret til rum <b id="joinCode"></b></p>
+      <button id="btnJoin" class="btn prim">Deltag</button>
+    </div>
+    <div id="homeBtns">
+      <button id="btnCreate" class="btn prim">Opret spil og inviter</button>
+      <div class="row"><input id="inCode" maxlength="4" placeholder="KODE" autocapitalize="characters"><button id="btnJoinCode" class="btn">Deltag</button></div>
+      <button id="btnLocal" class="btn ghost">Prøv alene mod computeren</button>
+    </div>
+    <div class="load"><div id="loadBar"></div></div>
+    <p id="loadTxt" class="mute small">Henter figurer …</p>
+    <button class="btn link" data-open="rules">Regler og figurer</button>
+  </div>
+</section>
+
+<!-- Lobby -->
+<section id="lobby" class="screen">
+  <div class="panel">
+    <p class="mute">Rumkode</p>
+    <div id="lobCode" class="code"></div>
+    <button id="btnShare" class="btn prim">Del invitationslink</button>
+    <p id="shareUrl" class="mute small wrap"></p>
+    <h3>Spillere</h3>
+    <ul id="lobPlayers" class="plist"></ul>
+    <div id="hostCtl">
+      <div class="row"><button id="btnBot" class="btn">+ Computer</button><button id="btnBotDel" class="btn ghost">− Computer</button></div>
+      <div class="row seg" id="segRaces"><span>Antal løb</span><button data-r="3" class="on">3</button><button data-r="4">4</button><button data-r="5">5</button></div>
+      <button id="btnStart" class="btn prim">Start spillet</button>
+    </div>
+    <p id="lobWait" class="mute">Venter på at værten starter …</p>
+    <button class="btn link" data-open="rules">Regler og figurer</button>
+  </div>
+</section>
+
+<!-- Spil-HUD -->
+<section id="hud" class="hide">
+  <div id="topbar">
+    <div id="raceNo"></div>
+    <div id="scores"></div>
+    <button class="ibtn" data-open="rules" title="Regler">?</button>
+  </div>
+  <div id="racerBar"></div>
+  <div id="bottom">
+    <div id="status"></div>
+    <div id="actions"></div>
+  </div>
+  <div id="ticker"></div>
+</section>
+
+<!-- Valg af figur -->
+<section id="pick" class="screen">
+  <div class="panel wide">
+    <h2 id="pickTitle">Løb 1: vælg dit dyr</h2>
+    <p class="mute small">De andre ser først dit valg, når alle har valgt.</p>
+    <div id="hand" class="hand"></div>
+    <p id="pickWait" class="mute"></p>
+  </div>
+</section>
+
+<!-- Afsløring / resultater -->
+<section id="result" class="screen">
+  <div class="panel wide">
+    <h2 id="resTitle"></h2>
+    <div id="resBody"></div>
+    <div id="resBtns"></div>
+  </div>
+</section>
+
+<!-- Regler -->
+<section id="rules" class="screen modal">
+  <div class="panel wide scroll">
+    <button class="ibtn close" data-close="rules">×</button>
+    <h2>Sådan spiller I</h2>
+    <ol class="rules">
+      <li>Før hvert løb får hver spiller 3 tilfældige dyr (2, hvis I er 6) og vælger ét i hemmelighed. Hvert dyr har sin egen evne.</li>
+      <li>På din tur slår du med terningen og løber det antal felter. Evnerne kan ændre slaget, skubbe andre tilbage eller give mønter.</li>
+      <li><b>Felter:</b> <span class="f coin">Mønt</span> +1 mønt · <span class="f wind">Medvind</span> 2 frem · <span class="f mud">Mudder</span> 2 tilbage · <span class="f ice">Is</span> glid til næste ledige felt. Felter virker kun, når du stopper på dem efter dit eget slag.</li>
+      <li>Løbet slutter, når 2 dyr er i mål (1, hvis I er 2). Resten placeres efter, hvor langt de nåede.</li>
+      <li><b>Point:</b> 1.&nbsp;plads 5, 2.&nbsp;plads 3, 3.&nbsp;plads 2, 4.&nbsp;plads 1. Hver mønt er 1 point. Flest point efter sidste løb vinder.</li>
+    </ol>
+    <h2>Dyrene</h2>
+    <div id="roster" class="roster"></div>
+    <p class="mute small">3D-figurer: Quaternius (CC0). Spil, regler og evner er lavet til jer.</p>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="engine.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
