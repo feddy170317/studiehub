@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tusindfryd</title>
+<title>Mimbro</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Grandstander:wght@500;700;800&display=swap">
 <style>
@@ -349,6 +349,9 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;text-
 .klogo{font-size:56px;text-align:center;line-height:1}
 .kerr{background:var(--badbg);border:2px solid var(--bad);border-radius:10px;padding:8px 10px;margin:0;font-weight:700}
 .krow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.big.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:2px solid #c9ccd1;border-bottom-width:4px;font-family:var(--body);font-weight:700;font-size:18px}
+.big.gbtn svg{flex:none}
+.keller{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}.keller::before,.keller::after{content:"";flex:1;height:2px;background:#0000001a}
 .kchk{display:flex;gap:8px;align-items:flex-start;font-size:15px}.kchk input{margin-top:4px;width:18px;height:18px;flex:none}
 .lnk{background:none;border:0;color:#1c4fa0;font:600 15px var(--body);text-decoration:underline;cursor:pointer;padding:4px}
 .priv{font-size:14px;color:var(--muted)}.priv summary{cursor:pointer;font-weight:700}.priv p{margin:6px 0 0}
@@ -384,6 +387,14 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;text-
 .hjf .sayfb{width:38px;height:38px;font-size:18px;margin:0;border-color:#8d2a16}
 .hjf .ex{margin-top:5px}
 .hjf .hj{background:rgba(255,255,255,.6);border-radius:9px;padding:6px 9px;color:#5a2410}
+
+/* Betalt udgave: abonnement, jura, beta */
+.kk #ksl{text-align:center}
+.kjura{text-align:center;margin-top:4px}
+.kjura a{color:inherit}
+.kbeta{background:#fff6d6;border-radius:10px;padding:8px 10px}
+.kslogan{font-weight:700;color:#2f7a45;margin-top:-6px}
+.klogo svg{display:block;margin:0 auto}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -5021,8 +5032,16 @@ TF.BHINT=Object.assign(TF.BHINT||{},{
 (function(){
 const root=typeof window!=='undefined'?window:globalThis;
 const TF=root.TF;
-const CFG={apiKey:'AIzaSyBuFcg_sdmqAhvRAsV7qRaIUG7PnaRI9N8',authDomain:'via-quiz.firebaseapp.com',databaseURL:'https://via-quiz-default-rtdb.europe-west1.firebasedatabase.app',projectId:'via-quiz'};
-const BASE='tusindfryd/families/',OLD='tusindfryd_v1';
+/* TF_PLATFORM sættes kun i den betalte udgave (build.py --platform → platform/public): eget Firebase-projekt,
+   abonnement med 30 dages prøve, højst 3 børn, intet "Prøv uden konto". Uden den kører alt som før på Studiehub. */
+const P=root.TF_PLATFORM||null;
+const CFG=P?P.fb:{apiKey:'AIzaSyBuFcg_sdmqAhvRAsV7qRaIUG7PnaRI9N8',authDomain:'via-quiz.firebaseapp.com',databaseURL:'https://via-quiz-default-rtdb.europe-west1.firebasedatabase.app',projectId:'via-quiz'};
+const BASE=P?'families/':'tusindfryd/families/',OLD='tusindfryd_v1';
+const DAG=864e5,PROEVE=30,MAKS=3;
+/* Mimbro = MIMers BRønd (visdommens brønd) + "min bro" til at blive klogere. Logo: bro over en dråbe fra brønden. */
+const LOGO=`<svg viewBox="0 0 64 64" width="72" height="72" role="img" aria-label="Mimbro"><circle cx="32" cy="32" r="30" fill="#2f7a45"/><path d="M11 42 Q32 12 53 42" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M8 42 H56" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M32 27 C27 35 26.5 40 32 42.5 C37.5 40 37 35 32 27 Z" fill="#8fd3ff"/></svg>`;
+const HVORFOR=`<details class="priv"><summary>Hvorfor hedder vi Mimbro?</summary><p>I de nordiske myter lå <b>Mimers brønd</b> under verdenstræet. Den, der drak af den, blev klog, og Odin gav et øje for én slurk. <b>Mim</b> er brønden med viden, og <b>bro</b> er broen fra det, dit barn kan i dag, til det, det kan i morgen.</p></details>`;
+const dato=ms=>new Date(ms).toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'});
 const AVA=['🦊','🐻','🐼','🐸','🦄','🐯','🐨','🐙','🦉','🐢','🐬','🦋'];
 const DYR=['🐶','🐱','🐭','🐰','🦁','🐮'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -5036,10 +5055,42 @@ K.barn=()=>K.kids&&K.aktiv&&K.kids[K.aktiv]||null;
 K.key=()=>K.mode==='konto'&&K.user&&K.aktiv?`${OLD}:${K.user.uid}:${K.aktiv}`:OLD;
 const harLokaleData=()=>{const s=ls.get(OLD);if(!s)return false;try{const d=JSON.parse(s);return !!(d&&(d.log&&d.log.length||d.mp&&Object.keys(d.mp).length||d.lessons&&Object.keys(d.lessons).length))}catch(e){return false}};
 
+/* ---------- abonnement (kun i den betalte udgave) ---------- */
+/* Samme regel som platform/functions/betaling.js (harAdgang) og databasereglerne */
+K.proeveSlut=()=>{const a=K.abo||{};const s=a.proeveStart||(K.user&&Date.parse(K.user.metadata&&K.user.metadata.creationTime))||Date.now();return s+PROEVE*DAG};
+K.adgang=()=>{
+  if(!P||!P.betaling)return true;
+  const a=K.abo||{},nu=Date.now();
+  return a.status==='gratis'||a.aktivTil>nu||K.proeveSlut()>nu;
+};
+K.betalt=()=>{const a=K.abo||{};return a.status==='gratis'||a.aktivTil>Date.now()};
+let aboRef=null;
+function lytAbo(uid){
+  if(aboRef)aboRef.off();
+  aboRef=db.ref('abonnement/'+uid);
+  aboRef.on('value',s=>{
+    const før=K.adgang(),varV=K.venter;K.abo=s.val()||{};
+    if(K.venter&&K.betalt()){K.venter=false;cb.toast('Tak! Abonnementet er aktivt.')}
+    // genrender kun når adgangen skifter, eller en skærm før appen vises (ellers mister barnet sit svar midt i en opgave)
+    if(K.ready&&(før!==K.adgang()||varV!==K.venter||K.gate()))cb.render();
+  });
+}
+if(P&&typeof location!=='undefined'){
+  const q=new URLSearchParams(location.search);
+  if(q.get('betalt')==='1'){K.venter=true;setTimeout(()=>{if(K.venter){K.venter=false;cb.render()}},60000)}
+  if(q.get('betalt')==='0')K.afbrudt=true;
+  if(q.has('betalt'))try{history.replaceState(null,'',location.pathname)}catch(e){}
+}
+async function kald(navn,data){
+  const f=fb.functions(P.region||'europe-west1').httpsCallable(navn);
+  return (await f(data||{})).data;
+}
+
 K.init=c=>{
   cb=Object.assign(cb,c);
   K.mode=ls.get('tf_mode')||'';
   if(!K.ok()){K.mode='lokal';K.ready=true;return}
+  if(P){if(K.mode!=='konto')K.mode='';if(K.mode)start();else K.ready=true;if(K.afbrudt)setTimeout(()=>cb.toast('Betalingen blev afbrudt. Der er ikke trukket noget.'),300);return}
   if(!K.mode&&harLokaleData()){K.mode='lokal';ls.set('tf_mode','lokal')}  // eksisterende brugere mister intet
   if(K.mode==='konto')start();else K.ready=true;
 };
@@ -5048,9 +5099,15 @@ function start(){
   try{fb=root.firebase.initializeApp(CFG,'tusindfryd');auth=fb.auth();auth.languageCode='da';db=fb.database()}catch(e){K.err='Login kunne ikke starte. Prøv at genindlæse siden.';K.ready=true;return}
   K.ready=false;
   auth.onAuthStateChanged(async u=>{
-    K.user=u;K.kids=null;K.aktiv=null;
+    K.user=u;K.kids=null;K.aktiv=null;K.abo=null;
+    if(aboRef){aboRef.off();aboRef=null}
     if(u){
-      try{const s=await db.ref(BASE+u.uid+'/boern').once('value');K.kids=s.val()||{}}catch(e){K.kids={};K.err=fejl(e)}
+      let prof=null;
+      try{const [s,p,a]=await Promise.all([db.ref(BASE+u.uid+'/boern').once('value'),db.ref(BASE+u.uid+'/profil').once('value'),P?db.ref('abonnement/'+u.uid).once('value'):null]);K.kids=s.val()||{};prof=p.val();if(a)K.abo=a.val()||{}}catch(e){K.kids={};K.err=fejl(e)}
+      if(P)lytAbo(u.uid);
+      K.samtykke=!!(prof&&prof.samtykke)||Object.keys(K.kids).length>0;
+      if(!K.samtykke&&K.pendSamtykke){try{await db.ref(BASE+u.uid+'/profil').set({samtykke:Date.now(),oprettet:Date.now()});K.samtykke=true}catch(e){K.err=fejl(e)}}
+      K.pendSamtykke=false;
       const ids=Object.keys(K.kids),sidst=ls.get('tf_aktiv:'+u.uid);
       if(ids.length===1&&!K.kids[ids[0]].kode)vaelg(ids[0]);
       else if(sidst&&K.kids[sidst]&&sessionStorage.getItem('tf_inde')===sidst)vaelg(sidst);
@@ -5077,40 +5134,98 @@ function fejl(e){
   if(/weak-password/.test(c))return 'Kodeordet skal være mindst 6 tegn.';
   if(/wrong-password|invalid-credential|user-not-found|invalid-login/.test(c))return 'E-mail eller kodeord passer ikke.';
   if(/too-many-requests/.test(c))return 'For mange forsøg. Vent lidt, og prøv igen.';
-  if(/operation-not-allowed/.test(c))return 'Login med e-mail er ikke slået til endnu (Firebase-opsætning mangler).';
+  if(/operation-not-allowed/.test(c))return 'Denne måde at logge ind på er ikke slået til endnu (Firebase-opsætning mangler).';
+  if(/popup-blocked/.test(c))return 'Browseren blokerede login-vinduet. Tillad pop op-vinduer for siden, og prøv igen.';
+  if(/unauthorized-domain/.test(c))return 'Google-login er ikke færdigt sat op endnu (siden mangler som godkendt domæne i Firebase). Brug e-mail og kodeord indtil videre.';
+  if(/web-storage-unsupported|operation-not-supported/.test(c))return 'Google-login virker ikke i denne browser. Åbn siden i Safari eller Chrome, eller brug e-mail og kodeord.';
   if(/network/.test(c))return 'Ingen forbindelse til internettet.';
   if(/requires-recent-login/.test(c))return 'Log ud og ind igen, og prøv så igen.';
-  if(/PERMISSION_DENIED|permission/i.test(c))return 'Databasen afviste adgang (reglerne for Tusindfryd mangler i Firebase).';
+  if(P&&/PERMISSION_DENIED|permission/i.test(c))return K.adgang()?'Databasen afviste adgang. Prøv at genindlæse siden.':'Prøveperioden er slut, så fremskridtet gemmes ikke online. Start abonnementet under Voksne.';
+  if(/PERMISSION_DENIED|permission/i.test(c))return 'Databasen afviste adgang (reglerne for Mimbro mangler i Firebase).';
+  if(/functions\/(internal|unavailable|not-found)/.test(c))return 'Betalingen kunne ikke startes lige nu. Prøv igen om lidt.';
   return 'Noget gik galt. Prøv igen.';
 }
 
 /* ---------- skærme før appen ---------- */
-const PRIV=`<details class="priv"><summary>Hvad gemmer vi?</summary><p>Barnets <b>kaldenavn</b>, klassetrin, avatar og hvordan det går i opgaverne (hvilke sider, rigtige og forkerte svar, tid). Ikke fulde navne, skole eller billeder. Data ligger hos Google Firebase i EU (Belgien). Kun du kan se din families data, og i testperioden også Tusindfryds udvikler, som skriver den månedlige rapport. Du kan slette alt med ét tryk under Voksne.</p></details>`;
+const PRIV=`<details class="priv"><summary>Hvad gemmer vi?</summary><p>Barnets <b>kaldenavn</b>, klassetrin, avatar og hvordan det går i opgaverne (hvilke sider, rigtige og forkerte svar, tid). Ikke fulde navne, skole eller billeder. Data ligger hos Google Firebase i EU (Belgien). Kun du kan se din families data, og i testperioden også Mimbros udvikler, som skriver den månedlige rapport. Du kan slette alt med ét tryk under Voksne.</p></details>`;
 const kort=(h)=>`<div class="kw"><div class="kk">${h}</div></div>`;
 K.gate=()=>{
   if(K.mode==='lokal')return '';
-  if(!K.mode)return kort(`<div class="klogo">🌼</div><h1>Velkommen til Tusindfryd</h1><p>Øvebøger i matematik og mere for 0.–3. klasse.</p>
-    ${K.ok()?`<button class="big" data-k="ny">Opret forælderkonto</button><button class="big alt" data-k="ind">Log ind</button>`:''}
-    <button class="lnk" data-k="lokal">Prøv uden konto (gemmes kun på denne enhed)</button>${PRIV}`);
-  if(!K.ready)return kort('<div class="klogo">🌼</div><p>Indlæser …</p>');
+  if(!K.mode)return kort(`<div class="klogo">${LOGO}</div><h1>Velkommen til Mimbro</h1><p class="kslogan">En slurk klogere hver dag.</p><p>Øvebøger i matematik, dansk, læsning, natur og engelsk for 0.–3. klasse.</p>
+    ${P&&P.betaling?`<p class="note2"><b>Prøv gratis i ${PROEVE} dage</b>, uden betalingskort. Derefter ${esc(P.pris||'10 kr. om måneden')} for hele familien (op til ${MAKS} børn).</p>`:''}
+    ${K.ok()?`${gKnap()}<div class="keller">eller med e-mail</div><button class="big" data-k="ny">Opret forælderkonto</button><button class="big alt" data-k="ind">Log ind</button>`:''}
+    ${P?'':'<button class="lnk" data-k="lokal">Prøv uden konto (gemmes kun på denne enhed)</button>'}${PRIV}${HVORFOR}${jura()}`);
+  if(!K.ready)return kort(`<div class="klogo">${LOGO}</div><p>Indlæser …</p>`);
   if(!K.user)return K.screen==='ny'?nyKonto():K.screen==='glemt'?glemt():logInd();
+  if(!K.samtykke)return samtykke();
+  if(P&&!K.adgang())return betalSkaerm();
   if(K.screen==='tilfoej'||!Object.keys(K.kids||{}).length)return tilfoej();
   if(!K.aktiv)return K.screen==='kode'?kodeSkaerm():vaelger();
   return '';
 };
 const errHtml=()=>K.err?`<p class="kerr" role="alert">${esc(K.err)}</p>`:'';
+const jura=()=>P?`<p class="note2 kjura"><a href="handelsbetingelser" target="_blank" rel="noopener">Handelsbetingelser</a> · <a href="privatliv" target="_blank" rel="noopener">Privatlivspolitik</a> · <a href="mailto:${esc(P.kontakt||'')}">${esc(P.kontakt||'')}</a></p>`:'';
+const betaKort=()=>P&&P.beta?`<p class="note2 kbeta"><b>Beta:</b> Der trækkes ingen rigtige penge. Brug testkortet <b>4242 4242 4242 4242</b>, en vilkårlig fremtidig udløbsdato og en vilkårlig CVC.</p>`:'';
+const prisKnapper=()=>`<button class="big" data-k="betal" data-v="maaned" ${K.busy?'disabled':''}>Fortsæt for ${esc(P.pris||'10 kr. om måneden')}</button>
+  ${P.prisAar?`<button class="big alt" data-k="betal" data-v="aar" ${K.busy?'disabled':''}>Eller ${esc(P.prisAar)}</button>`:''}`;
+function betalSkaerm(){
+  if(K.venter)return kort(`<div class="klogo">${LOGO}</div><h1>Tak!</h1><p>Vi venter på bekræftelsen fra betalingen. Det tager normalt kun et par sekunder …</p>`);
+  const a=K.abo||{},udloebet=a.stripeAbo&&!K.betalt();
+  return kort(`<div class="klogo">${LOGO}</div><h1>${udloebet?'Abonnementet er udløbet':'Den gratis prøve er slut'}</h1>
+  <p class="note2"><b>Er du et barn?</b> Hent en voksen. Alt dit fremskridt er gemt og venter på dig.</p>
+  <p>Mimbro koster ${esc(P.pris||'10 kr. om måneden')} for hele familien med op til ${MAKS} børn. Du kan opsige når som helst, og abonnementet løber så til periodens udgang.</p>${errHtml()}
+  ${betaKort()}${prisKnapper()}
+  ${a.kunde?'<button class="lnk" data-k="portal">Se tidligere betalinger og kvitteringer</button>':''}
+  <button class="lnk" data-k="logud">Log ud</button>
+  <div id="ksl"><button class="lnk" data-k="sletalle1">Slet kontoen og alle data</button></div>${jura()}`);
+}
+function aboHtml(){
+  if(!P||!P.betaling)return '';
+  const a=K.abo||{},nu=Date.now();let h;
+  if(a.status==='gratis')h=`<p>Gratis konto.</p>`;
+  else if(K.betalt()){
+    const plan=a.plan==='aar'?(P.prisAar||'årligt'):(P.pris||'10 kr. om måneden');
+    h=a.status==='trialing'?`<p>Abonnementet er startet (${esc(plan)}). Den første betaling trækkes <b>${dato(a.slut)}</b>, når den gratis prøve slutter.</p>`
+      :a.status==='past_due'?`<p class="kerr">Den seneste betaling blev afvist. Opdatér betalingskortet, så børnene kan fortsætte.</p>`
+      :a.opsagt?`<p>Abonnementet er opsagt og kører til <b>${dato(a.slut)}</b>.</p>`
+      :`<p>Aktivt abonnement: ${esc(plan)}. Næste betaling: <b>${dato(a.slut)}</b>.</p>`;
+    h+=`<div class="rowb" style="max-width:360px"><button class="big alt" data-k="portal" ${K.busy?'disabled':''}>${a.status==='past_due'?'Opdatér betalingskort':'Administrér abonnement'}</button></div><p class="note2">Her kan du skifte kort, se kvitteringer og opsige.</p>`;
+  }else{
+    const dage=Math.max(0,Math.ceil((K.proeveSlut()-nu)/DAG));
+    h=`<p>Gratis prøve: <b>${dage} ${dage===1?'dag':'dage'} tilbage</b> (til ${dato(K.proeveSlut())}). Der kræves intet betalingskort.</p>
+      <p class="note2">Starter du abonnementet nu, mister du ingen gratis dage: Den første betaling trækkes først, når prøven slutter.</p>${betaKort()}
+      <div class="rowb" style="max-width:420px;flex-wrap:wrap">${prisKnapper()}</div>`;
+  }
+  return `<div><h2>Abonnement</h2>${errHtml()}${h}${jura()}</div>`;
+}
+function feedbackHtml(){
+  if(!P||!P.beta)return '';
+  return `<div><h2>Beta: giv os din mening</h2><p class="note2">Hvad var svært, hvad mangler, hvad elsker barnet? Alt hjælper. Svaret gemmes med din konto, så vi kan skrive tilbage.</p>
+    <label class="fld" for="kfb">Din feedback<textarea id="kfb" maxlength="4000" rows="5"></textarea></label>
+    <div class="rowb" style="max-width:360px;margin-top:8px"><button class="big alt" data-k="feedback" ${K.busy?'disabled':''}>Send feedback</button></div></div>`;
+}
 const emFelt=(t)=>`<label class="fld">${t}<input id="ke" type="email" autocomplete="email" value="${esc(K.email||'')}"></label>`;
 const pwFelt=(t,ac)=>`<label class="fld">${t}<input id="kp" type="password" autocomplete="${ac}"></label><button type="button" class="lnk" data-k="vispw" style="align-self:flex-start">Vis kodeord</button>`;
-function logInd(){return kort(`<h1>Log ind</h1>${K.sendt?`<p class="note2">Vi har sendt et link til <b>${esc(K.sendt)}</b>, hvis der findes en konto med præcis den e-mail. Mailen kommer fra noreply@via-quiz.firebaseapp.com. Kig også i spam. Kommer der intet, er kontoen nok oprettet med en anden stavning af e-mailen.</p>`:''}${errHtml()}
+/* Google-login: pop op-vindue (redirect driller i Safari/Chrome, fordi siden ikke ligger på firebaseapp.com) */
+const GLOGO=`<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
+const inApp=()=>typeof navigator!=='undefined'&&/FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|Snapchat|TikTok/i.test(navigator.userAgent||'');
+const gKnap=()=>inApp()?`<p class="note2">Google-login virker ikke inde i Facebook/Instagram/Messenger. Åbn siden i Safari eller Chrome (menuen ⋯ → "Åbn i browser") eller brug e-mail.</p>`
+  :`<button class="big gbtn" data-k="google" ${K.busy?'disabled':''}>${GLOGO}<span>Fortsæt med Google</span></button>`;
+function samtykke(){return kort(`<h1>Næsten klar</h1><p>Du er logget ind som <b>${esc(K.user.email||'')}</b>. Kontoen tilhører en voksen. Bagefter tilføjer du dit barn eller dine børn.</p>${errHtml()}
+  <label class="kchk"><input type="checkbox" id="ks"> Jeg er forælder eller værge og accepterer, at barnets fremskridt gemmes som beskrevet herunder.</label>${PRIV}
+  <button class="big" data-k="samtykke" ${K.busy?'disabled':''}>Fortsæt</button>
+  <button class="lnk" data-k="logud">Log ud</button>`)}
+function logInd(){return kort(`<h1>Log ind</h1>${K.pend?`<p class="note2">Der findes allerede en konto med <b>${esc(K.email||'')}</b>, oprettet med kodeord. Log ind med kodeordet én gang her, så kobles Google på kontoen. Næste gang kan du bare trykke på Google.</p>`:gKnap()+'<div class="keller">eller med e-mail</div>'}${K.sendt?`<p class="note2">Vi har sendt et link til <b>${esc(K.sendt)}</b>, hvis der findes en konto med præcis den e-mail. Mailen kommer fra noreply@via-quiz.firebaseapp.com. Kig også i spam. Kommer der intet, er kontoen nok oprettet med en anden stavning af e-mailen.</p>`:''}${errHtml()}
   ${emFelt('E-mail')}
   ${pwFelt('Kodeord','current-password')}
   <button class="big" data-k="login" ${K.busy?'disabled':''}>Log ind</button>
   <div class="krow"><button class="lnk" data-k="ny">Opret konto i stedet</button><button class="lnk" data-k="glemt">Glemt kodeord?</button></div>
   <button class="lnk" data-k="tilbage">Tilbage</button>`)}
 function nyKonto(){return kort(`<h1>Opret forælderkonto</h1><p>Kontoen tilhører en voksen. Bagefter tilføjer du dit barn eller dine børn.</p>${errHtml()}
+  <label class="kchk"><input type="checkbox" id="ks"> Jeg er forælder eller værge og accepterer, at barnets fremskridt gemmes som beskrevet herunder.</label>${PRIV}
+  ${gKnap()}<div class="keller">eller med e-mail</div>
   ${emFelt('Din e-mail')}
   ${pwFelt('Vælg et kodeord (mindst 6 tegn)','new-password')}
-  <label class="kchk"><input type="checkbox" id="ks"> Jeg er forælder eller værge og accepterer, at barnets fremskridt gemmes som beskrevet herunder.</label>${PRIV}
   <button class="big" data-k="opret" ${K.busy?'disabled':''}>Opret konto</button>
   <button class="lnk" data-k="ind">Har du allerede en konto? Log ind</button>`)}
 function glemt(){return kort(`<h1>Nyt kodeord</h1><p>Skriv din e-mail, så sender vi et link, hvor du kan vælge et nyt kodeord.</p>${errHtml()}
@@ -5136,8 +5251,11 @@ function tilfoej(){
 function vaelger(){
   const ks=Object.entries(K.kids).sort((a,b)=>(a[1].oprettet||0)-(b[1].oprettet||0));
   return kort(`<h1>Hvem skal øve?</h1><div class="kbørn">${ks.map(([id,b])=>`<button class="kbarn" data-k="vaelg" data-v="${id}"><span>${b.avatar||'🙂'}</span><b>${esc(b.navn)}</b><small>${b.klasse}. klasse</small></button>`).join('')}</div>
-  <button class="lnk" data-k="tilfoejvis">+ Tilføj et barn</button><button class="lnk" data-k="logud">Log ud</button>`);
+  ${kanTilfoeje()?'<button class="lnk" data-k="tilfoejvis">+ Tilføj et barn</button>':''}<button class="lnk" data-k="logud">Log ud</button>`);
 }
+/* Højst 3 børn pr. forælderkonto i den betalte udgave; profil-id'erne er faste pladser b1–b3 (håndhæves også af databasereglerne) */
+const kanTilfoeje=()=>!P||Object.keys(K.kids||{}).length<MAKS;
+const nytId=()=>{if(!P)return 'b'+Date.now().toString(36);for(let i=1;i<=MAKS;i++)if(!(K.kids||{})['b'+i])return 'b'+i;return null};
 function kodeSkaerm(){
   const b=K.kids[K.valgt];
   return kort(`<div class="klogo">${b.avatar||'🙂'}</div><h1>Hej ${esc(b.navn)}!</h1><p>Tryk på dine 3 dyr.</p>${errHtml()}
@@ -5154,9 +5272,9 @@ K.adminHtml=()=>{
       <button class="big" style="max-width:340px" data-k="tilkonto">Opret konto eller log ind</button></div>`;
   }
   const ks=Object.entries(K.kids||{});
-  return `<div><h2>Familie</h2><p class="note2">Logget ind som ${esc(K.user&&K.user.email)}.</p>
+  return `${aboHtml()}${feedbackHtml()}<div><h2>Familie</h2><p class="note2">Logget ind som ${esc(K.user&&K.user.email)}${K.user&&(K.user.providerData||[]).some(p=>p&&p.providerId==='google.com')?' (med Google)':''}.${P?` Op til ${MAKS} børn pr. konto.`:''}</p>
     <div class="ptwrap"><table class="ptab"><tr><th></th><th>Barn</th><th>Klasse</th><th>Kode</th><th></th></tr>${ks.map(([id,b])=>`<tr><td>${b.avatar||''}</td><td>${esc(b.navn)}${id===K.aktiv?' (i gang)':''}</td><td>${b.klasse}.</td><td>${b.kode?b.kode.join(''):'-'}</td><td><button class="lnk" data-k="ret" data-v="${id}">Ret</button> <button class="lnk" data-k="sletbarn" data-v="${id}">Slet</button></td></tr>`).join('')}</table></div>
-    <div class="rowb" style="max-width:520px"><button class="big alt" data-k="tilfoejvis">+ Tilføj barn</button><button class="big alt" data-k="logud">Log ud</button></div>
+    <div class="rowb" style="max-width:520px">${kanTilfoeje()?'<button class="big alt" data-k="tilfoejvis">+ Tilføj barn</button>':''}<button class="big alt" data-k="logud">Log ud</button></div>
     <div id="ksl"><button class="lnk" data-k="sletalle1">Slet kontoen og alle data</button></div>${PRIV}</div>`;
 };
 
@@ -5167,35 +5285,64 @@ async function handling(a,v){
   switch(a){
     case 'lokal':K.mode='lokal';ls.set('tf_mode','lokal');K.ready=true;cb.render();break;
     case 'ny':case 'ind':case 'glemt':{const e0=val('#ke');if(e0)K.email=e0}if(a!=='ind')K.sendt='';K.mode='konto';ls.set('tf_mode','konto');K.screen=a;start();if(K.ready||fb)cb.render();break;
-    case 'tilbage':K.mode='';ls.del('tf_mode');K.screen='';cb.render();break;
+    case 'tilbage':K.pend=null;K.mode='';ls.del('tf_mode');K.screen='';cb.render();break;
     case 'tilkonto':K.mode='konto';ls.set('tf_mode','konto');K.screen='ny';K.flyt=true;start();cb.render();break;
     case 'login':{
       // læs felterne FØR genrendering (render tømmer dem)
       const em=val('#ke'),pw=$('#kp')?$('#kp').value:'';K.email=em;
       if(!em||!pw){K.err=!em?'Skriv din e-mail.':'Skriv dit kodeord.';cb.render();break}
       K.busy=true;cb.render();
-      try{await auth.signInWithEmailAndPassword(em,pw)}catch(e){K.err=fejl(e);if(/passer ikke/.test(K.err))K.err+=' Tjek stavningen af e-mailen, eller tryk "Glemt kodeord?".'}
+      try{const r=await auth.signInWithEmailAndPassword(em,pw);
+        if(K.pend){const pc=K.pend;K.pend=null;try{await r.user.linkWithCredential(pc);cb.toast('Google er nu koblet på kontoen. Næste gang kan du logge ind med Google.')}catch(e2){}}
+      }catch(e){K.err=fejl(e);if(/passer ikke/.test(K.err))K.err+=' Tjek stavningen af e-mailen, eller tryk "Glemt kodeord?".'}
+      K.busy=false;cb.render();break;
+    }
+    case 'google':{
+      const paaNy=K.screen==='ny';
+      if(paaNy&&!($('#ks')&&$('#ks').checked)){K.err='Sæt flueben for at give samtykke.';cb.render();break}
+      if(K.mode!=='konto'){K.mode='konto';ls.set('tf_mode','konto');K.screen='ind'}
+      start();if(!auth)break;
+      K.pendSamtykke=paaNy;
+      const prov=new root.firebase.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+      const pr=auth.signInWithPopup(prov); // kaldes straks i klikket, ellers blokerer browseren vinduet
+      K.busy=true;cb.render();
+      try{await pr;K.pend=null}catch(e){
+        K.pendSamtykke=false;const c=(e&&e.code)||'';
+        if(/account-exists-with-different-credential/.test(c)){
+          const GP=root.firebase.auth.GoogleAuthProvider;
+          K.pend=e.credential||(GP.credentialFromError?GP.credentialFromError(e):null);
+          K.email=e.email||(e.customData&&e.customData.email)||K.email;K.screen='ind';
+          if(!K.pend)K.err='Der findes allerede en konto med den e-mail. Log ind med kodeordet.';
+        }else if(!/popup-closed-by-user|cancelled-popup-request|user-cancelled/.test(c))K.err=fejl(e);
+      }
+      K.busy=false;cb.render();break;
+    }
+    case 'samtykke':{
+      if(!$('#ks')||!$('#ks').checked){K.err='Sæt flueben for at give samtykke.';cb.render();break}
+      K.busy=true;cb.render();
+      try{await db.ref(BASE+K.user.uid+'/profil').set({samtykke:Date.now(),oprettet:Date.now()});K.samtykke=true}catch(e){K.err=fejl(e)}
       K.busy=false;cb.render();break;
     }
     case 'vispw':{const p=$('#kp');if(p){p.type=p.type==='password'?'text':'password';const b=$('[data-k="vispw"]');if(b)b.textContent=p.type==='password'?'Vis kodeord':'Skjul kodeord'}break}
     case 'opret':{
       {const e0=val('#ke');if(e0)K.email=e0}
       if(!$('#ks')||!$('#ks').checked){K.err='Sæt flueben for at give samtykke.';cb.render();break}
-      const em=val('#ke'),pw=$('#kp').value;K.email=em;K.busy=true;cb.render();
-      try{const r=await auth.createUserWithEmailAndPassword(em,pw);await db.ref(BASE+r.user.uid+'/profil').set({samtykke:Date.now(),oprettet:Date.now()})}catch(e){K.err=fejl(e)}
+      const em=val('#ke'),pw=$('#kp').value;K.email=em;K.busy=true;K.pendSamtykke=true;cb.render();
+      try{const r=await auth.createUserWithEmailAndPassword(em,pw);await db.ref(BASE+r.user.uid+'/profil').set({samtykke:Date.now(),oprettet:Date.now()});K.samtykke=true}catch(e){K.pendSamtykke=false;K.err=fejl(e)}
       K.busy=false;cb.render();break;
     }
     case 'nulstil':{
       const em=val('#ke');K.email=em;if(!em){K.err='Skriv din e-mail.';cb.render();break}
       try{await auth.sendPasswordResetEmail(em);K.sendt=em;K.screen='ind'}catch(e){K.err=fejl(e)}cb.render();break;
     }
-    case 'logud':try{sessionStorage.removeItem('tf_inde')}catch(e){}if(auth)await auth.signOut();K.screen='';cb.render();break;
+    case 'logud':try{sessionStorage.removeItem('tf_inde')}catch(e){}K.pend=null;K.samtykke=false;if(auth)await auth.signOut();K.screen='';cb.render();break;
     case 'ava':K.valgtAva=v;document.querySelectorAll('[data-k="ava"]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));break;
     case 'nykode':{K.nyKode=(K.nyKode||(K.redig&&K.kids[K.redig]&&K.kids[K.redig].kode)||[]).slice(-2).concat(v);if(K.nyKode.length>3)K.nyKode=K.nyKode.slice(-3);const e=$('.kkode');if(e)e.firstChild.nodeValue=K.nyKode.join(' ')+' ';break}
     case 'nulkode':K.nyKode=[];K.fjernKode=true;husk();cb.render();break;
     case 'gembarn':{
       const navn=val('#kn');if(!navn){K.err='Skriv et kaldenavn.';husk();cb.render();break}
-      const id=K.redig||('b'+Date.now().toString(36)),gl=K.kids[id]||{};
+      const id=K.redig||nytId(),gl=K.kids[id]||{};
+      if(!id){K.err=`Der kan højst være ${MAKS} børn pr. konto.`;husk();cb.render();break}
       let kode=K.nyKode&&K.nyKode.length?K.nyKode:(K.fjernKode?null:gl.kode||null);if(kode&&kode.length!==3)kode=null;
       const b={navn,klasse:+$('#kc').value,avatar:K.valgtAva||gl.avatar||AVA[0],kode,oprettet:gl.oprettet||Date.now()};
       const flyt=!!($('#kf')&&$('#kf').checked);
@@ -5211,7 +5358,20 @@ async function handling(a,v){
       }catch(e){K.busy=false;K.err=fejl(e);cb.render()}
       break;
     }
-    case 'tilfoejvis':K.screen='tilfoej';K.redig=null;K.nyKode=null;K.valgtAva=null;cb.leave&&cb.leave();cb.render();break;
+    case 'betal':case 'portal':{
+      K.busy=true;cb.render();
+      try{const r=await kald(a==='betal'?'opretBetaling':'abonnementPortal',{plan:v});location.href=r.url;return}
+      catch(e){K.busy=false;K.err=fejl(e);if(K.err==='Noget gik galt. Prøv igen.'&&e&&e.message)K.err=e.message;cb.render()}
+      break;
+    }
+    case 'feedback':{
+      const t=$('#kfb')?$('#kfb').value.trim():'';if(!t){cb.toast('Skriv lidt først.');break}
+      K.busy=true;
+      try{const b=K.barn();await db.ref('feedback').push({uid:K.user.uid,tekst:t.slice(0,4000),tid:root.firebase.database.ServerValue.TIMESTAMP,klasse:b?b.klasse:null,ua:(navigator.userAgent||'').slice(0,200)});$('#kfb').value='';cb.toast('Tak! Feedbacken er sendt.')}
+      catch(e){cb.toast(fejl(e))}
+      K.busy=false;break;
+    }
+    case 'tilfoejvis':if(!kanTilfoeje()){cb.toast(`Der kan højst være ${MAKS} børn pr. konto.`);break}K.screen='tilfoej';K.redig=null;K.nyKode=null;K.valgtAva=null;cb.leave&&cb.leave();cb.render();break;
     case 'ret':K.screen='tilfoej';K.redig=v;K.nyKode=null;K.valgtAva=null;cb.leave&&cb.leave();cb.render();break;
     case 'annuller':K.screen='';K.redig=null;cb.render();break;
     case 'vaelg':if(K.kids[v].kode){K.valgt=v;K.kode=[];K.screen='kode';cb.render()}else vaelg(v);break;
@@ -5687,7 +5847,7 @@ function topbar(){
   const sb0=curSub();
   if(S.book.grade!=null&&sb0.book){const u=curBook(sb0),tr=trk(sb0.id),st=bookStat(u,tr);lv=`<div class="lvl"><small>${esc(sb0.short)} ${esc(u.title)} · ${TRK[tr]} · ${st.pct} %</small><div class="bar"><i style="width:${st.pct}%"></i></div></div>`}
   return `<header class="top"><div class="top-in">
-    <button class="brand" data-a="home" aria-label="Til forsiden">${hog('happy')}<span>Tusindfryd</span></button>
+    <button class="brand" data-a="home" aria-label="Til forsiden">${hog('happy')}<span>Mimbro</span></button>
     ${lv}
     <div class="stats">
       ${S.streak.n>1?`<span class="chip" title="Dage i træk">☀️ ${S.streak.n} dage i træk</span>`:''}
@@ -5787,7 +5947,7 @@ function openModal(){
 /* Eksempelvideoer: studiehub/tusindfryd/video/<id>.html (Ballpoint-motoren, Gemini-stemmen Orus). TF.VIDEO kommer fra 02v_video.js */
 /* En side med eget Avanceret-indhold viser kun Basis-videoen i Basis; Avanceret har sin egen nøgle 'id|a' */
 const VID=id=>{const f=FIND[id];if(!TF.VIDEO)return null;return f&&f.l.at&&trk(f.sb.id)==='a'?TF.VIDEO[id+'|a']:TF.VIDEO[id]};
-const VURL=v=>(/github\.io$/.test(location.hostname)&&/\/tusindfryd\//.test(location.pathname)?'video/':'https://feddy170317.github.io/studiehub/tusindfryd/video/')+v.id+'.html';
+const VURL=v=>(window.TF_PLATFORM||/github\.io$/.test(location.hostname)&&/\/tusindfryd\//.test(location.pathname)?'video/':'https://feddy170317.github.io/studiehub/tusindfryd/video/')+v.id+'.html';
 function showVideo(pid){
   const v=VID(pid);if(!v)return;
   S.vseen[pid]=(S.vseen[pid]||0)+1;save();
