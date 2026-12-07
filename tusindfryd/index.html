@@ -429,6 +429,27 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;text-
 .k3byg.locked .bc{cursor:default}
 .k3byg small{font-size:12px;color:#5b6b78}.k3byg .fr{color:#e4492f;font-weight:700}
 @media (max-width:520px){.k3d canvas{width:min(300px,82vw);height:200px}}
+/* Emblemer */
+.tbtn.embb{font-weight:800}
+.embside{max-width:1080px;margin:0 auto;padding:12px 16px 40px}
+.embtop{background:#fff;border-radius:16px;padding:14px 18px;margin-bottom:14px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.embtop h1{margin:6px 0 4px}
+.egrp{background:#fffdf4;border-radius:16px;padding:12px 16px;margin-bottom:14px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.egrp h2{margin:2px 0 10px;font-size:20px}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.emb{background:#f3f4f5;border:2px dashed #c8ccd0;border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.emb.on{background:#fff;border:2px solid #f0c23a;box-shadow:0 4px 0 #f0c23a55}
+.emb b{font-size:15px}.emb .et{font-size:12px;color:#5b6b78}.emb .ed{font-size:12px;color:#2f7a45;font-weight:700}
+.emb:not(.on) b{color:#6d767e}
+.medal.off{filter:grayscale(1);opacity:.75}
+.ekrav{width:100%;text-align:left}.ekrav small{font-size:11.5px;color:#4b5a66}
+.ekrav .bb{height:7px;background:#e1e5e8;border-radius:5px;overflow:hidden}.ekrav .bb i{display:block;height:100%;border-radius:5px}
+.embc .emini{display:flex;gap:4px;justify-content:center}.embc .emini svg{width:58px}
+.embnew{display:flex;align-items:center;gap:14px;background:linear-gradient(#fff8d6,#fff1b0);border:3px solid #f0c23a;border-radius:18px;padding:10px 16px;margin:10px 0;text-align:left;animation:embpop .6s ease-out}
+.embnew small{display:block;font-weight:800;color:#b8860b;text-transform:uppercase;letter-spacing:.06em}
+.embnew b{display:block;font-size:22px}.embnew span{font-size:14px;color:#5b4a10}
+@keyframes embpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@media (max-width:520px){.egrid{grid-template-columns:repeat(2,1fr)}.embnew{flex-direction:column;text-align:center}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2482,7 +2503,7 @@ const BOOKS=[
 ];
 
 /* Generatorerne deles med Avanceret-hæfterne (02a_avanceret3.js) */
-TF.MG={ar,paper,blend,sk,tabel,divT,mangler,tiereEnere,hundreder,raekker,stoerst,afrund,tusinder,to1p,to1m,to2p,to2m,tekst2,tre_p,tre_m,tre_tre,tekst3,grupper,gange2c,tekst5,deling,rest,tekst6,anyMin,digital,varighed,kalender,taelPenge,oere,tilsammen,byttepenge,raad,styk,komma,delKende,brokAfTal,brokStorst,decimal,laengde,vaegt,omkreds,areal,figurer,diagram,koord,moenster,ligeUlige,talOrd,placering,symmetri,former3d,talLinje,taellestreger,piktogram,rumfang,skoen,termometer,vinkler,kombinatorik,regnestykkeValg,omkreds2,arealFig,vaegtSkaal,kalenderLaes,chance,cmM,klok5,NAVNE,TING,VARER,MDR,DAGE,ord,pose,sum,vinkelSvg};
+TF.MG={ar,paper,blend,sk,tabel,divT,mangler,tiereEnere,hundreder,raekker,stoerst,afrund,tusinder,to1p,to1m,to2p,to2m,tekst2,tre_p,tre_m,tre_tre,tekst3,grupper,gange2c,tekst5,deling,rest,tekst6,anyMin,digital,varighed,kalender,taelPenge,oere,tilsammen,byttepenge,raad,styk,komma,delKende,brokAfTal,brokStorst,decimal,laengde,vaegt,omkreds,areal,figurer,diagram,koord,moenster,ligeUlige,talOrd,placering,symmetri,former3d,talLinje,taellestreger,piktogram,rumfang,skoen,termometer,vinkler,kombinatorik,regnestykkeValg,omkreds2,arealFig,vaegtSkaal,kalenderLaes,chance,cmM,klok5,NAVNE,TING,VARER,MDR,DAGE,ord,pose,sum,vinkelSvg,dobbeltHalv};
 /* Færdighed ud fra regnestykket, når en side blander regningsarter */
 const detect=x=>{const e=x.eq||'';return /×|:/.test(e)?'gd':/−/.test(e)?'minus':'plus'};
 TF.MATH={BLOCK:10,SKILLS:['plus','minus','gd','tal','tid','penge','form','data']};
@@ -3136,26 +3157,127 @@ A('r3','Den store blandede side','auto',[S(X.flertrin,3,3),S(X.decRegn,3,3),S(X.
 const detect=x=>{const e=x.eq||'';return /×|:/.test(e)?'gd':/−/.test(e)?'minus':'plus'};
 const keyOf=x=>[x.prompt,x.eq,x.visual,x.answer].join('|');
 const run=(p,s,L,t,seen)=>{const x=s.gen(L,t,seen||new Set());if(!x.skill)x.skill=p.skill==='auto'?detect(x):p.skill;return x};
-const lessons=SIDER.map((p,i)=>{
-  /* Trin 1: delopgavernes laveste niveau, trin 3: højeste, trin 2: skiftevis */
+/* Fælles hæfte-bygger: bruges af både Avanceret (her) og Basis (02d). prefix giver side-id'et, med mindre siden har sit eget (p.id) */
+TF.mkHaefte=(sider,o)=>({id:o.id,title:o.title,tema:o.tema,grade:o.grade,track:o.track,block:8,ctrl:true,lessons:sider.map((p,i)=>{
   const lvl=(s,trin,j)=>trin<=1?s.lo:trin>=3?s.hi:(j%2?s.hi:s.lo);
-  const build=trin=>{
-    const list=[];
-    p.secs.forEach((s,si)=>{
-      const seen=new Set();
-      for(let j=0;j<s.n;j++){
-        let x;for(let k=0;k<8;k++){x=run(p,s,lvl(s,trin,j),s.n>1?j/(s.n-1):0,seen);if(!seen.has(keyOf(x)))break}
-        seen.add(keyOf(x));x.sek=`${si+1}${'abcdefgh'[j]}`;list.push(x);
-      }
-    });
-    return list;
-  };
+  const build=trin=>{const list=[];p.secs.forEach((s,si)=>{const seen=new Set();for(let j=0;j<s.n;j++){let x;for(let k=0;k<8;k++){x=run(p,s,lvl(s,trin,j),s.n>1?j/(s.n-1):0,seen);if(!seen.has(keyOf(x)))break}seen.add(keyOf(x));x.sek=`${si+1}${'abcdefgh'[j]}`;list.push(x)}});return list};
   const genT=(tr,L,t,seen)=>{const s=pick(p.secs);return run(p,s,Math.max(s.lo,Math.min(s.hi,L)),t,seen)};
-  return {id:`m3a_${p.k}`,no:i+1,grade:3,skill:p.skill==='auto'?'plus':p.skill,title:p.title,build,genT,gen:(L,t,seen)=>genT('a',L,t,seen)};
-});
+  return {id:p.id||`${o.prefix}_${p.k}`,no:i+1,grade:o.grade,skill:p.skill==='auto'?'plus':p.skill,title:p.title,build,genT,gen:(L,t,seen)=>genT(o.track,L,t,seen)};
+})});
+TF.HAEFTE={S,A};
 const mat=TF.subjects.find(s=>s.id==='mat');
-mat.units.push({id:'g3a',title:'3. klasse',tema:'Avanceret: tal til 9999, decimaltal, brøker, 3D og mere',grade:3,track:'a',block:8,ctrl:true,lessons});
+mat.units.push(TF.mkHaefte(SIDER,{id:'g3a',prefix:'m3a',title:'3. klasse',tema:'Avanceret: tal til 9999, decimaltal, brøker, 3D og mere',grade:3,track:'a'}));
 TF.AV3={SIDER};
+})();
+
+/* Tusindfryd: 3. klasse Basis som eget hæfte, parallelt med Avanceret-hæftet (02c).
+   Side N i Basis har samme emne som side N i Avanceret, men på de danske krav: tal til 1.000, gangetabellerne som
+   hovedemne, del 6 = dele af en helhed og del 7 = kroner og 50 øre (decimaltal og procent først i 4.–6. kl.).
+   Hvor emnet er det samme som i den gamle 40-siders bog, genbruges side-id'et (m3_hu …), så flueben og
+   eksempelvideoer følger med. Prøven er kun en kontrol (ctrl), ligesom i Avanceret. */
+(function(){
+const TF=(typeof window!=='undefined'?window:globalThis).TF;
+const G=TF.MG,X=TF.AV3G,AV=TF.AV,{S}=TF.HAEFTE;
+const B=(id,title,skill,secs)=>({id,title,skill,secs});
+const T=G.tabel,D=G.divT,ALLE=[2,3,4,5,6,7,8,9,10];
+const SIDER=[
+/* Del 1: Tal til 1.000 */
+B('m3_hu','Hundreder, tiere og enere','tal',[S(G.hundreder,1,3,5),S(X.kugleramme,1,1,5),S(G.tiereEnere,2,3,5),S(X.udvid,1,1,5)]),
+B('m3_pv','Pladsernes værdi','tal',[S(X.vaerdi,1,1,5),S(X.udvid,1,1,5),S(G.hundreder,2,3,5),S(G.tiereEnere,3,3,5)]),
+B('m3_sm','Sammenlign og ordn tal','tal',[S(X.tegnSml,1,1,5),S(X.ordnTal,1,1,5),S(G.stoerst,1,2,5),S(X.cifreTal,1,1,5)]),
+B('m3_tl','Tallinjen og spring','tal',[S(G.talLinje,2,3,5),S(X.springTael,1,1,5),S(G.raekker,1,3,5),S(G.hundreder,3,3,5)]),
+B('m3_tf','Talfølger og talmaskiner','tal',[S(X.regel,1,2,5),S(AV.talmaskine,1,2,5),S(G.moenster,1,3,5),S(G.raekker,2,3,5)]),
+B('m3_lu','Lige og ulige tal','tal',[S(G.ligeUlige,1,3,5),S(G.raekker,1,2,5),S(X.multipla,1,1,5),S(AV.ligeRegler,1,1,5)]),
+B('m3_af','Afrunding og overslag','tal',[S(G.afrund,1,3,5),S(X.afrund2,1,1,5),S(X.overslag,1,1,5),S(G.talLinje,3,3,5)]),
+B('m3_to','Tal i ord og repetition','tal',[S(G.talOrd,2,3),S(G.hundreder,3,3),S(X.ordnTal,1,1),S(X.springTael,1,1),S(G.afrund,2,3)]),
+/* Del 2: Plus */
+B('m3_33','Tiervenner og tre tal','plus',[S(G.tre_tre,1,2,5),S(X.magisk,1,1,5),S(G.mangler,1,2,5),S(X.hjul,1,1,5)]),
+B('m3_p99','Plus til 99 med mente','plus',[S(G.to1p,1,3,5),S(G.to2p,1,2,5),S(X.hjul,1,1,5),S(G.mangler,2,2,5)]),
+B('m3_hs','Hopstrategien','plus',[S(X.hop,1,2,5),S(G.to2p,1,1,5),S(X.hovedregning,1,1,5),S(G.to1p,2,3,5)]),
+B('m3_3p','Plus med store tal','plus',[S(G.tre_p,1,2,5),S(X.manglerCiffer,1,1,5),S(G.tre_tre,2,2,5),S(G.to2p,2,3,5)]),
+B('m3_hr','Hovedregning','plus',[S(X.hovedregning,1,2,5),S(X.hjul,1,2,5),S(G.mangler,2,3,5),S(X.tegnMangler,1,1,5)]),
+B('m3_tt','Tre eller flere tal','plus',[S(G.tre_tre,1,3,5),S(G.tilsammen,1,2,5),S(X.magisk,1,2,5),S(G.to2p,3,3,5)]),
+B('m3_po','Overslag med plus','plus',[S(X.overslag,1,1,5),S(G.afrund,1,2,5),S(G.to2p,2,2,5),S(G.tre_p,1,1,5)]),
+B('m3_rh','Regnehistorier med plus','auto',[S(G.tekst2,1,3,5),S(G.tekst3,1,2,5),S(G.tilsammen,1,2,5),S(X.flertrin,1,1,5)]),
+/* Del 3: Minus */
+B('m3_fo','Minus og forskel','minus',[S(G.to1m,1,3,5),S(G.to2m,1,1,5),S(G.tekst2,1,2,5),S(G.mangler,1,2,5)]),
+B('m3_mm','Minus-mønstre','minus',[S(X.minusMoenster,1,2,5),S(G.raekker,1,2,5),S(X.hovedregning,1,2,5),S(G.to1m,2,2,5)]),
+B('m3_3m','Minus med lån','minus',[S(G.to2m,1,2,5),S(G.tre_m,1,2,5),S(X.kontrol,1,1,5),S(G.to1m,2,3,5)]),
+B('m3_mc','Cifre, der mangler','auto',[S(X.manglerCiffer,1,1,6),S(G.to2p,2,2,5),S(G.to2m,2,2,5),S(G.mangler,2,3,4)]),
+B('m3_m3','Minus med store tal','minus',[S(G.tre_m,1,3,5),S(G.byttepenge,1,2,5),S(X.hovedregning,2,2,5),S(X.hop,2,2,5)]),
+B('m3_ub','Kontrollér med plus','auto',[S(X.kontrol,1,2,5),S(AV.ubekendt,1,2,5),S(G.mangler,2,3,5),S(G.to2m,1,1,5)]),
+B('m3_hb','Hop baglæns','minus',[S(X.hop,2,2,5),S(G.to1m,2,3,5),S(X.minusMoenster,1,1,5),S(G.to2m,1,1,5)]),
+B('m3_rv','Hvilket regnestykke?','auto',[S(G.regnestykkeValg,2,3,5),S(G.tekst2,2,3,5),S(G.tekst3,1,2,5),S(X.flertrin,1,1,5)]),
+/* Del 4: Gange (gangetabellerne er hovedemnet i Basis) */
+B('m3_gb','Gange med rækker','gd',[S(X.rækker,1,1,5),S(G.grupper,1,3,5),S(X.gentagenPlus,1,2,5),S(X.gange01,1,1,5)]),
+B('m3_t248','2-, 4- og 8-tabellen','gd',[S(T([2,4,8]),1,3,8),S(X.gitter,1,1,4),S(X.gentagenPlus,2,2,4),S(X.rækker,1,1,4)]),
+B('m3_t9','3-, 6- og 9-tabellen','gd',[S(T([3,6,9]),1,3,8),S(X.gitter,1,1,4),S(X.gentagenPlus,2,2,4),S(X.rækker,1,1,4)]),
+B('m3_t78','5-, 7- og 10-tabellen','gd',[S(T([5,7,10]),1,3,8),S(X.gange01,1,2,4),S(X.gitter,1,1,4),S(X.rækker,1,1,4)]),
+B('m3_ta','Alle tabeller og kvadrater','gd',[S(T(ALLE),1,3,8),S(X.kvadrat,1,1,4),S(X.gitter,1,2,4),S(X.gange01,2,2,4)]),
+B('m3_t34','Tæl i hop: 3 og 4','gd',[S(X.multipla,1,1,5),S(G.raekker,1,2,5),S(T([3,4]),1,3,5),S(X.gitter,1,1,5)]),
+B('m3_gs','Gange med store tal','gd',[S(G.gange2c,1,1,5),S(AV.gange10,1,1,5),S(G.styk,1,1,5),S(T(ALLE),2,2,5)]),
+B('m3_hg','Gange-historier','gd',[S(G.tekst5,1,3,6),S(G.styk,1,2,5),S(G.kombinatorik,1,1,5),S(T(ALLE),2,3,4)]),
+/* Del 5: Division */
+B('m3_d25','Del ud','gd',[S(G.deling,1,3,5),S(D([2,5,10]),1,2,5),S(X.gentagenMinus,1,1,5),S(G.dobbeltHalv,2,2,5)]),
+B('m3_gm','Division som gentagen minus','gd',[S(X.gentagenMinus,1,2,6),S(D([2,3,4]),1,2,5),S(G.deling,2,3,5),S(X.omvendt,1,1,4)]),
+B('m3_d34','Del med 3, 4 og 6','gd',[S(D([3,4,6]),1,2,6),S(X.omvendt,1,1,5),S(X.gitter,1,1,5),S(G.deling,3,3,4)]),
+B('m3_d69','Del med 7, 8 og 9','gd',[S(D([7,8,9]),1,2,6),S(X.omvendt,1,1,5),S(G.deling,3,3,5),S(D(ALLE),1,1,4)]),
+B('m3_re','Division med rest','gd',[S(G.rest,1,2,6),S(X.restHistorie,1,1,5),S(G.deling,2,2,5),S(D(ALLE),1,2,4)]),
+B('m3_oo','Omvendte regnearter','auto',[S(X.omvendt,1,1,5),S(AV.ubekendt,1,2,5),S(X.kontrol,1,1,5),S(X.gentagenPlus,1,2,5)]),
+B('m3_mt','Manglende tal og tegn','auto',[S(X.tegnMangler,1,1,6),S(G.mangler,1,3,5),S(AV.ubekendt,1,1,5),S(X.gitter,1,1,4)]),
+B('m3_hd','Dele-historier','gd',[S(G.tekst6,1,3,6),S(X.restHistorie,1,1,5),S(G.styk,1,2,5),S(G.dobbeltHalv,3,3,4)]),
+/* Del 6: Dele af en helhed (de danske krav har ikke brøker og decimaltal før 4.–6. kl.) */
+B('m3_bn','Halve, kvarte og tredjedele','tal',[S(G.delKende,1,2,5),S(AV.brokFigur,1,1,5),S(AV.brokAfAntal,1,1,5),S(G.brokStorst,1,1,5)]),
+B('m3_ba','En del af en mængde','tal',[S(AV.brokAfAntal,1,2,6),S(G.brokAfTal,1,1,6),S(G.delKende,1,1,4),S(G.dobbeltHalv,2,3,4)]),
+B('m3_bs','Hvilken del er størst?','tal',[S(G.brokStorst,1,2,5),S(G.delKende,2,2,5),S(AV.brokLinje,1,1,5),S(AV.brokFigur,1,2,5)]),
+B('m3_bl','Lige store dele','tal',[S(AV.brokLige,1,1,5),S(G.brokStorst,1,1,5),S(AV.brokFigur,1,2,5),S(G.delKende,1,2,5)]),
+B('m3_dh','Dobbelt og halvt','auto',[S(G.dobbeltHalv,1,3,6),S(AV.brokAfAntal,1,1,5),S(G.deling,1,2,5),S(G.brokAfTal,1,1,4)]),
+B('m3_bh','Dele på tallinjen og i hverdagen','tal',[S(AV.brokLinje,1,1,6),S(G.delKende,2,3,5),S(G.brokAfTal,1,1,5),S(AV.brokAfAntal,2,2,4)]),
+B('m3_kq','Kvart og halv: omgange og ure','tid',[S(AV.omgang,1,2,6),S(G.klok5,1,2,6),S(G.varighed,1,1,4),S(G.anyMin,1,1,4)]),
+B('m3_r6','Repetition: dele af en helhed','tal',[S(G.delKende,2,3,5),S(AV.brokAfAntal,2,2,5),S(G.brokStorst,2,2,5),S(AV.brokFigur,2,2,5)]),
+/* Del 7: Kroner og 50 øre */
+B('m3_pe','Kroner og øre','penge',[S(G.taelPenge,1,3,6),S(G.oere,1,2,5),S(G.tilsammen,1,1,5),S(G.raad,1,1,4)]),
+B('m3_bk','Byttepenge','penge',[S(G.byttepenge,1,3,6),S(G.raad,1,1,5),S(X.bytteKomma,1,1,5),S(G.tilsammen,1,2,4)]),
+B('m3_pg','Gange og dele med penge','penge',[S(X.pengeGD,1,1,6),S(G.styk,1,2,6),S(G.tekst5,1,1,4),S(G.taelPenge,2,2,4)]),
+B('m3_pov','Overslag med penge','penge',[S(X.pengeOverslag,1,1,5),S(X.overslag,1,1,5),S(G.raad,1,2,5),S(G.afrund,1,2,5)]),
+B('m3_hk','Halvdelen og en fjerdedel af beløb','penge',[S(G.brokAfTal,1,1,6),S(AV.brokAfAntal,1,1,5),S(X.pengeGD,3,3,5),S(G.dobbeltHalv,2,2,4)]),
+B('m3_ra','Hvad har jeg råd til?','penge',[S(G.raad,1,2,6),S(G.tilsammen,1,2,6),S(G.byttepenge,2,2,4),S(X.pengeOverslag,1,1,4)]),
+B('m3_ph2','Pengehistorier','penge',[S(G.tilsammen,2,3,5),S(G.styk,2,2,5),S(G.byttepenge,2,3,5),S(X.pengeGD,1,1,5)]),
+B('m3_r2','Blandet regning','auto',[S(G.tre_p,1,2,4),S(G.tre_m,1,2,4),S(T(ALLE),2,3,4),S(D(ALLE),1,2,4),S(G.tekst2,2,2,4)]),
+/* Del 8: Geometri og 3D */
+B('m3_sy','Figurer og symmetri','form',[S(X.polygon,1,2,5),S(G.symmetri,1,3,5),S(G.figurer,1,2,5),S(G.vinkler,1,1,5)]),
+B('m3_fk','Firkanter og trekanter','form',[S(G.figurer,1,2,5),S(X.firkant,1,1,5),S(X.polygon,1,1,5),S(G.vinkler,1,1,5)]),
+B('m3_vi','Vinkler','form',[S(G.vinkler,1,3,6),S(X.vinkelSml,1,1,5),S(X.vinkelSml,2,2,5),S(G.figurer,2,2,4)]),
+B('m3_rl','Rette vinkler og linjer','form',[S(X.linjer,1,1,6),S(G.vinkler,1,2,5),S(X.linjer,3,3,5),S(X.polygon,2,2,4)]),
+B('m3_rf','Flader, kanter og hjørner','form',[S(G.former3d,1,3,6),S(X.kanterHjoerner,1,1,5),S(X.klodsTael,1,1,5),S(G.figurer,3,3,4)]),
+B('m3_kt','Klodsfigurer: tæl og se','form',[S(X.klodsTael,1,2,6),S(X.klodsSet,1,1,5),S(X.kubik,1,1,5),S(X.klodsMatch,1,1,4)]),
+B('m3_kf','Klodsfigurer: farvelæg og byg','form',[S(X.klodsFarve,1,1,4),S(X.klodsByg,1,1,4),S(X.klodsMatch,1,1,4),S(X.klodsSet,1,2,4)]),
+B('m3_ud','Spejling og flytning','form',[S(G.symmetri,2,3,6),S(X.flytning,1,1,6),S(X.udfold,1,1,4),S(X.polygon,1,1,4)]),
+/* Del 9: Placering og tid */
+B('m3_ks','Retninger og drejninger','form',[S(G.placering,1,3,6),S(AV.omgang,1,2,5),S(X.kompas,1,1,5),S(X.gitterRef,1,1,4)]),
+B('m3_pl','Rute på kortet','form',[S(G.placering,2,3,6),S(X.gitterRef,1,1,6),S(X.kompas,1,2,4),S(AV.omgang,2,2,4)]),
+B('m3_kr2','Kort og felter','form',[S(G.placering,3,3,6),S(X.gitterRef,1,2,6),S(X.kompas,2,2,4),S(G.placering,2,2,4)]),
+B('m3_km','Klokken på minuttet','tid',[S(G.anyMin,1,2,6),S(G.klok5,1,3,6),S(X.minutterMellem,1,1,4),S(G.digital,1,1,4)]),
+B('m3_k24','Digitalt ur og 24-timers ur','tid',[S(G.digital,1,3,6),S(G.anyMin,1,2,6),S(G.varighed,1,1,4),S(X.minutterMellem,1,1,4)]),
+B('m3_ku','Kalenderen','tid',[S(G.kalenderLaes,1,3,6),S(G.kalender,1,3,6),S(X.dageMellem,1,1,4),S(X.dageMellem,2,2,4)]),
+B('m3_kp2','Køreplaner og tidslinjer','tid',[S(X.koreplan,1,1,6),S(G.varighed,1,2,6),S(X.minutterMellem,1,1,4),S(G.digital,2,2,4)]),
+B('m3_tid','Hvor lang tid?','tid',[S(G.varighed,1,3,6),S(X.minutterMellem,1,2,6),S(G.kalender,2,3,4),S(X.koreplan,1,1,4)]),
+/* Del 10: Mål og data */
+B('m3_cm','Centimeter og meter','form',[S(X.lineal,1,1,6),S(G.cmM,1,2,5),S(G.laengde,1,2,5),S(X.enhedVal,1,1,4)]),
+B('m3_ma','Mål, grader og skøn','form',[S(G.laengde,1,3,5),S(G.skoen,1,2,5),S(G.termometer,1,2,5),S(X.meterKomma,1,1,5)]),
+B('m3_ar','Omkreds og areal','form',[S(G.omkreds2,1,3,5),S(G.arealFig,1,2,5),S(G.areal,1,1,5),S(G.omkreds,1,1,5)]),
+B('m3_vs','Vægt i kg og g','form',[S(G.vaegtSkaal,1,3,6),S(G.vaegt,1,2,5),S(X.ordnMasse,1,1,5),S(X.enhedVal,1,1,4)]),
+B('m3_rm','Liter og deciliter','form',[S(G.rumfang,1,3,6),S(X.ml,1,1,5),S(X.kubik,1,1,5),S(X.enhedVal,1,1,4)]),
+B('m3_ko','Chance og muligheder','data',[S(X.chanceOrd,1,1,5),S(G.chance,1,2,5),S(G.kombinatorik,1,2,5),S(X.ordninger,1,1,5)]),
+B('m3_tb','Tabeller og diagrammer','data',[S(G.taellestreger,1,3,5),S(G.diagram,1,3,5),S(G.piktogram,1,2,5),S(X.todelt,1,1,5)]),
+B('m3_r3','Den store blandede side','auto',[S(G.tekst3,2,2,4),S(T(ALLE),3,3,4),S(G.varighed,2,2,4),S(X.klodsTael,1,2,4),S(G.placering,2,2,4),S(G.taelPenge,2,3,4)]),
+];
+if(SIDER.length!==TF.AV3.SIDER.length)throw new Error('Basis og Avanceret skal have lige mange sider');
+const mat=TF.subjects.find(s=>s.id==='mat');
+/* Den gamle 40-siders 3.-klassebog (g3) erstattes af hæftet; Avanceret har sit eget (g3a) */
+mat.units=mat.units.filter(u=>u.id!=='g3');
+mat.units.splice(3,0,TF.mkHaefte(SIDER,{id:'g3b',title:'3. klasse',tema:'Tal til 1.000, gangetabellerne, dele af en helhed, penge, 3D og tid',grade:3,track:'b'}));
+TF.B3={SIDER};
 })();
 
 /* Genereret af video/tfv.py pub: eksempelvideo pr. bogside (id = fil i studiehub/tusindfryd/video/) */
@@ -6315,6 +6437,10 @@ const DEF=()=>({v:2,name:'',streak:{last:'',n:0},lessons:{},bosses:{},
 function fix(s){
   s.book=Object.assign({grade:null,track:'b'},s.book||{});
   s.mp=s.mp||{};s.mt=s.mt||{};s.skill=s.skill||{};s.skstat=s.skstat||{};s.vseen=s.vseen||{};s.trk=s.trk||{};
+  /* Emblemer: rigtige svar pr. emne (S.emne), optjente emblemer (S.emb) og rekorder (S.best) */
+  s.emne=s.emne||{};s.emb=s.emb||{};s.best=Object.assign({ret:0},s.best||{});
+  /* Ingen emblemer for at være fejlfri eller for mange rigtige i træk: alle laver fejl (Frederik 2026-12-07) */
+  Object.keys(s.emb).filter(k=>/^(fejlfri|kombo)/.test(k)).forEach(k=>delete s.emb[k]);delete s.best.perfect;delete s.best.combo;
   s.ui=Object.assign({sub:'mat',book:null},s.ui||{});s.ui.bk=s.ui.bk||{};
   s.settings=Object.assign({len:15,sound:true,unlockAll:false,tts:true},s.settings||{});
   return s;
@@ -6462,6 +6588,79 @@ function badge(sk){
 }
 const rangstige=sb=>{const m=!sb||sb.id==='mat',th=m?STOR:LILLE;return `<details class="rang"><summary>Se alle ${MAXT} rang</summary><ol>${RANG.slice(1).map(([n,c],i)=>`<li><i style="background:${c}"></i><b>${n}</b><small>${th[i]} point</small></li>`).join('')}</ol><p class="note2">${m?'Klokken, penge og diagrammer kræver halvt så mange point.':'Her kræver rangene halvt så mange point som i matematik.'}</p></details>`};
 const pips=n=>`<span class="pips">${[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
+
+/* ---------- Emblemer ----------
+   Et emblem kræver både at siderne om emnet er færdige (tre flueben i Basis ELLER Avanceret) og at man har regnet
+   mange rigtige opgaver om emnet i første forsøg. De grå emblemer viser, hvad der mangler, så der er noget at jagte. */
+function emneTags(q){
+  const st=s=>String(s||'').replace(/<[^>]+>/g,' '),e=st(q.eq),p=st(q.prompt),v=String(q.visual||''),t=new Set();
+  const tab=n=>{n=+n;if(n>=2&&n<=10)t.add('tabel'+n)};
+  if(/×/.test(e)){const ns=e.match(/\d+/g)||[];tab(ns[0]);tab(ns[1])}
+  if(/:/.test(e)){t.add('division');const m=e.match(/: (\d+)/);if(m)tab(m[1])}
+  if(/\bdel(er|es)?\b|deles|rest\b/i.test(p))t.add('division');
+  if(/k3d|k3iso|k3byg|k3paint/.test(v)||/klods|udfoldning|terning/i.test(p))t.add('3d');
+  if(/class="(ft|brk)/.test(p+v)||/brøk|halvdel|fjerdedel|tredjedel|tiendedel|hundrededel/i.test(p))t.add('brok');
+  if(/kompas|nord|syd|øst|vest|felt|kort|rute|gref/i.test(p+v))t.add('kort');
+  if(/^(cm|mm|m|km|kg|g|dl|l|ml|cm³|cm²|m²)$/.test(q.suffix||'')||/meter|gram|liter|omkreds|areal|rumfang/i.test(p))t.add('maal');
+  return [...t];
+}
+TF.emneTags=emneTags;
+const pageDone=ids=>ids.some(id=>(S.mp[id+'|b']||0)>=3||(S.mp[id+'|a']||0)>=3);
+/* Sidepar i 3.-klasse-hæfterne: side i (0-79) i Basis og Avanceret */
+const par=i=>[TF.B3.SIDER[i].id,'m3a_'+TF.AV3.SIDER[i].k];
+const parIds=ks=>{const a=TF.AV3.SIDER.map(p=>p.k);return ks.map(k=>par(a.indexOf(k)))};
+const delSider=(d,fra,til)=>Array.from({length:(til||8)-(fra||0)},(_,j)=>par((d-1)*8+(fra||0)+j));
+const sumC=ks=>ks.reduce((n,k)=>n+((S.skstat[k]||{}).c||0),0);
+const kravSider=(label,grp)=>({label,cur:()=>grp.filter(pageDone).length,max:grp.length});
+const kravTal=(label,fn,max)=>({label,cur:fn,max});
+const TABSIDE={2:'t248',4:'t248',8:'t248',3:'t369',6:'t369',9:'t369',5:'t57',7:'t57',10:'t57'},DIVSIDE={2:'du',5:'du',10:'du',3:'d346',4:'d346',6:'d346',7:'d789',8:'d789',9:'d789'};
+const EMB=[];
+const E=(id,grp,ikon,navn,tekst,krav,farve)=>EMB.push({id,grp,ikon,navn,tekst,krav,farve});
+for(const k of [2,3,4,5,6,7,8,9,10])E('tab'+k,'Gangetabellerne',String(k),`${k}-tabel-mester`,`Lav siderne om ${k}-tabellen og om at dele med ${k}, og regn 100 rigtige ${k}-tabel-stykker.`,[kravSider('Sider færdige',parIds([TABSIDE[k],DIVSIDE[k]])),kravTal(`Rigtige ${k}-tabel-stykker`,()=>S.emne['tabel'+k]||0,100)],'#e4492f');
+E('tabAlle','Gangetabellerne','×','Gangetabel-stormester','Bliv mester i alle gangetabellerne fra 2 til 10.',[kravTal('Tabel-emblemer',()=>[2,3,4,5,6,7,8,9,10].filter(k=>S.emb['tab'+k]).length,9)],'#b8860b');
+const EMNER=[
+  ['tal','123','Talmester','Del 1: tal, pladser, mønstre og afrunding.',1,0,8,()=>sumC(['tal']),300,'Rigtige talopgaver','#3a78c9'],
+  ['plus','+','Plus-mester','Del 2: plus med mente, hop og hovedregning.',2,0,8,()=>sumC(['plus']),300,'Rigtige plusstykker','#2f9e5b'],
+  ['minus','−','Minus-mester','Del 3: minus med lån og kontrol med plus.',3,0,8,()=>sumC(['minus']),300,'Rigtige minusstykker','#2f9e5b'],
+  ['div',':','Divisions-mester','Del 5: del ud, rest og omvendte regnearter.',5,0,8,()=>S.emne.division||0,200,'Rigtige delestykker','#e4492f'],
+  ['brok','½','Brøk-mester','Del 6: dele af en helhed.',6,0,8,()=>S.emne.brok||0,150,'Rigtige brøkopgaver','#8a4fd1'],
+  ['penge','kr.','Penge-mester','Del 7: kroner, øre og byttepenge.',7,0,8,()=>sumC(['penge']),150,'Rigtige pengeopgaver','#c98a1b'],
+  ['geo','△','Geometri-mester','Side 57–61: figurer, vinkler og linjer.',8,0,5,()=>sumC(['form']),250,'Rigtige figur- og målopgaver','#1f8f8f'],
+  ['3d','⬢','3D-arkitekt','Side 62–64: klodsfigurer, farvelæg, byg og udfold.',8,5,8,()=>S.emne['3d']||0,60,'Rigtige 3D-opgaver','#5a5ad6'],
+  ['kort','🧭','Vejviser','Side 65–67: retninger, kort og felter.',9,0,3,()=>S.emne.kort||0,80,'Rigtige kort-opgaver','#1f8f8f'],
+  ['tid','⏰','Tids-mester','Side 68–72: klokken, kalenderen og køreplaner.',9,3,8,()=>sumC(['tid']),200,'Rigtige tidsopgaver','#d0553a'],
+  ['maal','📏','Måle-mester','Side 73–77: længde, vægt, areal og rumfang.',10,0,5,()=>S.emne.maal||0,150,'Rigtige måleopgaver','#6b8e23'],
+  ['data','▥','Data-mester','Side 78–80: chance, tabeller og diagrammer.',10,5,8,()=>sumC(['data']),120,'Rigtige dataopgaver','#6b8e23'],
+];
+EMNER.forEach(([id,ik,nv,tx,d,fra,til,fn,mx,lbl,f])=>E(id,'Emne-mestre',ik,nv,tx,[kravSider('Sider færdige',delSider(d,fra,til)),kravTal(lbl,fn,mx)],f));
+const B3=()=>BK.mat.BOOK[3],A3=()=>BK.mat.BOOKA[3];
+E('bogB3','Hæfterne','📘','3. klasse Basis klaret','Alle 80 sider og 10 prøver i Basis-hæftet.',[kravSider('Sider færdige',TF.B3.SIDER.map(p=>[p.id])),kravTal('Prøver bestået',()=>B3().blocks.filter(b=>tDone(b.test.id,'b')).length,10)],'#2f7a45');
+E('bogA3','Hæfterne','📕','3. klasse Avanceret klaret','Alle 80 sider og 10 prøver i Avanceret-hæftet.',[kravSider('Sider færdige',TF.AV3.SIDER.map(p=>['m3a_'+p.k])),kravTal('Prøver bestået',()=>A3().blocks.filter(b=>tDone(b.test.id,'a')).length,10)],'#c0392b');
+for(const [n,ik] of [[3,'☀️'],[7,'🔥'],[30,'🌟'],[100,'👑']])E('dag'+n,'Flid',ik,`${n} dage i træk`,`Øv dig ${n} dage i træk.`,[kravTal('Dage i træk',()=>S.streak.n||0,n)],'#e0a100');
+for(const n of [500,2000,10000])E('rig'+n,'Flid','✓',`${fmt(n)} rigtige`,`Svar rigtigt i første forsøg ${fmt(n)} gange i matematik.`,[kravTal('Rigtige i alt',()=>sumC(TF.MATH.SKILLS),n)],'#3a78c9');
+/* Fejlfinder: belønner at rette sine fejl med hjælpen, ikke at være fejlfri */
+for(const n of [25,100,500])E('ret'+n,'Flid','🔍',`Fejlfinder ${fmt(n)}`,`Ret ${fmt(n)} svar, der var forkerte første gang. Læs hjælpen, tænk dig om, og prøv igen.`,[kravTal('Rettede svar',()=>S.best.ret||0,n)],'#d0553a');
+const embOK=e=>e.krav.every(k=>k.cur()>=k.max);
+/* Nye emblemer efter en side, prøve eller blanding (gemmes med dato) */
+function nyeEmblemer(){const ny=[];for(const e of EMB){if(!S.emb[e.id]&&embOK(e)){S.emb[e.id]=Date.now();ny.push(e.id)}}return ny}
+const embAntal=()=>EMB.filter(e=>S.emb[e.id]).length;
+function medalje(e,on,stor){
+  const c=on?e.farve:'#b9bec4',s=stor?120:84;
+  return `<svg class="medal${on?'':' off'}" viewBox="0 0 100 118" style="width:${s}px" aria-hidden="true"><path d="M30 2h16l6 30H36zM54 2h16l-8 30H48z" fill="${on?'#4a6fd1':'#cfd3d7'}"/><path d="M38 2h8l4 30h-6zM62 2h-8l-4 30h6z" fill="${on?'#e4492f':'#dde0e3'}"/><circle cx="50" cy="72" r="40" fill="${on?'#ffd54a':'#e4e6e9'}" stroke="${on?'#b8860b':'#a9aeb3'}" stroke-width="4"/><circle cx="50" cy="72" r="31" fill="${c}"/><text x="50" y="${e.ikon.length>2?80:84}" text-anchor="middle" font-size="${e.ikon.length>2?22:32}" font-weight="800" fill="#fff" font-family="Grandstander,sans-serif">${esc(e.ikon)}</text></svg>`;
+}
+function embTile(e){
+  const on=!!S.emb[e.id];
+  const krav=e.krav.map(k=>{const c=Math.min(k.cur(),k.max),p=Math.round(100*c/k.max);return `<div class="ekrav"><small>${esc(k.label)}: <b>${fmt(c)} af ${fmt(k.max)}</b></small><div class="bb"><i style="width:${p}%;background:${on?e.farve:'#9aa4ad'}"></i></div></div>`}).join('');
+  return `<div class="emb${on?' on':''}">${medalje(e,on)}<b>${esc(e.navn)}</b><small class="et">${esc(e.tekst)}</small>${on?`<small class="ed">Optjent ${new Date(S.emb[e.id]).toLocaleDateString('da-DK')}</small>`:krav}</div>`;
+}
+function embView(){
+  nyeEmblemer();
+  const grps=[...new Set(EMB.map(e=>e.grp))];
+  return topbar()+`<div class="wrap"><div class="embside"><div class="embtop"><button class="tbtn" data-a="tohome">← Tilbage</button><h1>Dine emblemer</h1><p>Du har <b>${embAntal()} af ${EMB.length}</b>. De grå mangler du stadig. Se, hvad der skal til, og gå på jagt!</p></div>
+  ${grps.map(g=>`<section class="egrp"><h2>${esc(g)}</h2><div class="egrid">${EMB.filter(e=>e.grp===g).sort((a,b)=>(!!S.emb[b.id])-(!!S.emb[a.id])).map(embTile).join('')}</div></section>`).join('')}</div></div>`;
+}
+const embCard=()=>{const top=EMB.filter(e=>S.emb[e.id]).slice(-3),nxt=EMB.filter(e=>!S.emb[e.id]).map(e=>({e,p:Math.min(...e.krav.map(k=>Math.min(1,k.cur()/k.max)))})).sort((a,b)=>b.p-a.p)[0];
+  return `<div class="card embc"><h3>Emblemer <span class="chip">🏅 ${embAntal()} af ${EMB.length}</span></h3>${top.length?`<div class="emini">${top.map(e=>medalje(e,true)).join('')}</div>`:''}${nxt?`<p>Tættest på: <b>${esc(nxt.e.navn)}</b> (${Math.round(nxt.p*100)} %)</p>`:''}<button class="big" data-a="emb">Se alle emblemer</button></div>`};
 
 /* Lyd og oplæsning */
 let actx=null;
@@ -6638,7 +6837,7 @@ function answer(v){
     tone([660,880]);
     if(!again){
       if(SES.state==='ask'){SES.firstOK++;SES.combo++;SES.marks[SES.i]='ok'}
-      else{SES.combo=0;SES.marks[SES.i]='no'}
+      else{SES.combo=0;SES.marks[SES.i]='no';if(SES.sub&&SES.sub.id==='mat')S.best.ret=(S.best.ret||0)+1}
       rec(q,SES.state==='ask');
     }
     SES.state='right';
@@ -6696,6 +6895,7 @@ function rec(q,ok){
     /* Færdighedsstatistik til forældresiden og ugerapporten: forsøg og rigtige pr. færdighed */
     const st=S.skstat[q.skill]=S.skstat[q.skill]||{t:0,c:0};st.t++;if(ok)st.c++;
     if(ok){const p=ptsFor(FIND[id].u.grade,FIND[id].sb.id);S.skill[q.skill]=(S.skill[q.skill]||0)+p;if(SES)SES.gain[q.skill]=(SES.gain[q.skill]||0)+p}
+    if(ok&&FIND[id].sb.id==='mat')emneTags(q).forEach(t=>{S.emne[t]=(S.emne[t]||0)+1});
   }
 }
 function next(){
@@ -6733,10 +6933,11 @@ function finish(){
   S.log=S.log.slice(0,60);
   const badges=SKILLS.filter(k=>tierOf(k)>SES.tiers0[k]).map(k=>({k,t:tierOf(k)}));
   const bookDone=isBook&&!bookBefore&&bookStat(SES.unit,tr).done;
-  lastRes={pct,newStar,passed,ok:SES.firstOK,n:SES.base,missed:SES.missed,type:SES.type,lesson:SES.lesson,unit:SES.unit,block:SES.block,sub:SES.sub,L:SES.L,trin:SES.trin,title:SES.title,color:SES.color,gain:SES.gain,badges,bookDone};
+  const emb=nyeEmblemer();
+  lastRes={pct,newStar,passed,ok:SES.firstOK,n:SES.base,missed:SES.missed,type:SES.type,lesson:SES.lesson,unit:SES.unit,block:SES.block,sub:SES.sub,L:SES.L,trin:SES.trin,title:SES.title,color:SES.color,gain:SES.gain,badges,bookDone,emb};
   save();
   view='result';SES=null;scrollCur=false;render();
-  if(passed&&(newStar||badges.length||bookDone))petals(bookDone?60:26);
+  if(emb.length)petals(70);else if(passed&&(newStar||badges.length||bookDone))petals(bookDone?60:26);
   tone(passed?[523,659,784,1047]:[440,523]);
 }
 
@@ -6750,6 +6951,7 @@ function topbar(){
     ${lv}
     <div class="stats">
       ${S.streak.n>1?`<span class="chip" title="Dage i træk">☀️ ${S.streak.n} dage i træk</span>`:''}
+      <button class="tbtn embb" data-a="emb" title="Dine emblemer">🏅 ${embAntal()}</button>
       ${KT.mode==='konto'&&KT.barn()?`<button class="tbtn kid" data-k="skift" title="Skift barn">${KT.barn().avatar||''} ${esc(KT.barn().navn)}</button>`:''}
       <button class="tbtn" data-a="parents">Voksne</button>
     </div></div></header>`;
@@ -6827,7 +7029,7 @@ function bookView(sb){
   return topbar()+`<div class="wrap">${tabsHtml(sb)}
   <div class="shelf" role="group" aria-label="Bøger">${shelf}</div>
   <div class="map bm"><div class="book">${cover}${blocks}</div>
-  ${sideCards(badges,`<div class="card how"><h3>Sådan virker bogen</h3>${u.ctrl?`<p>Hver side har flere opgaver (1a, 1b, 2a …) og klares tre gange, lidt sværere hver gang. Prøven efter hver del er en kontrol: den åbner, når alle delens sider har tre flueben, og når den er bestået, åbner næste del.</p>`:`<p>Hver side klares tre gange, og den bliver lidt sværere hver gang. Prøven efter hver del åbner den næste del. Er du allerede sikker i en del, kan du tage prøven med det samme.</p>`}</div>`)}
+  ${sideCards((sb.id==='mat'?embCard():'')+badges,`<div class="card how"><h3>Sådan virker bogen</h3>${u.ctrl?`<p>Hver side har flere opgaver (1a, 1b, 2a …) og klares tre gange, lidt sværere hver gang. Prøven efter hver del er en kontrol: den åbner, når alle delens sider har tre flueben, og når den er bestået, åbner næste del.</p>`:`<p>Hver side klares tre gange, og den bliver lidt sværere hver gang. Prøven efter hver del åbner den næste del. Er du allerede sikker i en del, kan du tage prøven med det samme.</p>`}</div>`)}
   </div></div>`;
 }
 function openModal(){
@@ -6978,12 +7180,13 @@ function resultView(){
   }
   const gains=Object.entries(r.gain||{}).map(([k,p])=>`<span class="chip">${SK[k][1]} ${SK[k][0]} +${p}</span>`).join('');
   const bdg=r.badges.map(b=>`<div class="lvup">Ny rang: ${TIER[b.t]} i ${SK[b.k][0].toLowerCase()}!${b.t>=MAXT?' Du har nået Platin, den højeste rang!':`  Næste: ${TIER[b.t+1]}.`}</div>`).join('');
+  const embMsg=(r.emb||[]).map(id=>{const e=EMB.find(x=>x.id===id);return `<div class="embnew">${medalje(e,true,true)}<div><small>Nyt emblem!</small><b>Du er nu ${esc(e.navn)}</b><span>${esc(e.tekst)}</span></div></div>`}).join('')+((r.emb||[]).length?`<button class="big alt" data-a="emb">Se alle dine emblemer</button>`:'');
   const bookMsg=r.bookDone?`<div class="lvup big2">Du har klaret hele ${esc(r.unit.title)}-bogen i ${esc(r.sub.short.toLowerCase())} (${TRK[trk(r.sub.id)]})!</div>`:'';
   const miss=r.missed.length?`<div class="miss"><h3>Dem, der drillede</h3><ul>${r.missed.slice(0,8).map(q=>`<li>${plain(q.prompt)}${q.eq?` ${q.eq}`:''}: <b>${q.art?'se opgaven':showAnswer(q)}</b></li>`).join('')}</ul></div>`:'';
   return topbar()+`<div class="res"><div class="panel" style="--c:${r.color||'#2f7a45'}">
     ${top}<h1>${head}</h1><div class="score">${r.ok} af ${r.n}</div>
     ${body?`<p>${body}</p>`:''}
-    ${bookMsg}${bdg}${gains?`<div class="gain">${gains}</div>`:''}
+    ${embMsg}${bookMsg}${bdg}${gains?`<div class="gain">${gains}</div>`:''}
     ${miss}${next}<button class="big alt" data-a="tohome">${book?'Tilbage til bogen':'Tilbage til stien'}</button>
   </div></div>`;
 }
@@ -7091,6 +7294,7 @@ function render(){
   else if(view==='lesson')h=askView();
   else if(view==='result')h=resultView();
   else if(view==='parents')h=parentsView();
+  else if(view==='emb')h=embView();
   if(modal)h+=modal.page?pageModal():modal.test?testModal():modal.boss!=null?bossModal():openModal();
   app().innerHTML=h;
   const a=$('#ans');
@@ -7159,6 +7363,7 @@ function act(a,v,el){
     case 'retry':{const f=lastRes.lesson;startLesson(f,+v);break}
     case 'retryboss':{const u=lastRes.unit,sb=lastRes.sub;start({type:'boss',unit:u,sub:sb,color:sb.color,title:'Kæmpeblomsten: '+u.title,qs:buildBoss(u.lessons)});break}
     case 'parents':view='parents';pg=false;render();break;
+    case 'emb':view='emb';render();window.scrollTo(0,0);break;
     case 'gate':{if(+$('#gate').value===window._pgA*window._pgB){pg=true;render()}else toast('Det passer ikke. Prøv igen.');break}
     case 'copy':{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const ta=$('#ic');ta.value=code;ta.select();const done=()=>toast('Koden er kopieret.');(navigator.clipboard?navigator.clipboard.writeText(code).then(done,()=>toast('Marker teksten og kopiér den selv.')):toast('Marker teksten og kopiér den selv.'));break}
     case 'imp':{try{const d=JSON.parse(decodeURIComponent(escape(atob($('#ic').value.trim()))));if(!d.lessons)throw 0;S=fix(Object.assign(DEF(),d));save();toast('Fremskridtet er gendannet.');render()}catch(e){toast('Koden virker ikke. Tjek, at hele koden er med.')}break}
