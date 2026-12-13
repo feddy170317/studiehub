@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indkøbsliste</title>
+<meta name="description" content="Delt indkøbsliste på dansk, opdelt i kategorier. Diktér eller skriv varer, og kryds dem af i butikken.">
+<style>
+:root{--bg:#14171c;--card:#1d222a;--line:#2b313b;--text:#eef1f5;--muted:#8b95a5;--accent:#4cc38a}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:17px;line-height:1.4;padding-bottom:env(safe-area-inset-bottom)}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{margin:0;font-size:1.7rem}
+#count{color:var(--muted);font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:18px}
+.card h3{margin:2px 4px 8px;font-size:1rem;color:var(--muted);font-weight:600}
+#dictText{width:100%;min-height:90px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;resize:vertical}
+#partial{min-height:1.3em;color:var(--muted);font-style:italic;margin:6px 4px 0;font-size:.95rem}
+.dictbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.dictbar .grow{flex:1}
+form.add{display:flex;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:18px}
+form.add input[type=text]{flex:1 1 180px;min-width:0;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+form.add select{padding:12px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px 14px}
+button[hidden]{display:none}
+button.primary{background:var(--accent);border-color:var(--accent);color:#06140d;font-weight:600}
+button.mic{background:#2a3340}
+button.mic.on{background:#e05a5a;border-color:#e05a5a;color:#fff}
+button.ghost{color:var(--muted)}
+.hint{color:var(--muted);font-size:.85rem;margin:10px 4px 0}
+.cat{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:12px 14px 6px;margin-bottom:14px}
+.cat h2{margin:4px 0 8px;font-size:1rem;color:var(--c);letter-spacing:.02em}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row label{flex:1;display:flex;align-items:center;gap:12px;cursor:pointer;min-width:0}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--c);flex:0 0 auto}
+.row .name{overflow-wrap:anywhere}
+.row.done .name{text-decoration:line-through;color:var(--muted)}
+.row .del{padding:4px 10px;color:var(--muted);border:0;background:none;font-size:1.2rem}
+.empty{color:var(--muted);text-align:center;padding:40px 10px;border:1px dashed var(--line);border-radius:14px}
+#status{color:#f0b64d;font-size:.9rem;min-height:1.2em;margin:0 0 10px}
+footer{display:flex;justify-content:flex-end;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Indkøbsliste</h1>
+    <span id="count"></span>
+  </header>
+  <p id="status"></p>
+
+  <section class="card">
+    <h3>Diktér varer</h3>
+    <textarea id="dictText" placeholder="Tryk 🎤 og sig det, der skal købes. Eller skriv her."></textarea>
+    <div id="partial"></div>
+    <div class="dictbar">
+      <button class="mic" id="micBtn" type="button" hidden>🎤 Tal</button>
+      <span class="grow"></span>
+      <button class="ghost" id="dictClear" type="button">Ryd</button>
+      <button class="primary" id="doneBtn" type="button">Færdig</button>
+    </div>
+    <p class="hint" id="dictHint">Tryk Færdig, og hver vare bliver lagt på listen i sin kategori.</p>
+  </section>
+
+  <form class="add" id="addForm">
+    <input type="text" id="newName" placeholder="Skriv en vare (flere med komma)" autocomplete="off" aria-label="Vare">
+    <select id="newCat" aria-label="Kategori"></select>
+    <button class="primary" type="submit">Tilføj</button>
+  </form>
+
+  <div id="lists"></div>
+
+  <footer>
+    <button class="ghost" id="clearDone" type="button">Ryd afkrydsede</button>
+  </footer>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// Samme Firebase-projekt som Studiehub (via-quiz). Web-config er offentlig;
+// adgang styres af database-reglerne.
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBuFcg_sdmqAhvRAsV7qRaIUG7PnaRI9N8",
+  authDomain: "via-quiz.firebaseapp.com",
+  databaseURL: "https://via-quiz-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "via-quiz",
+  storageBucket: "via-quiz.firebasestorage.app",
+  messagingSenderId: "709086104953",
+  appId: "1:709086104953:web:3eebfcef36a263857273a8"
+};
+const LIST_PATH = "indkoeb/items";
+const KEY = "indkoebsliste-v1";
+
+const CATS = [
+  { id: "gront",  name: "Grøntsager & frugt",          color: "#4cc38a" },
+  { id: "broed",  name: "Brød",                        color: "#e0a04e" },
+  { id: "toer",   name: "Tørvarer",                    color: "#d8c28a" },
+  { id: "koel",   name: "Køl (mælk, smør, æg m.m.)",   color: "#5aa9e6" },
+  { id: "frost",  name: "Frost",                       color: "#8fd9f5" },
+  { id: "hus",    name: "Toilet & husholdning",        color: "#a78bfa" },
+  { id: "slik",   name: "Slik, chips & snacks",        color: "#f472b6" },
+  { id: "andet",  name: "Andet",                       color: "#8b95a5" }
+];
+const KEYWORDS = {
+  gront: ["agurk","tomat","salat","gulerod","løg","kartof","æble","banan","citron","peberfrugt","squash","broccoli","bær","frugt","grønt","hvidløg","appelsin","pære","vindrue","selleri","spinat","champignon","avocado","lime","ingefær","purløg","persille","basilikum"],
+  broed:  ["brød","rugbrød","rundstykke","bolle","toast","franskbrød","pitabrød","tortilla","wraps"],
+  toer:   ["ris","pasta","mel","sukker","havregryn","müsli","musli","konserves","dåse","bønner","linser","olie","kaffe","te","salt","spaghetti","nudler","ketchup","sennep","eddike","bouillon","krydderi","peber","makaroni"],
+  koel:   ["mælk","smør","æg","ost","yoghurt","yogurt","fløde","pålæg","skinke","rejer","skyr","creme fraiche","fraiche","margarine","kylling","pølse","bacon","hummus","saft"],
+  frost:  ["frost","iskage","pommes","frosne","frossen","frikadel","grøntsagsblanding"],
+  hus:    ["toiletpapir","sæbe","opvask","rengøring","tandpasta","shampoo","køkkenrulle","vaskemiddel","bleer","papir","skuremiddel","tandbørste","bleach","sprit","klude","svampe","poser","plastposer"],
+  slik:   ["slik","chips","chokolade","kage","sodavand","vingummi","kiks","nødder","lakrids","cola","popcorn","småkager","snack","is"]
+};
+const catById = Object.fromEntries(CATS.map(c => [c.id, c]));
+let items = [];
+let db = null;
+let listening = false;
+let rec = null;
+let wantListening = false;
+
+const $ = s => document.querySelector(s);
+
+function newId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+function setStatus(msg) { $("#status").textContent = msg; }
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function guessCat(text) {
+  const t = " " + text.toLowerCase() + " ";
+  for (const [cat, words] of Object.entries(KEYWORDS)) {
+    if (words.some(w => t.includes(w))) return cat;
+  }
+  return "andet";
+}
+
+function saveLocal() {
+  try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {}
+}
+
+function upsert(it) {
+  const i = items.findIndex(x => x.id === it.id);
+  if (i >= 0) items[i] = it; else items.push(it);
+  if (db) {
+    db.ref(LIST_PATH + "/" + it.id).set(it).catch(() => setStatus("Kunne ikke gemme – tjek forbindelsen."));
+  } else {
+    saveLocal();
+  }
+  render();
+}
+
+function removeItem(id) {
+  items = items.filter(x => x.id !== id);
+  if (db) {
+    db.ref(LIST_PATH + "/" + id).remove().catch(() => setStatus("Kunne ikke slette – tjek forbindelsen."));
+  } else {
+    saveLocal();
+  }
+  render();
+}
+
+function render() {
+  const root = $("#lists");
+  root.replaceChildren();
+  const open = items.filter(i => !i.done).length;
+  $("#count").textContent = items.length ? open + " af " + items.length + " mangler" : "";
+
+  if (!items.length) {
+    const e = document.createElement("div");
+    e.className = "empty";
+    e.textContent = "Listen er tom. Diktér eller skriv en vare ovenfor.";
+    root.appendChild(e);
+    return;
+  }
+
+  for (const c of CATS) {
+    const list = items
+      .filter(i => (catById[i.cat] ? i.cat : "andet") === c.id)
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), "da"));
+    if (!list.length) continue;
+
+    const sec = document.createElement("section");
+    sec.className = "cat";
+    sec.style.setProperty("--c", c.color);
+
+    const h = document.createElement("h2");
+    h.textContent = c.name + " (" + list.filter(i => !i.done).length + ")";
+    sec.appendChild(h);
+
+    for (const it of list) {
+      const row = document.createElement("div");
+      row.className = "row" + (it.done ? " done" : "");
+
+      const label = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!it.done;
+      cb.addEventListener("change", () => upsert({ ...it, done: cb.checked }));
+      const name = document.createElement("span");
+      name.className = "name";
+      name.textContent = it.name;
+      label.append(cb, name);
+
+      const del = document.createElement("button");
+      del.className = "del";
+      del.type = "button";
+      del.setAttribute("aria-label", "Slet " + it.name);
+      del.textContent = "×";
+      del.addEventListener("click", () => removeItem(it.id));
+
+      row.append(label, del);
+      sec.appendChild(row);
+    }
+    root.appendChild(sec);
+  }
+}
+
+// Kategori-valg til skrevne varer
+for (const c of CATS) {
+  const o = document.createElement("option");
+  o.value = c.id;
+  o.textContent = c.name;
+  $("#newCat").appendChild(o);
+}
+
+$("#addForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const names = $("#newName").value.split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
+  if (!names.length) return;
+  const cat = $("#newCat").value;
+  const now = new Date().toISOString();
+  for (const n of names) {
+    upsert({ id: newId(), name: capitalize(n), cat, done: false, added: now });
+  }
+  $("#newName").value = "";
+  $("#newName").focus();
+});
+
+$("#doneBtn").addEventListener("click", () => {
+  if (listening) stopDictation();
+  const txt = $("#dictText").value.trim();
+  if (!txt) return;
+  const parts = txt.split(/[,\n;]+|\s+og\s+/i).map(s => s.trim()).filter(Boolean);
+  const now = new Date().toISOString();
+  for (const p of parts) {
+    upsert({ id: newId(), name: capitalize(p), cat: guessCat(p), done: false, added: now });
+  }
+  $("#dictText").value = "";
+  $("#partial").textContent = "";
+  setStatus(parts.length + " varer lagt på listen.");
+});
+
+$("#dictClear").addEventListener("click", () => {
+  $("#dictText").value = "";
+  $("#partial").textContent = "";
+});
+
+$("#clearDone").addEventListener("click", () => {
+  items.filter(i => i.done).forEach(i => removeItem(i.id));
+});
+
+// ---- Diktering (Web Speech API: Chrome/Edge på Android og computer, Safari på iPhone) ----
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function setupDictation() {
+  if (!SR) {
+    $("#dictHint").textContent = "Diktering virker ikke i denne browser. Skriv varerne i feltet og tryk Færdig.";
+    return;
+  }
+  $("#micBtn").hidden = false;
+  rec = new SR();
+  rec.lang = "da-DK";
+  rec.continuous = true;
+  rec.interimResults = true;
+  let finalText = "";
+  rec.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) finalText += r[0].transcript + " ";
+      else interim += r[0].transcript;
+    }
+    if (finalText) {
+      const box = $("#dictText");
+      box.value = (box.value.trim() + " " + finalText.trim()).trim();
+      finalText = "";
+    }
+    $("#partial").textContent = interim;
+  };
+  rec.onerror = e => {
+    if (e.error === "not-allowed") setStatus("Mikrofon er ikke tilladt – skriv i stedet.");
+    else if (e.error !== "no-speech" && e.error !== "aborted") setStatus("Diktering stoppede (" + e.error + ").");
+    wantListening = false;
+  };
+  rec.onend = () => {
+    // Chrome stopper af sig selv efter stilhed: start igen, så længe brugeren vil diktere
+    if (wantListening) { try { rec.start(); } catch (e) {} return; }
+    listening = false;
+    $("#micBtn").classList.remove("on");
+    $("#micBtn").textContent = "🎤 Tal";
+    $("#partial").textContent = "";
+  };
+  $("#micBtn").addEventListener("click", () => {
+    if (listening) stopDictation();
+    else startDictation();
+  });
+}
+function startDictation() {
+  wantListening = true;
+  try { rec.start(); } catch (e) {}
+  listening = true;
+  $("#micBtn").classList.add("on");
+  $("#micBtn").textContent = "■ Stop";
+}
+function stopDictation() {
+  wantListening = false;
+  try { rec.stop(); } catch (e) {}
+  listening = false;
+  $("#micBtn").classList.remove("on");
+  $("#micBtn").textContent = "🎤 Tal";
+}
+
+// ---- Start ----
+try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { items = []; }
+render();
+setupDictation();
+
+try {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.database();
+  db.ref(LIST_PATH).on("value", snap => {
+    const val = snap.val() || {};
+    items = Object.keys(val).map(k => ({ id: k, ...val[k] }));
+    setStatus("");
+    render();
+  }, () => setStatus("Kan ikke hente listen – tjek forbindelsen."));
+} catch (e) {
+  setStatus("Gemmer kun på denne telefon.");
+}
+</script>
+</body>
+</html>
