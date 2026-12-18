@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ELE1 gennemgangsvideoer</title>
-<meta name="description" content="Gennemgang af del A og B for de 8 ELE1-eksamensspørgsmål, helt fra bunden, med undertekster og hop direkte til del B.">
+<meta name="description" content="Gennemgang af del A og B for de 10 ELE1-eksamensspørgsmål, helt fra bunden, med undertekster og hop direkte til del B.">
 <style>
 :root{--bg:#fff;--ink:#14202d;--mut:#5a6b7d;--line:#d3dde8;--card:#fff;--cy:#0a7fc2;--or:#d97a00;--panel:#f6f9fc}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -49,7 +49,8 @@ video{width:100%;border-radius:10px;background:#000;display:block;aspect-ratio:1
 (function () {
 'use strict';
 var T = [['KCL', 'Kirchhoffs strømlov: knudespændinger og grenstrømme'], ['KVL', 'Kirchhoffs spændingslov: maskestrømme'], ['Kondensatoren', 'Den ideelle kondensator'],
-  ['Visere', 'Visere og sinussignaler'], ['Impedans', 'Impedans: Z_EQ, induktiv eller kapacitiv'], ['Effekt p(t)', 'Øjebliks- og middeleffekt'], ['Kompleks effekt', 'S, P, Q og effektfaktor'], ['Trefase', 'Trefaset effekt']];
+  ['Visere', 'Visere og sinussignaler'], ['Impedans', 'Impedans: Z_EQ, induktiv eller kapacitiv'], ['Effekt p(t)', 'Øjebliks- og middeleffekt'], ['Kompleks effekt', 'S, P, Q og effektfaktor'], ['Trefase', 'Trefaset effekt'],
+  ['Kompensering', 'Effektfaktor-kompensering med kondensator'], ['Transformer', 'Den ideelle transformer']];
 var V = {}, cur = 1, v = null;
 function mmss(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
 function tabs() {
@@ -78,7 +79,7 @@ function hop(t) { if (!v) return; var go = function () { v.currentTime = t; v.pl
 document.getElementById('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) vis(+b.dataset.n); });
 document.getElementById('gA').onclick = function () { hop(0); };
 document.getElementById('gB').onclick = function () { if (V[cur]) hop(V[cur].b); };
-var h = Math.min(8, Math.max(1, parseInt((location.hash.match(/\d+/) || [1])[0], 10)));
+var h = Math.min(T.length, Math.max(1, parseInt((location.hash.match(/\d+/) || [1])[0], 10)));
 fetch('videos.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { V = j || {}; }).catch(function () {}).then(function () { vis(h); });
 })();
 </script>

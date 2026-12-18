@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spm. 10 · Den ideelle transformer</title>
+<meta name="description" content="ELE1 eksamensspørgsmål 10: den ideelle enfasede transformer med RL-last. Omsætningsforhold, sekundær- og primærstrøm, impedans henført til primærsiden, og P, Q, S og PF på begge sider.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/s7.css">
+</head>
+<body>
+<div class="home"><a href="../index.html">☰ Oversigt</a><a href="../traening/index.html#10">✎ Træn 10 opgaver</a></div>
+<div class="vp"><div class="deck">
+
+<!-- ============ 0 · FORSIDE ============ -->
+<section class="slide on" data-title="Forside">
+  <div style="flex:1;display:grid;grid-template-columns:1fr 600px;gap:40px;align-items:center;padding:0 20px">
+    <div style="display:flex;flex-direction:column;gap:30px">
+      <div>
+        <div class="tag" style="display:inline-block">ELE1 · EKSAMENSSPØRGSMÅL 10</div>
+        <h1 style="font-size:68px;margin-top:22px">Den ideelle transformer</h1>
+        <div style="font-size:29px;color:var(--mut);margin-top:8px">Et cykelgear for strøm: <b class="cy">spændingen</b> går ned, <b class="or">strømmen</b> går op, og <b class="gr">effekten</b> er den samme.</div>
+      </div>
+      <div class="card qcard"><span class="lbl cy">(a) FORKLAR · 2 SLIDES</span>
+        Hvad en ideel transformer er: vindingsforhold, spænding, strøm, prikkerne og impedans set fra primærsiden.</div>
+      <div class="card qcard"><span class="lbl or">(b) BEREGN · 2 SLIDES</span>
+        230 V RMS, 50 Hz, N<sub>p</sub> = 1000, N<sub>s</sub> = 100, last 20 Ω + 50 mH. Find a, V<sub>s</sub>, I<sub>s</sub>, I<sub>p</sub>, Z′ og P, Q, S, PF på begge sider.</div>
+    </div>
+    <div class="card fl"><h3>Opgavens kredsløb</h3><img class="exfig" src="fig.png" style="background:#fff" alt="230 V RMS 50 Hz på primærviklingen Np 1000, sekundærvikling Ns 100 med R 20 ohm og L 50 mH. Prikker på de øverste terminaler"></div>
+  </div>
+  <div class="ft" style="color:var(--mut)">→ / mellemrum: næste &nbsp;·&nbsp; ←: forrige &nbsp;·&nbsp; F: fuld skærm</div>
+</section>
+
+<!-- ============ 1 · (a) Princip ============ -->
+<section class="slide" data-title="(a) Princip">
+  <div class="hd"><span class="tag">SPM. 10 (a) · 1/2</span><h1>To spoler på én jernkerne<small>spænding pr. vinding er ens</small></h1></div>
+  <div class="body" style="grid-template-columns:330px 600px 1fr">
+    <div class="card fl">
+      <h3>Cykelgearet</h3>
+      <svg viewBox="0 0 300 430" style="width:100%;flex:1">
+        <circle cx="105" cy="200" r="85" fill="#e6f1fa" stroke="#0a7fc2" stroke-width="6"/>
+        <circle cx="235" cy="200" r="30" fill="#fff4e0" stroke="#d97a00" stroke-width="6"/>
+        <path d="M105 115 L235 170 M105 285 L235 230" stroke="#44586e" stroke-width="4" stroke-dasharray="8 6"/>
+        <text x="105" y="205" text-anchor="middle" font-size="24" font-weight="800" fill="#0a7fc2">stor</text>
+        <text x="235" y="207" text-anchor="middle" font-size="18" font-weight="800" fill="#d97a00">lille</text>
+        <text x="150" y="340" text-anchor="middle" font-size="21" font-weight="700" fill="#14202d">omdrejninger × moment</text>
+        <text x="150" y="368" text-anchor="middle" font-size="21" font-weight="700" fill="#0a9a5c">= samme effekt</text>
+      </svg>
+      <div class="txt" style="text-align:center">Gearet bytter fart for kraft. Transformeren bytter <b class="cy">spænding</b> for <b class="or">strøm</b>. Effekten går uændret igennem.</div>
+    </div>
+    <div class="card">
+      <h3>Den ideelle transformer</h3>
+      <div class="big" data-tex="\frac{V_s}{V_p}=\frac{N_s}{N_p}=\frac1a,\qquad\frac{I_s}{I_p}=\frac{N_p}{N_s}=a"></div>
+      <div class="sub">R&amp;K (6.29)–(6.30), s. 329–330 (bogen skriver N = n₂/n₁ = 1/a)</div>
+      <div class="terms">
+        <div class="term"><span class="s" data-tex="\Phi"></span><span><b>Fælles flux</b>: vekselstrøm i primærspolen giver en skiftende flux i kernen. Den går gennem begge spoler, så hver vinding får den samme spænding (Faraday).</span></div>
+        <div class="term"><span class="s cy" data-tex="a=\frac{N_p}{N_s}"></span><span><b>Omsætningsforhold</b>. a &gt; 1: nedtransformer. Spændingen deles med a.</span></div>
+        <div class="term"><span class="s or" data-tex="N_pI_p=N_sI_s"></span><span><b>Ampere-vindinger balancerer</b>. Færre vindinger på sekundærsiden betyder mere strøm.</span></div>
+        <div class="term"><span class="s gr" data-tex="\mathbf S_p=\mathbf S_s"></span><span><b>Ideel = intet tab</b>: ingen viklingsmodstand, ingen spredning, ingen magnetiseringsstrøm. P, Q og PF er ens på begge sider (6.31).</span></div>
+      </div>
+    </div>
+    <div class="card fl">
+      <h3>Prøv selv: skru på N<sub>s</sub></h3>
+      <canvas id="cA" width="900" height="640"></canvas>
+      <div class="sl"><span>N<sub>s</sub> (N<sub>p</sub> = 1000)</span><input id="aN" type="range" min="25" max="2000" step="25" value="100"><output id="aNo"></output></div>
+      <div class="ro r4"><div><span>a</span><b id="aA" style="font-size:22px"></b></div><div><span>V<sub>s</sub></span><b class="cy" id="aV" style="font-size:22px"></b></div><div><span>I<sub>p</sub></span><b class="or" id="aIp" style="font-size:22px"></b></div><div><span>I<sub>s</sub></span><b class="or" id="aIs" style="font-size:22px"></b></div></div>
+    </div>
+  </div>
+  <div class="ft"><b class="say">SIG</b><span>Spændingen følger vindingerne, strømmen går omvendt, og effekten er den samme på begge sider. Ideel betyder: ingen tab, ingen spredning, ingen magnetiseringsstrøm.</span></div>
+</section>
+
+<!-- ============ 2 · (a) Prikker og Z′ ============ -->
+<section class="slide" data-title="(a) Prikker og Z′">
+  <div class="hd"><span class="tag">SPM. 10 (a) · 2/2</span><h1>Prikkerne og impedansen set fra primærsiden</h1></div>
+  <div class="body" style="grid-template-columns:620px 1fr">
+    <div class="card steps tight" style="padding:4px 22px">
+      <div class="step"><span class="n">1</span><div class="t"><b>Prikkerne</b>: de to prikkede terminaler er positive på samme tid. V<sub>p</sub> og V<sub>s</sub> er i fase.</div></div>
+      <div class="step"><span class="n">2</span><div class="t"><b>Strømretninger</b>: I<sub>p</sub> <b>ind</b> i den prikkede terminal, I<sub>s</sub> <b>ud</b> af den prikkede terminal. Så er de i fase:
+        <span class="m" data-tex="\mathbf I_s=a\,\mathbf I_p"></span><span class="note">Vælges I<sub>s</sub> ind i prikken, får den et minus.</span></div></div>
+      <div class="step"><span class="n">3</span><div class="t"><b>Impedans henført til primærsiden</b>:
+        <span class="m" data-tex="Z'=\frac{\mathbf V_p}{\mathbf I_p}=\frac{a\mathbf V_s}{\mathbf I_s/a}=a^2Z_L"></span><span class="note">R&amp;K (6.32), s. 331. Vinklen er den samme, kun størrelsen ganges med a².</span></div></div>
+      <div class="step"><span class="n">4</span><div class="t"><b>Brug</b>: kilden "ser" a²Z<sub>L</sub>. Man kan regne hele kredsløbet på primærsiden og bagefter gå tilbage over.</div></div>
+    </div>
+    <div class="card fl">
+      <h3>Kilden ser en forstørret last</h3>
+      <canvas id="cZ" width="1300" height="620"></canvas>
+      <div class="sl"><span>a = N<sub>p</sub>/N<sub>s</sub></span><input id="zA" type="range" min="1" max="20" step="0.5" value="10"><output id="zAo"></output></div>
+      <div class="status mid" id="zS"></div>
+    </div>
+  </div>
+  <div class="ft"><b class="say">SIG</b><span>Prikkerne fastlægger fortegnet. Med I<sub>p</sub> ind og I<sub>s</sub> ud af prikkerne er strømmene i fase. Lasten ses fra primærsiden som <b>a²·Z<sub>L</sub></b>.</span></div>
+</section>
+
+<!-- ============ 3 · (b) Spænding og strøm ============ -->
+<section class="slide" data-title="(b) a, V, I">
+  <div class="hd"><span class="tag b">SPM. 10 (b) · 1/2</span><h1>Omsætningsforhold, spænding og strøm</h1></div>
+  <div class="chips">
+    <span class="chip">V<sub>p</sub> = 230 V RMS</span><span class="chip">f = 50 Hz</span><span class="chip">N<sub>p</sub> = 1000</span><span class="chip">N<sub>s</sub> = 100</span><span class="chip">R = 20 Ω</span><span class="chip or">L = 50 mH</span>
+  </div>
+  <div class="body" style="grid-template-columns:820px 1fr">
+    <div class="card steps tight" style="padding:4px 24px">
+      <div class="step"><span class="n">1</span><div class="t"><b>Omsætningsforhold</b>
+        <span class="m" data-tex="a=\frac{N_p}{N_s}=\frac{1000}{100}=10\quad(\text{nedtransformer})"></span></div></div>
+      <div class="step"><span class="n">2</span><div class="t"><b>Sekundærspænding</b>
+        <span class="m" data-tex="\mathbf V_s=\frac{\mathbf V_p}{a}=\frac{230\angle0^\circ}{10}=23\angle0^\circ\ \text{V}"></span></div></div>
+      <div class="step"><span class="n">3</span><div class="t"><b>Lasten og sekundærstrømmen</b>
+        <span class="m" data-tex="Z_L=20+j\,314{,}16\cdot0{,}05=20+j15{,}71=25{,}43\angle38{,}15^\circ\ \Omega"></span>
+        <span class="m" data-tex="\mathbf I_s=\frac{23\angle0^\circ}{25{,}43\angle38{,}15^\circ}=0{,}904\angle{-38{,}15^\circ}\ \text{A}"></span></div></div>
+      <div class="step"><span class="n">4</span><div class="t"><b>Primærstrøm</b> (I<sub>p</sub> ind i prikken, I<sub>s</sub> ud af prikken, som pilene på figuren)
+        <span class="m" data-tex="\mathbf I_p=\frac{\mathbf I_s}{a}=0{,}0904\angle{-38{,}15^\circ}\ \text{A}=90{,}4\ \text{mA}"></span></div></div>
+    </div>
+    <div class="card fl">
+      <h3>Viserne på begge sider</h3>
+      <canvas id="cV" width="1000" height="880"></canvas>
+    </div>
+  </div>
+  <div class="ft"><b class="say">SIG</b><span>a = 10. Spændingen falder til <b class="cy">23 V</b>, sekundærstrømmen er <b class="or">0,904 A</b>, og primærstrømmen er ti gange mindre, <b class="or">90,4 mA</b>. Begge halter 38° efter.</span></div>
+</section>
+
+<!-- ============ 4 · (b) Z′ og effekt ============ -->
+<section class="slide" data-title="(b) Z′, P, Q, S, PF">
+  <div class="hd"><span class="tag b">SPM. 10 (b) · 2/2</span><h1>Z′ og effekten på begge sider</h1></div>
+  <div class="body" style="grid-template-columns:660px 1fr">
+    <div class="card steps tight" style="padding:4px 22px">
+      <div class="step"><span class="n">5</span><div class="t"><b>Impedans henført til primærsiden</b>
+        <span class="m" data-tex="\boxed{Z'=a^2Z_L=100\,(20+j15{,}71)=2000+j1571\ \Omega}"></span>
+        <span class="note">Tjek: <span data-tex="I_p=230/2543=90{,}4\ \text{mA}"></span> ✓</span></div></div>
+      <div class="step"><span class="n">6</span><div class="t"><b>Sekundærsiden</b>
+        <span class="m" data-tex="\mathbf S_s=\mathbf V_s\mathbf I_s^*=23\cdot0{,}904\angle38{,}15^\circ"></span><span class="m" data-tex="\mathbf S_s=20{,}80\angle38{,}15^\circ=16{,}36+j12{,}85\ \text{VA}"></span></div></div>
+      <div class="step"><span class="n">7</span><div class="t"><b>Primærsiden</b>
+        <span class="m" data-tex="\mathbf S_p=\mathbf V_p\mathbf I_p^*=230\cdot0{,}0904\angle38{,}15^\circ=\mathbf S_s\ \checkmark"></span></div></div>
+      <div class="step"><span class="n">8</span><div class="t"><b>Resultat, begge sider</b>
+        <span class="m" data-tex="P=16{,}4\ \text{W},\ Q=12{,}8\ \text{var},\ |S|=20{,}8\ \text{VA}"></span>
+        <span class="m" data-tex="PF=\cos38{,}15^\circ=0{,}786\ \text{haltende}"></span></div></div>
+    </div>
+    <div class="card fl">
+      <div style="display:grid;grid-template-columns:1fr 330px;gap:14px;flex:1;min-height:0">
+        <canvas id="cB" width="800" height="1000"></canvas>
+        <div class="col2">
+          <h3 style="margin:0">Side for side</h3>
+          <table class="tb" style="font-size:16px">
+            <tr><th></th><th>primær</th><th>sekundær</th></tr>
+            <tr><td>V</td><td class="num">230 V</td><td class="num">23 V</td></tr>
+            <tr><td>I</td><td class="num">90,4 mA</td><td class="num">0,904 A</td></tr>
+            <tr><td>Z</td><td class="num">2543 Ω</td><td class="num">25,43 Ω</td></tr>
+            <tr><td>P</td><td class="num">16,36 W</td><td class="num">16,36 W</td></tr>
+            <tr><td>Q</td><td class="num">12,85 var</td><td class="num">12,85 var</td></tr>
+            <tr><td>|S|</td><td class="num">20,80 VA</td><td class="num">20,80 VA</td></tr>
+            <tr><td>PF</td><td class="num">0,786</td><td class="num">0,786</td></tr>
+          </table>
+          <div class="row"><button class="btn on" data-w="0">Primær</button><button class="btn" data-w="1">Sekundær</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ft"><b class="say">SIG</b><span>Kilden ser <b>2000 + j1571 Ω</b>. P = <b class="gr">16,4 W</b>, Q = <b class="or">12,8 var</b>, |S| = <b class="vi">20,8 VA</b> og PF = 0,786 haltende, ens på begge sider, fordi transformeren er tabsfri.</span></div>
+</section>
+
+</div></div>
+<script src="../assets/deck.js"></script>
+<script src="../assets/ele.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = Deck.$, fmt = Deck.fmt, PI = Math.PI;
+var CY = '#0a7fc2', OR = '#d97a00', RD = '#d63a3a', GR = '#0a9a5c', INK = '#14202d', MUT = '#5a6b7d', VI = '#7a4fc2';
+var W = 2 * PI * 50, ZL = Cx(20, W * 0.05);
+
+function coil(g, x, y0, n, h, col, left) {
+  var x2 = g.x; x2.strokeStyle = col; x2.lineWidth = 6; x2.beginPath();
+  var step = h / n;
+  for (var k = 0; k < n; k++) x2.arc(x, y0 + step * (k + 0.5), step / 2, -PI / 2, PI / 2, !!left);
+  x2.stroke();
+}
+
+/* ===== (a) 1/2 ===== */
+Deck.range('aN', function () { drawA(); }, function (v) { return String(v); });
+function winding(g, x, yc, n, col, side) {
+  var h = Math.min(330, 26 * n + 10), y0 = yc - h / 2, st = h / n;
+  for (var k = 0; k < n; k++) { g.x.strokeStyle = col; g.x.lineWidth = 7; g.x.beginPath(); g.x.ellipse(x, y0 + st * (k + 0.5), 46, st * 0.42, 0, side * PI / 2, side * PI / 2 + PI); g.x.stroke(); }
+  return [y0, y0 + h];
+}
+function drawA() {
+  var g = Deck.cv('cA'); g.clear();
+  var Ns = +$('aN').value, a = 1000 / Ns, Vs = 230 / a, Is = Cx.abs(Cx.div(Vs, ZL)), Ip = Is / a;
+  g.poly([[300, 90], [600, 90], [600, 470], [300, 470]], null, '#44586e', 22);
+  winding(g, 300, 280, 12, CY, 1);
+  winding(g, 600, 280, Math.max(1, Math.round(12 * Ns / 1000)), OR, -1);
+  g.txt('N_p = 1000', 300, 530, 34, CY, 'center', 'middle', 800);
+  g.txt('N_s = ' + Ns, 600, 530, 34, OR, 'center', 'middle', 800);
+  var m = Math.max(Ip, Is);
+  function bar(x, v, max, col, lab) { var h = Math.min(1, v / max) * 330; g.rect(x, 470 - h, 56, h, col); g.txt(lab, x + 28, 500, 28, col, 'center', 'middle', 800); }
+  bar(20, 230, 460, CY, 'V'); bar(100, Ip, m, OR, 'I');
+  bar(720, Vs, 460, CY, 'V'); bar(800, Is, m, OR, 'I');
+  g.txt(a > 1.01 ? 'ned-transformer' : a < 0.99 ? 'op-transformer' : '1 : 1', 450, 40, 38, a > 1.01 ? CY : a < 0.99 ? OR : INK, 'center', 'middle', 800);
+  g.txt('P ind = P ud = ' + fmt(Is * Is * 20, Is * Is * 20 < 10 ? 2 : 1) + ' W', 450, 605, 34, GR, 'center', 'middle', 800);
+  $('aA').textContent = fmt(a, a < 10 ? 2 : 1); $('aV').textContent = fmt(Vs, Vs < 10 ? 2 : 1) + ' V';
+  $('aIp').textContent = Ip < 1 ? fmt(Ip * 1000, 1) + ' mA' : fmt(Ip, 2) + ' A'; $('aIs').textContent = Is < 1 ? fmt(Is * 1000, 0) + ' mA' : fmt(Is, 2) + ' A';
+}
+drawA();
+
+/* ===== (a) 2/2 ===== */
+Deck.range('zA', function () { drawZ(); }, function (v) { return fmt(v, 1); });
+function drawZ() {
+  var g = Deck.cv('cZ'); g.clear();
+  var a = +$('zA').value, Zp = Cx.mul(a * a, ZL), M = Cx.abs(Zp), oy = 520;
+  g.txt('sekundær: Z_L', 200, 50, 38, OR, 'center', 'middle', 800);
+  var s1 = 7, ox = 60;
+  g.poly([[ox, oy], [ox + ZL.re * s1, oy], [ox + ZL.re * s1, oy - ZL.im * s1]], 'rgba(217,122,0,.12)', OR, 5);
+  g.txt('25,4 Ω', ox + 70, oy + 44, 36, OR, 'center', 'middle', 800);
+  var s2 = 380 / Math.max(M, 1) * 0.92, ox2 = 760;
+  if (s2 > s1) s2 = s1;
+  g.txt('primær ser: a²·Z_L', 1010, 50, 38, CY, 'center', 'middle', 800);
+  g.poly([[ox2, oy], [ox2 + Zp.re * s2, oy], [ox2 + Zp.re * s2, oy - Zp.im * s2]], 'rgba(10,127,194,.12)', CY, 5);
+  g.txt(fmt(M, 0) + ' Ω', ox2 + Zp.re * s2 / 2, oy + 44, 36, CY, 'center', 'middle', 800);
+  g.txt('× a² = × ' + fmt(a * a, a * a < 10 ? 2 : 0), 560, 250, 40, INK, 'center', 'middle', 800);
+  g.arrow(440, 300, 690, 300, INK, 6);
+  g.txt('samme vinkel 38,2°' + (s2 < s1 ? ' (højre trekant er tegnet mindre)' : ''), 650, 600, 30, MUT, 'center', 'middle', 700);
+  $('zS').innerHTML = 'a = ' + fmt(a, 1) + ': kilden ser <b>|Z′| = ' + fmt(M, 0) + ' Ω</b> og leverer I<sub>p</sub> = ' + fmt(230 / M * 1000, 1) + ' mA.' + (Math.abs(a - 10) < 0.01 ? ' (opgavens tal)' : '');
+}
+drawZ();
+
+/* ===== (b) 1/2: visere i samme skala ===== */
+(function () {
+  var g = Deck.cv('cV'); g.clear();
+  var Is = Cx.div(23, ZL), Ip = Cx.div(Is, 10);
+  var cx = 90, cy = 200, sv = 3.4, si = 640;
+  g.line([[cx - 40, cy], [cx + 880, cy]], '#d3dde8', 2); g.line([[cx, cy - 150], [cx, cy + 600]], '#d3dde8', 2);
+  Wave.phasors(g, cx, cy, sv, [{ z: Cx(230, 0), col: CY, w: 8 }]);
+  Wave.phasors(g, cx, cy + 0.01, sv, [{ z: Cx(23, 0), col: '#5fd0ff', w: 14 }]);
+  Wave.phasors(g, cx, cy, si, [{ z: Is, col: OR, w: 8 }, { z: Ip, col: RD, w: 12 }]);
+  g.txt('V_p = 230 V', cx + 230 * sv, cy - 44, 40, CY, 'right', 'middle', 800);
+  g.txt('V_s = 23 V', cx + 10, cy - 44, 36, '#2a9fd0', 'left', 'middle', 800);
+  g.txt('I_s = 0,904∠−38,2° A', cx + Is.re * si - 40, cy - Is.im * si + 54, 40, OR, 'center', 'middle', 800);
+  g.txt('I_p = 90,4 mA', cx + Ip.re * si + 30, cy - Ip.im * si + 14, 36, RD, 'left', 'middle', 800);
+  g.txt('samme skala: V går ned 10×, I går op 10×', 470, 780, 34, MUT, 'center', 'middle', 700);
+  g.txt('samme vinkel på begge sider (prikkerne)', 470, 830, 34, MUT, 'center', 'middle', 700);
+})();
+
+/* ===== (b) 2/2: effekttrekant + v(t), i(t) ===== */
+var side = 0;
+Deck.group('[data-w]', function (v) { side = +v; drawB(); });
+function drawB() {
+  var g = Deck.cv('cB'); g.clear();
+  var P = 16.359, Q = 12.848, sc = 30, ox = 60, oy = 450;
+  g.poly([[ox, oy], [ox + P * sc, oy], [ox + P * sc, oy - Q * sc]], 'rgba(122,79,194,.08)');
+  g.arrow(ox, oy, ox + P * sc, oy, GR, 8); g.arrow(ox + P * sc, oy, ox + P * sc, oy - Q * sc, OR, 8); g.arrow(ox, oy, ox + P * sc, oy - Q * sc, VI, 9);
+  g.txt('P = 16,36 W', ox + P * sc / 2, oy + 40, 36, GR, 'center', 'middle', 800);
+  g.txt('Q', ox + P * sc + 18, oy - Q * sc / 2, 40, OR, 'left', 'middle', 800);
+  g.txt('|S| = 20,80 VA', 40, 50, 38, VI, 'left', 'middle', 800);
+  g.txt('θ = 38,2°', ox + 150, oy - 40, 32, MUT, 'left', 'middle', 800);
+  var V = side ? 23 : 230, I = side ? 0.9044 : 0.09044, th = 38.146 * PI / 180;
+  var F = Wave.axes(g, { l: 60, r: 740, t: 620, b: 900, x0: 0, x1: 0.04, y0: -1.15, y1: 1.15, xt: [0, 0.02, 0.04], yt: [0], xf: function (v) { return fmt(v * 1000, 0) + ' ms'; }, fs: 28 });
+  g.fn(F, function (t) { return Math.sin(W * t); }, 0, 0.04, CY, 5, null, 200);
+  g.fn(F, function (t) { return Math.sin(W * t - th); }, 0, 0.04, OR, 5, null, 200);
+  g.txt((side ? 'sekundær' : 'primær') + ': v og i (normeret)', 60, 570, 30, MUT, 'left', 'middle', 800);
+  g.txt('v top ' + fmt(V * Math.SQRT2, 1) + ' V', 780, 545, 28, CY, 'right', 'middle', 800);
+  g.txt('i top ' + (side ? fmt(I * Math.SQRT2, 2) + ' A' : fmt(I * Math.SQRT2 * 1000, 0) + ' mA'), 780, 590, 28, OR, 'right', 'middle', 800);
+}
+drawB();
+Deck.init();
+})();
+</script>
+</body>
+</html>

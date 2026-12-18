@@ -20,7 +20,7 @@ var MEK = { '': 1, '%': 0.01, '°': 1, 'rad': 1,
 function tema(n) { var a = []; for (var i = 1; i <= n; i++) a.push('tema' + (i < 10 ? '0' : '') + i + '.js'); return a; }
 function mk() { var u = {}, k; for (k in MEK) u[k] = MEK[k]; return u; }
 var FAGE = {
-  ele1: { navn: 'ELE1', dir: '', data: ['opgaver.js', 'los_1.js', 'los_2.js', 'los_3.js', 'los_4.js'], unit: ELE, rms: true, spm: 'Spm.', store: 'ele1eks_v1',
+  ele1: { navn: 'ELE1', dir: '', data: ['opgaver.js', 'opgaver_2026.js', 'los_1.js', 'los_2.js', 'los_3.js', 'los_4.js', 'los_5.js'], unit: ELE, rms: true, spm: 'Spm.', store: 'ele1eks_v1',
     deck: function (n) { return '../spm' + n + '/index.html'; }, oversigt: '../index.html', bog: 'Hambley' },
   dyn2: { navn: 'DYN2', dir: '../../../dyn2/eksamen/traening/', data: ['opgaver.js'].concat(tema(10)), unit: mk(), spm: 'Opg.', store: 'dyn2eks_v1',
     deck: function (n) { return '../../../dyn2/eksamen/opg' + (n < 10 ? '0' : '') + n + '/'; }, oversigt: '../../../dyn2/eksamen/index.html', bog: 'Hibbeler' },
@@ -34,5 +34,5 @@ F.id = id;
 F.q = id === 'ele1' ? '' : 'fag=' + id;
 /* link til en af motorens sider, med faget bevaret: F.url('tavle.html', 't=1&o=2') */
 F.url = function (side, params) { var p = [F.q, params].filter(Boolean).join('&'); var h = side.split('#'); return h[0] + (p ? '?' + p : '') + (h[1] ? '#' + h[1] : ''); };
-F.data.forEach(function (f) { document.write('<script src="' + F.dir + f + '?v=20261201a"><\/script>'); });
+F.data.forEach(function (f) { document.write('<script src="' + F.dir + f + '?v=20261218a"><\/script>'); });
 })();

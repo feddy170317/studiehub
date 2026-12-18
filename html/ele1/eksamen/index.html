@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ELE1 eksamensspørgsmål</title>
-<meta name="description" content="De 8 ELE1-eksamensspørgsmål (2025) som præsentationer i spm7-layout, plus 80 progressive træningsopgaver og facit.">
+<meta name="description" content="De 10 ELE1-eksamensspørgsmål (2026) som præsentationer i spm7-layout, plus 100 progressive træningsopgaver og facit.">
 <style>
 :root{--bg:#fff;--panel:#f6f9fc;--panel2:#ebf1f7;--line:#d3dde8;--ink:#14202d;--mut:#5a6b7d;--cy:#0a7fc2;--or:#d97a00;--gr:#0a9a5c}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -39,7 +39,7 @@ h1{font-size:44px;line-height:1.1;margin:14px 0 8px;letter-spacing:-.01em}
 <body>
 <div class="wrap">
   <span class="tag">ELE1 · MASKININGENIØR · EKSAMEN</span>
-  <h1>De 8 eksamensspørgsmål</h1>
+  <h1>De 10 eksamensspørgsmål</h1>
   <p class="lead">Hvert spørgsmål har en præsentation med (a) forklar og (b) beregn, to slides hver, og 10 træningsopgaver fra let til eksamensniveau. Opgave 10 i hvert tema er en "eksamens-tvilling": samme kredsløb med nye tal.</p>
   <div class="how">
     <div><b>1 · Forstå</b><a href="video/" style="color:var(--cy);font-weight:700">Se videoen</a> eller gå præsentationen igennem. Hverdagsbilledet først, så formlen og til sidst tallene.</div>
@@ -47,7 +47,7 @@ h1{font-size:44px;line-height:1.1;margin:14px 0 8px;letter-spacing:-.01em}
     <div><b>3 · Fremlæg</b>Brug præsentationen til eksamen. Den gule SIG-linje er det, du siger højt.</div>
   </div>
   <div class="grid" id="g"></div>
-  <p class="foot">Kilde: Exam-Questions ELE1 2025 (8 spørgsmål). Alle facit er regnet og kontrolleret i Python. Spm. 7: <i>V<sub>s</sub>(t) = 220 sin(ωt)</i> er læst som en amplitude, altså 155,6 V RMS. Læses 220 V som RMS, bliver S, P og Q dobbelt så store, mens PF er den samme. <a href="traening/index.html">Alle træningsopgaver →</a></p>
+  <p class="foot">Kilde: Exam-Questions ELE1 2026 (10 spørgsmål). Spm. 1–8 er uændrede fra 2025, og spm. 9 og 10 er nye. Alle facit er regnet og kontrolleret i Python. Spm. 7: <i>V<sub>s</sub>(t) = 220 sin(ωt)</i> er læst som en amplitude, altså 155,6 V RMS. Læses 220 V som RMS, bliver S, P og Q dobbelt så store, mens PF er den samme. <a href="traening/index.html">Alle træningsopgaver →</a></p>
 </div>
 <script>
 var Q = [
@@ -58,7 +58,9 @@ var Q = [
   ['Impedans', 'Z_EQ ved 5 kHz, induktiv/kapacitiv', 'Z_EQ = 49,99 − j15,12 = 52,2∠−16,8° Ω (kapacitiv) · I_m = 2,30 A'],
   ['Øjebliks- og middeleffekt', 'forenklet AC-maskine', 'Z = 48,95∠−45,4° Ω · I_m = 4,70 A · P_av = 379 W · PF = 0,70 (kap.)'],
   ['Kompleks effekt', 'S, P, Q og PF for lasten', 'I = 6,03 A · S = 763 VA · P = 727 W · Q = −232 var · PF = 0,953'],
-  ['Trefaset effekt', 'ubalanceret Y med R_N = 2 Ω', 'I = 2,16 / 1,10 / 4,13 A · I_N = 1,95 A · P = 1568 W · Q = 144 var · PF = 0,996']];
+  ['Trefaset effekt', 'ubalanceret Y med R_N = 2 Ω', 'I = 2,16 / 1,10 / 4,13 A · I_N = 1,95 A · P = 1568 W · Q = 144 var · PF = 0,996'],
+  ['Effektfaktor-kompensering <span style="color:#d97a00">· ny 2026</span>', 'RL-last + C til PF = 0,95 haltende', 'Z = 43,44∠46,3° Ω · I = 5,29 A · P 841 W · Q 881 var · S 1218 VA · PF 0,691 → C = 36,4 µF · I_C 2,63 A · I_s 3,85 A · Q 276 var · S 885 VA'],
+  ['Den ideelle transformer <span style="color:#d97a00">· ny 2026</span>', 'N_p/N_s = 1000/100 med RL-last', 'a = 10 · V_s = 23 V · I_s = 0,904∠−38,2° A · I_p = 90,4 mA · Z′ = 2000 + j1571 Ω · P 16,4 W · Q 12,8 var · S 20,8 VA · PF 0,786']];
 document.getElementById('g').innerHTML = Q.map(function (q, i) {
   var n = i + 1;
   return '<div class="q"><div class="top"><span class="nr">' + n + '</span><h2>' + q[0] + '<small>' + q[1] + '</small></h2></div>' +

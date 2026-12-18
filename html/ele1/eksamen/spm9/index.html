@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spm. 9 · Effektfaktor-kompensering</title>
+<meta name="description" content="ELE1 eksamensspørgsmål 9: effektfaktor-kompensering af en RL-last med en parallel kondensator. Før og efter: strøm, P, Q, S og PF.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/s7.css">
+</head>
+<body>
+<div class="home"><a href="../index.html">☰ Oversigt</a><a href="../traening/index.html#9">✎ Træn 10 opgaver</a></div>
+<div class="vp"><div class="deck">
+
+<!-- ============ 0 · FORSIDE ============ -->
+<section class="slide on" data-title="Forside">
+  <div style="flex:1;display:grid;grid-template-columns:1fr 560px;gap:40px;align-items:center;padding:0 20px">
+    <div style="display:flex;flex-direction:column;gap:30px">
+      <div>
+        <div class="tag" style="display:inline-block">ELE1 · EKSAMENSSPØRGSMÅL 9</div>
+        <h1 style="font-size:68px;margin-top:22px">Effektfaktor-kompensering</h1>
+        <div style="font-size:29px;color:var(--mut);margin-top:8px">Ølglasset igen: kondensatoren laver <b class="or">skummet</b> lokalt, så ledningen kun skal bære <b class="gr">øllet</b>.</div>
+      </div>
+      <div class="card qcard"><span class="lbl cy">(a) FORKLAR · 2 SLIDES</span>
+        Hvorfor en lav effektfaktor koster strøm, og hvordan en kondensator i parallel fjerner den reaktive strøm fra forsyningen.</div>
+      <div class="card qcard"><span class="lbl or">(b) BEREGN · 2 SLIDES</span>
+        RL-last (30 Ω + 100 mH) på 230 V RMS, 50 Hz. Find Z, I, P, Q, S og PF før, C til PF = 0,95 haltende, og strømmen efter.</div>
+    </div>
+    <div class="card fl"><h3>Opgavens kredsløb</h3><img class="exfig" src="fig.png" alt="230 V RMS 50 Hz kilde med R1 30 ohm i serie med L1 100 mH og en ukendt kondensator C1 i parallel"></div>
+  </div>
+  <div class="ft" style="color:var(--mut)">→ / mellemrum: næste &nbsp;·&nbsp; ←: forrige &nbsp;·&nbsp; F: fuld skærm</div>
+</section>
+
+<!-- ============ 1 · (a) Hvorfor ============ -->
+<section class="slide" data-title="(a) Hvorfor korrigere?">
+  <div class="hd"><span class="tag">SPM. 9 (a) · 1/2</span><h1>Hvorfor er lav PF dyr?<small>samme P, mere strøm</small></h1></div>
+  <div class="body" style="grid-template-columns:330px 600px 1fr">
+    <div class="card fl">
+      <h3>Ølglasset</h3>
+      <svg viewBox="0 0 300 430" style="width:100%;flex:1">
+        <path d="M60 40 L80 400 H220 L240 40" fill="none" stroke="#44586e" stroke-width="5"/>
+        <path d="M70 120 L80 397 H220 L230 120Z" fill="#f2b84b"/>
+        <path d="M62 50 L70 120 H230 L238 50Z" fill="#fff8ec" stroke="#e8d9b8" stroke-width="2"/>
+        <text x="150" y="92" text-anchor="middle" font-size="26" font-weight="800" fill="#d97a00">Q skum</text>
+        <text x="150" y="270" text-anchor="middle" font-size="28" font-weight="800" fill="#0a9a5c">P øl</text>
+      </svg>
+      <div class="txt" style="text-align:center">En motor er en spole. Den trækker <b class="or">skum</b> (Q), som pendler frem og tilbage. Kablet skal bære <b class="vi">hele glasset</b> (S), men kun <b class="gr">øllet</b> (P) laver arbejde.</div>
+    </div>
+    <div class="card">
+      <h3>Strømmen bestemmes af S, ikke af P</h3>
+      <div class="big" data-tex="I_s=\frac{|S|}{V}=\frac{P}{V\cdot\color{#0a7fc2}{PF}}"></div>
+      <div class="sub">R&amp;K (6.21) og (6.25), s. 307 og 312</div>
+      <div class="terms">
+        <div class="term"><span class="s cy" data-tex="PF"></span><span><b>Effektfaktor</b> <span data-tex="=\cos\theta=P/|S|"></span>. RL-last: strømmen halter efter spændingen, så PF er <b>haltende</b>.</span></div>
+        <div class="term"><span class="s" data-tex="I^2R_{kabel}"></span><span><b>Tab i kablet</b> vokser med strømmen i anden. Lav PF giver varme kabler og en større transformer for den samme P.</span></div>
+        <div class="term"><span class="s or" data-tex="Q_C<0"></span><span><b>Kondensatoren</b> har negativ Q. Sat <b>parallelt</b> leverer den spolens Q lokalt, så den ikke skal gennem kablet.</span></div>
+        <div class="term"><span class="s gr" data-tex="P"></span><span><b>Lasten mærker intet</b>: samme spænding over RL-grenen, altså samme strøm og samme P.</span></div>
+      </div>
+    </div>
+    <div class="card fl">
+      <h3>Prøv selv: samme P = 841 W</h3>
+      <canvas id="cA" width="1100" height="700"></canvas>
+      <div class="sl"><span>Effektfaktor</span><input id="aF" type="range" min="0.4" max="1" step="0.01" value="0.69"><output id="aFo"></output></div>
+      <div class="ro"><div><span>Strøm I<sub>s</sub></span><b class="cy" id="aI"></b></div><div><span>|S|</span><b class="vi" id="aS"></b></div><div><span>Kabeltab (rel.)</span><b class="or" id="aT"></b></div></div>
+    </div>
+  </div>
+  <div class="ft"><b class="say">SIG</b><span>Kablet skal bære hele <b class="vi">S</b>. Lav PF betyder mere strøm og større tab for den samme <b class="gr">P</b>. En kondensator i parallel leverer <b class="or">Q</b> lokalt.</span></div>
+</section>
+
+<!-- ============ 2 · (a) Metode ============ -->
+<section class="slide" data-title="(a) Metoden">
+  <div class="hd"><span class="tag">SPM. 9 (a) · 2/2</span><h1>Sådan findes C<small>fire trin med effekttrekanten</small></h1></div>
+  <div class="body" style="grid-template-columns:620px 1fr">
+    <div class="card steps tight" style="padding:4px 22px">
+      <div class="step"><span class="n">1</span><div class="t"><b>Q før</b> (lastens egen):
+        <span class="m" data-tex="Q_1=P\tan\theta_1\quad\text{eller}\quad Q_1=I^2X_L"></span></div></div>
+      <div class="step"><span class="n">2</span><div class="t"><b>Q efter</b>, ud fra den ønskede PF:
+        <span class="m" data-tex="Q_2=P\tan\theta_2,\quad\theta_2=\cos^{-1}(0{,}95)=18{,}19^\circ"></span></div></div>
+      <div class="step"><span class="n">3</span><div class="t"><b>Kondensatoren tager forskellen</b>:
+        <span class="m" data-tex="|Q_C|=Q_1-Q_2"></span><span class="note">P er uændret: kondensatoren bruger ingen middeleffekt.</span></div></div>
+      <div class="step"><span class="n">4</span><div class="t"><b>Fra Q til C</b>, med kilde-spændingen over C:
+        <span class="m" data-tex="|Q_C|=\omega C V^2\ \Rightarrow\ C=\frac{Q_1-Q_2}{\omega V^2}"></span><span class="note">R&amp;K eksempel 6.10, s. 322–323. V er RMS.</span></div></div>
+    </div>
+    <div class="card fl">
+      <h3>Trekanten før og efter</h3>
+      <canvas id="cM" width="1700" height="720"></canvas>
+      <div class="sl"><span>Ønsket PF</span><input id="mF" type="range" min="0.70" max="1" step="0.01" value="0.95"><output id="mFo"></output></div>
+      <div class="status mid" id="mS"></div>
+    </div>
+  </div>
+  <div class="ft"><b class="say">SIG</b><span>P står stille. Kondensatoren skærer <b class="or">Q</b> ned fra Q<sub>1</sub> til Q<sub>2</sub>, så trekanten bliver fladere, og <b class="vi">S</b> og strømmen bliver mindre.</span></div>
+</section>
+
+<!-- ============ 3 · (b) Før ============ -->
+<section class="slide" data-title="(b) Før kondensatoren">
+  <div class="hd"><span class="tag b">SPM. 9 (b) · 1/2</span><h1>Før kondensatoren</h1></div>
+  <div class="chips">
+    <span class="chip">V = 230 V RMS</span><span class="chip">f = 50 Hz → ω = 314,16 rad/s</span><span class="chip">R = 30 Ω</span><span class="chip or">L = 100 mH</span>
+  </div>
+  <div class="body" style="grid-template-columns:820px 1fr">
+    <div class="card steps tight" style="padding:4px 24px">
+      <div class="step"><span class="n">1</span><div class="t"><b>Lastens impedans</b>
+        <span class="m" data-tex="X_L=\omega L=314{,}16\cdot0{,}1=31{,}42\ \Omega"></span>
+        <span class="m" data-tex="Z=30+j31{,}42=43{,}44\angle46{,}32^\circ\ \Omega"></span></div></div>
+      <div class="step"><span class="n">2</span><div class="t"><b>Forsyningsstrømmen</b>
+        <span class="m" data-tex="\mathbf I_s=\frac{230\angle0^\circ}{43{,}44\angle46{,}32^\circ}=5{,}29\angle{-46{,}32^\circ}\ \text{A}"></span></div></div>
+      <div class="step"><span class="n">3</span><div class="t"><b>Effekterne</b>
+        <span class="m" data-tex="P=I^2R=841\ \text{W},\quad Q=I^2X_L=881\ \text{var}"></span>
+        <span class="m" data-tex="|S|=V\,I=230\cdot5{,}29=1218\ \text{VA}"></span></div></div>
+      <div class="step"><span class="n">4</span><div class="t"><b>Effektfaktor</b>
+        <span class="m" data-tex="\boxed{PF=\cos46{,}32^\circ=\frac{841}{1218}=0{,}691\ \text{haltende}}"></span></div></div>
+    </div>
+    <div class="card fl">
+      <h3>Viserne før (RMS)</h3>
+      <canvas id="cV" width="1100" height="860"></canvas>
+    </div>
+  </div>
+  <div class="ft"><b class="say">SIG</b><span>Lasten bruger <b class="gr">841 W</b>, men trækker <b class="cy">5,29 A</b>. PF er kun <b>0,69</b> haltende, fordi strømmen halter 46° efter spændingen.</span></div>
+</section>
+
+<!-- ============ 4 · (b) Efter ============ -->
+<section class="slide" data-title="(b) Efter kondensatoren">
+  <div class="hd"><span class="tag b">SPM. 9 (b) · 2/2</span><h1>Kondensatoren og resultatet</h1></div>
+  <div class="body" style="grid-template-columns:640px 1fr">
+    <div class="card steps tight" style="padding:4px 22px">
+      <div class="step"><span class="n">5</span><div class="t"><b>Q efter og kondensatorens Q</b>
+        <span class="m" data-tex="Q_2=841\tan18{,}19^\circ=276\ \text{var}"></span><span class="m" data-tex="|Q_C|=Q_1-Q_2=881-276=604\ \text{var}"></span></div></div>
+      <div class="step"><span class="n">6</span><div class="t"><b>Kapacitansen</b>
+        <span class="m" data-tex="\boxed{C=\frac{604}{314{,}16\cdot230^2}=36{,}4\ \mu\text{F}}"></span></div></div>
+      <div class="step"><span class="n">7</span><div class="t"><b>Kondensatorens strøm</b>
+        <span class="m" data-tex="I_C=\omega CV=\frac{|Q_C|}{V}=2{,}63\ \text{A}\ \ (\text{90° foran }V)"></span></div></div>
+      <div class="step"><span class="n">8</span><div class="t"><b>Ny forsyning</b>
+        <span class="m" data-tex="\mathbf S=841+j276\ \text{VA},\quad|S|=885\ \text{VA}"></span><span class="m" data-tex="\boxed{I_s=\frac{|S|}{V}=\frac{885}{230}=3{,}85\ \text{A}}"></span>
+        <span class="note">RL-grenen: stadig 5,29 A og 841 W. Kun forsyningen er lettet, 27 % mindre strøm.</span></div></div>
+    </div>
+    <div class="card fl">
+      <h3>Skru på C: forsyningsstrømmen</h3>
+      <canvas id="cB" width="1700" height="800"></canvas>
+      <div class="sl"><span>C</span><input id="bC" type="range" min="0" max="90" step="0.1" value="36.4"><output id="bCo"></output></div>
+      <div class="ro r4">
+        <div><span>I<sub>s</sub> (før 5,29 A)</span><b class="cy" id="tI"></b></div><div><span>Q (før 881 var)</span><b class="or" id="tQ"></b></div><div><span>|S| (før 1218 VA)</span><b class="vi" id="tS"></b></div><div><span>PF (før 0,691)</span><b id="tF"></b></div>
+      </div>
+      <div class="status good" id="bSt"></div>
+    </div>
+  </div>
+  <div class="ft"><b class="say">SIG</b><span><b>C = 36,4 µF</b> leverer 604 var. Forsyningsstrømmen falder fra 5,29 til <b class="cy">3,85 A</b>. RL-grenen og <b class="gr">P = 841 W</b> er uændrede.</span></div>
+</section>
+
+</div></div>
+<script src="../assets/deck.js"></script>
+<script src="../assets/ele.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = Deck.$, fmt = Deck.fmt, PI = Math.PI;
+var CY = '#0a7fc2', OR = '#d97a00', RD = '#d63a3a', GR = '#0a9a5c', INK = '#14202d', MUT = '#5a6b7d', VI = '#7a4fc2';
+var W = 2 * PI * 50, V = 230, ZRL = Cx(30, W * 0.1), IRL = Cx.div(V, ZRL), P = 841.0, Q1 = 880.7;
+
+function triangle(g, ox, oy, sc, P, Q, col, lab) {
+  var px = ox + P * sc, py = oy - Q * sc;
+  g.poly([[ox, oy], [px, oy], [px, py]], col ? 'rgba(10,127,194,.06)' : 'rgba(122,79,194,.08)');
+  g.arrow(ox, oy, px, oy, GR, 7); g.arrow(px, oy, px, py, OR, 7); g.arrow(ox, oy, px, py, col || VI, 8);
+  if (lab) g.txt(lab, (ox + px) / 2 - 30, (oy + py) / 2 - 26, 28, col || VI, 'right', 'middle', 800);
+}
+
+/* ===== (a) 1/2: samme P, forskellig PF ===== */
+Deck.range('aF', function () { drawA(); }, function (v) { return fmt(v, 2); });
+function drawA() {
+  var g = Deck.cv('cA'); g.clear();
+  var pf = +$('aF').value, S = P / pf, Q = Math.sqrt(Math.max(0, S * S - P * P)), I = S / V, I0 = P / V;
+  var sc = Math.min(0.5, 520 / Math.max(Q, 1)), oy = 600;
+  triangle(g, 40, oy, sc, P, Q, null, '');
+  g.txt('P = 841 W', 40 + P * sc / 2, oy + 40, 38, GR, 'center', 'middle', 800);
+  if (Q > 5) g.txt('Q = ' + fmt(Q, 0), 40 + P * sc + 14, oy - Q * sc / 2, 38, OR, 'left', 'middle', 800);
+  g.txt('|S| = ' + fmt(S, 0) + ' VA', 40, 40, 40, VI, 'left', 'middle', 800);
+  /* strøm-søjle */
+  var x = 860, top = 110, bot = 590, hmax = 6;
+  g.rect(x, bot - (I / hmax) * (bot - top), 120, (I / hmax) * (bot - top), CY);
+  g.rect(x, bot - (I0 / hmax) * (bot - top), 120, 4, GR);
+  g.line([[x - 10, bot], [x + 140, bot]], MUT, 3);
+  g.txt(fmt(I, 2) + ' A', x + 60, bot - (I / hmax) * (bot - top) - 34, 40, CY, 'center', 'middle', 800);
+  g.txt('PF = 1: ' + fmt(I0, 2) + ' A', x + 60, bot + 50, 32, GR, 'center', 'middle', 800);
+  $('aI').textContent = fmt(I, 2) + ' A'; $('aS').textContent = fmt(S, 0) + ' VA'; $('aT').textContent = '×' + fmt((I / I0) * (I / I0), 2);
+}
+drawA();
+
+/* ===== (a) 2/2: trekant før/efter ===== */
+Deck.range('mF', function () { drawM(); }, function (v) { return fmt(v, 2); });
+function drawM() {
+  var g = Deck.cv('cM'); g.clear();
+  var pf = +$('mF').value, Q2 = P * Math.tan(Math.acos(pf)), QC = Q1 - Q2, C = QC / (W * V * V), sc = 0.66, ox = 30, oy = 640;
+  triangle(g, ox, oy, sc, P, Q1, '#9fb0c2', '');
+  triangle(g, ox, oy, sc, P, Q2, VI, '');
+  var px = ox + P * sc;
+  g.txt('før', ox + P * sc * 0.42 - 20, oy - Q1 * sc * 0.42 - 10, 38, '#8a9bb0', 'right', 'middle', 800);
+  g.txt('efter', ox + P * sc * 0.55, oy - Q2 * sc * 0.55 - 34, 38, VI, 'center', 'middle', 800);
+  g.line([[px + 34, oy - Q1 * sc], [px + 34, oy - Q2 * sc]], CY, 8);
+  g.txt('Q_C = −' + fmt(QC, 0), px + 50, oy - (Q1 + Q2) / 2 * sc, 40, CY, 'left', 'middle', 800);
+  g.txt('Q₁ = 881', px + 50, oy - Q1 * sc + 10, 34, MUT, 'left', 'middle', 700);
+  g.txt('Q₂ = ' + fmt(Q2, 0), px + 50, oy - Q2 * sc + (Q2 > 90 ? 0 : -40), 34, OR, 'left', 'middle', 700);
+  g.txt('P = 841 W (uændret)', ox + P * sc / 2, oy + 42, 38, GR, 'center', 'middle', 800);
+  /* viser-skitse til højre */
+  var IC = Cx(0, W * C * V), Is = Cx.add(IRL, IC), cx = 1120, cy = 130, s2 = 88;
+  g.line([[cx - 20, cy], [cx + 560, cy]], '#d3dde8', 2); g.line([[cx, cy - 100], [cx, cy + 560]], '#d3dde8', 2);
+  Wave.phasors(g, cx, cy, s2, [{ z: Cx(5.6, 0), col: INK, w: 5 }, { z: IRL, col: '#9fb0c2', w: 7 }, { z: IC, col: CY, from: IRL, w: 7 }, { z: Is, col: VI, w: 8 }]);
+  var tip = [cx + IRL.re * s2, cy - IRL.im * s2];
+  g.txt('V', cx + 5.6 * s2 + 10, cy - 30, 38, INK, 'right', 'middle', 800);
+  g.txt('I_RL', tip[0] - 70, tip[1] + 34, 36, '#8a9bb0', 'center', 'middle', 800);
+  g.txt('I_C', tip[0] + 18, tip[1] - IC.im * s2 / 2 + 20, 36, CY, 'left', 'middle', 800);
+  g.txt('I_s', cx + Is.re * s2 / 2 + 10, cy - Is.im * s2 / 2 - 34, 36, VI, 'left', 'middle', 800);
+  g.txt('I_s = I_RL + I_C', cx + 280, 700, 34, MUT, 'center', 'middle', 700);
+  $('mS').innerHTML = 'PF ' + fmt(pf, 2) + ' kræver <b>C = ' + fmt(C * 1e6, 1) + ' µF</b> og giver I<sub>s</sub> = <b>' + fmt(Cx.abs(Is), 2) + ' A</b>.' + (pf >= 0.995 ? ' PF = 1 koster mest kondensator for den sidste lille gevinst.' : '');
+}
+drawM();
+
+/* ===== (b) 1/2: visere før ===== */
+(function () {
+  var g = Deck.cv('cV'); g.clear();
+  var cx = 160, cy = 300, sc = 3.4, si = 95;
+  g.line([[cx - 60, cy], [cx + 900, cy]], '#d3dde8', 2); g.line([[cx, cy - 250], [cx, cy + 500]], '#d3dde8', 2);
+  Wave.phasors(g, cx, cy, sc, [{ z: Cx(230, 0), col: INK, w: 5 }]);
+  Wave.phasors(g, cx, cy, si, [{ z: IRL, col: CY, w: 8 }]);
+  g.txt('V = 230∠0° V', cx + 230 * sc - 10, cy - 40, 42, INK, 'right', 'middle', 800);
+  g.txt('I_s = 5,29∠−46,3° A', cx + IRL.re * si - 60, cy - IRL.im * si + 50, 42, CY, 'center', 'middle', 800);
+  g.x.strokeStyle = MUT; g.x.lineWidth = 4; g.x.beginPath(); g.x.arc(cx, cy, 150, 0, 46.32 * PI / 180); g.x.stroke();
+  g.txt('θ = 46,3°', cx + 175, cy + 80, 40, MUT, 'left', 'middle', 800);
+  g.txt('strømmen halter efter spændingen', 550, 830, 36, MUT, 'center', 'middle', 700);
+})();
+
+/* ===== (b) 2/2: |Is| som funktion af C ===== */
+Deck.range('bC', function () { drawB(); }, function (v) { return fmt(v, 1) + ' µF'; });
+function drawB() {
+  var g = Deck.cv('cB'); g.clear();
+  var Cu = +$('bC').value, F = Wave.axes(g, { l: 140, r: 1660, t: 70, b: 690, x0: 0, x1: 90, y0: 0, y1: 6, xt: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90], yt: [0, 1, 2, 3, 4, 5, 6], xl: 'C [µF]', yl: '|I_s| [A]', fs: 32 });
+  function Is(c) { return Cx.abs(Cx.add(IRL, Cx(0, W * c * 1e-6 * V))); }
+  g.fn(F, function () { return Cx.abs(IRL); }, 0, 90, '#9fb0c2', 4, [12, 10]);
+  g.txt('RL-grenen: 5,29 A, uanset C', F.X(89), F.Y(5.29) - 30, 34, MUT, 'right', 'middle', 700);
+  g.fn(F, Is, 0, 90, VI, 7);
+  var c0 = Q1 / (W * V * V) * 1e6;
+  g.line([[F.X(c0), F.Y(0)], [F.X(c0), F.Y(Is(c0))]], GR, 3, [8, 8]); g.txt('PF = 1 ved ' + fmt(c0, 1) + ' µF', F.X(c0), F.Y(0) - 26, 32, GR, 'center', 'middle', 800);
+  g.line([[F.X(36.36), F.Y(0)], [F.X(36.36), F.Y(Is(36.36))]], OR, 3, [8, 8]); g.txt('36,4', F.X(36.36), F.Y(0) - 26, 32, OR, 'center', 'middle', 800);
+  g.dot(F.X(Cu), F.Y(Is(Cu)), 16, CY);
+  var Ic = W * Cu * 1e-6 * V, I = Is(Cu), Q = Q1 - V * Ic, S = V * I, pf = P / S;
+  g.txt(fmt(I, 2) + ' A', F.X(Cu), F.Y(I) - 44, 42, CY, 'center', 'middle', 800);
+  $('tI').textContent = fmt(I, 2) + ' A'; $('tQ').textContent = fmt(Q, 0); $('tS').textContent = fmt(S, 0); $('tF').textContent = fmt(pf, 3);
+  var st = $('bSt');
+  if (Math.abs(Cu - 36.4) < 0.6) { st.className = 'status good'; st.innerHTML = 'Opgavens C = 36,4 µF: PF = 0,95 haltende, og I<sub>s</sub> er faldet 27 %.'; }
+  else if (Q < -5) { st.className = 'status bad'; st.innerHTML = 'For meget C: nu er lasten <b>kapacitiv</b> (foranløbende), og strømmen stiger igen.'; }
+  else if (Cu < 1) { st.className = 'status mid'; st.innerHTML = 'Ingen kondensator: al Q går gennem kablet.'; }
+  else { st.className = 'status mid'; st.innerHTML = 'Q<sub>C</sub> = −' + fmt(V * Ic, 0) + ' var, så PF er ' + (Q > 5 ? 'stadig haltende.' : 'næsten 1.'); }
+}
+drawB();
+Deck.init();
+})();
+</script>
+</body>
+</html>
