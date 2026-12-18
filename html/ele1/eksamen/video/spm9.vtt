@@ -1,0 +1,545 @@
+WEBVTT
+
+1
+00:00:03.220 --> 00:00:04.010
+Hej.
+
+2
+00:00:04.000 --> 00:00:36.532
+I den her video gennemgår vi eksamensspørgsmål ni i elektronik: effektfaktor-kompensering.
+
+3
+00:00:36.802 --> 00:00:38.612
+Det er et af de to nye spørgsmål i år.
+
+4
+00:00:39.103 --> 00:00:40.393
+Vi starter helt fra bunden.
+
+5
+00:00:40.503 --> 00:00:44.653
+Først del a, teorien, og bagefter del b, hvor vi regner opgaven.
+
+6
+00:00:45.503 --> 00:00:52.253
+Del a beder dig forklare, hvorfor en lav effektfaktor er et problem, og hvordan en kondensator sat parallelt med forsyningen løser det.
+
+7
+00:00:52.903 --> 00:00:58.134
+Del b er en last med en modstand på tredive ohm i serie med en spole på hundrede millihenry.
+
+8
+00:00:58.604 --> 00:01:26.796
+Den sidder på to hundrede og tredive volt R M S ved halvtreds hertz.
+
+9
+00:01:27.386 --> 00:01:35.316
+Du skal regne lasten igennem før kondensatoren, finde den kondensator, der giver effektfaktoren nul komma ni fem, og sammenligne strømmen før og efter.
+
+10
+00:01:36.026 --> 00:01:38.236
+Lad os starte med ølglasset fra spørgsmål syv.
+
+11
+00:01:38.746 --> 00:01:40.897
+Når du bestiller en øl, får du øl og skum.
+
+12
+00:01:41.327 --> 00:01:42.677
+Kun øllet slukker tørsten.
+
+13
+00:01:42.807 --> 00:01:44.357
+Det er den aktive effekt P.
+
+14
+00:01:45.027 --> 00:01:47.357
+Skummet fylder i glasset, men giver dig ingenting.
+
+15
+00:01:47.467 --> 00:01:48.997
+Det er den reaktive effekt Q.
+
+16
+00:01:49.767 --> 00:01:51.917
+Og glasset skal være stort nok til begge dele.
+
+17
+00:01:52.067 --> 00:01:54.177
+Det er den tilsyneladende effekt S.
+
+18
+00:01:55.008 --> 00:01:56.578
+En elmotor er en spole.
+
+19
+00:01:56.868 --> 00:02:02.298
+Den trækker reaktiv effekt, som pendler frem og tilbage mellem nettet og motorens magnetfelt hundrede gange i sekundet.
+
+20
+00:02:02.548 --> 00:02:05.258
+Den laver intet arbejde, men den skal igennem kablerne.
+
+21
+00:02:05.768 --> 00:02:09.918
+Og det er pointen: strømmen i kablet bestemmes af S, ikke af P.
+
+22
+00:02:10.409 --> 00:02:12.599
+Strømmen er S divideret med spændingen.
+
+23
+00:02:13.089 --> 00:02:15.859
+Og S er P divideret med effektfaktoren.
+
+24
+00:02:15.909 --> 00:02:20.039
+Så jo lavere effektfaktor, jo mere strøm for den samme nyttige effekt.
+
+25
+00:02:20.549 --> 00:02:23.919
+Effektfaktoren er cosinus til vinklen mellem spænding og strøm.
+
+26
+00:02:24.429 --> 00:02:28.300
+Ved en spole halter strømmen efter spændingen, så vi kalder den haltende.
+
+27
+00:02:29.030 --> 00:02:30.420
+Hvorfor er mere strøm skidt?
+
+28
+00:02:31.190 --> 00:02:34.860
+Fordi tabet i kablet er strømmen i anden gange kablets modstand.
+
+29
+00:02:35.190 --> 00:02:37.580
+Dobbelt strøm giver fire gange så meget varme.
+
+30
+00:02:38.030 --> 00:02:41.261
+Elselskabet skal også have tykkere kabler og større transformere.
+
+31
+00:02:41.951 --> 00:02:42.601
+Prøv selv.
+
+32
+00:02:42.971 --> 00:02:46.081
+Lasten bruger hele tiden otte hundrede og enogfyrre watt.
+
+33
+00:02:46.471 --> 00:02:50.181
+Ved effektfaktoren nul komma seks ni trækker den fem komma tre ampere.
+
+34
+00:02:50.711 --> 00:02:55.061
+Skruer jeg effektfaktoren op mod en, falder strømmen til tre komma seks seks ampere.
+
+35
+00:02:55.271 --> 00:02:56.402
+Det er det mindste, den kan blive.
+
+36
+00:02:56.692 --> 00:03:03.502
+Går jeg ned mod nul komma fire, stiger strømmen til over ni ampere, og kabeltabet bliver seks gange så stort som ved effektfaktor en.
+
+37
+00:03:04.172 --> 00:03:05.942
+Løsningen er en kondensator.
+
+38
+00:03:06.452 --> 00:03:09.202
+En kondensator har negativ reaktiv effekt.
+
+39
+00:03:09.532 --> 00:03:11.403
+Den gør præcis det modsatte af spolen.
+
+40
+00:03:12.093 --> 00:03:15.823
+Sætter vi den parallelt med lasten, leverer den spolens skum lokalt.
+
+41
+00:03:16.313 --> 00:03:17.883
+Så skal det ikke hele vejen gennem kablet.
+
+42
+00:03:18.333 --> 00:03:19.663
+Og lasten mærker ingenting.
+
+43
+00:03:19.653 --> 00:03:23.803
+Den har stadig den samme spænding over sig, så den får den samme strøm og bruger den samme effekt.
+
+44
+00:03:24.113 --> 00:03:25.763
+Det er kun forsyningen, der bliver lettet.
+
+45
+00:03:26.313 --> 00:03:27.244
+Så til metoden.
+
+46
+00:03:27.234 --> 00:03:30.064
+Den er fire trin, og den bygger på effekttrekanten.
+
+47
+00:03:30.514 --> 00:03:33.544
+Trin et: find Q før kompenseringen.
+
+48
+00:03:33.974 --> 00:03:36.004
+Det er lastens egen reaktive effekt.
+
+49
+00:03:36.274 --> 00:03:39.884
+Kender du P og vinklen, er Q lig P gange tangens til vinklen.
+
+50
+00:03:40.174 --> 00:03:43.845
+Kender du strømmen, er Q lig strømmen i anden gange spolens reaktans.
+
+51
+00:03:44.435 --> 00:03:47.045
+Trin to: find den Q, du vil have efter.
+
+52
+00:03:47.395 --> 00:03:49.645
+Opgaven siger effektfaktoren nul komma ni fem.
+
+53
+00:03:49.935 --> 00:03:53.105
+Den omvendte cosinus giver vinklen atten komma et ni grader.
+
+54
+00:03:53.475 --> 00:03:55.885
+Q to er P gange tangens til den vinkel.
+
+55
+00:03:56.355 --> 00:04:00.766
+Trin tre: kondensatoren skal levere forskellen, Q et minus Q to.
+
+56
+00:04:01.116 --> 00:04:03.906
+P ændrer sig ikke, fordi en kondensator ikke bruger middeleffekt.
+
+57
+00:04:04.476 --> 00:04:07.586
+Trin fire: fra Q til kapacitans.
+
+58
+00:04:08.316 --> 00:04:13.967
+En kondensator med spændingen V over sig har en reaktiv effekt på omega gange C gange V i anden.
+
+59
+00:04:14.457 --> 00:04:15.167
+Vi isolerer C.
+
+60
+00:04:15.897 --> 00:04:19.207
+Det står i Rizzoni og Kearns som eksempel seks komma ti.
+
+61
+00:04:20.797 --> 00:04:21.747
+Grafen viser det.
+
+62
+00:04:21.817 --> 00:04:24.127
+Den grå trekant er før, og den lilla er efter.
+
+63
+00:04:24.437 --> 00:04:27.067
+P, den grønne vandrette side, står helt stille.
+
+64
+00:04:27.217 --> 00:04:29.628
+Kondensatoren skærer kun den lodrette side ned.
+
+65
+00:04:30.358 --> 00:04:40.388
+Til højre ser du strømmene som visere: spolegrenens strøm halter langt efter, kondensatorens strøm peger lige op, og summen, forsyningsstrømmen, bliver kortere.
+
+66
+00:04:41.618 --> 00:04:47.669
+Skruer jeg op mod effektfaktor en, skal kondensatoren være større, og den sidste lille gevinst koster meget.
+
+67
+00:04:47.979 --> 00:04:50.569
+Derfor stopper man i praksis omkring nul komma ni fem.
+
+68
+00:04:51.719 --> 00:04:56.809
+Sig det sådan her til eksamen: Lav effektfaktor betyder mere strøm for den samme effekt.
+
+69
+00:04:57.259 --> 00:05:00.950
+En kondensator parallelt med lasten leverer den reaktive effekt lokalt.
+
+70
+00:05:01.260 --> 00:05:05.510
+P er uændret, Q og S bliver mindre, og strømmen fra nettet falder.
+
+71
+00:05:07.600 --> 00:05:11.390
+Så regner vi del b.
+
+72
+00:05:11.180 --> 00:05:20.631
+Spændingen er to hundrede og tredive volt R M S ved halvtreds hertz.
+
+73
+00:05:21.541 --> 00:05:27.651
+Modstanden er tredive ohm, og spolen er hundrede millihenry.
+
+74
+00:05:27.641 --> 00:05:34.012
+Omega er to pi gange halvtreds, altså tre hundrede og fjorten komma et seks radianer pr.
+
+75
+00:05:33.782 --> 00:05:34.332
+sekund.
+
+76
+00:05:35.182 --> 00:05:37.332
+Trin et: lastens impedans.
+
+77
+00:05:38.242 --> 00:05:40.532
+Spolens reaktans er omega gange L.
+
+78
+00:05:40.282 --> 00:05:46.833
+Tre hundrede og fjorten komma et seks gange nul komma et er enogtredive komma fire to ohm.
+
+79
+00:05:47.603 --> 00:05:51.533
+Impedansen er tredive plus j enogtredive komma fire to ohm.
+
+80
+00:05:52.503 --> 00:05:59.134
+På polær form er længden kvadratroden af tredive i anden plus enogtredive komma fire to i anden.
+
+81
+00:05:59.684 --> 00:06:02.134
+Det giver treogfyrre komma fire fire ohm.
+
+82
+00:06:02.884 --> 00:06:10.254
+Vinklen er den omvendte tangens til enogtredive komma fire to divideret med tredive, seksogfyrre komma tre to grader.
+
+83
+00:06:11.144 --> 00:06:12.995
+Trin to: forsyningsstrømmen.
+
+84
+00:06:13.745 --> 00:06:19.195
+Vi dividerer spændingen med impedansen på polær form: divider længderne, og træk vinklerne fra.
+
+85
+00:06:19.005 --> 00:06:25.215
+To hundrede og tredive divideret med treogfyrre komma fire fire er fem komma to ni ampere.
+
+86
+00:06:25.765 --> 00:06:28.716
+Vinklen er minus seksogfyrre komma tre to grader.
+
+87
+00:06:29.586 --> 00:06:30.876
+Viserdiagrammet viser det.
+
+88
+00:06:31.286 --> 00:06:34.656
+Spændingen ligger vandret, og strømmen peger seksogfyrre grader nedad.
+
+89
+00:06:34.866 --> 00:06:36.336
+Den halter efter spændingen.
+
+90
+00:06:36.686 --> 00:06:38.296
+Trin tre: effekterne.
+
+91
+00:06:38.826 --> 00:06:41.656
+P er strømmen i anden gange modstanden.
+
+92
+00:06:42.087 --> 00:06:46.877
+Fem komma to ni i anden gange tredive er otte hundrede og enogfyrre watt.
+
+93
+00:06:47.647 --> 00:06:52.237
+Q er strømmen i anden gange reaktansen, otte hundrede og enogfirs var.
+
+94
+00:06:52.587 --> 00:06:57.698
+Og S er spændingen gange strømmen, et tusind to hundrede og atten volt-ampere.
+
+95
+00:06:58.828 --> 00:07:05.618
+Trin fire: effektfaktoren er P divideret med S, eller cosinus til seksogfyrre komma tre to grader.
+
+96
+00:07:05.888 --> 00:07:08.898
+Det giver nul komma seks ni en, haltende.
+
+97
+00:07:09.308 --> 00:07:09.958
+Det er lavt.
+
+98
+00:07:10.568 --> 00:07:12.319
+Næsten en tredjedel af glasset er skum.
+
+99
+00:07:13.569 --> 00:07:15.239
+Så sætter vi kondensatoren på.
+
+100
+00:07:15.589 --> 00:07:17.419
+Trin fem: Q efter.
+
+101
+00:07:18.529 --> 00:07:23.039
+Vinklen for effektfaktor nul komma ni fem er atten komma et ni grader.
+
+102
+00:07:23.549 --> 00:07:28.760
+Q to er otte hundrede og enogfyrre gange tangens til atten komma et ni grader.
+
+103
+00:07:28.970 --> 00:07:31.420
+Det er to hundrede og seksoghalvfjerds var.
+
+104
+00:07:32.230 --> 00:07:38.000
+Kondensatoren skal levere forskellen: otte hundrede og enogfirs minus to hundrede og seksoghalvfjerds.
+
+105
+00:07:38.370 --> 00:07:40.441
+Det er seks hundrede og fire var.
+
+106
+00:07:41.711 --> 00:07:43.501
+Trin seks: kapacitansen.
+
+107
+00:07:43.251 --> 00:07:47.781
+Seks hundrede og fire divideret med omega gange spændingen i anden.
+
+108
+00:07:48.491 --> 00:07:55.002
+Tre hundrede og fjorten komma et seks gange to hundrede og tredive i anden er cirka seksten komma seks millioner.
+
+109
+00:07:55.312 --> 00:07:58.362
+Svaret er seksogtredive komma fire mikrofarad.
+
+110
+00:07:59.132 --> 00:08:01.302
+Trin syv: kondensatorens strøm.
+
+111
+00:08:02.252 --> 00:08:05.222
+Den er dens reaktive effekt divideret med spændingen.
+
+112
+00:08:05.672 --> 00:08:10.703
+Seks hundrede og fire divideret med to hundrede og tredive er to komma seks tre ampere.
+
+113
+00:08:11.093 --> 00:08:13.443
+Den ligger halvfems grader foran spændingen.
+
+114
+00:08:14.473 --> 00:08:16.463
+Trin otte: den nye forsyning.
+
+115
+00:08:17.133 --> 00:08:22.483
+P er stadig otte hundrede og enogfyrre watt, og Q er nu to hundrede og seksoghalvfjerds var.
+
+116
+00:08:23.213 --> 00:08:27.864
+S er kvadratroden af summen af kvadraterne, otte hundrede og femogfirs volt-ampere.
+
+117
+00:08:29.034 --> 00:08:33.944
+Forsyningsstrømmen er S divideret med spændingen: tre komma otte fem ampere.
+
+118
+00:08:34.974 --> 00:08:36.344
+Sammenlign før og efter.
+
+119
+00:08:36.794 --> 00:08:41.625
+Strømmen fra nettet falder fra fem komma to ni til tre komma otte fem ampere.
+
+120
+00:08:41.995 --> 00:08:44.105
+Det er syvogtyve procent mindre.
+
+121
+00:08:44.575 --> 00:08:46.765
+Kabeltabet falder til lidt over halvdelen.
+
+122
+00:08:47.055 --> 00:08:48.965
+Og hvad sker der i RL-grenen?
+
+123
+00:08:49.655 --> 00:08:50.305
+Ingenting.
+
+124
+00:08:50.835 --> 00:08:58.006
+Den har stadig to hundrede og tredive volt over sig, så den har stadig fem komma to ni ampere og bruger stadig otte hundrede og enogfyrre watt.
+
+125
+00:08:58.096 --> 00:09:02.186
+Kondensatoren sender bare den reaktive strøm frem og tilbage lokalt.
+
+126
+00:09:03.036 --> 00:09:05.546
+Grafen viser forsyningsstrømmen som funktion af C.
+
+127
+00:09:05.876 --> 00:09:09.047
+Uden kondensator er den fem komma to ni ampere.
+
+128
+00:09:09.057 --> 00:09:15.527
+Den falder, efterhånden som C vokser, og har sit minimum ved effektfaktor en, omkring treoghalvtreds mikrofarad.
+
+129
+00:09:15.817 --> 00:09:20.027
+Tager man endnu mere C, bliver lasten kapacitiv, og strømmen stiger igen.
+
+130
+00:09:20.697 --> 00:09:26.568
+Ved opgavens seksogtredive komma fire mikrofarad er vi på vej ned ad kurven, ved effektfaktoren nul komma ni fem.
+
+131
+00:09:27.338 --> 00:09:28.648
+Tre sætninger, du skal huske.
+
+132
+00:09:29.018 --> 00:09:33.728
+Et: lav effektfaktor giver mere strøm og større kabeltab for den samme effekt.
+
+133
+00:09:34.158 --> 00:09:43.309
+To: en kondensator parallelt med lasten leverer den reaktive effekt lokalt, og C er Q et minus Q to divideret med omega V i anden.
+
+134
+00:09:43.859 --> 00:09:55.410
+Tre: her er C seksogtredive komma fire mikrofarad, og strømmen falder fra fem komma to ni til tre komma otte fem ampere, mens RL-grenen og de otte hundrede og enogfyrre watt er uændrede.
+
+135
+00:09:56.120 --> 00:09:56.970
+Det var spørgsmål ni.
+
+136
+00:09:57.540 --> 00:09:58.610
+Held og lykke til eksamen.
