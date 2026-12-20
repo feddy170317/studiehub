@@ -280,7 +280,8 @@ var Eks = (function () {
     if (!d.media) return '';
     var h = '<section id="media">' + secHead('&#127916;', 'Se det forklaret &mdash; videoer og Mathcad');
     h += '<div class="links">' + d.media.map(function (m) {
-      return '<a href="' + url(m.u) + '"><span class="k">' + esc(m.k) + '</span>' + esc(m.t) + '</a>';
+      var ext = /^https?:/.test(m.u) ? ' target="_blank" rel="noopener"' : '';   // YouTube o.l. i ny fane
+      return '<a href="' + url(m.u) + '"' + ext + '><span class="k">' + esc(m.k) + '</span>' + esc(m.t) + '</a>';
     }).join('') + '</div></section>';
     return h;
   }
