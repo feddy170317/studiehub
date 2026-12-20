@@ -514,6 +514,24 @@ textarea.skr{width:100%;min-height:170px;font:inherit;font-size:19px;line-height
 .admt td small{display:block;font-size:12px;color:var(--muted)}
 .admk{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #dde3da}
 .admk:last-child{border-bottom:0}
+/* Fortsæt, hvor du slap */
+.card.igang{border:2px solid #f0c64a;background:#fffbea}
+.igang h3{margin-bottom:8px}
+.igr{display:flex;flex-direction:column;align-items:stretch;gap:2px;margin-top:8px}
+.igr .big{background:var(--c,#2f7a45);text-align:left}
+.igr .big small{display:block;font-weight:500;opacity:.9;font-size:.82em;margin-top:2px}
+.igr .lnk{align-self:flex-end;font-size:.85em}
+.book>.card.igang{margin-bottom:14px}
+.admt code{font-size:.78em;word-break:break-all;background:#f1efe7;padding:1px 4px;border-radius:4px}
+.admukendt{color:#8a6d1d}
+.adma{display:block;width:fit-content;margin-top:4px;padding:2px 8px;border-radius:99px;font-weight:600}
+.adma.proeve{background:#e6f0ff;color:#1c4fa0}.adma.betaler{background:#e3f4e8;color:#1d6b35}.adma.udloebet{background:#fde8e4;color:#9b2c1c}.adma.gratis{background:#f1efe7;color:#555}
+/* Spærreskærm: børnenes gemte fremskridt */
+.kfrem{text-align:left;background:#f4faf5;border:1px solid #cfe6d5;border-radius:14px;padding:12px 14px;margin:12px 0}
+.kfrem h2{font-size:1.05em;margin:0 0 8px}
+.kfb{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #e2efe5}.kfb:first-of-type{border-top:0}
+.kfa{font-size:1.8em;line-height:1}.kfb small{display:block;color:#3b5243}
+.kpaamind{background:#fff6dc;border-radius:10px;padding:8px 10px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -28505,7 +28523,7 @@ function start(){
   try{fb=root.firebase.initializeApp(CFG,'tusindfryd');auth=fb.auth();auth.languageCode='da';db=fb.database()}catch(e){K.err='Login kunne ikke starte. Prøv at genindlæse siden.';K.ready=true;return}
   K.ready=false;
   auth.onAuthStateChanged(async u=>{
-    K.user=u;K.kids=null;K.aktiv=null;K.abo=null;K.erAdmin=false;K.som=null;K.adm=null;
+    K.user=u;K.kids=null;K.aktiv=null;K.abo=null;K.frem=null;K.erAdmin=false;K.som=null;K.adm=null;
     if(aboRef){aboRef.off();aboRef=null}
     if(u){
       let prof=null;
@@ -28564,7 +28582,7 @@ K.gate=()=>{
   if(K.som)return '';
   if(K.mode==='lokal')return '';
   if(!K.mode)return kort(`<div class="klogo">${LOGO}</div><h1>Velkommen til Mimbro</h1><p class="kslogan">En slurk klogere hver dag.</p><p>Øvebøger i matematik, dansk, læsning, natur og engelsk for 0.–4. klasse.</p>
-    ${P&&P.betaling?`<p class="note2"><b>Prøv gratis i ${PROEVE} dage</b>, uden betalingskort. Derefter ${esc(P.pris||'10 kr. om måneden')} for hele familien (op til ${MAKS} børn).</p>`:''}
+    ${P&&P.betaling?`<p class="note2"><b>Prøv gratis i ${PROEVE} dage</b>, uden betalingskort. Derefter ${esc(P.pris||'19 kr. om måneden')} for hele familien (op til ${MAKS} børn).</p>`:''}
     ${K.ok()?`${gKnap()}<div class="keller">eller med e-mail</div><button class="big" data-k="ny">Opret forælderkonto</button><button class="big alt" data-k="ind">Log ind</button>`:''}
     ${P?'':'<button class="lnk" data-k="lokal">Prøv uden konto (gemmes kun på denne enhed)</button>'}${PRIV}${HVORFOR}${jura()}`);
   if(!K.ready)return kort(`<div class="klogo">${LOGO}</div><p>Indlæser …</p>`);
@@ -28579,14 +28597,34 @@ K.gate=()=>{
 const errHtml=()=>K.err?`<p class="kerr" role="alert">${esc(K.err)}</p>`:'';
 const jura=()=>P?`<p class="note2 kjura"><a href="handelsbetingelser" target="_blank" rel="noopener">Handelsbetingelser</a> · <a href="privatliv" target="_blank" rel="noopener">Privatlivspolitik</a> · <a href="mailto:${esc(P.kontakt||'')}">${esc(P.kontakt||'')}</a></p>`:'';
 const betaKort=()=>P&&P.beta?`<p class="note2 kbeta"><b>Beta:</b> Der trækkes ingen rigtige penge. Brug testkortet <b>4242 4242 4242 4242</b>, en vilkårlig fremtidig udløbsdato og en vilkårlig CVC.</p>`:'';
-const prisKnapper=()=>`<button class="big" data-k="betal" data-v="maaned" ${K.busy?'disabled':''}>Fortsæt for ${esc(P.pris||'10 kr. om måneden')}</button>
+const prisKnapper=()=>`<button class="big" data-k="betal" data-v="maaned" ${K.busy?'disabled':''}>Fortsæt for ${esc(P.pris||'19 kr. om måneden')}</button>
   ${P.prisAar?`<button class="big alt" data-k="betal" data-v="aar" ${K.busy?'disabled':''}>Eller ${esc(P.prisAar)}</button>`:''}`;
+/* Salgsargumentet er, at barnet ikke mister sit fremskridt (Frederik 2026-12-20): spærreskærmen viser, hvad hvert barn har nået.
+   Læsning af egne data er altid tilladt; kun skrivning kræver abonnement. */
+async function fremHent(){
+  K.frem={};
+  await Promise.all(Object.keys(K.kids||{}).map(async cid=>{
+    try{const d=(await db.ref(BASE+K.user.uid+'/data/'+cid).once('value')).val(),S=d&&d.json?JSON.parse(d.json):null;
+      K.frem[cid]=S?{sider:Object.values(S.mp||{}).filter(v=>v>=3).length,emb:Object.keys(S.emb||{}).length,
+        rigtige:Object.values(S.lessons||{}).reduce((n,r)=>n+((r&&r.correct)||0),0),igang:(S.igang||[]).length}:null}catch(e){K.frem[cid]=null}
+  }));
+  cb.render();
+}
+const tusind=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function fremHtml(){
+  const ks=Object.entries(K.kids||{});if(!ks.length)return '';
+  if(!K.frem){setTimeout(fremHent,0);return '<p class="note2">Henter børnenes fremskridt …</p>'}
+  return `<div class="kfrem"><h2>Det er gemt og venter</h2>${ks.map(([cid,b])=>{const f=K.frem[cid];
+    return `<div class="kfb"><span class="kfa">${b.avatar||'🙂'}</span><div><b>${esc(b.navn)}</b>${f?`<small>${tusind(f.rigtige)} rigtige svar · ${f.sider} ${f.sider===1?'side':'sider'} færdige · ${f.emb} ${f.emb===1?'emblem':'emblemer'}${f.igang?' · en påbegyndt opgave':''}</small>`:'<small>Har ikke øvet endnu</small>'}</div></div>`}).join('')}
+    <p class="note2">Intet bliver slettet, når prøven slutter. Fremskridtet bliver liggende i 12 måneder, og fortsætter I, kan børnene gå videre præcis, hvor de slap.</p></div>`;
+}
 function betalSkaerm(){
   if(K.venter)return kort(`<div class="klogo">${LOGO}</div><h1>Tak!</h1><p>Vi venter på bekræftelsen fra betalingen. Det tager normalt kun et par sekunder …</p>`);
   const a=K.abo||{},udloebet=a.stripeAbo&&!K.betalt();
   return kort(`<div class="klogo">${LOGO}</div><h1>${udloebet?'Abonnementet er udløbet':'Den gratis prøve er slut'}</h1>
   <p class="note2"><b>Er du et barn?</b> Hent en voksen. Alt dit fremskridt er gemt og venter på dig.</p>
-  <p>Mimbro koster ${esc(P.pris||'10 kr. om måneden')} for hele familien med op til ${MAKS} børn. Du kan opsige når som helst, og abonnementet løber så til periodens udgang.</p>${errHtml()}
+  ${fremHtml()}
+  <p>Mimbro koster ${esc(P.pris||'19 kr. om måneden')} for hele familien med op til ${MAKS} børn. Du kan opsige når som helst, og abonnementet løber så til periodens udgang.</p>${errHtml()}
   ${betaKort()}${prisKnapper()}
   ${a.kunde?'<button class="lnk" data-k="portal">Se tidligere betalinger og kvitteringer</button>':''}
   <button class="lnk" data-k="logud">Log ud</button>
@@ -28597,7 +28635,7 @@ function aboHtml(){
   const a=K.abo||{},nu=Date.now();let h;
   if(a.status==='gratis')h=`<p>Gratis konto.</p>`;
   else if(K.betalt()){
-    const plan=a.plan==='aar'?(P.prisAar||'årligt'):(P.pris||'10 kr. om måneden');
+    const plan=a.plan==='aar'?(P.prisAar||'årligt'):(P.pris||'19 kr. om måneden');
     h=a.status==='trialing'?`<p>Abonnementet er startet (${esc(plan)}). Den første betaling trækkes <b>${dato(a.slut)}</b>, når den gratis prøve slutter.</p>`
       :a.status==='past_due'?`<p class="kerr">Den seneste betaling blev afvist. Opdatér betalingskortet, så børnene kan fortsætte.</p>`
       :a.opsagt?`<p>Abonnementet er opsagt og kører til <b>${dato(a.slut)}</b>.</p>`
@@ -28663,7 +28701,9 @@ function tilfoej(){
 }
 function vaelger(){
   const ks=Object.entries(K.kids).sort((a,b)=>(a[1].oprettet||0)-(b[1].oprettet||0));
-  return kort(`<h1>Hvem skal øve?</h1><div class="kbørn">${ks.map(([id,b])=>`<button class="kbarn" data-k="vaelg" data-v="${id}"><span>${b.avatar||'🙂'}</span><b>${esc(b.navn)}</b><small>${b.klasse}. klasse</small></button>`).join('')}</div>
+  const dage=P&&P.betaling&&!K.betalt()&&K.abo&&K.abo.status!=='gratis'?Math.ceil((K.proeveSlut()-Date.now())/DAG):99;
+  const paamind=dage<=7?`<p class="note2 kpaamind">Gratis prøve: <b>${dage} ${dage===1?'dag':'dage'} tilbage</b>. Under <b>Voksne</b> kan en voksen fortsætte for ${esc(P.pris)}, så alt fremskridt bliver ved med at blive gemt.</p>`:'';
+  return kort(`<h1>Hvem skal øve?</h1>${paamind}<div class="kbørn">${ks.map(([id,b])=>`<button class="kbarn" data-k="vaelg" data-v="${id}"><span>${b.avatar||'🙂'}</span><b>${esc(b.navn)}</b><small>${b.klasse}. klasse</small></button>`).join('')}</div>
   ${kanTilfoeje()?'<button class="lnk" data-k="tilfoejvis">+ Tilføj et barn</button>':''}<button class="lnk" data-k="logud">Log ud</button>`);
 }
 /* Højst 3 børn pr. forælderkonto i den betalte udgave; profil-id'erne er faste pladser b1–b3 (håndhæves også af databasereglerne) */
@@ -28706,11 +28746,11 @@ async function admHent(){
     if(!r.ok)throw new Error(r.status===401||r.status===403?'PERMISSION_DENIED':'HTTP '+r.status);
     const uids=Object.keys((await r.json())||{});
     const fam=await Promise.all(uids.map(async uid=>{
-      const [p,b]=await Promise.all([db.ref(BASE+uid+'/profil').once('value'),db.ref(BASE+uid+'/boern').once('value')]);
-      const prof=p.val()||{},boern=b.val()||{};
+      const [p,b,ab]=await Promise.all([db.ref(BASE+uid+'/profil').once('value'),db.ref(BASE+uid+'/boern').once('value'),P?db.ref('abonnement/'+uid).once('value').catch(()=>null):null]);
+      const prof=p.val()||{},boern=b.val()||{},abo=ab&&ab.val()||null;
       const kids=await Promise.all(Object.entries(boern).map(async([cid,x])=>{let up=null;try{up=(await db.ref(BASE+uid+'/data/'+cid+'/updatedAt').once('value')).val()}catch(e){}return Object.assign({cid,up},x)}));
       const sidst=Math.max(prof.sidst||0,...kids.map(k=>k.up||0))||null;
-      return {uid,email:prof.email||'',oprettet:prof.oprettet||prof.samtykke||Math.min(...kids.map(k=>k.oprettet||Infinity).concat([Infinity])),sidst,kids};
+      return {uid,abo,email:prof.email||'',oprettet:prof.oprettet||prof.samtykke||Math.min(...kids.map(k=>k.oprettet||Infinity).concat([Infinity])),sidst,kids};
     }));
     fam.forEach(f=>{if(!isFinite(f.oprettet))f.oprettet=null});
     fam.sort((a,b)=>(b.sidst||0)-(a.sidst||0));
@@ -28718,18 +28758,28 @@ async function admHent(){
   }catch(e){K.adm={status:'fejl',fam:[],err:/PERMISSION|401|403/i.test(String(e&&(e.code||e.message)))?'Databasen afviste adgang. Tjek, at admin-reglerne og tusindfryd/admins/<dit uid> = true er sat i Firebase (KONTO_SETUP.md).':fejl(e)}}
   cb.render();
 }
+/* Abonnementsstatus pr. familie (kun den betalte udgave); samme regel som K.adgang */
+function admAbo(f){
+  const a=f.abo||{},nu=Date.now(),start=a.proeveStart||f.oprettet;
+  if(a.status==='gratis')return {k:'gratis',t:'Gratis konto'};
+  if(a.aktivTil>nu)return a.status==='trialing'?{k:'betaler',t:'Har startet abonnement (første betaling '+dato(a.slut||a.aktivTil)+')'}:{k:'betaler',t:a.opsagt?'Betaler, opsagt til '+dato(a.slut||a.aktivTil):'Betaler'};
+  if(start&&start+PROEVE*DAG>nu){const d=Math.ceil((start+PROEVE*DAG-nu)/DAG);return {k:'proeve',t:`Gratis prøve: ${d} ${d===1?'dag':'dage'} tilbage`}}
+  return {k:'udloebet',t:a.stripeAbo?'Abonnement udløbet':'Prøven er slut, betaler ikke'};
+}
 function adminSide(){
   if(!K.adm)setTimeout(admHent,0);
   const A=K.adm||{status:'henter',fam:[]},F=A.fam,nu=Date.now();
   const aktiv=d=>F.filter(f=>f.sidst&&nu-f.sidst<d*DAG).length,ny=F.filter(f=>f.oprettet&&nu-f.oprettet<7*DAG).length,nb=F.reduce((n,f)=>n+f.kids.length,0);
   const tal=(v,t)=>`<div class="pstat"><b>${v}</b><small>${t}</small></div>`;
-  const rows=F.map(f=>`<tr class="admf" data-s="${esc((f.email+' '+f.kids.map(k=>k.navn).join(' ')).toLowerCase())}"><td><b>${esc(f.email||'(e-mail ukendt)')}</b><small>Oprettet ${f.oprettet?dato(f.oprettet):'-'}</small></td><td>${siden(f.sidst)}</td><td>${f.kids.length?f.kids.map(k=>`<div class="admk"><span>${k.avatar||'🙂'} <b>${esc(k.navn)}</b> · ${k.klasse}. kl. · ${siden(k.up)}</span><button class="tbtn" data-k="admsom" data-v="${esc(f.uid)}|${esc(k.cid)}">Åbn</button></div>`).join(''):'<small>Ingen børn endnu</small>'}</td></tr>`).join('');
+  const ab=k=>F.filter(f=>admAbo(f).k===k).length;
+  const konsol=`https://console.firebase.google.com/project/${encodeURIComponent(CFG.projectId)}/authentication/users`;
+  const rows=F.map(f=>`<tr class="admf" data-s="${esc((f.email+' '+f.kids.map(k=>k.navn).join(' ')).toLowerCase())}"><td>${f.email?`<b>${esc(f.email)}</b>`:`<b class="admukendt">E-mail ikke gemt endnu</b><small>Id: <code>${esc(f.uid)}</code> <button class="lnk" data-k="admid" data-v="${esc(f.uid)}">Kopiér id og find e-mailen</button></small>`}<small>Oprettet ${f.oprettet?dato(f.oprettet):'-'}</small>${P&&P.betaling?`<small class="adma ${admAbo(f).k}">${esc(admAbo(f).t)}</small>`:''}</td><td>${siden(f.sidst)}</td><td>${f.kids.length?f.kids.map(k=>`<div class="admk"><span>${k.avatar||'🙂'} <b>${esc(k.navn)}</b> · ${k.klasse}. kl. · ${siden(k.up)}</span><button class="tbtn" data-k="admsom" data-v="${esc(f.uid)}|${esc(k.cid)}">Åbn</button></div>`).join(''):'<small>Ingen børn endnu</small>'}</td></tr>`).join('');
   return `<div class="kw adm"><div class="kk"><div class="admtop"><h1>Mimbro admin</h1><div><button class="tbtn" data-k="admhent">↻ Opdatér</button> <button class="tbtn" data-k="admluk">← Tilbage</button></div></div>
     ${A.status==='henter'?'<p>Henter konti …</p>':A.status==='fejl'?`<p class="kerr" role="alert">${esc(A.err)}</p>`:`
-    <div class="pgrid">${tal(F.length,'forælderkonti')}${tal(nb,'børn')}${tal(aktiv(7),'aktive sidste 7 dage')}${tal(aktiv(30),'aktive sidste 30 dage')}${tal(ny,'nye sidste 7 dage')}</div>
+    <div class="pgrid">${tal(F.length,'forælderkonti')}${tal(nb,'børn')}${tal(aktiv(7),'aktive sidste 7 dage')}${tal(aktiv(30),'aktive sidste 30 dage')}${tal(ny,'nye sidste 7 dage')}${P&&P.betaling?tal(ab('proeve'),'i gratis prøve')+tal(ab('betaler'),'betalende')+tal(ab('udloebet'),'prøven slut, betaler ikke'):''}</div>
     <label class="fld" for="admq">Søg på e-mail eller barnets navn<input id="admq" autocomplete="off"></label>
     <div class="ptwrap"><table class="ptab admt"><tr><th>Forælder</th><th>Sidst aktiv</th><th>Børn</th></tr>${rows||'<tr><td colspan="3">Ingen konti endnu.</td></tr>'}</table></div>
-    <p class="note2">»Aktiv« = forælderen har åbnet appen, eller et barn har gemt fremskridt. E-mailen vises, når forælderen har åbnet appen efter 20. december 2026. Konti, der aldrig har givet samtykke, ligger ikke i databasen og tælles ikke med.</p>
+    <p class="note2">»Aktiv« = forælderen har åbnet appen, eller et barn har gemt fremskridt. E-mailen gemmes, næste gang forælderen åbner appen. Står den der ikke endnu, så tryk »Kopiér id og find e-mailen«: Firebase-konsollen åbner på listen over brugere, og du indsætter id'et i søgefeltet. <a href="${konsol}" target="_blank" rel="noopener">Åbn brugerlisten</a>. Konti, der aldrig har givet samtykke, ligger ikke i databasen og tælles ikke med.</p>
     <p class="note2">Åbn et barns konto for at se det samme som barnet og forælderen. Det er kun læsning, indtil du slår »Ret i kontoen« til.</p>`}
   </div></div>`;
 }
@@ -28841,6 +28891,8 @@ async function handling(a,v){
     case 'admin':if(!K.erAdmin)break;K.screen='admin';K.adm=null;cb.leave&&cb.leave();cb.render();break;
     case 'admhent':admHent();break;
     case 'admluk':K.screen='';cb.render();break;
+    case 'admid':{const konsol=`https://console.firebase.google.com/project/${encodeURIComponent(CFG.projectId)}/authentication/users`;
+      try{navigator.clipboard&&navigator.clipboard.writeText(v)}catch(e){}cb.toast('Id kopieret. Indsæt det i søgefeltet i Firebase.');window.open(konsol,'_blank','noopener');break}
     case 'admsom':{
       if(!K.erAdmin||!K.adm)break;
       const [uid,cid]=String(v).split('|'),f=K.adm.fam.find(x=>x.uid===uid),b=f&&f.kids.find(x=>x.cid===cid);if(!b)break;
@@ -30192,6 +30244,7 @@ function fix(s){
   s.book=Object.assign({grade:null,track:'b'},s.book||{});
   s.mp=s.mp||{};s.mt=s.mt||{};s.skill=s.skill||{};s.skstat=s.skstat||{};s.vseen=s.vseen||{};s.trk=s.trk||{};
   /* Emblemer: rigtige svar pr. emne (S.emne), optjente emblemer (S.emb) og rekorder (S.best) */
+  s.igang=Array.isArray(s.igang)?s.igang:[];
   s.emne=s.emne||{};s.emb=s.emb||{};s.best=Object.assign({ret:0},s.best||{});
   /* Ingen emblemer for at være fejlfri eller for mange rigtige i træk: alle laver fejl (Frederik 2026-12-07) */
   Object.keys(s.emb).filter(k=>/^(fejlfri|kombo)/.test(k)).forEach(k=>delete s.emb[k]);delete s.best.perfect;delete s.best.combo;
@@ -30200,10 +30253,11 @@ function fix(s){
   s.settings=Object.assign({len:15,sound:true,unlockAll:false,tts:true},s.settings||{});
   return s;
 }
+/* KT skal stå før S indlæses: load() bruger KT.key() (ellers TDZ-fejl, og »Prøv uden konto« mistede alt ved genindlæsning) */
+const KT=TF.KONTO;
 let S=fix(Object.assign(DEF(),load()||{}));
 let view='map',SES=null,modal=null,lastRes=null,pg=false,scrollCur=true;
 
-const KT=TF.KONTO;
 function load(){try{return JSON.parse(localStorage.getItem(KT.key()))}catch(e){return null}}
 let CDOC=null,cTimer=null;
 function save(){
@@ -30640,7 +30694,52 @@ function buildMix(){
   }
   return shuffle(groups).flat();
 }
+/* Fortsæt, hvor du slap (Frederik 2026-12-20): en påbegyndt runde gemmes efter hvert svar i S.igang (også online),
+   så barnet kan lukke appen midt i 20 opgaver og fortsætte fra samme opgave senere, også på en anden enhed.
+   Højst 3 påbegyndte runder; den ældste glemmes. Starter barnet samme side, prøve osv. igen, fortsætter runden automatisk. */
+const igKey=s=>s.type==='page'?'p:'+s.lesson.id:s.type==='test'?'t:'+s.block.test.id:s.type==='lesson'?`l:${s.lesson.id}:${s.L}`:s.type==='boss'?'b:'+s.unit.id:s.type==='drill'?'d:'+s.drill:String(s.type);
+const IGF=['type','L','trin','drill','title','color','i','base','marks','firstOK','combo','gain','tiers0','state'];
+/* Kun de opgaver, der mangler, gemmes (en runde med tegninger kan fylde 300 KB), og »Dem, der drillede« gemmes uden tegninger.
+   Alle påbegyndte runder holdes under ca. 400 KB, så barnets data aldrig rammer databasens grænse på 1 MB. */
+const IGMAX=400000;
+const slank=q=>({prompt:q.prompt,eq:q.eq,art:q.art?1:0,kind:q.kind,answer:q.answer,suffix:q.suffix,comma:q.comma,solution:q.solution});
+const igDrop=k=>{S.igang=(S.igang||[]).filter(x=>x.k!==k)};
+function gemIgang(){
+  if(!SES||!SES.order)return;
+  const g=SES.i+'|'+SES.state+'|'+SES.order.length;if(SES._gk===g)return;SES._gk=g;
+  if(!SES.i&&!SES.marks.some(Boolean)&&SES.state!=='right'&&SES.state!=='wrong')return;
+  const o={k:igKey(SES),at:Date.now(),tid:Date.now()-SES.t0,lid:SES.lesson?SES.lesson.id:'',uid:SES.unit?SES.unit.id:'',sid:SES.sub?SES.sub.id:'',bid:SES.block?SES.block.test.id:''};
+  IGF.forEach(f=>{if(SES[f]!==undefined)o[f]=SES[f]});
+  const fra=SES.state==='right'||SES.state==='wrong'?SES.i+1:SES.i;
+  o.off=fra;o.rest=SES.order.slice(fra);o.missed=SES.missed.map(slank);
+  let kopi;try{kopi=JSON.parse(JSON.stringify(o))}catch(e){return}
+  const L=[kopi,...(S.igang||[]).filter(x=>x.k!==kopi.k)].slice(0,3);
+  while(L.length>1&&JSON.stringify(L).length>IGMAX)L.pop();
+  S.igang=L;
+  save();
+}
+function genoptag(o){
+  const f=o.lid?FIND[o.lid]:null,block=o.bid?TESTS[o.bid]:null,sb=o.sid?subjects.find(x=>x.id===o.sid):null;
+  let unit=block?block.unit:f?f.u:null;
+  if(o.type==='boss')subjects.forEach(x=>x.units.forEach(u=>{if(u.id===o.uid)unit=u}));
+  if(!o.rest||(o.lid&&!f)||(o.bid&&!block)||(o.type==='boss'&&!unit)||(o.sid&&!sb)){igDrop(o.k);save();return false}
+  SES=Object.assign({results:[],tries:0,lastVal:'',missed:[],gain:{},tiers0:{}},o,{wrong:[],shuffled:shuffledFor,t0:Date.now()-(o.tid||0),
+    lesson:f?f.l:undefined,unit:unit||undefined,block:block||undefined,sub:sb||undefined});
+  SES.order=new Array(o.off||0).fill(null).concat(o.rest);SES.i=o.off||0;delete SES.rest;delete SES.off;
+  SES.state='ask';SES._gk=null;view='lesson';modal=null;
+  if(SES.i>=SES.order.length){finish();return true}
+  SES.state=readState();render();
+  toast(`Du fortsætter, hvor du slap: opgave ${Math.min(SES.i+1,SES.base)} af ${SES.base}.`);
+  return true;
+}
+function igangKort(){
+  const L=(S.igang||[]).filter(o=>o&&o.rest&&o.rest.length);
+  if(!L.length)return '';
+  return `<div class="card igang"><h3>Fortsæt, hvor du slap</h3>${L.map(o=>{const n=(o.marks||[]).filter(Boolean).length;
+    return `<div class="igr"><button class="big" data-a="igang" data-v="${esc(o.k)}" style="--c:${esc(o.color||'#2f7a45')}">${esc(o.title||'Din runde')}<small>${n} af ${o.base} opgaver lavet</small></button><button class="lnk" data-a="igangx" data-v="${esc(o.k)}">Fjern</button></div>`}).join('')}</div>`;
+}
 function start(cfg){
+  {const ig=(S.igang||[]).find(x=>x&&x.k===igKey(cfg));if(ig&&genoptag(ig))return}
   const tiers0={};SKILLS.forEach(k=>tiers0[k]=tierOf(k));
   SES=Object.assign({i:0,order:[],results:[],firstOK:0,combo:0,missed:[],gain:{},tiers0,t0:Date.now(),state:'ask',tries:0,lastVal:'',shuffled:shuffledFor},cfg);
   if(SES.sub&&SES.sub.id==='nat'&&TF.billedSaet)TF.billedSaet(SES.qs); /* naturbilleder, se 05x_billedregler.js */
@@ -30792,6 +30891,7 @@ function finish(){
   bumpStreak();
   S.log.unshift({t:Date.now(),title:SES.title,sub:SES.sub?SES.sub.short:'Blanding',L:SES.trin||SES.L||0,ok:SES.firstOK,n:SES.base,min:Math.max(1,Math.round((Date.now()-SES.t0)/6e4))});
   S.log=S.log.slice(0,60);
+  igDrop(igKey(SES));
   const badges=SKILLS.filter(k=>tierOf(k)>SES.tiers0[k]).map(k=>({k,t:tierOf(k)}));
   const bookDone=isBook&&!bookBefore&&bookStat(SES.unit,tr).done;
   const emb=nyeEmblemer();
@@ -30857,7 +30957,7 @@ function mapView(){
   const msg=!S.log.length?`Hej ${nm}jeg hedder Snuse. Klik på blomsten, hvor der står "Her er du".`:pick([`Godt at se dig igen, ${nm}lad os øve.`,`Fejl er helt fine, ${nm}det er sådan, vi lærer.`]);
   return topbar()+`<div class="wrap">${tabsHtml(sb)}
   <div class="map"><div>${units}</div>
-  ${sideCards(`<div class="card say">${hog('happy')}<p>${msg}</p></div>`,`<div class="card how"><h3>Sådan virker det</h3><p>Klar en blomst for at åbne den næste. Hver blomst har tre niveauer. Kæmpeblomsten åbner næste område.</p></div>`)}
+  ${sideCards(igangKort()+`<div class="card say">${hog('happy')}<p>${msg}</p></div>`,`<div class="card how"><h3>Sådan virker det</h3><p>Klar en blomst for at åbne den næste. Hver blomst har tre niveauer. Kæmpeblomsten åbner næste område.</p></div>`)}
   </div></div>`;
 }
 function chooser(sb){
@@ -30891,7 +30991,7 @@ function bookView(sb){
   const badges=`<div class="card"><h3>Rang-mærker</h3><p>Hvert rigtigt svar giver point. Stig fra Papir hele vejen til Platin. Sværere bøger og Avanceret giver flere point.</p><div class="bdgs">${skillsOf(sb).map(badge).join('')}</div>${rangstige(sb)}</div>`;
   return topbar()+`<div class="wrap">${tabsHtml(sb)}
   <div class="shelf" role="group" aria-label="Bøger">${shelf}</div>
-  <div class="map bm"><div class="book">${cover}${blocks}</div>
+  <div class="map bm"><div class="book">${igangKort()}${cover}${blocks}</div>
   ${sideCards(embCard()+badges,`<div class="card how"><h3>Sådan virker bogen</h3>${u.ctrl?`<p>Hver side har flere opgaver (1a, 1b, 2a …) og klares tre gange, lidt sværere hver gang. Prøven efter hver del er en kontrol: den åbner, når alle delens sider har tre flueben, og når den er bestået, åbner næste del.</p>`:`<p>Hver side klares tre gange, og den bliver lidt sværere hver gang. Prøven efter hver del åbner den næste del. Er du allerede sikker i en del, kan du tage prøven med det samme.</p>`}</div>`)}
   </div></div>`;
 }
@@ -31178,6 +31278,7 @@ function render(){
   if(a&&!a.disabled){a.focus();if(a.classList.contains('txt'))a.select()}
   if(view==='map'&&scrollCur&&!modal){scrollCur=false;const c=$('.node.cur');if(c&&S.log.length)c.scrollIntoView({block:'center'});else window.scrollTo(0,0)}
   if(view==='lesson'||view==='result')window.scrollTo(0,0);
+  if(view==='lesson'&&SES)try{gemIgang()}catch(e){console.warn(e)}
   /* Læs et nyt spørgsmål op automatisk, hvis det er slået til (standard i 0. klasse) */
   if(view==='lesson'&&SES&&SES.state==='ask'&&SES._said!==SES.i){SES._said=SES.i;const q=cur();if(autoRead()&&canSay(q))sayQ(q)}
   /* Interaktive tegninger (3D-klodser m.m.) tegnes og får deres håndtag, når de er sat ind i siden */
@@ -31225,7 +31326,9 @@ function act(a,v,el){
     case 'go':{const f=FIND[modal.id];startLesson(f.l,modal.L);break}
     case 'goboss':{const sb=curSub(),u=sb.units[+v];start({type:'boss',unit:u,sub:sb,color:sb.color,title:'Kæmpeblomsten: '+u.title,qs:buildBoss(u.lessons)});break}
     case 'mix':start({type:'mix',color:'#2f7a45',title:'Dagens blanding',qs:buildMix()});break;
-    case 'quit':clearTimeout(SES.tm);hush();SES=null;home();break;
+    case 'quit':{clearTimeout(SES.tm);hush();const gemt=(S.igang||[]).some(x=>x.k===igKey(SES));SES=null;home();if(gemt)toast('Gemt. Du kan fortsætte, hvor du slap.');break}
+    case 'igang':{const o=(S.igang||[]).find(x=>x.k===v);if(!o||!genoptag(o)){toast('Runden findes ikke længere.');render()}break}
+    case 'igangx':igDrop(v);save();render();break;
     case 'sayq':if(!sayQ(cur()))noVoice();break;
     case 'sayfb':if(!sayFb())noVoice();break;
     case 'sayo':{const q=cur();if(!sayOpt(q,SES.shuffled(q)[+el.dataset.i]))noVoice();break}
@@ -31285,7 +31388,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 
-window.__tf={get S(){return S},get SES(){return SES},cur:()=>SES&&cur(),answer,next,readDone,speakSeq,BOOK,BK,TESTS,nextUp:sid=>{const sb=sid?BK[sid].sb:MAT;return nextUp(curBook(sb),trk(sb.id))}};
+window.__tf={get S(){return S},get SES(){return SES},startPage:id=>startPage(FIND[id].l),startTest:id=>startTest(TESTS[id]),FIND,cur:()=>SES&&cur(),answer,next,readDone,speakSeq,BOOK,BK,TESTS,nextUp:sid=>{const sb=sid?BK[sid].sb:MAT;return nextUp(curBook(sb),trk(sb.id))}};
 function boot(){
   KT.init({render:()=>render(),toast:m=>toast(m),leave:()=>{view='map';SES=null;modal=null;pg=false},
     onKid:(cid,keep)=>{
