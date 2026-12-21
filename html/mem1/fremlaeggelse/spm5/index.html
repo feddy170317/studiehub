@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<script src="../assets/tilstand.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spm. 5 · Tandhjul og Lewis</title>
+<meta name="description" content="Fremlæggelse af MEM1 eksamensspørgsmål 5: tandhjulsgeometri (modul, delediameter, trykvinkel) og Lewis' bøjespænding i tandfoden, med 3D-lab indlejret.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/s7.css">
+</head>
+<body>
+<div class="vp"><div class="deck">
+
+<!-- ============ 0 · FORSIDE ============ -->
+<section class="slide on" data-title="Forside">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:34px;padding:0 30px">
+    <div>
+      <div class="tag" style="display:inline-block">MEM1 · KAP. 14 · EKSAMENSSPØRGSMÅL 5</div>
+      <h1 style="font-size:76px;margin-top:22px">Tandhjul og Lewis-ligningen</h1>
+      <div class="gk" style="font-size:30px;color:var(--mut);margin-top:8px">Kraften går gennem én tand ad gangen. Lewis så tanden som en lille <b class="or">udkraget bjælke</b></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px">
+      <div class="card qcard" id="qa"><span class="lbl cy">(a) FORKLAR · 2 SLIDES</span>
+        Geometrien: modul <span data-tex="m"></span>, delediameter <span data-tex="d"></span> og trykvinkel <span data-tex="\phi"></span>. Lewis-ligningen <span data-tex="\sigma_b=\dfrac{F_t}{b\,m\,Y}"></span> og formfaktoren <span data-tex="Y"></span>.</div>
+      <div class="card qcard" id="qb"><span class="lbl or">(b) BEREGN · 2 SLIDES</span>
+        Lige tandhjul, 20 tænder:<br><span data-tex="m=4\text{ mm},\ b=40\text{ mm},\ F_t=1600\text{ N},\ Y=0{,}32"></span><br>Find bøjespændingen <span data-tex="\sigma_b"></span> i tandfoden.</div>
+    </div>
+  </div>
+  <div class="ft tl" style="color:var(--mut)">→ / mellemrum / klikker: næste &nbsp;·&nbsp; ←: forrige &nbsp;·&nbsp; F: fuld skærm &nbsp;·&nbsp; 3D-hjulene kan drejes med musen</div>
+</section>
+
+<!-- ============ 1 · (a) Geometri ============ -->
+<section class="slide" data-title="(a) Geometri">
+  <div class="hd"><span class="tag">SPM. 5 (a) · 1/2</span><h1>Tandhjulets sprog: modul, delediameter, trykvinkel</h1></div>
+  <div class="body" style="grid-template-columns:380px 600px 1fr">
+    <div class="card fl" id="fig">
+      <h3>To hjul i indgreb</h3>
+      <canvas id="c0" width="700" height="760"></canvas>
+      <div class="txt gk" style="text-align:center">Delecirklerne (stiplet) <b class="cy">ruller på hinanden</b> uden at glide. Kraften går skråt langs <b class="gr">indgrebslinjen</b>.</div>
+    </div>
+
+    <div class="card" id="fG">
+      <h3>Geometri (§14.3)</h3>
+      <div class="big" data-tex="\color{#0a7fc2}{d}=\color{#d97a00}{m}\,N\qquad p=\pi\,\color{#d97a00}{m}"></div>
+      <div class="terms">
+        <div class="term" id="tm"><span class="s or" data-tex="m"></span><span><b>Modul</b> <span class="gk">[mm]: tandens størrelse. To hjul skal have <b>samme modul</b> for at gå i indgreb</span></span></div>
+        <div class="term" id="td"><span class="s cy" data-tex="d"></span><span><b>Delediameter</b> <span class="gk">: de to cirkler, der ruller på hinanden. Momentet giver</span> <span data-tex="F_t=2T/d"></span></span></div>
+        <div class="term" id="tp"><span class="s" data-tex="p"></span><span><b>Deling</b> <span class="gk">: afstanden fra tand til tand, målt på delecirklen</span></span></div>
+        <div class="term" id="tphi"><span class="s gr" data-tex="\phi"></span><span><b>Trykvinkel</b> <span class="gk">, typisk 20°. <span data-tex="F_t"></span> drejer hjulet,</span> <span data-tex="F_r=F_t\tan\phi"></span> <span class="gk">skubber akslerne fra hinanden</span></span></div>
+      </div>
+      <div class="status gk" style="margin-top:12px" id="gEx">Eksempel fra del (b): <span data-tex="T=64"></span> N·m på <span data-tex="d=80"></span> mm giver <span data-tex="F_t=1600"></span> N og <span data-tex="F_r=1600\cdot\tan20^\circ=582"></span> N.</div>
+    </div>
+
+    <div class="card fl" id="cGe">
+      <h3>Skru på modul og tandtal</h3>
+      <canvas id="cG" width="1000" height="740"></canvas>
+      <div class="sl" id="slm"><span>Modul m</span><input id="gM" type="range" min="2" max="5" step="0.5" value="4"><output id="gMo"></output></div>
+      <div class="sl" id="slN"><span>Tænder N</span><input id="gN" type="range" min="12" max="30" step="1" value="20"><output id="gNo"></output></div>
+      <div class="ro">
+        <div><span>DELEDIAMETER d</span><b class="cy" id="gD">80</b><i>mm</i></div>
+        <div><span>DELING p</span><b id="gP">12,6</b><i>mm</i></div>
+        <div><span>TANDHØJDE ≈ 2,25m</span><b id="gH">9,0</b><i>mm</i></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span><b class="or">Modulet</b> er tandens størrelse i mm. Delediameteren er modul gange tandtal. <b class="gr">Trykvinklen</b> siger, hvor skråt kraften går.</span></div>
+</section>
+
+<!-- ============ 2 · (a) Lewis ============ -->
+<section class="slide" data-title="(a) Lewis">
+  <div class="hd"><span class="tag">SPM. 5 (a) · 2/2</span><h1>Lewis: tanden er en lille udkraget bjælke</h1></div>
+  <div class="body" style="grid-template-columns:620px 1fr">
+    <div class="card fl" id="fLw">
+      <h3>Bøjespænding i tandfoden (Lewis)</h3>
+      <div class="big" style="font-size:44px;padding:2px 0" data-tex="\sigma_b=\dfrac{\color{#d97a00}{F_t}}{\color{#0a7fc2}{b}\,\color{#0a9a5c}{m}\,\color{#d63a3a}{Y}}"></div>
+      <div class="terms" style="margin-top:0">
+        <div class="term" id="tFt"><span class="s or" data-tex="F_t"></span><span><b>Tangentialkraft</b> <span class="gk">på delecirklen. Antages at sidde yderst på tanden (værst tænkelige)</span></span></div>
+        <div class="term" id="tb"><span class="s cy" data-tex="b"></span><span><b>Tandbredde</b> <span class="gk">: en bredere tand fordeler kraften</span></span></div>
+        <div class="term" id="tm2"><span class="s gr" data-tex="m"></span><span><b>Modul</b> <span class="gk">: større tand, tykkere tandfod</span></span></div>
+        <div class="term" id="tY"><span class="s rd" data-tex="Y"></span><span><b>Formfaktor</b> <span class="gk">: tandens form i ét tal (tabel 14.7). Lewis indskrev en parabel af konstant styrke; hvor den rører tandfoden, sidder det farlige snit</span></span></div>
+      </div>
+      <canvas id="cY" width="1100" height="300"></canvas>
+    </div>
+    <div class="card fl" style="padding:16px 18px" id="cLab">
+      <iframe class="lab" id="lab" style="flex:1;min-height:0" title="3D-tandhjul"></iframe>
+      <div class="sl" id="slY"><span>Tænder N</span><input id="yN" type="range" min="12" max="60" step="1" value="20"><output id="yNo"></output></div>
+      <div class="ro">
+        <div><span>FORMFAKTOR Y</span><b class="rd" id="yY">0,322</b></div>
+        <div><span>σ<sub>b</sub> (SAMME F<sub>t</sub>)</span><b class="cy" id="yS">31,1</b><i id="ySr"></i></div>
+        <div><span>DELEDIAMETER</span><b id="yD">80</b><i>mm</i></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Flere tænder giver bredere tandfod og større Y. Små drev med få tænder er de svage, så vi regner på det mindste hjul.</span></div>
+</section>
+
+<!-- ============ 3 · (b) Beregning ============ -->
+<section class="slide" data-title="(b) Beregning">
+  <div class="hd"><span class="tag b">SPM. 5 (b) · 1/2</span><h1>Beregning: bøjespændingen i én tand</h1></div>
+  <div class="chips" id="chips">
+    <span class="chip">m = 4 mm</span><span class="chip">b = 40 mm</span><span class="chip">N = 20 tænder</span><span class="chip or">F<sub>t</sub> = 1600 N<small>≈ 160 kg</small></span><span class="chip">Y = 0,32<small>20° fuld tandhøjde</small></span>
+  </div>
+  <div class="body" style="grid-template-columns:800px 1fr">
+    <div class="card steps" style="padding:8px 24px">
+      <div class="step" id="b1"><span class="n">1</span><div class="t"><b>Geometri</b>
+        <span class="m" data-tex="d=m\,N=4\cdot20=80\ \text{mm},\qquad p=\pi m=12{,}6\ \text{mm}"></span></div></div>
+      <div class="step" id="b2"><span class="n">2</span><div class="t"><b>Lewis</b>
+        <span class="m" data-tex="\sigma_b=\dfrac{F_t}{b\,m\,Y}=\dfrac{1600}{40\cdot4\cdot0{,}32}=\dfrac{1600}{51{,}2}\ \Rightarrow\ \boxed{\sigma_b\approx31{,}3\ \text{MPa}}"></span>
+        <span class="note gk">N delt med mm·mm giver N/mm² = MPa. Y har ingen enhed</span></div></div>
+      <div class="step" id="b3"><span class="n">3</span><div class="t"><b>Hvilket moment svarer det til?</b>
+        <span class="m" data-tex="T=F_t\cdot\dfrac d2=1600\cdot0{,}040=64\ \text{N}\cdot\text{m}"></span>
+        <span class="note gk">Omtrent en kraftig skruemaskine i lavt gear</span></div></div>
+    </div>
+    <div class="card fl" id="cTand">
+      <h3>Tanden som bjælke</h3>
+      <canvas id="cB" width="900" height="640"></canvas>
+      <div class="status mid gk"><b>b·m·Y = 51,2 mm²</b> virker som et "effektivt areal": kraften delt med det giver spændingen.</div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>1600 N fordelt på 40 mm bredde, modul 4 og formfaktor 0,32 giver 31 MPa i tandfoden.</span></div>
+</section>
+
+<!-- ============ 4 · (b) Rimelighed ============ -->
+<section class="slide" data-title="(b) Rimelighed">
+  <div class="hd"><span class="tag b">SPM. 5 (b) · 2/2</span><h1>31 MPa: er det meget?</h1></div>
+  <div class="body" style="grid-template-columns:600px 1fr">
+    <div class="card steps tight" style="padding:6px 22px">
+      <div class="step" id="b4"><span class="n">4</span><div class="t"><b>Sammenlign</b><br/><span class="gk">Tilladelig bøjespænding for stål er typisk <b>100–200 MPa</b>. 31 MPa er lavt: tanden er rigeligt stærk <span class="ok">✓</span>
+</span><span class="note gk">Størrelsesorden, ikke opgivet i opgaven</span></div></div>
+      <div class="step" id="b5"><span class="n">5</span><div class="t"><b>Lewis er en simpel model</b>
+        <span class="note gk">· Kraften på spidsen af én tand; i virkeligheden deler 1–2 tænder ofte lasten<br>· Ingen stød fra hastighed: ved høj omkredshastighed ganges med en dynamisk faktor <span data-tex="K_v>1"></span><br>· Ingen kærvvirkning og intet kontakttryk (pitting) på flanken</span></div></div>
+      <div class="step" id="b6"><span class="n">6</span><div class="t"><b>Hvorfor det lille hjul?</b><br><span class="note gk">Samme F<sub>t</sub> på begge hjul, men det lille har færrest tænder og dermed mindst Y: størst spænding</span></div></div>
+    </div>
+    <div class="card fl" id="cHv">
+      <h3>Hvad nu hvis …</h3>
+      <div class="row" id="hv"><button class="btn on" data-h="0">Opgaven</button><button class="btn" data-h="1">m = 2 mm</button><button class="btn" data-h="2">b = 20 mm</button><button class="btn" data-h="3">40 tænder, samme F<sub>t</sub></button><button class="btn" data-h="4">40 tænder, samme moment</button></div>
+      <canvas id="cH" width="1700" height="760"></canvas>
+      <div class="ro">
+        <div><span>σ<sub>b</sub> [MPa]</span><b class="cy" id="hS">31,3</b><i id="hSr"></i></div>
+        <div><span>F<sub>t</sub> [N]</span><b class="or" id="hF">1600</b><i id="hFr"></i></div>
+        <div><span>Y</span><b class="rd" id="hY">0,32</b><i id="hYr"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Halvt modul eller halv bredde fordobler spændingen. Flere tænder og samme moment: Y stiger og F<sub>t</sub> falder.</span></div>
+</section>
+
+</div></div>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = Deck.$, fmt = Deck.fmt, PI = Math.PI;
+var CY = '#0a7fc2', OR = '#d97a00', RD = '#d63a3a', GR = '#0a9a5c', INK = '#14202d', MUT = '#5a6b7d', LINE = '#d3dde8', GRID = '#e3eaf1', P2 = '#ebf1f7', MET = '#c9d5e1', MET2 = '#dfe6ee';
+var YT = [[12, .245], [13, .261], [14, .277], [15, .290], [16, .296], [17, .303], [18, .309], [19, .314], [20, .322], [21, .328], [22, .331], [24, .337], [26, .346], [28, .353], [30, .359], [34, .371], [38, .384], [43, .397], [50, .409], [60, .422], [75, .435], [100, .447], [150, .460], [300, .472]];
+function Yof(N) { for (var i = 1; i < YT.length; i++) if (N <= YT[i][0]) { var a = YT[i - 1], b = YT[i]; return a[1] + (b[1] - a[1]) * (N - a[0]) / (b[0] - a[0]); } return .472; }
+
+/* tandhjul: trapez-tænder (addendum m, dedendum 1,25m) */
+function gear(g, cx, cy, sc, m, N, rot, fill, stroke) {
+  var r = m * N / 2, ra = r + m, rf = r - 1.25 * m, pts = [], a = 2 * PI / N;
+  for (var i = 0; i < N; i++) {
+    var b = rot + i * a;
+    [[rf, -0.5], [rf, -0.27], [ra, -0.15], [ra, 0.15], [rf, 0.27], [rf, 0.5]].forEach(function (q) { pts.push([cx + Math.cos(b + q[1] * a) * q[0] * sc, cy + Math.sin(b + q[1] * a) * q[0] * sc]); });
+  }
+  g.poly(pts, fill, stroke, 3);
+  g.x.beginPath(); g.x.arc(cx, cy, Math.max(4, rf * 0.35 * sc), 0, 2 * PI); g.x.fillStyle = '#fff'; g.x.fill(); g.x.strokeStyle = stroke; g.x.stroke();
+  return r * sc;
+}
+function pitch(g, cx, cy, r) { g.x.strokeStyle = CY; g.x.lineWidth = 3; g.x.setLineDash([10, 8]); g.x.beginPath(); g.x.arc(cx, cy, r, 0, 2 * PI); g.x.stroke(); g.x.setLineDash([]); }
+
+/* figur: to hjul i indgreb (lodret) */
+(function () {
+  var g = Deck.cv('c0'), sc = 5.2, c1 = 255; g.clear();
+  var r1 = gear(g, 350, c1, sc, 4, 20, PI / 20, MET2, '#44586e'); pitch(g, 350, c1, r1);
+  var r2 = gear(g, 350, c1 + 60 * sc, sc, 4, 10, -PI / 2, MET, '#44586e'); pitch(g, 350, c1 + 60 * sc, r2);
+  var px = 350, py = c1 + r1, phi = 20 * PI / 180, L = 200;
+  g.arrow(px - Math.cos(phi) * L, py - Math.sin(phi) * L, px + Math.cos(phi) * L, py + Math.sin(phi) * L, GR, 6);
+  g.txt('φ', px + 150, py + 20, 40, GR, 'left', 'middle', 800);
+  g.dot(px, py, 10, RD);
+  g.txt('20 tænder', 350, c1 - 70, 30, INK, 'center', 'middle', 700); g.txt('10', 350, c1 + 60 * sc, 30, INK, 'center', 'middle', 800);
+})();
+
+/* ===== (a) 1/2: geometri ===== */
+var G = { m: 4, N: 20 };
+Deck.range('gM', function (v) { G.m = v; drawG(); }, function (v) { return fmt(v, 1) + ' mm'; });
+Deck.range('gN', function (v) { G.N = v; drawG(); }, function (v) { return String(v); });
+function drawG() {
+  var g = Deck.cv('cG'); g.clear();
+  var sc = Math.min(6.2, 330 / (G.m * G.N / 2 + G.m)), cx = 500, cy = 400, r = gear(g, cx, cy, sc, G.m, G.N, -PI / 2, MET2, '#44586e');
+  pitch(g, cx, cy, r);
+  g.line([[cx - r, cy], [cx + r, cy]], CY, 3); g.txt('d = ' + fmt(G.m * G.N, 0) + ' mm', cx, cy + 40, 40, CY, 'center', 'middle', 800);
+  var px = cx, py = cy - r, phi = 20 * PI / 180, L = 150;
+  g.line([[px - 210, py], [px + 210, py]], LINE, 2);
+  g.arrow(px - Math.cos(phi) * L, py + Math.sin(phi) * L, px + Math.cos(phi) * L, py - Math.sin(phi) * L, GR, 5);
+  g.txt('φ = 20°', px + 160, py - 64, 34, GR, 'left', 'middle', 800);
+  g.txt('m = ' + fmt(G.m, 1) + ' mm', 20, 40, 36, OR, 'left', 'middle', 800);
+  $('gD').textContent = fmt(G.m * G.N, 0); $('gP').textContent = fmt(PI * G.m, 1); $('gH').textContent = fmt(2.25 * G.m, 1);
+}
+drawG();
+
+/* ===== (a) 2/2: Y-kurve + lab ===== */
+var YA = { N: 20 }, S0 = 1600 / (40 * 4 * Yof(20));
+var send = Deck.lab('lab', 'tandhjul-lewis', function () { return { 'modul': 4, 'tandbredde': 40, 'tandtal, drev': YA.N, 'tangentialkraft': 1600, 'slå y op': true }; });
+Deck.range('yN', function (v) { YA.N = v; updY(); }, function (v) { return String(v); });
+function updY() {
+  var Y = Yof(YA.N), s = 1600 / (40 * 4 * Y);
+  $('yY').textContent = fmt(Y, 3); $('yS').textContent = fmt(s, 1); Deck.rel('ySr', s, S0); $('yD').textContent = fmt(4 * YA.N, 0);
+  var g = Deck.cv('cY'); g.clear();
+  var F = g.frame({ l: 90, r: 1080, t: 20, b: 240, x0: 12, x1: 100, y0: 0.2, y1: 0.46 });
+  [0.25, 0.35, 0.45].forEach(function (v) { g.line([[F.X(12), F.Y(v)], [F.X(100), F.Y(v)]], GRID, 2); g.txt(fmt(v, 2), F.X(12) - 12, F.Y(v), 26, MUT, 'right', 'middle', 600); });
+  g.line([[F.X(12), F.Y(0.2)], [F.X(100), F.Y(0.2)]], '#9fb0c2', 2);
+  [12, 20, 40, 60, 80, 100].forEach(function (v) { g.txt(String(v), F.X(v), F.Y(0.2) + 28, 26, MUT, 'center', 'middle', 600); });
+  g.fn(F, Yof, 12, 100, RD, 5);
+  g.dot(F.X(YA.N), F.Y(Y), 12, OR);
+  g.txt('Y', F.X(12) + 12, F.Y(0.46) + 8, 30, MUT, 'left', 'middle', 700); g.txt('antal tænder N →', F.X(100), F.Y(0.2) - 24, 26, MUT, 'right', 'middle', 600);
+  send();
+}
+updY();
+
+/* ===== (b) 1/2: tand som bjælke ===== */
+(function () {
+  var g = Deck.cv('cB'); g.clear();
+  var bx = 290, by = 610, w = 280, h = 470;
+  g.poly([[bx - w / 2, by], [bx - w / 4.2, by - h], [bx + w / 4.2, by - h], [bx + w / 2, by]], MET2, '#44586e', 4);
+  var pts = []; for (var i = 0; i <= 40; i++) { var t = i / 40, yy = by - h + t * h * 0.92, half = (w / 2.1) * Math.sqrt(t); pts.push([bx - half, yy]); }
+  var pts2 = pts.map(function (p) { return [2 * bx - p[0], p[1]]; }).reverse();
+  g.line(pts.concat(pts2), RD, 3, [8, 6]);
+  g.arrow(bx + 260, by - h + 10, bx + 18, by - h + 10, OR, 7); g.txt('F_t = 1600 N', bx + 130, by - h - 38, 36, OR, 'center', 'middle', 800);
+  g.line([[bx - w / 2 - 20, by - h * 0.08], [bx + w / 2 + 20, by - h * 0.08]], RD, 4);
+  g.txt('farligt snit', bx + w / 2 + 30, by - h * 0.08, 32, RD, 'left', 'middle', 800);
+  g.txt('parabel af', bx + w / 2 - 10, by - h * 0.55, 26, RD, 'left', 'middle', 600);
+  g.txt('konstant styrke', bx + w / 2 - 10, by - h * 0.55 + 32, 26, RD, 'left', 'middle', 600);
+  var X0 = 620;
+  g.txt('b = 40', X0, 180, 40, CY, 'left', 'middle', 800);
+  g.txt('m = 4', X0, 240, 40, GR, 'left', 'middle', 800);
+  g.txt('Y = 0,32', X0, 300, 40, RD, 'left', 'middle', 800);
+  g.line([[X0, 340], [880, 340]], INK, 2);
+  g.txt('51,2 mm²', X0, 390, 42, INK, 'left', 'middle', 800);
+})();
+
+/* ===== (b) 2/2: hvad nu hvis ===== */
+var HV = [[4, 40, 20, 1600, 'Opgaven'], [2, 40, 20, 1600, 'm = 2'], [4, 20, 20, 1600, 'b = 20'], [4, 40, 40, 1600, '40 t., samme Ft'], [4, 40, 40, 800, '40 t., samme T']], hi = 0;
+function sb(h) { var Y = h[2] === 20 ? 0.32 : Yof(h[2]); return { Y: Y, s: h[3] / (h[1] * h[0] * Y) }; }
+var B0 = sb(HV[0]);
+Deck.group('[data-h]', function (v) { hi = +v; drawH(); });
+function drawH() {
+  var g = Deck.cv('cH'); g.clear();
+  var L = 330, R = 1560, sc = (R - L) / 70;
+  [0, 10, 20, 30, 40, 50, 60, 70].forEach(function (v) { g.line([[L + v * sc, 20], [L + v * sc, 660]], v ? GRID : '#9fb0c2', 2); g.txt(String(v), L + v * sc, 694, 28, MUT, 'center', 'middle', 600); });
+  g.txt('σ_b [MPa]', R + 120, 694, 28, MUT, 'right', 'middle', 700);
+  HV.forEach(function (h, i) {
+    var K = sb(h), y = 40 + i * 126, on = i === hi;
+    g.txt(h[4], L - 20, y + 40, 34, on ? INK : MUT, 'right', 'middle', on ? 800 : 600);
+    g.rect(L, y + 8, K.s * sc, 64, on ? CY : (i ? MET : '#7d8fa3'));
+    g.txt(fmt(K.s, 1), L + K.s * sc + 14, y + 40, 36, on ? CY : INK, 'left', 'middle', 800);
+  });
+  var h = HV[hi], K = sb(h);
+  $('hS').textContent = fmt(K.s, 1); Deck.rel('hSr', K.s, B0.s);
+  $('hF').textContent = String(h[3]); Deck.rel('hFr', h[3], 1600);
+  $('hY').textContent = fmt(K.Y, 3); Deck.rel('hYr', K.Y, 0.32);
+}
+drawH();
+Deck.init();
+})();
+</script>
+</body>
+</html>

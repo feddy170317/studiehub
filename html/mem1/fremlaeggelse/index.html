@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEM1 fremlæggelser</title>
+<meta name="description" content="Fremlæggelser til MEM1 mundtlig eksamen: projektet (5 min) og spørgsmål 1–9, hver i en eksamensversion uden forklaringer og en talerversion, hvor det, man selv skal sige, er markeret med gult.">
+<style>
+:root{--bg:#fafafa;--ink:#16181d;--mut:#6b7080;--line:#e3e5ea;--card:#fff;--cy:#0a7fc2;--ye:#e2b100}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:40px 16px 60px}
+main{max-width:1060px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.02em;line-height:1.1}
+h2{font-size:20px;margin:34px 0 12px}
+p.lead{color:var(--mut);font-size:18px;margin:12px 0 24px;max-width:740px;line-height:1.5}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:8px}
+.how{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:15px;line-height:1.5}
+.how b{display:block;font-size:16px;margin-bottom:4px}
+.how.ye{border-color:var(--ye);background:#fffbe6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.c{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.n{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;background:var(--cy);color:#fff}
+.n.p{background:#14202d}
+.t b{display:block;font-size:17px}.t span{font-size:14px;color:var(--mut)}
+.k{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+.k a{font:600 14px system-ui,sans-serif;text-decoration:none;padding:9px 12px;border-radius:9px;min-height:40px;display:inline-flex;align-items:center}
+.k a.ex{background:var(--cy);color:#fff}
+.k a.ta{background:#fff1a6;color:#3a2e00;border:1px solid var(--ye)}
+.k a:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+.note{margin-top:28px;color:var(--mut);font-size:15px;line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <h1>MEM1 · fremlæggelser til mundtlig eksamen</h1>
+  <p class="lead">Eksamen er 5 minutter om projektet og derefter det trukne spørgsmål. Hvert deck findes i to versioner. Forklaringerne er taget ud af den version, der vises, så I selv siger dem.</p>
+  <div class="two">
+    <div class="how"><b>Til eksamen</b>Kun figurer, formler, tal og labs. Ingen SIG-linjer, noter eller forklaringer.</div>
+    <div class="how ye"><b>Øv (talerversion)</b>Samme slides, men alt, I selv skal sige, står med gult, også SIG-linjen nederst. Brug den til at øve, så intet bliver glemt.</div>
+  </div>
+
+  <h2>Projektet (5 min)</h2>
+  <div class="grid" id="proj"></div>
+  <p class="note" style="margin-top:10px">Vi fremlægger mellemakslen. Trækker vi selv aksel-spørgsmålet (spm. 3), fremlægger vi overbelastningskoblingen i stedet.</p>
+
+  <h2>Spørgsmål 1–9</h2>
+  <div class="grid" id="spm"></div>
+
+  <p class="note">Styring: → / mellemrum / klikker = næste, ← = forrige, F = fuld skærm. 3D-figurerne kan drejes med musen. Projektdeckene indeholder SEP3-tal og ligger kun lokalt.</p>
+</main>
+<script>
+{
+  const P = [
+    ['projekt-aksel', 'P', 'Mellemakslen', 'Standard · last, fritlegeme, statisk og udmattelse'],
+    ['projekt-kobling', 'P', 'Overbelastningskoblingen', 'Hvis vi trækker spm. 3 · glidenav, konstant slid']
+  ];
+  const S = [
+    ['Søjleknækning', 'Euler, slankhed og Johnson'], ['Tykvæggede trykbeholdere', 'Lamés ligninger'],
+    ['Akseldimensionering', 'Ækvivalente momenter Tₑ og Mₑ'], ['Rullelejer', 'L₁₀-levetid og bæreevne'],
+    ['Tandhjul og Lewis', 'Geometri og bøjespænding'], ['Kraftskruer', 'Løftemoment og selvlåsning'],
+    ['Heliske trykfjedre', 'Wahl og udbøjning'], ['Lamelkoblinger', 'Konstant tryk og konstant slid'],
+    ['Remtræk', 'Remfriktion og centrifugalkraft']
+  ];
+  const kort = (dir, n, titel, under, p) => `<div class="c"><span class="n${p ? ' p' : ''}">${n}</span><span class="t"><b>${titel}</b><span>${under}</span>
+    <span class="k"><a class="ex" href="${dir}/index.html">Til eksamen</a><a class="ta" href="${dir}/index.html?tale">Øv (talerversion)</a></span></span></div>`;
+  /* projektdeckene har SEP3-tal og ligger kun lokalt; online vises de uden links */
+  const lokal = location.protocol === 'file:' || /^(localhost|127\.)/.test(location.hostname);
+  document.getElementById('proj').innerHTML = P.map(p => lokal ? kort(p[0], p[1], p[2], p[3], 1)
+    : `<div class="c"><span class="n p">P</span><span class="t"><b>${p[2]}</b><span>${p[3]}</span><span class="k"><span style="font-size:14px;color:var(--mut)">Ligger kun lokalt (SEP3-tal)</span></span></span></div>`).join('');
+  document.getElementById('spm').innerHTML = S.map((s, i) => kort('spm' + (i + 1), i + 1, s[0], s[1])).join('');
+}
+</script>
+</body>
+</html>

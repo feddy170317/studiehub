@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<script src="../assets/tilstand.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spm. 6 · Kraftskruer</title>
+<meta name="description" content="Fremlæggelse af MEM1 eksamensspørgsmål 6: løftemoment for en kraftskrue, gevindvinklen λ, selvlåsning og virkningsgrad, med 3D-lab indlejret.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/s7.css">
+</head>
+<body>
+<div class="vp"><div class="deck">
+
+<!-- ============ 0 · FORSIDE ============ -->
+<section class="slide on" data-title="Forside">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:34px;padding:0 30px">
+    <div>
+      <div class="tag" style="display:inline-block">MEM1 · KAP. 16 · EKSAMENSSPØRGSMÅL 6</div>
+      <h1 style="font-size:76px;margin-top:22px">Kraftskruer: løft, og hold</h1>
+      <div class="gk" style="font-size:30px;color:var(--mut);margin-top:8px">Et gevind er et <b class="or">kileplan rullet op</b>. Friktionen koster moment, men holder også lasten</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px">
+      <div class="card qcard" id="qa"><span class="lbl cy">(a) FORKLAR · 2 SLIDES</span>
+        Løftemomentet <span data-tex="T=\dfrac{Wd_m}{2}\cdot\dfrac{l+\pi\mu d_m}{\pi d_m-\mu l}"></span>, leddenes betydning, gevindvinklen <span data-tex="\lambda"></span> og betingelsen for selvlåsning.</div>
+      <div class="card qcard" id="qb"><span class="lbl or">(b) BEREGN · 2 SLIDES</span>
+        Kraftskrue (donkraft):<br><span data-tex="d_m=20\text{ mm},\ l=5\text{ mm},\ \mu=0{,}10,\ W=10\text{ kN}"></span><br>Find løftemomentet <span data-tex="T"></span>. Er skruen selvlåsende?</div>
+    </div>
+  </div>
+  <div class="ft tl" style="color:var(--mut)">→ / mellemrum / klikker: næste &nbsp;·&nbsp; ←: forrige &nbsp;·&nbsp; F: fuld skærm &nbsp;·&nbsp; 3D-skruen kan drejes med musen</div>
+</section>
+
+<!-- ============ 1 · (a) Løftemoment ============ -->
+<section class="slide" data-title="(a) Løftemoment">
+  <div class="hd"><span class="tag">SPM. 6 (a) · 1/2</span><h1>Et gevind er et kileplan, rullet op</h1></div>
+  <div class="body" style="grid-template-columns:380px 620px 1fr">
+    <div class="card fl" id="fig">
+      <h3>Fold én omgang ud</h3>
+      <svg viewBox="0 0 340 520" style="width:100%;flex:1">
+        <defs>
+          <marker id="aO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d97a00"/></marker>
+          <marker id="aC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0a7fc2"/></marker>
+        </defs>
+        <!-- skrue -->
+        <rect x="120" y="40" width="70" height="230" fill="#dfe6ee" stroke="#44586e" stroke-width="3"/>
+        <g stroke="#0a7fc2" stroke-width="6" stroke-linecap="round">
+          <line x1="120" y1="78" x2="190" y2="62"/><line x1="120" y1="118" x2="190" y2="102"/><line x1="120" y1="158" x2="190" y2="142"/>
+          <line x1="120" y1="198" x2="190" y2="182"/><line x1="120" y1="238" x2="190" y2="222"/>
+        </g>
+        <rect x="80" y="130" width="150" height="40" fill="#44586e" rx="4"/>
+        <text x="155" y="157" fill="#fff" font-size="16" text-anchor="middle">møtrik</text>
+        <line x1="155" y1="10" x2="155" y2="36" stroke="#d97a00" stroke-width="5" marker-end="url(#aO)"/>
+        <text x="168" y="26" fill="#d97a00" font-size="22" font-weight="700">W</text>
+        <line x1="155" y1="290" x2="155" y2="320" stroke="#9fb0c2" stroke-width="2" stroke-dasharray="4 4"/>
+        <text x="170" y="312" fill="#5a6b7d" font-size="15">fold ud</text>
+        <!-- kileplan -->
+        <polygon points="20,480 320,480 320,400" fill="#ebf1f7" stroke="#44586e" stroke-width="3"/>
+        <line x1="20" y1="480" x2="320" y2="400" stroke="#0a7fc2" stroke-width="6" stroke-linecap="round"/>
+        <text x="170" y="508" fill="#5a6b7d" font-size="18" text-anchor="middle">π·d<tspan font-size="12" dy="4">m</tspan><tspan dy="-4"> (én omgang)</tspan></text>
+        <text x="328" y="446" fill="#5a6b7d" font-size="18">l</text>
+        <path d="M 80 480 A 60 60 0 0 0 78 465" fill="none" stroke="#d63a3a" stroke-width="3"/>
+        <text x="90" y="472" fill="#d63a3a" font-size="20" font-weight="700">λ</text>
+        <rect x="190" y="402" width="44" height="36" fill="#fff" stroke="#44586e" stroke-width="3" transform="rotate(-15 212 420)"/>
+        <line x1="120" y1="452" x2="182" y2="436" stroke="#0a7fc2" stroke-width="5" marker-end="url(#aC)"/>
+        <text x="122" y="432" fill="#0a7fc2" font-size="20" font-weight="700">P</text>
+      </svg>
+      <div class="txt gk" style="text-align:center">At dreje skruen er det samme som at <b class="cy">skubbe lasten op ad et skråplan</b> med friktion.</div>
+    </div>
+
+    <div class="card" id="fT">
+      <h3>Løftemoment (§16.3.1)</h3>
+      <div class="big" style="font-size:36px" data-tex="T=\dfrac{\color{#d97a00}{W}\,d_m}{2}\cdot\dfrac{\color{#0a7fc2}{l}+\color{#d63a3a}{\pi\mu d_m}}{\pi d_m-\color{#d63a3a}{\mu l}}"></div>
+      <div class="terms">
+        <div class="term" id="tW"><span class="s or" data-tex="W"></span><span><b>Lasten</b> <span class="gk">, der løftes. T er proportional med W</span></span></div>
+        <div class="term" id="tdm"><span class="s" data-tex="\tfrac{d_m}{2}"></span><span><b>Armen</b> <span class="gk">: kraften P virker på middeldiameteren, så</span> <span data-tex="T=P\,d_m/2"></span></span></div>
+        <div class="term" id="tl"><span class="s cy" data-tex="l"></span><span><b>Stigning</b> <span class="gk">: hvor langt møtrikken flytter sig pr. omgang (kilens højde).</span> <span data-tex="\tan\lambda=l/(\pi d_m)"></span></span></div>
+        <div class="term" id="tmu"><span class="s rd" data-tex="\pi\mu d_m"></span><span><b>Friktion</b> <span class="gk">i tælleren: koster ekstra moment. <span data-tex="\mu l"></span> i nævneren er en lille rettelse for hældningen</span></span></div>
+        <div class="term" id="tpd"><span class="s" data-tex="\pi d_m"></span><span><b>Én omgang</b> <span class="gk">foldet ud: kilens vandrette længde</span></span></div>
+      </div>
+    </div>
+
+    <div class="card fl" id="cKl">
+      <h3>Klodsen på skråplanet</h3>
+      <canvas id="cK" width="1000" height="640"></canvas>
+      <div class="sl" id="slKm"><span>Friktion μ</span><input id="kM" type="range" min="0" max="0.3" step="0.01" value="0.1"><output id="kMo"></output></div>
+      <div class="sl" id="slKl"><span>Stigning l</span><input id="kL" type="range" min="1" max="20" step="0.5" value="5"><output id="kLo"></output></div>
+      <div class="ro">
+        <div><span>tan λ</span><b id="kTl">0,080</b></div>
+        <div><span>T (W = 10 kN)</span><b class="cy" id="kT">18,1</b><i>N·m</i></div>
+        <div><span>FRIKTIONENS ANDEL</span><b class="rd" id="kF">56 %</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Fold én omgang ud: at dreje skruen er at skubbe lasten op ad et skråplan med friktion. Armen d<sub>m</sub>/2 gør kraften til et moment.</span></div>
+</section>
+
+<!-- ============ 2 · (a) Selvlåsning ============ -->
+<section class="slide" data-title="(a) Selvlåsning">
+  <div class="hd"><span class="tag">SPM. 6 (a) · 2/2</span><h1>Selvlåsning: bliver lasten hængende?</h1></div>
+  <div class="body" style="grid-template-columns:620px 1fr">
+    <div class="card" id="fS">
+      <h3>Moment for at sænke (§16.3.3)</h3>
+      <div class="big" style="font-size:34px" data-tex="T_{\text{sænk}}=\dfrac{W d_m}{2}\cdot\dfrac{\color{#d63a3a}{\pi\mu d_m}-\color{#0a7fc2}{l}}{\pi d_m+\mu l}"></div>
+      <div class="terms">
+        <div class="term gk" id="sPos"><span class="s gr">&gt; 0</span><span><span class="gk">Man skal <b>aktivt dreje</b> for at sænke. Lasten kan ikke selv skrue sig ned</span></span></div>
+        <div class="term gk" id="sNeg"><span class="s rd">&lt; 0</span><span><span class="gk">Lasten <b>skruer sig selv ned</b>, når man slipper håndtaget</span></span></div>
+      </div>
+      <div id="sBox" style="margin-top:14px;border:2px solid var(--gr);border-radius:12px;padding:4px 10px;background:#fff">
+        <div class="big" style="font-size:38px;padding:4px 0" data-tex="\color{#d63a3a}{\mu}\ \ge\ \dfrac{\color{#0a7fc2}{l}}{\pi d_m}=\tan\lambda"></div>
+      </div>
+      <div class="txt gk" id="sEff" style="margin-top:12px">Friktionen skal være større end gevindets hældning. Prisen: en selvlåsende skrue har <b class="rd">virkningsgrad under 50 %</b>.</div>
+    </div>
+    <div class="card fl" style="padding:16px 18px" id="cLab">
+      <iframe class="lab" id="lab" style="flex:1;min-height:0" title="3D-kraftskrue"></iframe>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 28px">
+        <div class="sl" id="slAm"><span>Friktion μ</span><input id="aM" type="range" min="0.02" max="0.25" step="0.005" value="0.1"><output id="aMo"></output></div>
+        <div class="sl" id="slAl"><span>Stigning l</span><input id="aL" type="range" min="2" max="15" step="0.5" value="5"><output id="aLo"></output></div>
+      </div>
+      <div class="status good gk" id="aS">✓ Selvlåsende</div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Selvlåsning betyder, at friktionen er større end gevindets hældning. Så bliver en donkraft stående, når du slipper.</span></div>
+</section>
+
+<!-- ============ 3 · (b) Beregning ============ -->
+<section class="slide" data-title="(b) Beregning">
+  <div class="hd"><span class="tag b">SPM. 6 (b) · 1/2</span><h1>Beregning: løftemomentet</h1></div>
+  <div class="chips" id="chips">
+    <span class="chip">d<sub>m</sub> = 20 mm</span><span class="chip">l = 5 mm<small>stigning</small></span><span class="chip">μ = 0,10<small>stål mod stål, smurt</small></span><span class="chip or">W = 10 kN<small>≈ 1 ton</small></span>
+  </div>
+  <div class="body" style="grid-template-columns:840px 1fr">
+    <div class="card steps" style="padding:8px 24px">
+      <div class="step" id="b1"><span class="n">1</span><div class="t"><b>Én omgang foldet ud</b>
+        <span class="m" data-tex="\pi d_m=\pi\cdot20=62{,}83\ \text{mm},\qquad\pi\mu d_m=6{,}283\ \text{mm}"></span></div></div>
+      <div class="step" id="b2"><span class="n">2</span><div class="t"><b>Brøken</b>
+        <span class="m" data-tex="\dfrac{l+\pi\mu d_m}{\pi d_m-\mu l}=\dfrac{5+6{,}283}{62{,}83-0{,}5}=\dfrac{11{,}283}{62{,}33}=0{,}1810"></span></div></div>
+      <div class="step" id="b3"><span class="n">3</span><div class="t"><b>Momentet</b>
+        <span class="m" data-tex="T=\dfrac{10\,000\cdot20}{2}\cdot0{,}1810=18\,100\ \text{N}\cdot\text{mm}"></span><span class="m" data-tex="\boxed{T\approx18{,}1\ \text{N}\cdot\text{m}}"></span>
+        <span class="note gk">W i N og d<sub>m</sub> i mm giver N·mm. Del med 1000 for N·m</span></div></div>
+    </div>
+    <div class="card fl" id="cHa">
+      <h3>Hvad betyder 18,1 N·m?</h3>
+      <canvas id="cB" width="900" height="640"></canvas>
+      <div class="status mid gk">Med et 30 cm håndtag skal man trække med ca. <b>60 N</b>: kraften fra 6 kg i hånden løfter 1 ton.</div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Brøken er 0,181. Gange W·d<sub>m</sub>/2 giver 18,1 N·m. Et 30 cm håndtag løfter 1 ton med kraften fra 6 kg.</span></div>
+</section>
+
+<!-- ============ 4 · (b) Kontrol ============ -->
+<section class="slide" data-title="(b) Kontrol">
+  <div class="hd"><span class="tag b">SPM. 6 (b) · 2/2</span><h1>Holder den lasten? Og hvad koster det?</h1></div>
+  <div class="body" style="grid-template-columns:600px 1fr">
+    <div class="card steps" style="padding:8px 24px">
+      <div class="step" id="b4"><span class="n">4</span><div class="t"><b>Gevindvinkel og selvlåsning</b>
+        <span class="m" data-tex="\tan\lambda=\dfrac{5}{62{,}83}=0{,}080\ \Rightarrow\ \lambda=4{,}55^\circ"></span>
+        <span class="note gk"><span data-tex="\mu=0{,}10>0{,}080"></span>: skruen holder lasten selv <span class="ok">✓</span></span></div></div>
+      <div class="step" id="b5"><span class="n">5</span><div class="t"><b>Uden friktion</b>
+        <span class="m" data-tex="T_0=\dfrac{W\,l}{2\pi}=\dfrac{10\,000\cdot5}{2\pi}=7{,}96\ \text{N}\cdot\text{m}"></span></div></div>
+      <div class="step" id="b6"><span class="n">6</span><div class="t"><b>Virkningsgrad</b>
+        <span class="m" data-tex="e=\dfrac{T_0}{T}=\dfrac{7{,}96}{18{,}1}=44\ \%"></span>
+        <span class="note gk">Under 50 %, som det skal være for en selvlåsende skrue</span></div></div>
+    </div>
+    <div class="card fl" id="cHv">
+      <h3>Hvad nu hvis …</h3>
+      <div class="row" id="hv"><button class="btn on" data-h="0">Opgaven</button><button class="btn" data-h="1">Smurt, μ = 0,05</button><button class="btn" data-h="2">To-løbet, l = 10</button><button class="btn" data-h="3">W = 20 kN</button><button class="btn" data-h="4">Ingen friktion</button></div>
+      <canvas id="cH" width="1700" height="640"></canvas>
+      <div class="ro">
+        <div><span>LØFTEMOMENT T</span><b class="cy" id="hT">18,1</b><i id="hTr"></i></div>
+        <div><span>VIRKNINGSGRAD</span><b id="hE">44 %</b></div>
+        <div><span>SELVLÅSENDE?</span><b id="hS">Ja</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Over halvdelen af momentet går til friktion. Det er prisen for, at skruen holder. Smøres den til μ = 0,05, glider lasten ned.</span></div>
+</section>
+
+</div></div>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = Deck.$, fmt = Deck.fmt, PI = Math.PI;
+var CY = '#0a7fc2', OR = '#d97a00', RD = '#d63a3a', GR = '#0a9a5c', INK = '#14202d', MUT = '#5a6b7d', LINE = '#d3dde8', GRID = '#e3eaf1', P2 = '#ebf1f7', MET = '#c9d5e1';
+function scr(W, dm, l, mu) {
+  var c = PI * dm, T = W * dm / 2 * (l + PI * mu * dm) / (c - mu * l), Ts = W * dm / 2 * (PI * mu * dm - l) / (c + mu * l), T0 = W * l / (2 * PI);
+  return { T: T / 1000, Ts: Ts / 1000, T0: T0 / 1000, tl: l / c, lock: mu >= l / c, e: T0 / T };
+}
+
+/* ===== (a) 1/2: kileplan ===== */
+var K = { mu: 0.1, l: 5 };
+Deck.range('kM', function (v) { K.mu = v; drawK(); }, function (v) { return fmt(v, 2); });
+Deck.range('kL', function (v) { K.l = v; drawK(); }, function (v) { return fmt(v, 1) + ' mm'; });
+function drawK() {
+  var g = Deck.cv('cK'), x = g.x; g.clear();
+  var dm = 20, c = PI * dm, sx = 14, sy = Math.min(40, 400 / K.l), ox = 50, oy = 560, lam = Math.atan(K.l * sy / (c * sx));
+  x.fillStyle = P2; x.beginPath(); x.moveTo(ox, oy); x.lineTo(ox + c * sx, oy); x.lineTo(ox + c * sx, oy - K.l * sy); x.closePath(); x.fill();
+  x.strokeStyle = '#44586e'; x.lineWidth = 3; x.stroke();
+  g.line([[ox, oy], [ox + c * sx, oy - K.l * sy]], CY, 7);
+  g.txt('π·d_m = ' + fmt(c, 1) + ' mm', ox + c * sx / 2, oy + 40, 34, MUT, 'center', 'middle', 700);
+  g.txt('l = ' + fmt(K.l, 1), ox + c * sx - 14, oy - K.l * sy / 2, 34, CY, 'right', 'middle', 800);
+  g.txt('λ', ox + 150, oy - 26, 38, RD, 'left', 'middle', 800);
+  g.txt('lodret skala forstørret', ox + c * sx, 30, 26, MUT, 'right', 'middle', 600);
+  var t = 0.5, bx = ox + c * sx * t, by = oy - K.l * sy * t, ca = Math.cos(lam), sa = Math.sin(lam), s = 56;
+  function P(u, v) { return [bx + u * ca - v * sa, by - u * sa - v * ca]; }
+  g.poly([P(-s, 0), P(s, 0), P(s, 2 * s), P(-s, 2 * s)], '#fff', '#44586e', 3);
+  var cxb = P(0, s);
+  g.txt('W', cxb[0], cxb[1], 36, OR, 'center', 'middle', 800);
+  var top = P(0, 2 * s); g.arrow(top[0], top[1] - 110, top[0], top[1] - 6, OR, 6);
+  var R = scr(10000, dm, K.l, K.mu), Pk = R.T * 1000 / (dm / 2) / 10000;
+  g.arrow(cxb[0] - 300, cxb[1], cxb[0] - 70, cxb[1], CY, 7); g.txt('P = ' + fmt(Pk, 3) + '·W', cxb[0] - 300, cxb[1] - 40, 34, CY, 'left', 'middle', 800);
+  var f0 = P(-s - 6, 0.3 * s); if (K.mu > 0) { g.arrow(f0[0], f0[1], f0[0] - 140 * Math.cos(lam), f0[1] + 140 * Math.sin(lam), RD, 6); g.txt('friktion μN', f0[0] - 120, f0[1] + 70, 30, RD, 'center', 'middle', 800); }
+  $('kTl').textContent = fmt(R.tl, 3); $('kT').textContent = fmt(R.T, 1); $('kF').textContent = fmt((1 - R.e) * 100, 0) + ' %';
+}
+drawK();
+
+/* ===== (a) 2/2: selvlåsning + lab ===== */
+var A = { mu: 0.1, l: 5 };
+var send = Deck.lab('lab', 'kraftskrue', function () { return { 'middeldiameter': 20, 'stigning': A.l, 'gevindfriktion': A.mu, 'last w': 10 }; });
+Deck.range('aM', function (v) { A.mu = v; updA(); }, function (v) { return fmt(v, 3); });
+Deck.range('aL', function (v) { A.l = v; updA(); }, function (v) { return fmt(v, 1) + ' mm'; });
+function updA() {
+  var R = scr(10000, 20, A.l, A.mu), p = $('aS');
+  p.className = 'status ' + (R.lock ? 'good' : 'bad');
+  p.innerHTML = (R.lock ? '<b>✓ Selvlåsende</b>: μ = ' + fmt(A.mu, 3) + ' ≥ ' : '<b>✕ Glider ned af sig selv</b>: μ = ' + fmt(A.mu, 3) + ' &lt; ') + 'tan λ = ' + fmt(R.tl, 3) +
+    ' &nbsp;·&nbsp; T<sub>hæv</sub> = ' + fmt(R.T, 1) + ' N·m &nbsp;·&nbsp; T<sub>sænk</sub> = ' + fmt(R.Ts, 1) + ' N·m &nbsp;·&nbsp; e = ' + fmt(R.e * 100, 0) + ' %';
+  send();
+}
+updA();
+
+/* ===== (b) 1/2: håndtag ===== */
+(function () {
+  var g = Deck.cv('cB'), x = g.x; g.clear();
+  var cx = 180, cy = 330;
+  g.rect(cx - 50, cy - 240, 100, 480, '#dfe6ee'); x.strokeStyle = '#44586e'; x.lineWidth = 3; x.strokeRect(cx - 50, cy - 240, 100, 480);
+  for (var y = cy - 220; y < cy + 230; y += 50) g.line([[cx - 50, y + 18], [cx + 50, y]], CY, 6);
+  g.rect(cx - 20, cy - 20, 680, 40, '#44586e');
+  g.dot(cx + 660, cy, 34, OR);
+  g.arrow(cx + 660, cy + 50, cx + 660, cy + 190, OR, 8); g.txt('F ≈ 60 N', cx + 690, cy + 140, 40, OR, 'left', 'middle', 800);
+  g.line([[cx, cy - 80], [cx + 660, cy - 80]], MUT, 2); g.txt('30 cm', cx + 330, cy - 110, 34, MUT, 'center', 'middle', 700);
+  g.arrow(cx, cy - 330, cx, cy - 250, OR, 8); g.txt('W = 10 kN', cx + 30, cy - 296, 36, OR, 'left', 'middle', 800);
+  g.txt('T = 18,1 N·m', 520, 580, 52, CY, 'center', 'middle', 800);
+  g.txt('60 N · 0,30 m = 18 N·m', 520, 630, 30, MUT, 'center', 'middle', 700);
+})();
+
+/* ===== (b) 2/2: hvad nu hvis ===== */
+var HV = [[10000, 5, 0.1, 'Opgaven'], [10000, 5, 0.05, 'μ = 0,05'], [10000, 10, 0.1, 'l = 10 mm'], [20000, 5, 0.1, 'W = 20 kN'], [10000, 5, 0, 'μ = 0']], H0 = scr(10000, 20, 5, 0.1), hi = 0;
+Deck.group('[data-h]', function (v) { hi = +v; drawH(); });
+function drawH() {
+  var g = Deck.cv('cH'), x = g.x; g.clear();
+  var L = 260, R = 1380, sc = (R - L) / 46;
+  HV.forEach(function (h, i) {
+    var K = scr(h[0], 20, h[1], h[2]), y = 20 + i * 112, on = i === hi;
+    x.globalAlpha = on ? 1 : 0.4;
+    g.txt(h[3], L - 20, y + 36, 34, INK, 'right', 'middle', on ? 800 : 600);
+    g.rect(L, y, K.T0 * sc, 72, MET);
+    g.rect(L + K.T0 * sc + 3, y, Math.max(0, (K.T - K.T0) * sc - 3), 72, RD);
+    g.txt(fmt(K.T, 1) + ' N·m', L + K.T * sc + 16, y + 36, 34, INK, 'left', 'middle', 800);
+    g.txt(K.lock ? 'holder' : 'glider', L + K.T * sc + 190, y + 36, 30, K.lock ? GR : RD, 'left', 'middle', 800);
+    x.globalAlpha = 1;
+  });
+  g.txt('grå = selve løftet (W·l/2π)   rød = friktion', R + 300, 612, 28, MUT, 'right', 'middle', 700);
+  var h = HV[hi], K = scr(h[0], 20, h[1], h[2]);
+  $('hT').textContent = fmt(K.T, 1) + ' N·m'; Deck.rel('hTr', K.T, H0.T);
+  $('hE').textContent = fmt(K.e * 100, 0) + ' %';
+  var s = $('hS'); s.textContent = K.lock ? 'Ja' : 'Nej'; s.style.color = K.lock ? GR : RD;
+}
+drawH();
+Deck.init();
+})();
+</script>
+</body>
+</html>

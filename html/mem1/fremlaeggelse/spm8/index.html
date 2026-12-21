@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<script src="../assets/tilstand.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spm. 8 · Lamelkoblinger</title>
+<meta name="description" content="Fremlæggelse af MEM1 eksamensspørgsmål 8: lamelkoblinger, konstant tryk mod konstant slid og momentkapaciteten, med 3D-lab indlejret.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/s7.css">
+</head>
+<body>
+<div class="vp"><div class="deck">
+
+<!-- ============ 0 · FORSIDE ============ -->
+<section class="slide on" data-title="Forside">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:34px;padding:0 30px">
+    <div>
+      <div class="tag" style="display:inline-block">MEM1 · KAP. 18 · EKSAMENSSPØRGSMÅL 8</div>
+      <h1 style="font-size:76px;margin-top:22px">Lamelkoblinger</h1>
+      <div class="gk" style="font-size:30px;color:var(--mut);margin-top:8px">Mange skiver presses sammen, og <b class="or">friktionen</b> overfører momentet. Men hvordan fordeler trykket sig?</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px">
+      <div class="card qcard" id="qa"><span class="lbl cy">(a) FORKLAR · 2 SLIDES</span>
+        Konstant tryk mod konstant slid. Momentkapaciteten ved konstant slid <span data-tex="T=N\mu F\,\dfrac{r_o+r_i}{2}"></span>, leddene og antagelserne.</div>
+      <div class="card qcard" id="qb"><span class="lbl or">(b) BEREGN · 2 SLIDES</span>
+        Lamelkobling, konstant slid:<br><span data-tex="N=4,\ r_i=50\text{ mm},\ r_o=100\text{ mm},\ \mu=0{,}30,\ F=2000\text{ N}"></span><br>Find det moment <span data-tex="T"></span>, koblingen kan overføre.</div>
+    </div>
+  </div>
+  <div class="ft tl" style="color:var(--mut)">→ / mellemrum / klikker: næste &nbsp;·&nbsp; ←: forrige &nbsp;·&nbsp; F: fuld skærm &nbsp;·&nbsp; 3D-koblingen kan drejes med musen</div>
+</section>
+
+<!-- ============ 1 · (a) To teorier ============ -->
+<section class="slide" data-title="(a) To teorier">
+  <div class="hd"><span class="tag">SPM. 8 (a) · 1/2</span><h1>Konstant tryk eller konstant slid?</h1></div>
+  <div class="body" style="grid-template-columns:380px 600px 1fr">
+    <div class="card fl" id="fig">
+      <h3>Skiver i en stak</h3>
+      <canvas id="c0" width="700" height="620"></canvas>
+      <div class="txt gk" style="text-align:center">Hver gang en <b>stålskive</b> (grå) rører en <b class="cy">belægningsskive</b>, er der én friktionsflade. Samme klemkraft <b class="or">F</b> går gennem hele stakken.</div>
+    </div>
+
+    <div class="card" id="fTo" style="font-size:21px">
+      <h3>To modeller (§18.3.1–18.3.2)</h3>
+      <div class="terms" style="margin-top:0">
+        <div class="term" id="tTr"><span class="s or">tryk</span><span><b>Ny kobling</b> <span class="gk">: jævnt tryk</span> <span data-tex="p=\dfrac{F}{\pi(r_o^2-r_i^2)}"></span> <br> <span data-tex="T=\tfrac23N\mu F\,\dfrac{r_o^3-r_i^3}{r_o^2-r_i^2}"></span></span></div>
+        <div class="term" id="tSl1"><span class="s gr">slid</span><span><b>Indkørt kobling</b> <span class="gk">: slid ∝ tryk × hastighed, og hastigheden ∝ r. Ydersiden slides mest i starten</span></span></div>
+        <div class="term" id="tSl2"><span class="s gr" data-tex="p\,r"></span><span><span class="gk">Ens slid overalt kræver <span data-tex="p\cdot r=\text{konst.}=p_{max}\,r_i"></span> : trykket er størst inderst</span></span></div>
+        <div class="term" id="tSl3"><span class="s gr" data-tex="T"></span><span><span data-tex="T=N\mu F\,\dfrac{r_o+r_i}{2}"></span> <span class="gk"><br/>Lidt mindre moment: <b>det sikre valg</b></span></span></div>
+      </div>
+      <div class="status mid gk" id="tHvorfor" style="margin-top:14px">Forskellen er kun få procent, men slid-modellen giver altid det <b>mindste</b> moment. Derfor dimensionerer man efter den.</div>
+    </div>
+
+    <div class="card fl" id="cTf">
+      <h3>Trykket hen over skiven, samme F</h3>
+      <canvas id="cP" width="720" height="560"></canvas>
+      <div class="sl" id="slR"><span><span data-tex="r_i/r_o"></span></span><input id="pR" type="range" min="0.2" max="0.9" step="0.01" value="0.5"><output id="pRo"></output></div>
+      <div class="ro">
+        <div><span>T, TRYK</span><b class="or" id="pT1">187</b><i>N·m</i></div>
+        <div><span>T, SLID</span><b class="gr" id="pT2">180</b><i>N·m</i></div>
+        <div><span>FORSKEL</span><b id="pD">3,7 %</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Ny kobling: jævnt tryk. Efter indkøring slides ydersiden mest, trykket flytter indad, og <b class="gr">p·r</b> bliver konstant.</span></div>
+</section>
+
+<!-- ============ 2 · (a) Momentformlen ============ -->
+<section class="slide" data-title="(a) Momentformlen">
+  <div class="hd"><span class="tag">SPM. 8 (a) · 2/2</span><h1>Momentformlen, led for led<small>konstant slid</small></h1></div>
+  <div class="body" style="grid-template-columns:620px 1fr">
+    <div class="card" id="fM">
+      <h3>Momentkapacitet (§18.3.2)</h3>
+      <div class="big" style="font-size:42px" data-tex="T=\color{#d97a00}{N}\,\color{#d63a3a}{\mu}\,\color{#0a7fc2}{F}\cdot\color{#0a9a5c}{\dfrac{r_o+r_i}{2}}"></div>
+      <div class="terms">
+        <div class="term" id="mN"><span class="s or" data-tex="N"></span><span><b>Antal friktionsflader</b> <span class="gk">, ikke skiver. Hver flade bærer sit eget bidrag</span></span></div>
+        <div class="term" id="mMu"><span class="s rd" data-tex="\mu"></span><span><b>Friktionskoefficient</b> <span class="gk">: tør belægning ≈ 0,3, i olie ≈ 0,1</span></span></div>
+        <div class="term" id="mF"><span class="s cy" data-tex="F"></span><span><b>Aksial klemkraft</b> <span class="gk">fra fjederen. Den samme kraft går gennem hele stakken</span></span></div>
+        <div class="term" id="mR"><span class="s gr" data-tex="\tfrac{r_o+r_i}{2}"></span><span><b>Middelradius</b> <span class="gk">: den effektive arm for friktionskraften</span></span></div>
+      </div>
+      <div class="status gk" id="mAnt" style="margin-top:12px"><b>Antagelser:</b> indkørt (jævnt slid) · slid ∝ p·v · stive plader · konstant μ · ingen friktion i notgangen, så F er ens på alle flader</div>
+    </div>
+    <div class="card fl" style="padding:16px 18px" id="cLab">
+      <iframe class="lab" id="lab" style="flex:1;min-height:0" title="3D-lamelkobling"></iframe>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 28px">
+        <div class="sl" id="slN"><span>Flader N</span><input id="lN" type="range" min="2" max="12" step="2" value="4"><output id="lNo"></output></div>
+        <div class="sl" id="slF"><span>Klemkraft F</span><input id="lF" type="range" min="500" max="6000" step="100" value="2000"><output id="lFo"></output></div>
+      </div>
+      <div class="row"><button class="btn gr on" id="lOn">Koblet ind</button><span class="gk" style="font-size:17px;color:var(--mut)">Labbet bremser med 120 N·m. Er T mindre, glider koblingen.</span></div>
+      <div class="ro">
+        <div><span>MOMENT T</span><b class="cy" id="lT">180</b><i id="lTr"></i></div>
+        <div><span>PR. FLADE</span><b id="lP">45</b><i>N·m</i></div>
+        <div><span>p<sub>max</sub> VED r<sub>i</sub></span><b id="lPm">0,13</b><i>MPa</i></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Hver flade overfører μF gange middelradius, og N flader lægges sammen. Konstant slid giver lavest moment: det sikre valg.</span></div>
+</section>
+
+<!-- ============ 3 · (b) Beregning ============ -->
+<section class="slide" data-title="(b) Beregning">
+  <div class="hd"><span class="tag b">SPM. 8 (b) · 1/2</span><h1>Beregning: overført moment</h1></div>
+  <div class="chips" id="chips">
+    <span class="chip">N = 4 flader</span><span class="chip">r<sub>i</sub> = 50 mm</span><span class="chip">r<sub>o</sub> = 100 mm</span><span class="chip">μ = 0,30<small>tør</small></span><span class="chip or">F = 2000 N<small>≈ 200 kg</small></span>
+  </div>
+  <div class="body" style="grid-template-columns:820px 1fr">
+    <div class="card steps tight" style="padding:4px 24px">
+      <div class="step" id="b1"><span class="n">1</span><div class="t"><b>Middelradius, i meter</b>
+        <span class="m" data-tex="\dfrac{r_o+r_i}{2}=\dfrac{0{,}100+0{,}050}{2}=0{,}075\ \text{m}"></span></div></div>
+      <div class="step" id="b2"><span class="n">2</span><div class="t"><b>Samlet friktionskraft</b>
+        <span class="m" data-tex="N\mu F=4\cdot0{,}30\cdot2000=2400\ \text{N}"></span></div></div>
+      <div class="step" id="b3"><span class="n">3</span><div class="t"><b>Moment</b>
+        <span class="m" data-tex="T=2400\cdot0{,}075\ \Rightarrow\ \boxed{T=180\ \text{N}\cdot\text{m}}"></span>
+        <span class="note gk">45 N·m pr. friktionsflade</span></div></div>
+      <div class="step" id="b4"><span class="n">4</span><div class="t"><b>Største tryk (inderst)</b>
+        <span class="m" data-tex="p_{max}=\dfrac{F}{2\pi r_i(r_o-r_i)}=\dfrac{2000}{2\pi\cdot50\cdot50}=0{,}127\ \text{MPa}"></span></div></div>
+    </div>
+    <div class="card fl" id="cFl">
+      <h3>Én friktionsflade set forfra</h3>
+      <canvas id="cB" width="900" height="700"></canvas>
+      <div class="status mid gk">Den stiplede cirkel er middelradius 75 mm: dér "sidder" friktionskraften i snit.</div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Fire flader gange 0,3 gange 2000 N giver 2400 N. Gange middelradius 75 mm giver 180 N·m.</span></div>
+</section>
+
+<!-- ============ 4 · (b) Vurdering ============ -->
+<section class="slide" data-title="(b) Vurdering">
+  <div class="hd"><span class="tag b">SPM. 8 (b) · 2/2</span><h1>Tjek og "hvad nu hvis"</h1></div>
+  <div class="body" style="grid-template-columns:600px 1fr">
+    <div class="card steps" style="padding:8px 24px">
+      <div class="step" id="b5"><span class="n">5</span><div class="t"><b>Til sammenligning: konstant tryk</b>
+        <span class="m" data-tex="T=\tfrac23\cdot2400\cdot\dfrac{0{,}1^3-0{,}05^3}{0{,}1^2-0{,}05^2}=186{,}7\ \text{N}\cdot\text{m}"></span>
+        <span class="note gk">3,7 % mere end ved slid: slid-modellen er den forsigtige</span></div></div>
+      <div class="step" id="b6"><span class="n">6</span><div class="t"><b>Er det rimeligt?</b><br/><span class="gk">180 N·m: som en mindre bilmotor <span class="ok">✓</span></span><br/>
+<span class="note gk">Trykket 0,13 MPa er lavt for en tør belægning (typisk tilladt ca. 0,3–1 MPa, ikke opgivet)</span></div></div>
+    </div>
+    <div class="card fl" id="cHv">
+      <h3>Hvad nu hvis …</h3>
+      <div class="row" id="hv"><button class="btn on" data-h="0">Opgaven</button><button class="btn" data-h="1">N = 8</button><button class="btn" data-h="2">I olie, μ = 0,10</button><button class="btn" data-h="3">F = 4000 N</button><button class="btn" data-h="4">r<sub>i</sub> = 25 mm</button><button class="btn" data-h="5">Konstant tryk</button></div>
+      <canvas id="cH" width="1700" height="700"></canvas>
+      <div class="ro">
+        <div><span>MOMENT T</span><b class="cy" id="hT">180</b><i id="hTr"></i></div>
+        <div><span>p<sub>max</sub> [MPa]</span><b id="hP">0,127</b><i id="hPr"></i></div>
+        <div><span>MIDDELRADIUS</span><b class="gr" id="hR">75</b><i>mm</i></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Konstant tryk giver 187 N·m, 4 % mere. Slid-modellen er forsigtig, derfor dimensioneres efter den.</span></div>
+</section>
+
+</div></div>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = Deck.$, fmt = Deck.fmt, PI = Math.PI;
+var CY = '#0a7fc2', OR = '#d97a00', RD = '#d63a3a', GR = '#0a9a5c', INK = '#14202d', MUT = '#5a6b7d', LINE = '#d3dde8', GRID = '#e3eaf1', P2 = '#ebf1f7', MET = '#c9d5e1';
+function Tw(N, mu, F, ri, ro) { return N * mu * F * (ri + ro) / 2 / 1000; }
+function Tp(N, mu, F, ri, ro) { return 2 / 3 * N * mu * F * (ro * ro * ro - ri * ri * ri) / (ro * ro - ri * ri) / 1000; }
+function pmw(F, ri, ro) { return F / (2 * PI * ri * (ro - ri)); }
+function pmp(F, ri, ro) { return F / (PI * (ro * ro - ri * ri)); }
+
+/* figur: stak af lameller */
+(function () {
+  var g = Deck.cv('c0'); g.clear();
+  for (var i = 0; i < 5; i++) { var px = 130 + i * 96, h = i % 2 ? 360 : 440; g.rect(px, 300 - h / 2, 50, h, i % 2 ? CY : MET); }
+  g.arrow(10, 300, 118, 300, OR, 9); g.arrow(690, 300, 582, 300, OR, 9);
+  g.txt('F', 30, 250, 52, OR, 'left', 'middle', 800); g.txt('F', 640, 250, 52, OR, 'left', 'middle', 800);
+  for (var k = 0; k < 4; k++) g.dot(130 + 50 + k * 96 + 23, 300, 9, RD);
+  g.txt('4 friktionsflader (røde prikker)', 350, 580, 30, RD, 'center', 'middle', 700);
+})();
+
+/* ===== (a) 1/2: trykfordeling ===== */
+var PR = 0.5;
+Deck.range('pR', function (v) { PR = v; drawP(); }, function (v) { return fmt(v, 2); });
+function drawP() {
+  var g = Deck.cv('cP'), x = g.x; g.clear();
+  var ro = 100, ri = PR * ro, F = 2000, p1 = pmp(F, ri, ro), pw = pmw(F, ri, ro), ymax = Math.ceil(pw * 1.35 * 20) / 20;
+  var Fm = g.frame({ l: 96, r: 705, t: 34, b: 470, x0: 0, x1: 100, y0: 0, y1: ymax });
+  [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45].filter(function (v) { return v < ymax; }).forEach(function (v) { g.line([[Fm.X(0), Fm.Y(v)], [Fm.X(100), Fm.Y(v)]], GRID, 2); g.txt(fmt(v, 2), Fm.X(0) - 12, Fm.Y(v), 28, MUT, 'right', 'middle', 600); });
+  g.line([[Fm.X(0), Fm.Y(ymax)], [Fm.X(0), Fm.Y(0)], [Fm.X(100), Fm.Y(0)]], '#9fb0c2', 3);
+  [0, 25, 50, 75, 100].forEach(function (v) { g.txt(String(v), Fm.X(v), Fm.Y(0) + 32, 28, MUT, 'center', 'middle', 600); });
+  g.txt('r [mm]', Fm.X(100), Fm.Y(0) + 70, 28, MUT, 'right', 'middle', 700); g.txt('p [MPa]', Fm.X(0) + 14, Fm.Y(ymax) + 8, 28, MUT, 'left', 'middle', 700);
+  g.rect(Fm.X(0), Fm.Y(ymax), Fm.X(ri) - Fm.X(0), Fm.Y(0) - Fm.Y(ymax), 'rgba(20,32,45,.05)'); g.txt('hul', Fm.X(ri / 2), Fm.Y(ymax * 0.5), 30, MUT, 'center', 'middle', 600);
+  x.fillStyle = 'rgba(217,122,0,.16)'; x.fillRect(Fm.X(ri), Fm.Y(p1), Fm.X(ro) - Fm.X(ri), Fm.Y(0) - Fm.Y(p1));
+  g.line([[Fm.X(ri), Fm.Y(p1)], [Fm.X(ro), Fm.Y(p1)]], OR, 7);
+  x.save(); x.beginPath(); x.rect(Fm.X(0), Fm.Y(ymax), 2000, 2000); x.clip();
+  g.fn(Fm, function (r) { return pw * ri / r; }, ri, ro, GR, 7); x.restore();
+  g.txt('konstant tryk', Fm.X(ri) + 12, Fm.Y(p1) + 34, 30, OR, 'left', 'middle', 800);
+  g.dot(Fm.X(ri), Fm.Y(pw), 12, GR); g.txt('konstant slid', Fm.X(ri) + 18, Fm.Y(pw) - 30, 30, GR, 'left', 'middle', 800);
+  var t1 = Tp(4, 0.3, F, ri, ro), t2 = Tw(4, 0.3, F, ri, ro);
+  $('pT1').textContent = fmt(t1, 0); $('pT2').textContent = fmt(t2, 0); $('pD').textContent = fmt((t1 / t2 - 1) * 100, 1) + ' %';
+}
+drawP();
+
+/* ===== (a) 2/2: lab ===== */
+var Lq = { N: 4, F: 2000, on: true }, L0 = Tw(4, 0.3, 2000, 50, 100);
+var send = Deck.lab('lab', 'lamelkobling', function () { return { 'friktionsflader': Lq.N, 'inderradius': 50, 'yderradius': 100, 'friktionskoefficient': 0.3, 'aksial klemkraft': Lq.F, 'antagelse': 'wear', 'lastmoment': 120, 'koblet ind': Lq.on }; });
+Deck.range('lN', function (v) { Lq.N = v; updL(); }, function (v) { return String(v); });
+Deck.range('lF', function (v) { Lq.F = v; updL(); }, function (v) { return v + ' N'; });
+$('lOn').addEventListener('click', function () { Lq.on = !Lq.on; this.classList.toggle('on', Lq.on); this.textContent = Lq.on ? 'Koblet ind' : 'Koblet ud'; send(); });
+function updL() { var t = Tw(Lq.N, 0.3, Lq.F, 50, 100); $('lT').textContent = fmt(t, 0) + ' N·m'; Deck.rel('lTr', t, L0); $('lP').textContent = fmt(t / Lq.N, 0); $('lPm').textContent = fmt(pmw(Lq.F, 50, 100), 2); send(); }
+updL();
+
+/* ===== (b) 1/2: friktionsflade ===== */
+(function () {
+  var g = Deck.cv('cB'), x = g.x; g.clear(); var c = 450, cy = 350, s = 3.2;
+  for (var i = 0; i < 40; i++) { var r0 = 50 + 50 * i / 40, r1 = 50 + 50 * (i + 1) / 40, t = 50 / ((r0 + r1) / 2); x.beginPath(); x.arc(c, cy, r1 * s, 0, 2 * PI); x.arc(c, cy, r0 * s, 0, 2 * PI, true); x.fillStyle = 'rgba(10,154,92,' + (0.12 + 0.7 * (t - 0.5) / 0.5) + ')'; x.fill(); }
+  x.strokeStyle = '#44586e'; x.lineWidth = 4; x.beginPath(); x.arc(c, cy, 100 * s, 0, 2 * PI); x.stroke(); x.beginPath(); x.arc(c, cy, 50 * s, 0, 2 * PI); x.stroke();
+  x.setLineDash([12, 8]); x.strokeStyle = OR; x.lineWidth = 6; x.beginPath(); x.arc(c, cy, 75 * s, 0, 2 * PI); x.stroke(); x.setLineDash([]);
+  g.line([[c, cy], [c + 75 * s, cy]], INK, 3); g.txt('75 mm', c + 75 * s / 2, cy - 26, 36, OR, 'center', 'middle', 800);
+  g.txt('r_i = 50', c, cy + 50 * s - 34, 28, INK, 'center', 'middle', 700); g.txt('r_o = 100', c, cy - 100 * s + 34, 28, INK, 'center', 'middle', 700);
+  if (window.FREM_TALE) g.txt("mørkest = størst tryk (inderst)", c, 690, 28, MUT, 'center', 'middle', 600);
+})();
+
+/* ===== (b) 2/2: hvad nu hvis ===== */
+var HV = [[4, 0.3, 2000, 50, 'w', 'Opgaven'], [8, 0.3, 2000, 50, 'w', 'N = 8'], [4, 0.1, 2000, 50, 'w', 'μ = 0,10'], [4, 0.3, 4000, 50, 'w', 'F = 4000 N'], [4, 0.3, 2000, 25, 'w', 'r_i = 25'], [4, 0.3, 2000, 50, 'p', 'Konst. tryk']], hi = 0;
+function hv(h) { var t = h[4] === 'w' ? Tw(h[0], h[1], h[2], h[3], 100) : Tp(h[0], h[1], h[2], h[3], 100), p = h[4] === 'w' ? pmw(h[2], h[3], 100) : pmp(h[2], h[3], 100); return { T: t, p: p }; }
+var H0 = hv(HV[0]);
+Deck.group('[data-h]', function (v) { hi = +v; drawH(); });
+function drawH() {
+  var g = Deck.cv('cH'); g.clear();
+  var L = 280, R = 1500, sc = (R - L) / 380;
+  [0, 100, 200, 300].forEach(function (v) { g.line([[L + v * sc, 10], [L + v * sc, 620]], v ? GRID : '#9fb0c2', 2); g.txt(String(v), L + v * sc, 652, 28, MUT, 'center', 'middle', 600); });
+  g.txt('T [N·m]', R + 160, 652, 28, MUT, 'right', 'middle', 700);
+  HV.forEach(function (h, i) {
+    var K = hv(h), y = 20 + i * 100, on = i === hi;
+    g.txt(h[5], L - 18, y + 36, 34, on ? INK : MUT, 'right', 'middle', on ? 800 : 600);
+    g.rect(L, y + 6, Math.min(K.T, 380) * sc, 62, on ? CY : (i ? MET : '#7d8fa3'));
+    g.txt(fmt(K.T, 0), L + Math.min(K.T, 380) * sc + 12, y + 37, 36, on ? CY : INK, 'left', 'middle', 800);
+  });
+  var h = HV[hi], K = hv(h);
+  $('hT').textContent = fmt(K.T, 0) + ' N·m'; Deck.rel('hTr', K.T, H0.T);
+  $('hP').textContent = fmt(K.p, 3); Deck.rel('hPr', K.p, H0.p);
+  $('hR').textContent = fmt((h[3] + 100) / 2, 1).replace(',0', '');
+}
+drawH();
+Deck.init();
+})();
+</script>
+</body>
+</html>

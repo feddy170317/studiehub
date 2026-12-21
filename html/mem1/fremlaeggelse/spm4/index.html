@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<script src="../assets/tilstand.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spm. 4 · Rullelejer</title>
+<meta name="description" content="Fremlæggelse af MEM1 eksamensspørgsmål 4: L10-levetid, dynamisk bæreevne og levetidseksponenten for kugle- og rullelejer, med 3D-lab indlejret.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/s7.css">
+</head>
+<body>
+<div class="vp"><div class="deck">
+
+<!-- ============ 0 · FORSIDE ============ -->
+<section class="slide on" data-title="Forside">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:34px;padding:0 30px">
+    <div>
+      <div class="tag" style="display:inline-block">MEM1 · KAP. 13 · EKSAMENSSPØRGSMÅL 4</div>
+      <h1 style="font-size:76px;margin-top:22px">Rullelejer: levetid og bæreevne</h1>
+      <div class="gk" style="font-size:30px;color:var(--mut);margin-top:8px">Lejer dør af <b class="rd">udmattelse</b>, og ens lejer dør ikke samtidig: derfor taler vi om 90 % overlevelse</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px">
+      <div class="card qcard" id="qa"><span class="lbl cy">(a) FORKLAR · 2 SLIDES</span>
+        Levetidsligningen <span data-tex="L_{10}=(C/P)^p"></span>. Eksponenten <span data-tex="p"></span> for kugle- og rullelejer, og definitionen af den dynamiske bæreevne <span data-tex="C"></span>.</div>
+      <div class="card qcard" id="qb"><span class="lbl or">(b) BEREGN · 2 SLIDES</span>
+        Sporkugleleje:<br><span data-tex="P=5\text{ kN},\ C=50\text{ kN},\ n=1500\text{ o/min}"></span><br>Find <span data-tex="L_{10}"></span> i millioner omdrejninger og i timer.</div>
+    </div>
+  </div>
+  <div class="ft tl" style="color:var(--mut)">→ / mellemrum / klikker: næste &nbsp;·&nbsp; ←: forrige &nbsp;·&nbsp; F: fuld skærm &nbsp;·&nbsp; 3D-lejet kan drejes med musen</div>
+</section>
+
+<!-- ============ 1 · (a) L10 og C ============ -->
+<section class="slide" data-title="(a) L10 og C">
+  <div class="hd"><span class="tag">SPM. 4 (a) · 1/2</span><h1>Levetidsligningen: hvad betyder "10"?</h1></div>
+  <div class="body" style="grid-template-columns:380px 600px 1fr">
+    <div class="card fl" id="fig">
+      <h3>Lasten går gennem kuglerne</h3>
+      <canvas id="c0" width="700" height="760"></canvas>
+      <div class="txt gk" style="text-align:center">Hver kugle ruller over det belastede sted <b>tusindvis af gange</b>. Til sidst revner overfladen og skaller af: <b class="rd">udmattelse</b>, ikke slid.</div>
+    </div>
+
+    <div class="card" id="fL">
+      <h3>Nominel levetid (§13.9.3)</h3>
+      <div class="big" data-tex="\color{#d63a3a}{L_{10}}=\left(\dfrac{\color{#0a7fc2}{C}}{\color{#d97a00}{P}}\right)^{\color{#0a9a5c}{p}}"></div>
+      <div class="terms">
+        <div class="term" id="tL"><span class="s rd" data-tex="L_{10}"></span><span><b>Levetid i millioner omdrejninger</b> <span class="gk">, som <b>90 %</b> af ens lejer når. 10 % svigter før</span></span></div>
+        <div class="term" id="tC"><span class="s cy" data-tex="C"></span><span><b>Dynamisk bæreevne</b> <span class="gk">: den last, lejet kan bære i netop <b>1 million omdrejninger</b> med 90 % overlevelse. Står i kataloget</span></span></div>
+        <div class="term" id="tP"><span class="s or" data-tex="P"></span><span><b>Ækvivalent last</b> <span class="gk">: radial- og aksiallast samlet til én tænkt radiallast</span></span></div>
+        <div class="term" id="tp"><span class="s gr" data-tex="p"></span><span><b>Levetidseksponent</b> <span class="gk">: 3 for kugler, 10/3 for ruller (næste slide)</span></span></div>
+      </div>
+      <div class="status gk" style="margin-top:12px">Tjek: sæt <span data-tex="P=C"></span>, så giver ligningen <span data-tex="L_{10}=1"></span> mio. omdrejninger. Det er definitionen af C.</div>
+    </div>
+
+    <div class="card fl" id="cW100">
+      <h3>100 ens lejer, samme last</h3>
+      <canvas id="cW" width="1000" height="820"></canvas>
+      <div class="sl" id="slW"><span>Kørt (× L<sub>10</sub>)</span><input id="wL" type="range" min="0" max="4" step="0.05" value="1"><output id="wLo"></output></div>
+      <div class="ro">
+        <div><span>SVIGTET</span><b class="rd" id="wD">10</b><i>af 100</i></div>
+        <div><span>FORVENTET</span><b id="wF">10</b><i>Weibull</i></div>
+        <div><span>KØRT</span><b class="cy" id="wT" style="font-size:22px">L = L₁₀</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Ens lejer dør tilfældigt. <b class="rd">L<sub>10</sub></b> er tidspunktet, hvor 10 af 100 er gået. <b class="cy">C</b> er lasten, der giver præcis 1 mio. omdrejninger.</span></div>
+</section>
+
+<!-- ============ 2 · (a) Eksponenten p ============ -->
+<section class="slide" data-title="(a) Eksponenten p">
+  <div class="hd"><span class="tag">SPM. 4 (a) · 2/2</span><h1>Kugle eller rulle: eksponenten p</h1></div>
+  <div class="body" style="grid-template-columns:620px 1fr">
+    <div class="card fl" id="fP">
+      <h3>Punktkontakt mod linjekontakt</h3>
+      <table class="tb" id="tbl">
+        <tr><th></th><th>Kugleleje</th><th>Rulleleje</th></tr>
+        <tr><td><b>Kontakt</b></td><td>punkt (lille ellipse)</td><td>linje (smal stribe)</td></tr>
+        <tr><td><b>Eksponent</b></td><td class="cy"><span data-tex="p=3"></span></td><td class="rd"><span data-tex="p=10/3"></span></td></tr>
+        <tr><td><b>2 × last</b></td><td>levetid ÷ <b>8</b></td><td>levetid ÷ <b>10</b></td></tr>
+        <tr><td><b>Bruges til</b></td><td>hurtigt, let last</td><td>tungt, langsomt</td></tr>
+      </table>
+      <canvas id="cP" width="1100" height="560"></canvas>
+      <div class="txt gk" style="font-size:18px">Logaritmiske akser: en potenslov bliver en ret linje med hældning p. Begge går gennem (1; 1).</div>
+    </div>
+    <div class="card fl" style="padding:16px 18px" id="cLab">
+      <iframe class="lab" id="lab" style="flex:1;min-height:0" title="3D-leje"></iframe>
+      <div class="row" id="typ"><button class="btn on" data-t="ball">Kugleleje · p = 3</button><button class="btn rd" data-t="roller">Rulleleje · p = 10/3</button></div>
+      <div class="sl" id="slP"><span>Last P</span><input id="aP" type="range" min="2" max="20" step="0.5" value="5"><output id="aPo"></output></div>
+      <div class="ro">
+        <div><span>C / P</span><b id="aCP">10,0</b></div>
+        <div><span>L<sub>10</sub> [MIO. OMDR.]</span><b class="rd" id="aL">1000</b><i id="aLr"></i></div>
+        <div><span>TIMER VED 1500 O/MIN</span><b id="aH">11 111</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Levetiden er ekstremt følsom for lasten: dobbelt last giver en ottendedel. Ruller har linjekontakt og eksponent 10/3.</span></div>
+</section>
+
+<!-- ============ 3 · (b) Beregning ============ -->
+<section class="slide" data-title="(b) Beregning">
+  <div class="hd"><span class="tag b">SPM. 4 (b) · 1/2</span><h1>Beregning: L<sub>10</sub> i omdrejninger og timer</h1></div>
+  <div class="chips" id="chips">
+    <span class="chip">sporkugleleje<small>p = 3</small></span><span class="chip or">P = 5 kN</span><span class="chip">C = 50 kN<small>katalog</small></span><span class="chip">n = 1500 o/min</span>
+  </div>
+  <div class="body" style="grid-template-columns:780px 1fr">
+    <div class="card steps" style="padding:8px 24px">
+      <div class="step" id="b1"><span class="n">1</span><div class="t"><b>Forholdet C/P</b>
+        <span class="m" data-tex="\dfrac CP=\dfrac{50}{5}=10"></span>
+        <span class="note gk">Samme enhed over og under brøkstregen: kN går ud</span></div></div>
+      <div class="step" id="b2"><span class="n">2</span><div class="t"><b>Levetid i omdrejninger</b>
+        <span class="m" data-tex="L_{10}=10^3\ \Rightarrow\ \boxed{L_{10}=1000\ \text{mio. omdr.}=10^9\ \text{omdr.}}"></span></div></div>
+      <div class="step" id="b3"><span class="n">3</span><div class="t"><b>Omregning til timer</b>
+        <span class="m" data-tex="L_{10h}=\dfrac{L_{10}\cdot10^6}{60\cdot n}=\dfrac{10^9}{60\cdot1500}\ \Rightarrow\ \boxed{L_{10h}\approx11\,111\ \text{h}}"></span>
+        <span class="note gk">60 · 1500 = 90 000 omdrejninger i timen</span></div></div>
+    </div>
+    <div class="card fl" id="cTid">
+      <h3>Hvor længe er 11 111 timer?</h3>
+      <canvas id="cB" width="1000" height="760"></canvas>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>C/P = 10 i tredje giver 1000 mio. omdrejninger. Med 90 000 omdrejninger i timen bliver det godt 11 000 timer.</span></div>
+</section>
+
+<!-- ============ 4 · (b) Hvad nu hvis ============ -->
+<section class="slide" data-title="(b) Hvad nu hvis">
+  <div class="hd"><span class="tag b">SPM. 4 (b) · 2/2</span><h1>Er det nok? Følsomhed og "hvad nu hvis"</h1></div>
+  <div class="body" style="grid-template-columns:600px 1fr">
+    <div class="card steps tight" style="padding:6px 22px">
+      <div class="step" id="b4"><span class="n">4</span><div class="t"><b>Sammenlign med typiske krav</b>
+        <table class="tb" style="margin-top:6px"><tr><th>Anvendelse</th><th>Krav</th></tr>
+          <tr><td>8 h/dag, ikke fuldt udnyttet</td><td>10 000–25 000 h</td></tr>
+          <tr><td>8 h/dag, fuldt udnyttet</td><td>20 000–30 000 h</td></tr>
+          <tr><td>døgndrift 24/7</td><td>40 000–50 000 h</td></tr></table>
+        <span class="note gk">Vejledende tal, ikke opgivet i opgaven</span></div></div>
+      <div class="step" id="b5"><span class="n">5</span><div class="t"><b>Vurdering</b><br/><span class="gk">11 111 h er i den <b>lave ende</b> for 8 timer om dagen. Til døgndrift skal lejet være væsentligt større</span></div></div>
+      <div class="step" id="b6"><span class="n">6</span><div class="t"><b>Husk 90 %</b><br><span class="note gk">Hver tiende leje kan svigte før. Smøring, renhed og temperatur ændrer den reelle levetid</span></div></div>
+    </div>
+    <div class="card fl" id="cHv">
+      <h3>Hvad nu hvis …</h3>
+      <div class="row" id="hv"><button class="btn on" data-h="0">Opgaven</button><button class="btn" data-h="1">P = 10 kN</button><button class="btn" data-h="2">Rulleleje</button><button class="btn" data-h="3">n = 3000</button><button class="btn" data-h="4">C = 60 kN</button></div>
+      <canvas id="cH" width="1700" height="780"></canvas>
+      <div class="ro">
+        <div><span>L<sub>10</sub> [MIO. OMDR.]</span><b class="rd" id="hL">1000</b><i id="hLr"></i></div>
+        <div><span>L<sub>10h</sub> [TIMER]</span><b class="cy" id="hH">11 111</b><i id="hHr"></i></div>
+        <div><span>ÅR VED 8 H/DAG</span><b id="hY">5,6</b><i id="hYr"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="ft gk"><b class="say">SIG</b><span>Dobbelt last: en ottendedel. Dobbelt omdrejningstal halverer timerne, ikke omdrejningerne. Lidt større C hjælper meget.</span></div>
+</section>
+
+</div></div>
+<script src="../assets/deck.js"></script>
+<script>
+(function () {
+'use strict';
+var $ = Deck.$, fmt = Deck.fmt, PI = Math.PI;
+var CY = '#0a7fc2', OR = '#d97a00', RD = '#d63a3a', GR = '#0a9a5c', INK = '#14202d', MUT = '#5a6b7d', LINE = '#d3dde8', GRID = '#e3eaf1', P2 = '#ebf1f7';
+function th(v) { return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function life(C, P, p, n) { var L = Math.pow(C / P, p); return { L: L, h: L * 1e6 / (60 * n) }; }
+
+/* figur: leje set forfra med last */
+(function () {
+  var g = Deck.cv('c0'), x = g.x, c = 350, cy = 400; g.clear();
+  function ring(r0, r1, col) { x.beginPath(); x.arc(c, cy, r1, 0, 2 * PI); x.arc(c, cy, r0, 0, 2 * PI, true); x.fillStyle = col; x.fill(); x.strokeStyle = '#44586e'; x.lineWidth = 3; x.stroke(); }
+  ring(240, 300, '#c9d5e1'); ring(100, 160, '#c9d5e1');
+  g.dot(c, cy, 100, '#ffffff'); g.txt('aksel', c, cy, 30, MUT, 'center', 'middle', 700);
+  for (var i = 0; i < 11; i++) {
+    var a = i * 2 * PI / 11 + PI / 2, ld = Math.max(0, Math.cos(a - PI / 2));
+    g.dot(c + Math.cos(a) * 200, cy + Math.sin(a) * 200, 38, ld > 0.3 ? 'rgba(214,58,58,' + (0.35 + 0.6 * ld) + ')' : '#e9eef3');
+    x.strokeStyle = '#44586e'; x.lineWidth = 3; x.beginPath(); x.arc(c + Math.cos(a) * 200, cy + Math.sin(a) * 200, 38, 0, 2 * PI); x.stroke();
+  }
+  g.arrow(c, 8, c, 92, OR, 10); g.txt('P', c + 28, 40, 46, OR, 'left', 'middle', 800);
+  g.txt('belastet zone', c, 740, 32, RD, 'center', 'middle', 700);
+})();
+
+/* ===== (a) 1/2: 100 lejer ===== */
+var wl = 1;
+var seeds = []; (function () { var s = 7, idx = []; for (var i = 0; i < 100; i++) idx.push(i); for (i = 99; i > 0; i--) { s = (s * 9301 + 49297) % 233280; var j = Math.floor(s / 233280 * (i + 1)), t = idx[i]; idx[i] = idx[j]; idx[j] = t; } idx.forEach(function (k) { seeds.push((k + 0.5) / 100); }); })();
+Deck.range('wL', function (v) { wl = v; drawW(); }, function (v) { return fmt(v, 2); });
+function drawW() {
+  var g = Deck.cv('cW'); g.clear(); var dead = 0;
+  for (var i = 0; i < 100; i++) {
+    var t = Math.pow(Math.log(seeds[i]) / Math.log(0.9), 1 / 1.5), cx = 60 + (i % 10) * 98, cy = 50 + Math.floor(i / 10) * 80, d = t <= wl;
+    if (d) dead++;
+    g.dot(cx, cy, 32, d ? RD : '#dfe6ee'); g.dot(cx, cy, 13, d ? '#fff' : '#44586e');
+    if (d) g.line([[cx - 17, cy - 17], [cx + 17, cy + 17]], '#fff', 5);
+  }
+  var S = 100 * Math.pow(0.9, Math.pow(wl, 1.5));
+  $('wD').textContent = dead; $('wF').textContent = fmt(100 - S, 0);
+  $('wT').textContent = Math.abs(wl - 1) < 0.03 ? 'L = L₁₀' : 'L = ' + fmt(wl, 2) + ' · L₁₀';
+}
+drawW();
+
+/* ===== (a) 2/2: log-plot + lab ===== */
+(function () {
+  var g = Deck.cv('cP'); g.clear();
+  var F = g.frame({ l: 110, r: 1070, t: 24, b: 470, x0: 0, x1: Math.log10(20), y0: 0, y1: 4.4 });
+  for (var e = 0; e <= 4; e++) { g.line([[F.X(0), F.Y(e)], [F.X(Math.log10(20)), F.Y(e)]], e ? GRID : '#9fb0c2', 2); g.txt('10' + ['⁰', '¹', '²', '³', '⁴'][e], F.X(0) - 14, F.Y(e), 30, MUT, 'right', 'middle', 600); }
+  [1, 2, 5, 10, 20].forEach(function (v) { g.txt(String(v), F.X(Math.log10(v)), F.Y(0) + 32, 28, MUT, 'center', 'middle', 600); });
+  g.line([[F.X(0), F.Y(0)], [F.X(0), F.Y(4.4)]], '#9fb0c2', 2);
+  g.txt('C / P', F.X(Math.log10(20)), F.Y(0) + 70, 30, MUT, 'right', 'middle', 700); g.txt('L₁₀ [mio. omdr.]', F.X(0) + 14, F.Y(4.4) + 6, 28, MUT, 'left', 'middle', 700);
+  g.fn(F, function (u) { return 3 * u; }, 0, Math.log10(20), CY, 6);
+  g.fn(F, function (u) { return 10 / 3 * u; }, 0, Math.log10(20), RD, 6, [14, 8]);
+  g.txt('kugle p = 3', F.X(0.5), F.Y(1.5) + 50, 32, CY, 'left', 'middle', 800);
+  g.txt('rulle p = 10/3', F.X(0.62), F.Y(10 / 3 * 0.62) - 34, 32, RD, 'right', 'middle', 800);
+  g.dot(F.X(1), F.Y(3), 12, OR); g.txt('opgaven: C/P = 10', F.X(1) + 18, F.Y(3) + 40, 28, OR, 'left', 'middle', 700);
+})();
+var A = { type: 'ball', P: 5 }, A0 = life(50, 5, 3, 1500);
+var send = Deck.lab('lab', 'rulleleje', function () { return { 'lejetype': A.type, 'ækvivalent radiallast': A.P, 'dynamisk bæreevne': 50, 'omdrejningstal': 1500 }; });
+Deck.group('[data-t]', function (v) { A.type = v; updA(); });
+Deck.range('aP', function (v) { A.P = v; updA(); }, function (v) { return fmt(v, 1) + ' kN'; });
+function updA() {
+  var K = life(50, A.P, A.type === 'ball' ? 3 : 10 / 3, 1500);
+  $('aCP').textContent = fmt(50 / A.P, 1); $('aL').textContent = th(K.L); Deck.rel('aLr', K.L, A0.L); $('aH').textContent = th(K.h); send();
+}
+updA();
+
+/* ===== (b) 1/2: tidslinje ===== */
+(function () {
+  var g = Deck.cv('cB'); g.clear();
+  var rows = [['Døgndrift 24/7', 8760, '1,3 år'], ['To skift, 16 h/dag', 16 * 250, '2,8 år'], ['Ét skift, 8 h/dag', 8 * 250, '5,6 år']];
+  rows.forEach(function (r, i) {
+    var y = 40 + i * 240, yrs = 11111 / r[1], W = 800, sc = W / 6;
+    g.txt(r[0], 40, y + 10, 38, INK, 'left', 'middle', 700);
+    for (var k = 0; k <= 6; k++) { g.line([[40 + k * sc, y + 46], [40 + k * sc, y + 150]], LINE, 2); g.txt(k + ' år', 40 + k * sc, y + 180, 26, MUT, 'center', 'middle', 600); }
+    g.rect(40, y + 60, yrs * sc, 76, i === 2 ? OR : CY);
+    g.txt(r[2], 40 + yrs * sc + 16, y + 98, 48, INK, 'left', 'middle', 800);
+  });
+})();
+
+/* ===== (b) 2/2: hvad nu hvis ===== */
+var HV = [[50, 5, 3, 1500, 'Opgaven'], [50, 10, 3, 1500, 'P = 10 kN'], [50, 5, 10 / 3, 1500, 'Rulleleje'], [50, 5, 3, 3000, 'n = 3000'], [60, 5, 3, 1500, 'C = 60 kN']], H0 = life(50, 5, 3, 1500), hi = 0;
+Deck.group('[data-h]', function (v) { hi = +v; drawH(); });
+function drawH() {
+  var g = Deck.cv('cH'); g.clear();
+  var max = 26000, L = 280, R = 1500, sc = (R - L) / max;
+  for (var k = 0; k <= max; k += 5000) { g.line([[L + k * sc, 20], [L + k * sc, 680]], k ? GRID : '#9fb0c2', 2); g.txt(th(k), L + k * sc, 712, 28, MUT, 'center', 'middle', 600); }
+  g.txt('timer', R + 120, 712, 28, MUT, 'right', 'middle', 700);
+  HV.forEach(function (h, i) {
+    var K = life(h[0], h[1], h[2], h[3]), y = 40 + i * 130, on = i === hi;
+    g.txt(h[4], L - 20, y + 42, 36, on ? INK : MUT, 'right', 'middle', on ? 800 : 600);
+    g.rect(L, y + 8, Math.min(K.h, max) * sc, 68, on ? CY : (i ? '#c9d5e1' : '#7d8fa3'));
+    g.txt(th(K.h) + ' h', L + Math.min(K.h, max) * sc + 14, y + 42, 36, on ? CY : INK, 'left', 'middle', 800);
+  });
+  var h = HV[hi], K = life(h[0], h[1], h[2], h[3]);
+  $('hL').textContent = th(K.L); Deck.rel('hLr', K.L, H0.L);
+  $('hH').textContent = th(K.h); Deck.rel('hHr', K.h, H0.h);
+  $('hY').textContent = fmt(K.h / 2000, 1); Deck.rel('hYr', K.h, H0.h);
+}
+drawH();
+Deck.init();
+})();
+</script>
+</body>
+</html>
