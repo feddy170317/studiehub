@@ -269,233 +269,233 @@ Prikkerne bestemmer fortegnet.
 Lasten ses fra primærsiden som a i anden gange Z.
 
 68
-00:04:12.330 --> 00:04:14.400
+00:04:11.430 --> 00:04:12.820
 Så regner vi del b.
 
 69
-00:04:14.270 --> 00:04:28.421
+00:04:13.870 --> 00:04:19.561
 Primærspændingen er to hundrede og tredive volt R M S ved halvtreds hertz.
 
 70
-00:04:29.311 --> 00:04:41.181
+00:04:20.491 --> 00:04:24.361
 Primærsiden har tusind vindinger, og sekundærsiden har hundrede.
 
 71
-00:04:41.171 --> 00:04:59.462
+00:04:25.371 --> 00:04:29.041
 Lasten er tyve ohm i serie med halvtreds millihenry.
 
 72
-00:04:59.872 --> 00:05:02.102
+00:04:30.131 --> 00:04:32.942
 Trin et: omsætningsforholdet.
 
 73
-00:05:02.272 --> 00:05:06.602
+00:04:33.832 --> 00:04:39.002
 a er N p divideret med N s, tusind divideret med hundrede.
 
 74
-00:05:06.892 --> 00:05:07.422
+00:04:39.712 --> 00:04:40.302
 Det er ti.
 
 75
-00:05:07.972 --> 00:05:09.102
+00:04:41.012 --> 00:04:42.382
 Det er en nedtransformer.
 
 76
-00:05:09.412 --> 00:05:11.302
+00:04:43.833 --> 00:04:46.303
 Trin to: sekundærspændingen.
 
 77
-00:05:11.692 --> 00:05:13.522
+00:04:46.973 --> 00:04:49.063
 Vi dividerer primærspændingen med a.
 
 78
-00:05:13.872 --> 00:05:20.063
+00:04:48.893 --> 00:04:58.164
 To hundrede og tredive divideret med ti er treogtyve volt, ved nul grader, i fase med primærspændingen på grund af prikkerne.
 
 79
-00:05:20.533 --> 00:05:22.003
+00:04:59.294 --> 00:05:01.264
 Trin tre: lasten.
 
 80
-00:05:22.673 --> 00:05:25.183
+00:05:02.314 --> 00:05:05.604
 Spolens reaktans er omega gange L.
 
 81
-00:05:24.933 --> 00:05:30.623
+00:05:05.354 --> 00:05:12.905
 Tre hundrede og fjorten komma et seks gange nul komma nul fem er femten komma syv et ohm.
 
 82
-00:05:31.033 --> 00:05:33.883
+00:05:14.175 --> 00:05:18.305
 Lasten er tyve plus j femten komma syv et ohm.
 
 83
-00:05:34.333 --> 00:05:39.603
+00:05:19.235 --> 00:05:25.106
 På polær form er det femogtyve komma fire tre ohm ved otteogtredive komma et fem grader.
 
 84
-00:05:40.133 --> 00:05:42.903
+00:05:26.616 --> 00:05:29.946
 Sekundærstrømmen er spændingen divideret med impedansen.
 
 85
-00:05:43.233 --> 00:05:47.984
+00:05:30.636 --> 00:05:36.846
 Treogtyve divideret med femogtyve komma fire tre er nul komma ni nul fire ampere.
 
 86
-00:05:48.414 --> 00:05:51.184
+00:05:37.977 --> 00:05:41.567
 Vinklen er minus otteogtredive komma et fem grader.
 
 87
-00:05:51.494 --> 00:05:53.924
+00:05:42.397 --> 00:05:45.087
 Strømmen halter efter, fordi lasten har en spole.
 
 88
-00:05:54.434 --> 00:05:56.304
+00:05:46.217 --> 00:05:48.307
 Trin fire: primærstrømmen.
 
 89
-00:05:56.914 --> 00:06:04.904
+00:05:49.317 --> 00:05:58.868
 Med I p ind i prikken og I s ud af prikken, som pilene på figuren, er I p lig I s divideret med a.
 
 90
-00:06:05.474 --> 00:06:13.824
+00:05:59.878 --> 00:06:10.009
 Nul komma ni nul fire divideret med ti er nul komma nul ni nul fire ampere, altså halvfems komma fire milliampere, med samme vinkel.
 
 91
-00:06:14.255 --> 00:06:16.725
+00:06:10.299 --> 00:06:12.969
 Viserdiagrammet er tegnet i samme skala.
 
 92
-00:06:16.995 --> 00:06:22.205
+00:06:13.319 --> 00:06:18.629
 Den lange blå pil er primærspændingen, og den korte er sekundærspændingen, ti gange mindre.
 
 93
-00:06:22.875 --> 00:06:28.925
+00:06:19.020 --> 00:06:25.250
 For strømmene er det omvendt: den lange orange pil er sekundærstrømmen, og den lille røde er primærstrømmen.
 
 94
-00:06:29.195 --> 00:06:30.825
+00:06:25.680 --> 00:06:27.550
 Alle strømme har den samme vinkel.
 
 95
-00:06:31.755 --> 00:06:34.745
+00:06:28.780 --> 00:06:31.930
 Trin fem: impedansen set fra primærsiden.
 
 96
-00:06:35.335 --> 00:06:36.745
+00:06:32.441 --> 00:06:33.731
 a i anden er hundrede.
 
 97
-00:06:37.055 --> 00:06:44.266
+00:06:34.121 --> 00:06:41.191
 Hundrede gange tyve plus j femten komma syv et giver to tusind plus j et tusind fem hundrede og enoghalvfjerds ohm.
 
 98
-00:06:44.736 --> 00:06:51.626
+00:06:41.741 --> 00:06:48.752
 Kontrol: to hundrede og tredive divideret med to tusind fem hundrede og treogfyrre giver halvfems komma fire milliampere.
 
 99
-00:06:51.796 --> 00:06:52.526
+00:06:48.962 --> 00:06:49.572
 Det passer.
 
 100
-00:06:53.356 --> 00:06:56.026
+00:06:50.842 --> 00:06:53.552
 Trin seks: effekten på sekundærsiden.
 
 101
-00:06:56.956 --> 00:06:59.586
+00:06:54.342 --> 00:06:56.852
 S er spændingen gange den konjugerede strøm.
 
 102
-00:07:00.016 --> 00:07:05.206
+00:06:57.182 --> 00:07:02.753
 Treogtyve gange nul komma ni nul fire, ved plus otteogtredive komma et fem grader.
 
 103
-00:07:05.496 --> 00:07:10.467
+00:07:03.063 --> 00:07:07.413
 Det giver seksten komma tre seks plus j tolv komma otte fem volt-ampere.
 
 104
-00:07:11.257 --> 00:07:13.027
+00:07:08.483 --> 00:07:10.393
 Trin syv: primærsiden.
 
 105
-00:07:13.457 --> 00:07:17.667
+00:07:10.923 --> 00:07:14.734
 To hundrede og tredive gange nul komma nul ni nul fire, ved samme vinkel.
 
 106
-00:07:17.977 --> 00:07:19.227
+00:07:14.864 --> 00:07:16.294
 Det giver præcis det samme.
 
 107
-00:07:19.477 --> 00:07:21.667
+00:07:16.584 --> 00:07:18.794
 Det skal det, fordi transformeren er tabsfri.
 
 108
-00:07:22.577 --> 00:07:24.107
+00:07:19.624 --> 00:07:21.414
 Trin otte: resultatet.
 
 109
-00:07:24.697 --> 00:07:26.787
+00:07:21.884 --> 00:07:23.574
 P er seksten komma fire watt.
 
 110
-00:07:27.277 --> 00:07:29.347
+00:07:23.844 --> 00:07:25.794
 Q er tolv komma otte var.
 
 111
-00:07:29.897 --> 00:07:33.367
+00:07:26.225 --> 00:07:29.515
 Den tilsyneladende effekt er tyve komma otte volt-ampere.
 
 112
-00:07:33.657 --> 00:07:40.108
+00:07:29.865 --> 00:07:35.655
 Og effektfaktoren er cosinus til otteogtredive komma et fem grader, nul komma syv otte seks, haltende.
 
 113
-00:07:40.418 --> 00:07:41.688
+00:07:35.985 --> 00:07:37.055
 Ens på begge sider.
 
 114
-00:07:42.538 --> 00:07:43.628
+00:07:37.885 --> 00:07:38.895
 Tabellen samler det.
 
 115
-00:07:44.038 --> 00:07:50.508
+00:07:39.125 --> 00:07:45.316
 Spændingen er ti gange mindre på sekundærsiden, strømmen er ti gange større, og impedansen er hundrede gange mindre.
 
 116
-00:07:50.798 --> 00:07:53.828
+00:07:45.686 --> 00:07:48.456
 Men P, Q, S og effektfaktor er de samme.
 
 117
-00:07:54.778 --> 00:07:57.128
+00:07:49.566 --> 00:07:51.676
 Graferne viser spænding og strøm over tid.
 
 118
-00:07:57.598 --> 00:08:03.288
+00:07:52.006 --> 00:07:58.077
 På primærsiden har spændingen en top på tre hundrede og femogtyve volt, og strømmen halter otteogtredive grader efter.
 
 119
-00:08:03.798 --> 00:08:09.369
+00:07:58.307 --> 00:08:03.737
 På sekundærsiden er spændingen ti gange mindre og strømmen ti gange større, men forskydningen er den samme.
 
 120
-00:08:09.679 --> 00:08:11.329
+00:08:04.387 --> 00:08:05.917
 Tre sætninger, du skal huske.
 
 121
-00:08:11.459 --> 00:08:17.249
+00:08:06.467 --> 00:08:12.538
 Et: en ideel transformer deler spændingen med a og ganger strømmen med a, og den har ingen tab.
 
 122
-00:08:17.899 --> 00:08:26.129
+00:08:13.328 --> 00:08:21.659
 To: med I p ind i prikken og I s ud af prikken er strømmene i fase, og lasten ses fra primærsiden som a i anden gange Z.
 
 123
-00:08:25.979 --> 00:08:42.230
+00:08:21.529 --> 00:08:37.520
 Tre: her er a ti, sekundærspændingen treogtyve volt, I s nul komma ni nul fire ampere, I p halvfems milliampere, og P er seksten komma fire watt med effektfaktor nul komma syv otte seks på begge sider.
 
 124
-00:08:43.040 --> 00:08:44.010
+00:08:38.190 --> 00:08:39.140
 Det var spørgsmål ti.
 
 125
-00:08:44.300 --> 00:08:45.430
+00:08:39.430 --> 00:08:40.460
 Held og lykke til eksamen.
