@@ -270,7 +270,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;text-
 /* Avanceret matematik: brøker, decimaltal, talmaskine, omgange */
 .brk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-weight:800;margin:0 2px}.brk i{font-style:normal;padding:0 3px}.brk i:first-child{border-bottom:2.5px solid currentColor}
 .brkm{display:inline-flex;align-items:center;gap:3px}.brkm b{font-size:1.15em}
-.vis .brkfig{width:150px}.op .brkfig{width:74px}.vis .strip,.vis .strip2{width:280px}.vis .nl2{width:340px}.vis .hgrid{width:190px}.vis .skoen{width:300px}.vis .pil{width:110px}
+.vis .brkfig{width:150px}.op .brkfig{width:74px}.vis .strip,.vis .strip2{width:280px}.vis .nl2{width:340px}.vis .hgrid{width:190px}.vis .skoen{width:300px}.vis .pil{width:110px} .vis .ang{width:280px}
 .pilrk{display:flex;align-items:center;gap:14px;font-size:30px;color:var(--muted)}.pilrk .pil{width:96px}
 .tmask{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:800}.tmask span{min-width:54px;text-align:center;background:#fff;border:2px solid #cfd8c9;border-radius:10px;padding:6px 10px}.tmask b{background:var(--sun);border-radius:12px;padding:10px 14px;border:3px solid var(--ink);font-size:21px}
 
@@ -532,6 +532,20 @@ textarea.skr{width:100%;min-height:170px;font:inherit;font-size:19px;line-height
 .kfb{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #e2efe5}.kfb:first-of-type{border-top:0}
 .kfa{font-size:1.8em;line-height:1}.kfb small{display:block;color:#3b5243}
 .kpaamind{background:#fff6dc;border-radius:10px;padding:8px 10px}
+/* Fejlrapport: referencekode + ⚑ ved hver opgave, dialog og admin-liste */
+.tag.ref{margin-left:auto;background:transparent;border:1.5px dashed #9fb3a5;color:#4d6355;font-weight:600;font-size:12px;cursor:pointer;font-family:inherit;line-height:1.5}
+.tag.ref:hover,.tag.ref:focus-visible{background:#fff;border-style:solid;color:#1d3a25}
+.scrim.rap{z-index:300}
+.rapg{border:0;padding:0;margin:10px 0;display:grid;gap:6px}
+.rapg legend{font-weight:700;margin-bottom:6px}
+.rapv{display:flex;gap:10px;align-items:center;padding:9px 12px;border:2px solid #dbe5dd;border-radius:12px;background:#fff;cursor:pointer;font-weight:600}
+.rapv input{width:20px;height:20px;margin:0;flex:none}
+.rapkode{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px}
+.raprow{border:1px solid #d5ddd7;border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff;text-align:left}
+.raphd{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.raphd .tbtn{margin-left:auto}
+.rapq{margin:6px 0 4px;font-weight:600}
+.raptx{margin:4px 0;font-style:italic;color:#7a3b00}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -617,7 +631,9 @@ TF.bank=items=>{
 
 /* Tegninger */
 const art=TF.art={};
-const svg=(w,h,body,cls='')=>`<svg class="art ${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-hidden="true">${body}</svg>`;
+/* width-attributten er en standardstørrelse: CSS-regler for kendte klasser (.vis .clock osv.) vinder stadig,
+   men en tegning med en ny klasse uden regel bliver ikke længere 0 px bred (usynlig) */
+const svg=(w,h,body,cls='')=>`<svg class="art ${cls}" width="${w}" viewBox="0 0 ${w} ${h}" role="img" aria-hidden="true">${body}</svg>`;
 
 art.dots=(a,b,sign)=>{
   const row=(n,c)=>Array.from({length:n},()=>`<i class="dot ${c}"></i>`).join('');
@@ -1724,18 +1740,22 @@ const S=(gen,lo,hi,n)=>({gen,lo,hi,n:n||4});
 const A=(k,title,skill,secs)=>({k,title,skill,secs});
 const detect=x=>{const e=x.eq||'';return /×|:/.test(e)?'gd':/−/.test(e)?'minus':'plus'};
 const keyOf=x=>[x.prompt,x.eq,x.visual,x.answer].join('|');
-const run=(p,s,L,t,seen)=>{const x=s.gen(L,t,seen||new Set());if(!x.skill)x.skill=p.skill==='auto'?detect(x):p.skill;return x};
+const run0=(p,s,L,t,seen)=>{const x=s.gen(L,t,seen||new Set());if(!x.skill)x.skill=p.skill==='auto'?detect(x):p.skill;return x};
 const SEK='abcdefghijkl';
 /* prefix giver side-id'et, med mindre siden har sit eget (p.id).
    Et afsnit, hvis opgavetype har .chunk (en læsetekst med flere spørgsmål, se TF.hTekst), bygges som én tekst
    med læseskærm før første spørgsmål; n er så det højeste antal spørgsmål fra teksten. */
 TF.mkHaefte=(sider,o)=>({id:o.id,title:o.title,tema:o.tema,grade:o.grade,track:o.track,block:8,ctrl:true,lessons:sider.map((p,i)=>{
+  /* Hver opgave får sin oprindelse (ref): side-id, afsnit, niveau og opgavetype. Appen laver referencekoden (fx K6M-A10-23) ud fra den,
+     så en fejlrapport kan føres tilbage til præcis den opgavetype, der lavede opgaven */
+  const lid=p.id||`${o.prefix}_${p.k}`,mref=(x,s,L)=>{x.ref={l:lid,s:p.secs.indexOf(s)+1,v:Number.isFinite(L)?L:0,g:String((s.gen&&s.gen.name)||'').replace(/null|undefined|NaN/g,'-')};return x};
+  const run=(p0,s,L,t,seen)=>mref(run0(p0,s,L,t,seen),s,L);
   const lvl=(s,trin,j)=>trin<=1?s.lo:trin>=3?s.hi:(j%2?s.hi:s.lo);
   /* En læsetekst må kun stå ét sted på siden: et afsnit tager ikke en tekst, der allerede er brugt længere oppe (tests/e2e.py GROUPED) */
   const tk=x=>x?(x.plain||x.reading||null):null;
   const build=trin=>{const list=[],used=new Set();p.secs.forEach((s,si)=>{
     if(s.gen.chunk){let c;for(let k=0;k<8;k++){c=s.gen.chunk(lvl(s,trin,0)).slice(0,s.n);if(!c.length||!used.has(tk(c[0])))break}
-      c.forEach((x,j)=>{if(!x.skill)x.skill=p.skill==='auto'?'plus':p.skill;x.sek=`${si+1}${SEK[j]}`;if(tk(x))used.add(tk(x));list.push(x)});return}
+      c.forEach((x,j)=>{mref(x,s,lvl(s,trin,0));if(!x.skill)x.skill=p.skill==='auto'?'plus':p.skill;x.sek=`${si+1}${SEK[j]}`;if(tk(x))used.add(tk(x));list.push(x)});return}
     const seen=new Set();for(let j=0;j<s.n;j++){let x;for(let k=0;k<12;k++){x=run(p,s,lvl(s,trin,j),s.n>1?j/(s.n-1):0,seen);const t=tk(x);
         if(!seen.has(keyOf(x))&&!(t&&used.has(t)&&tk(list[list.length-1])!==t))break}
       seen.add(keyOf(x));x.sek=`${si+1}${SEK[j]}`;if(tk(x))used.add(tk(x));list.push(x)}});return list};
@@ -1744,11 +1764,11 @@ TF.mkHaefte=(sider,o)=>({id:o.id,title:o.title,tema:o.tema,grade:o.grade,track:o
   /* Sidevinduet: antal delopgaver, og ved læsetekster ca. hvor mange ord der skal læses */
   const tx=p.secs.filter(s=>s.gen.chunk);
   /* Prøver og blandinger tager en hel tekst med alle dens spørgsmål som én blok (som de gamle tekstbaner) */
-  const chunk=tx.length?(L=>{const s=pick(tx),c=s.gen.chunk(Math.max(s.lo,Math.min(s.hi,L)));c.forEach(x=>{if(!x.skill)x.skill=p.skill==='auto'?'plus':p.skill});return c.length?c:[run(p,s,Math.max(s.lo,Math.min(s.hi,L)),0,new Set())]}):undefined;
+  const chunk=tx.length?(L=>{const s=pick(tx),c=s.gen.chunk(Math.max(s.lo,Math.min(s.hi,L)));c.forEach(x=>{mref(x,s,Math.max(s.lo,Math.min(s.hi,L)));if(!x.skill)x.skill=p.skill==='auto'?'plus':p.skill});return c.length?c:[run(p,s,Math.max(s.lo,Math.min(s.hi,L)),0,new Set())]}):undefined;
   const info=trin=>{const nq=p.secs.reduce((a,s)=>a+s.n,0);if(!tx.length)return {text:`${nq} delopgaver`};
     const w=tx.reduce((a,s)=>a+(s.gen.words?s.gen.words(lvl(s,trin,0)):s.gen.lane?TF.hOrd(s.gen.lane,lvl(s,trin,0)):0),0),ord=w?` (ca. ${Math.max(10,Math.round(w/10)*10)} ord at læse)`:'';
     return {text:`${nq} delopgaver med ${tx.length>1?tx.length+' tekster':'en tekst'}${ord}`}};
-  return {id:p.id||`${o.prefix}_${p.k}`,no:i+1,grade:o.grade,skill:p.skill==='auto'?'plus':p.skill,title:p.title,story:tx.length>0,info,chunk,build,genT,gen:(L,t,seen)=>genT(o.track,L,t,seen)};
+  return {id:lid,no:i+1,grade:o.grade,skill:p.skill==='auto'?'plus':p.skill,title:p.title,story:tx.length>0,info,chunk,build,genT,gen:(L,t,seen)=>genT(o.track,L,t,seen)};
 })});
 TF.HAEFTE={S,A};
 /* Opgavetypens »familie«: samme familie på samme side i begge spor ⇒ Basis niveau 1–2, Avanceret niveau 3 */
@@ -3800,7 +3820,7 @@ const taelFormer=(n,R)=>nm(n,(L)=>{const mx=R[L-1],S=[['🔴','cirkler'],['🔺'
 const foldQ=nm('foldQ',(L)=>{const s=pick(['hjerte','kvadrat','cirkel','rektangel']),w=['parallelogram','rettrekant'];
   return mc('Du folder figuren på midten, så de to halvdele dækker hinanden. Hvilken figur kan du folde sådan?',art.shape(s),w.map(x=>art.shape(x)),L,'Prøv at tegne en streg midt i figuren. Er de to sider ens?',{art:true,skill:'form',count:L===1?2:3})});
 const dele2=nm('dele2',(L)=>{const sym=Math.random()<.5,x=sym?100:rnd(0,1)?60:140;
-  const f=`<svg class="art" viewBox="0 0 200 110" aria-hidden="true"><rect x="10" y="10" width="180" height="90" fill="#ffe28a" stroke="#22402a" stroke-width="4"/><line x1="${x}" y1="10" x2="${x}" y2="100" stroke="#d6402b" stroke-width="5" stroke-dasharray="8 5"/></svg>`;
+  const f=`<svg class="art" width="200" viewBox="0 0 200 110" aria-hidden="true"><rect x="10" y="10" width="180" height="90" fill="#ffe28a" stroke="#22402a" stroke-width="4"/><line x1="${x}" y1="10" x2="${x}" y2="100" stroke="#d6402b" stroke-width="5" stroke-dasharray="8 5"/></svg>`;
   return jn('Den røde streg deler figuren i to dele. Er de to dele lige store?',sym,L,'Er den ene del større end den anden? Se, om stregen er midt i figuren.',{visual:f,skill:'form'})});
 
 /* ================= Mønstre ================= */
@@ -6113,7 +6133,7 @@ M2.rumBank=bank('rumBank',[
   [1,'Hvilken figur ligner en dåse tomater?','En cylinder','En kugle','En pyramide','En kube','Den er rund i begge ender.'],
   [2,'Hvor mange flader har en terning?','6','4','8','12','Tæl: top, bund og fire sider.'],
   [2,'Hvor mange hjørner har en terning?','8','6','4','12','Tæl hjørnerne foroven og forneden.'],
-  [2,'Hvilken af figurerne har en spids?','Keglen','Kuglen','Cylinderen','Terningen','Tænk på en isvaffel.'],
+  [2,'Hvilken af disse rumfigurer har en spids?','Keglen','Kuglen','Cylinderen','Terningen','Tænk på en isvaffel.'],
   [2,'Hvilken figur har en flad bund og kommer op i en spids?','Pyramiden','Kuglen','Cylinderen','Kassen','Tænk på en pyramide i Egypten.'],
   [3,'Hvor mange kanter har en terning?','12','6','8','4','Tæl kanterne foroven, forneden og lodret.'],
   [3,'Hvilken figur har to runde flader og én krum flade?','Cylinderen','Keglen','Kuglen','Pyramiden','Tænk på en dåse.'],
@@ -10935,13 +10955,13 @@ const spotVal=(q2,f)=>q2==='UR'||q2==='LL'?f:180-f;
 A.vPar=mk('a_vPar',L=>{
   for(let t=0;t<300;t++){const f=pick([50,55,60,65,70,115,120,125]),p1=[rnd(0,1),pick(SPOT)],p2=[rnd(0,1),pick(SPOT)],c=CLS(p1,p2);if(!c)continue;const v1=spotVal(p1[1],f),v2=spotVal(p2[1],f);
     if(L===1){const N={'topvinkler':'topvinkler (lige store)','ensliggende':'ensliggende vinkler (lige store)','alternate':'alternate vinkler (lige store)','samme side':'indvendige vinkler på samme side (sum 180°)'},name=N[c];
-      return MC('De to blå linjer er parallelle. Hvad kalder man de to markerede vinkler?',name,Object.keys(N).map(k=>N[k]).filter(x=>x!==name),'Topvinkler ligger lige overfor hinanden. Ensliggende ligger samme sted ved hver krydsning. Alternate ligger på hver sin side af den skrå linje, mellem de parallelle. Indvendige på samme side ligger mellem linjerne på samme side.',{visual:parFig2(f,p1,p2,'a','b')})}
+      return MC('De to vandrette linjer er parallelle. Hvad kalder man de to markerede vinkler a og b?',name,Object.keys(N).map(k=>N[k]).filter(x=>x!==name),'Topvinkler ligger lige overfor hinanden. Ensliggende ligger samme sted ved hver krydsning. Alternate ligger på hver sin side af den skrå linje, mellem de parallelle. Indvendige på samme side ligger mellem linjerne på samme side.',{visual:parFig2(f,p1,p2,'a','b')})}
     if(L===2)return NUM('De to vandrette linjer er parallelle. Hvor stor er den grønne vinkel?',v2,'Find ud af, om de to vinkler er lige store eller tilsammen 180°. Brug det.',{suffix:'°',visual:parFig2(f,p1,p2,v1+'°','?')});
     const m=rnd(2,4),x=rnd(8,25),c1=rnd(0,15);let e1,e2,eq;
     if(c==='samme side'){const n=rnd(1,3),c2=180-(m+n)*x-c1;if(c2<0||c2>60)continue;e1=`${m}x + ${c1}°`;e2=`${n===1?'':n}x + ${c2}°`;eq=true}
     else{const n=rnd(1,m-1),c2=(m-n)*x+c1;if(c2>70)continue;e1=`${m}x + ${c1}°`;e2=`${n===1?'':n}x + ${c2}°`;eq=false}
     const E1=c1===0?`${m}x`:e1;
-    return NUM(`De to vandrette linjer er parallelle. De to markerede vinkler er ${E1.replace('°','°')} og ${e2}. ${eq?'De er tilsammen 180°.':'De er lige store.'} Find x.`,x,eq?'Opstil en ligning: de to udtryk lagt sammen er 180°. Saml x-leddene.':'Opstil en ligning: de to udtryk er lige store. Saml x-leddene på den ene side.',{paper:true,noEval:true,visual:parFig2(f,p1,p2,'(A)','(B)')})}
+    return NUM(`De to vandrette linjer er parallelle. Vinkel A er ${E1}, og vinkel B er ${e2}. ${eq?'De er tilsammen 180°.':'De er lige store.'} Find x.`,x,eq?'Opstil en ligning: de to udtryk lagt sammen er 180°. Saml x-leddene.':'Opstil en ligning: de to udtryk er lige store. Saml x-leddene på den ene side.',{paper:true,noEval:true,visual:parFig2(f,p1,p2,'(A)','(B)')})}
   return NUM('Find x',60,'Brug at vinklerne er tilsammen 180°.',{eq:'x + 120 = 180',noEval:true});
 });
 A.vTrek=mk('a_vTrek',L=>{
@@ -42553,6 +42573,8 @@ const CFG=P?P.fb:{apiKey:'AIzaSyBuFcg_sdmqAhvRAsV7qRaIUG7PnaRI9N8',authDomain:'v
 const BASE=P?'families/':'tusindfryd/families/',OLD='tusindfryd_v1';
 /* Admin (Frederik 2026-12-20): står ens uid under admins/<uid> = true, kan man se alle konti og åbne et barns konto for at hjælpe */
 const ADM=P?'admins/':'tusindfryd/admins/';
+/* Fejlrapporter fra opgaverne (knappen »⚑« ved hver opgave). Kun admins kan læse dem */
+const RAP=P?'rapporter':'tusindfryd/rapporter';
 const DAG=864e5,PROEVE=30,MAKS=3;
 /* Mimbro = MIMers BRønd (visdommens brønd) + "min bro" til at blive klogere. Logo: bro over en dråbe fra brønden. */
 const LOGO=`<svg viewBox="0 0 64 64" width="72" height="72" role="img" aria-label="Mimbro"><circle cx="32" cy="32" r="30" fill="#2f7a45"/><path d="M11 42 Q32 12 53 42" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M8 42 H56" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M32 27 C27 35 26.5 40 32 42.5 C37.5 40 37 35 32 27 Z" fill="#8fd3ff"/></svg>`;
@@ -42567,6 +42589,9 @@ const $=s=>document.querySelector(s);
 const K=TF.KONTO={mode:'',user:null,kids:null,aktiv:null,screen:'',err:'',busy:false,kode:[],ready:false,flyt:false};
 let fb=null,auth=null,db=null,cb={onKid(){},render(){},toast(){}},tGem=null;
 K.ok=()=>!!(root.firebase&&root.firebase.initializeApp);
+/* Send en fejlrapport. Giver false, hvis der ikke er en konto/forbindelse (så gemmer appen den lokalt og prøver igen senere) */
+K.rapport=async r=>{if(!db||!K.user)return false;
+  await db.ref(RAP).push(Object.assign({},r,{uid:K.user.uid,tid:root.firebase.database.ServerValue.TIMESTAMP}));return true};
 K.barn=()=>K.som?K.som.barn:K.kids&&K.aktiv&&K.kids[K.aktiv]||null;
 K.key=()=>K.som?`${OLD}:adm:${K.som.uid}:${K.som.cid}`:K.mode==='konto'&&K.user&&K.aktiv?`${OLD}:${K.user.uid}:${K.aktiv}`:OLD;
 const harLokaleData=()=>{const s=ls.get(OLD);if(!s)return false;try{const d=JSON.parse(s);return !!(d&&(d.log&&d.log.length||d.mp&&Object.keys(d.mp).length||d.lessons&&Object.keys(d.lessons).length))}catch(e){return false}};
@@ -42858,6 +42883,21 @@ function admAbo(f){
   if(start&&start+PROEVE*DAG>nu){const d=Math.ceil((start+PROEVE*DAG-nu)/DAG);return {k:'proeve',t:`Gratis prøve: ${d} ${d===1?'dag':'dage'} tilbage`}}
   return {k:'udloebet',t:a.stripeAbo?'Abonnement udløbet':'Prøven er slut, betaler ikke'};
 }
+/* Fejlrapporter i admin: nyeste først, med alt hvad der skal til for at finde og rette opgaven */
+async function rapHent(){K.rap={status:'henter',l:[]};cb.render();
+  try{const v=(await db.ref(RAP).limitToLast(300).once('value')).val()||{};
+    K.rap={status:'ok',l:Object.keys(v).map(id=>Object.assign({id},v[id])).sort((a,b)=>(b.tid||0)-(a.tid||0))}}
+  catch(e){K.rap={status:'fejl',err:fejl(e),l:[]}}
+  cb.render()}
+function rapHtml(){
+  const R=K.rap;if(!R)return `<h2>Fejlrapporter</h2><p><button class="tbtn" data-k="raphent">Hent fejlrapporter</button></p>`;
+  if(R.status==='henter')return '<h2>Fejlrapporter</h2><p>Henter …</p>';
+  if(R.status==='fejl')return `<h2>Fejlrapporter</h2><p class="kerr" role="alert">${esc(R.err)}</p><p class="note2">Virker reglerne for <code>${esc(RAP)}</code>? Se KONTO_SETUP.md.</p>`;
+  const rows=R.l.map(r=>`<div class="raprow"><div class="raphd"><b>${esc(r.kode||'?')}</b> · ${esc(r.grund||'')} · <small>${r.tid?dato(r.tid):''}</small><button class="tbtn" data-k="rapdel" data-v="${esc(r.id)}">✓ Løst</button></div>
+    <div class="rapq">${esc(r.spm||'')}</div>
+    ${r.tekst?`<p class="raptx">»${esc(r.tekst)}«</p>`:''}
+    <small>Rigtigt svar: <b>${esc(r.svar||'')}</b>${r.muligheder?` · Muligheder: ${esc(r.muligheder)}`:''} · Tegning: ${esc(r.tegning||'')}${r.tekstuddrag?` · Tekst: ${esc(r.tekstuddrag)}`:''}<br>Side ${esc(r.lid||'')}${r.sek?' · opgave '+esc(r.sek):''}${r.gen?' · type '+esc(r.gen):''}${r.klasse!=null?' · '+esc(r.klasse)+'. kl.':''}</small></div>`).join('');
+  return `<h2>Fejlrapporter (${R.l.length})</h2><p><button class="tbtn" data-k="raphent">↻ Hent igen</button></p>${rows||'<p>Ingen fejlrapporter. 🎉</p>'}`}
 function adminSide(){
   if(!K.adm)setTimeout(admHent,0);
   const A=K.adm||{status:'henter',fam:[]},F=A.fam,nu=Date.now();
@@ -42872,6 +42912,7 @@ function adminSide(){
     <label class="fld" for="admq">Søg på e-mail eller barnets navn<input id="admq" autocomplete="off"></label>
     <div class="ptwrap"><table class="ptab admt"><tr><th>Forælder</th><th>Sidst aktiv</th><th>Børn</th></tr>${rows||'<tr><td colspan="3">Ingen konti endnu.</td></tr>'}</table></div>
     <p class="note2">»Aktiv« = forælderen har åbnet appen, eller et barn har gemt fremskridt. E-mailen gemmes, næste gang forælderen åbner appen. Står den der ikke endnu, så tryk »Kopiér id og find e-mailen«: Firebase-konsollen åbner på listen over brugere, og du indsætter id'et i søgefeltet. <a href="${konsol}" target="_blank" rel="noopener">Åbn brugerlisten</a>. Konti, der aldrig har givet samtykke, ligger ikke i databasen og tælles ikke med.</p>
+    ${rapHtml()}
     <p class="note2">Åbn et barns konto for at se det samme som barnet og forælderen. Det er kun læsning, indtil du slår »Ret i kontoen« til.</p>`}
   </div></div>`;
 }
@@ -42982,6 +43023,8 @@ async function handling(a,v){
     case 'tilvaelger':K.screen='';K.kode=[];cb.render();break;
     case 'admin':if(!K.erAdmin)break;K.screen='admin';K.adm=null;cb.leave&&cb.leave();cb.render();break;
     case 'admhent':admHent();break;
+    case 'raphent':if(K.erAdmin)rapHent();break;
+    case 'rapdel':if(!K.erAdmin||!v)break;try{await db.ref(RAP+'/'+v).remove();if(K.rap)K.rap.l=K.rap.l.filter(r=>r.id!==v);cb.toast('Markeret som løst.')}catch(e){cb.toast(fejl(e))}cb.render();break;
     case 'admluk':K.screen='';cb.render();break;
     case 'admid':{const konsol=`https://console.firebase.google.com/project/${encodeURIComponent(CFG.projectId)}/authentication/users`;
       try{navigator.clipboard&&navigator.clipboard.writeText(v)}catch(e){}cb.toast('Id kopieret. Indsæt det i søgefeltet i Firebase.');window.open(konsol,'_blank','noopener');break}
@@ -44818,7 +44861,7 @@ function genoptag(o){
   SES=Object.assign({results:[],tries:0,lastVal:'',missed:[],gain:{},tiers0:{}},o,{wrong:[],shuffled:shuffledFor,t0:Date.now()-(o.tid||0),
     lesson:f?f.l:undefined,unit:unit||undefined,block:block||undefined,sub:sb||undefined});
   SES.order=new Array(o.off||0).fill(null).concat(o.rest);SES.i=o.off||0;delete SES.rest;delete SES.off;
-  SES.state='ask';SES._gk=null;view='lesson';modal=null;
+  SES.state='ask';SES._gk=null;view='lesson';modal=null;rapFlush();
   if(SES.i>=SES.order.length){finish();return true}
   SES.state=readState();render();
   toast(`Du fortsætter, hvor du slap: opgave ${Math.min(SES.i+1,SES.base)} af ${SES.base}.`);
@@ -44858,6 +44901,56 @@ const PRAISE=['Rigtigt!','Flot regnet!','Sådan!','Du har styr på det!','Fint k
 const COMBO={5:'Fem rigtige i træk!',10:'Ti i træk!',15:'Femten i træk!'};
 
 function cur(){return SES.order[SES.i]}
+/* ---------- Fejlrapport ----------
+   Hver opgave har en referencekode, fx K6M-A10-23 = 6. klasse, Matematik, Avanceret side 10, afsnit 2, niveau 3
+   (B = Basis). Bogstaver: M matematik, D dansk, L læsning, N natur, E engelsk. Opgaver uden for hæfterne får
+   sidens id, fx K3M-m3_tb-2a. Rapporten sendes til tusindfryd/rapporter (se KONTO_SETUP.md), ellers gemmes den
+   på enheden og sendes ved næste lejlighed. */
+const FAGB={mat:'M',dan:'D',laes:'L',nat:'N',eng:'E'};
+let LIDX=null;
+const lidx=()=>{if(LIDX)return LIDX;LIDX={};TF.subjects.forEach(sb=>sb.units.forEach(u=>u.lessons.forEach(l=>{if(!LIDX[l.id])LIDX[l.id]={sid:sb.id,g:u.grade!=null?u.grade:l.grade,tr:u.track||'',no:l.no||0}})));return LIDX};
+function refKode(q){
+  const r=q&&q.ref,les=SES&&SES.lesson,lid=(r&&r.l)||(les&&les.id)||'',m=lid&&lidx()[lid];
+  if(!m)return lid?'K-'+lid:'';
+  const f=FAGB[m.sid]||'X',g=m.g!=null?m.g:'';
+  if(r&&m.tr&&m.no)return `K${g}${f}-${m.tr.toUpperCase()}${m.no}-${r.s}${r.v}`;
+  return `K${g}${f}-${lid}${q&&q.sek?'-'+q.sek:''}`;
+}
+const rapStrip=x=>String(x==null?'':x).replace(/<svg[\s\S]*?<\/svg>/g,' [tegning] ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+async function rapSend(r){try{return await KT.rapport(r)}catch(e){console.warn(e);return false}}
+/* Rapporter, der blev gemt på enheden, sendes, når der er konto og forbindelse */
+async function rapFlush(){const L=S.rapporter;if(!L||!L.length||!KT.rapport)return;const rest=[];
+  for(const r of L){if(!(await rapSend(r)))rest.push(r)}
+  if(rest.length!==L.length){S.rapporter=rest;save()}}
+const RAPGRUND=['Billedet mangler eller kan ikke ses','Det rigtige svar er forkert','Opgaven er svær at forstå','Stave- eller sprogfejl','Andet'];
+function openRapport(q){
+  if(!q||$('.scrim.rap'))return;
+  const kode=refKode(q)||'ukendt',o=document.createElement('div');o.className='scrim rap';
+  o.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="raph"><h2 id="raph">⚑ Meld en fejl</h2>
+    <p class="note2">Du melder en fejl i opgave <b class="rapkode">${esc(kode)}</b>. Tak, det hjælper os med at gøre opgaverne bedre.</p>
+    <fieldset class="rapg"><legend>Hvad er der galt?</legend>${RAPGRUND.map((g,i)=>`<label class="rapv"><input type="radio" name="rapg" value="${i}"> ${esc(g)}</label>`).join('')}</fieldset>
+    <label class="fld" for="raptx">Beskriv gerne problemet (kan springes over)<textarea id="raptx" maxlength="1000" rows="3"></textarea></label>
+    <div class="rowb"><button class="big alt" type="button" data-r="luk">Annullér</button><button class="big" type="button" data-r="send">Send</button></div></div>`;
+  document.body.appendChild(o);
+  const luk=()=>{o.remove();document.removeEventListener('keydown',esck,true)},esck=e=>{if(e.key==='Escape'){e.stopPropagation();luk()}};
+  document.addEventListener('keydown',esck,true);
+  const f=o.querySelector('input');if(f)f.focus();
+  o.addEventListener('click',async e=>{
+    if(e.target===o)return luk();
+    const b=e.target.closest('[data-r]');if(!b)return;
+    if(b.dataset.r==='luk')return luk();
+    const c=o.querySelector('input[name=rapg]:checked');if(!c){toast('Vælg først, hvad der er galt.');return}
+    const m=lidx()[(q.ref&&q.ref.l)||(SES&&SES.lesson&&SES.lesson.id)]||{};
+    const r={kode,grund:RAPGRUND[+c.value],tekst:o.querySelector('#raptx').value.trim().slice(0,1000),
+      lid:(q.ref&&q.ref.l)||(SES&&SES.lesson&&SES.lesson.id)||'',sek:q.sek||'',gen:(q.ref&&q.ref.g)||'',
+      spm:rapStrip(q.prompt).slice(0,600),svar:rapStrip(q.answer).slice(0,200),muligheder:(q.options||[]).map(rapStrip).join(' | ').slice(0,600),
+      tegning:q.visual?(/<svg/.test(q.visual)?'tegning (svg)':'ja'):(q.foto||q.billed?'foto':q.bigEmoji?'emoji':'ingen'),
+      tekstuddrag:q.reading?rapStrip(q.reading).slice(0,300):'',klasse:m.g!=null?m.g:null};
+    b.disabled=true;
+    const ok=await rapSend(r);
+    if(!ok){S.rapporter=(S.rapporter||[]).concat([r]).slice(-30);save()}else rapFlush();
+    luk();toast(ok?`Tak! Vi kigger på opgave ${kode}.`:`Tak! Rapporten om opgave ${kode} er gemt og sendes, når der er forbindelse til en konto.`)});
+}
 function readState(){const q=cur();return q&&q._first&&!q._again?'read':'ask'}
 function readDone(){if(SES&&SES.state==='read'){SES.state='ask';render()}}
 function answer(v){
@@ -45205,7 +45298,7 @@ function askView(){
   const hasVis=q.visual||emo||foto||anim;
   return `<div class="les" style="--c:${SES.color}">
     <div class="lt"><button class="quit" data-a="quit">Stop</button><div class="prog">${prog}</div><span class="cnt">${idx+1}/${n}</span>${SES.type==='page'&&VID(SES.lesson.id)?`<button class="quit vq" data-a="video" data-v="${SES.lesson.id}" title="Se eksempelvideoen igen">▶</button>`:''}</div>
-    <div class="sheet"><div class="tags">${tags}${speakBtn}</div>
+    <div class="sheet"><div class="tags">${tags}${speakBtn}${refKode(q)?`<button class="tag ref" data-a="rapport" title="Meld en fejl i denne opgave" aria-label="Meld en fejl i opgave ${esc(refKode(q))}">⚑ ${esc(refKode(q))}</button>`:''}</div>
       ${q.reading?`<div class="read${q.story?' story':''}">${q.reading}</div>`:''}
       <div class="prw">${say?'<button class="sayq" data-a="sayq" aria-label="Læs spørgsmålet op" title="Læs spørgsmålet op">🔊</button>':''}<div class="pr">${q.prompt}</div></div>
       ${q.eq?`<div class="eq">${q.eq}</div>`:''}
@@ -45414,6 +45507,7 @@ function act(a,v,el){
     case 'video':showVideo(v);break;
     case 'bossmodal':modal={boss:+v};render();break;
     case 'close':modal=null;render();break;
+    case 'rapport':if(SES)openRapport(cur());break;
     case 'lv':modal.L=+v;render();break;
     case 'go':{const f=FIND[modal.id];startLesson(f.l,modal.L);break}
     case 'goboss':{const sb=curSub(),u=sb.units[+v];start({type:'boss',unit:u,sub:sb,color:sb.color,title:'Kæmpeblomsten: '+u.title,qs:buildBoss(u.lessons)});break}
