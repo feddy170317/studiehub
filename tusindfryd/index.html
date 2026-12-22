@@ -42573,8 +42573,10 @@ const CFG=P?P.fb:{apiKey:'AIzaSyBuFcg_sdmqAhvRAsV7qRaIUG7PnaRI9N8',authDomain:'v
 const BASE=P?'families/':'tusindfryd/families/',OLD='tusindfryd_v1';
 /* Admin (Frederik 2026-12-20): står ens uid under admins/<uid> = true, kan man se alle konti og åbne et barns konto for at hjælpe */
 const ADM=P?'admins/':'tusindfryd/admins/';
-/* Fejlrapporter fra opgaverne (knappen »⚑« ved hver opgave). Kun admins kan læse dem */
-const RAP=P?'rapporter':'tusindfryd/rapporter';
+/* Fejlrapporter fra opgaverne (knappen »⚑« ved hver opgave). Gemmes i forælderens egen familie
+   (families/<uid>/rapporter), som de eksisterende regler allerede tillader; admins kan læse alle familier.
+   »Løst« gemmes i adminens egen familie (families/<admin-uid>/rapLoest/<id>), så der ikke skal nye regler til. */
+const RAPK='/rapporter',RAPL='/rapLoest';
 const DAG=864e5,PROEVE=30,MAKS=3;
 /* Mimbro = MIMers BRønd (visdommens brønd) + "min bro" til at blive klogere. Logo: bro over en dråbe fra brønden. */
 const LOGO=`<svg viewBox="0 0 64 64" width="72" height="72" role="img" aria-label="Mimbro"><circle cx="32" cy="32" r="30" fill="#2f7a45"/><path d="M11 42 Q32 12 53 42" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M8 42 H56" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M32 27 C27 35 26.5 40 32 42.5 C37.5 40 37 35 32 27 Z" fill="#8fd3ff"/></svg>`;
@@ -42591,7 +42593,7 @@ let fb=null,auth=null,db=null,cb={onKid(){},render(){},toast(){}},tGem=null;
 K.ok=()=>!!(root.firebase&&root.firebase.initializeApp);
 /* Send en fejlrapport. Giver false, hvis der ikke er en konto/forbindelse (så gemmer appen den lokalt og prøver igen senere) */
 K.rapport=async r=>{if(!db||!K.user)return false;
-  await db.ref(RAP).push(Object.assign({},r,{uid:K.user.uid,tid:root.firebase.database.ServerValue.TIMESTAMP}));return true};
+  await db.ref(BASE+K.user.uid+RAPK).push(Object.assign({},r,{uid:K.user.uid,tid:root.firebase.database.ServerValue.TIMESTAMP}));return true};
 K.barn=()=>K.som?K.som.barn:K.kids&&K.aktiv&&K.kids[K.aktiv]||null;
 K.key=()=>K.som?`${OLD}:adm:${K.som.uid}:${K.som.cid}`:K.mode==='konto'&&K.user&&K.aktiv?`${OLD}:${K.user.uid}:${K.aktiv}`:OLD;
 const harLokaleData=()=>{const s=ls.get(OLD);if(!s)return false;try{const d=JSON.parse(s);return !!(d&&(d.log&&d.log.length||d.mp&&Object.keys(d.mp).length||d.lessons&&Object.keys(d.lessons).length))}catch(e){return false}};
@@ -42885,14 +42887,21 @@ function admAbo(f){
 }
 /* Fejlrapporter i admin: nyeste først, med alt hvad der skal til for at finde og rette opgaven */
 async function rapHent(){K.rap={status:'henter',l:[]};cb.render();
-  try{const v=(await db.ref(RAP).limitToLast(300).once('value')).val()||{};
-    K.rap={status:'ok',l:Object.keys(v).map(id=>Object.assign({id},v[id])).sort((a,b)=>(b.tid||0)-(a.tid||0))}}
+  try{const tok=await K.user.getIdToken();
+    const r=await fetch(`${CFG.databaseURL}/${BASE.replace(/\/$/,'')}.json?shallow=true&auth=${encodeURIComponent(tok)}`);
+    if(!r.ok)throw new Error(r.status===401||r.status===403?'PERMISSION_DENIED':'HTTP '+r.status);
+    const uids=Object.keys((await r.json())||{});
+    const loest=(await db.ref(BASE+K.user.uid+RAPL).once('value')).val()||{};
+    const l=[];
+    await Promise.all(uids.map(async uid=>{const v=(await db.ref(BASE+uid+RAPK).once('value')).val()||{};
+      Object.keys(v).forEach(id=>{if(!loest[id])l.push(Object.assign({id},v[id]))})}));
+    K.rap={status:'ok',l:l.sort((a,b)=>(b.tid||0)-(a.tid||0))}}
   catch(e){K.rap={status:'fejl',err:fejl(e),l:[]}}
   cb.render()}
 function rapHtml(){
   const R=K.rap;if(!R)return `<h2>Fejlrapporter</h2><p><button class="tbtn" data-k="raphent">Hent fejlrapporter</button></p>`;
   if(R.status==='henter')return '<h2>Fejlrapporter</h2><p>Henter …</p>';
-  if(R.status==='fejl')return `<h2>Fejlrapporter</h2><p class="kerr" role="alert">${esc(R.err)}</p><p class="note2">Virker reglerne for <code>${esc(RAP)}</code>? Se KONTO_SETUP.md.</p>`;
+  if(R.status==='fejl')return `<h2>Fejlrapporter</h2><p class="kerr" role="alert">${esc(R.err)}</p><p class="note2">Står du som admin (tusindfryd/admins/&lt;dit uid&gt; = true)?</p>`;
   const rows=R.l.map(r=>`<div class="raprow"><div class="raphd"><b>${esc(r.kode||'?')}</b> · ${esc(r.grund||'')} · <small>${r.tid?dato(r.tid):''}</small><button class="tbtn" data-k="rapdel" data-v="${esc(r.id)}">✓ Løst</button></div>
     <div class="rapq">${esc(r.spm||'')}</div>
     ${r.tekst?`<p class="raptx">»${esc(r.tekst)}«</p>`:''}
@@ -43024,7 +43033,7 @@ async function handling(a,v){
     case 'admin':if(!K.erAdmin)break;K.screen='admin';K.adm=null;cb.leave&&cb.leave();cb.render();break;
     case 'admhent':admHent();break;
     case 'raphent':if(K.erAdmin)rapHent();break;
-    case 'rapdel':if(!K.erAdmin||!v)break;try{await db.ref(RAP+'/'+v).remove();if(K.rap)K.rap.l=K.rap.l.filter(r=>r.id!==v);cb.toast('Markeret som løst.')}catch(e){cb.toast(fejl(e))}cb.render();break;
+    case 'rapdel':if(!K.erAdmin||!v)break;try{await db.ref(BASE+K.user.uid+RAPL+'/'+v).set(true);if(K.rap)K.rap.l=K.rap.l.filter(r=>r.id!==v);cb.toast('Markeret som løst.')}catch(e){cb.toast(fejl(e))}cb.render();break;
     case 'admluk':K.screen='';cb.render();break;
     case 'admid':{const konsol=`https://console.firebase.google.com/project/${encodeURIComponent(CFG.projectId)}/authentication/users`;
       try{navigator.clipboard&&navigator.clipboard.writeText(v)}catch(e){}cb.toast('Id kopieret. Indsæt det i søgefeltet i Firebase.');window.open(konsol,'_blank','noopener');break}
