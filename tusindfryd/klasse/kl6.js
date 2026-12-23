@@ -176,7 +176,7 @@ B.dgang=mk('b_dgang',L=>{
 });
 B.ddel=mk('b_ddel',L=>{
   if(L===1){let r;do r=rnd(11,99);while(r%10===0);const d=rnd(2,9);return NUM('Regn ud',r/10,'Del som om der ikke var komma. Sæt kommaet i svaret lige over kommaet i regnestykket.',{eq:`${fmt(r*d/10,1)} : ${d} = ?`,comma:true,paper:true})}
-  if(L===2){const d=pick([2,4,5,8,20,25]),a=rnd(1,5)*d+pick([1,3,d/2>=1?d/2:1]);return NUM('Regn ud (svaret har decimaler)',a/d,'Går division ikke op, så sæt komma og træk 0’er ned. Bliv ved, til der ingen rest er.',{eq:`${a} : ${d} = ?`,comma:true,paper:true})}
+  if(L===2){const d=pick([2,4,5,8,20,25]),a=rnd(1,5)*d+pick([1,3,d%2?1:d/2]);return NUM('Regn ud (svaret har decimaler)',a/d,'Går division ikke op, så sæt komma og træk 0’er ned. Bliv ved, til der ingen rest er.',{eq:`${a} : ${d} = ?`,comma:true,paper:true})}
   const d=pick([[.5,5],[.2,2],[.4,4],[.3,3],[.6,6],[.25,25]]),r=rnd(3,60);return NUM('Regn ud',r,`Gang begge tal med ${d[1]<10?10:100}, så du dividerer med et helt tal.`,{eq:`${fmt(R2(r*d[0]))} : ${fmt(d[0])} = ?`,paper:true,comma:true,noEval:true});
 });
 B.dHist=mk('b_dHist',L=>{
@@ -286,7 +286,7 @@ A.rod=mk('a_rod',L=>{
 A.prim=mk('a_prim',L=>{
   const f=(n)=>{const r=[];let m=n;for(let p=2;m>1;p++)while(m%p===0){r.push(p);m/=p}return r};
   const pwr=n=>{const r=f(n),o={};r.forEach(p=>o[p]=(o[p]||0)+1);return Object.keys(o).map(p=>o[p]>1?pw(p,o[p]):p).join(' × ')};
-  if(L===1){const n=pick([30,42,66,70,78,105,110,60,90,84]),right=f(n).join(' × '),w=uniq([f(n).slice(0,-2).concat([f(n)[f(n).length-2]*f(n)[f(n).length-1]]).join(' × '),f(n).map((p,i)=>i===0?p+1:p).join(' × '),`${n/2} × 2`,`${n/3} × 3`]).filter(x=>x!==right&&!/^\d+ × \d+$/.test(x)||(x!==right&&x.split(' × ').length>=2&&x.split(' × ').some(v=>!PRIM.includes(+v))));
+  if(L===1){const n=pick([30,42,66,70,78,105,110,60,90,84]),right=f(n).join(' × '),w=uniq([f(n).slice(0,-2).concat([f(n)[f(n).length-2]*f(n)[f(n).length-1]]).join(' × '),f(n).map((p,i)=>i===0?p+1:p).join(' × '),n%2?`${n/5} × 5`:`${n/2} × 2`,n%3?`${n/7} × 7`:`${n/3} × 3`]).filter(x=>x!==right&&!/^\d+ × \d+$/.test(x)||(x!==right&&x.split(' × ').length>=2&&x.split(' × ').some(v=>!PRIM.includes(+v))));
     return MC(`Skriv ${n} som et produkt af primtal (primfaktorer)`,right,w,'Bliv ved at dele i faktorer, til alle faktorer er primtal.')}
   if(L===2){const n=pick([72,108,120,180,200,216,252,300,360,432,504,540]),right=pwr(n);return MC(`Hvordan skrives ${n} som primfaktorer med potenser?`,right,uniq([right.replace(/<sup>2<\/sup>/,'')+' × 2',pwr(n+n/2),pwr(n*2),f(n).join(' × ')]).filter(x=>x!==right),'Del i primtal, og skriv gentagne faktorer som potens.')}
   const n=pick([420,504,660,840,990,1200,1350]);return NUM(`Hvor mange <b>primfaktorer</b> (talt med gentagelser) har ${n}?`,f(n).length,'Del op i primfaktorer, og tæl hver faktor med, også når den står flere gange.');
@@ -690,7 +690,7 @@ B.forhFork=mk('b_forhFork',L=>{
 B.opskrift=mk('b_opskrift',L=>{
   const [ing,u,per]=pick([['mel','dl',2],['sukker','g',50],['mælk','dl',3],['smør','g',25],['havregryn','dl',2],['æg','stk.',1]]),n0=pick([2,4,6]),nm=pick(['pandekager','boller','kage','vafler','brød']);
   if(L===1){const f=pick([2,3]);return NUM(`En opskrift på ${nm} til ${n0} personer bruger ${per*n0} ${u} ${ing}. Hvor meget skal der bruges til ${n0*f} personer?`,per*n0*f,`Der skal ${f} gange så meget til ${f} gange så mange personer.`,{suffix:u,visual:EMO('🍳',2)})}
-  if(L===2){const n1=pick([1,3,5,10].filter(v=>v!==n0));return NUM(`En opskrift på ${nm} til ${n0} personer bruger ${per*n0} ${u} ${ing}. Hvor meget skal der bruges til ${n1} personer?`,per*n1,`Find først, hvor meget der skal bruges til én person. Gang med ${n1}.`,{suffix:u,visual:EMO('🍳',2)})}
+  if(L===2){const n1=pick([1,3,5,10].filter(v=>v!==n0));return NUM(`En opskrift på ${nm} til ${n0} personer bruger ${per*n0} ${u} ${ing}. Hvor meget skal der bruges til ${n1===1?'1 person':n1+' personer'}?`,per*n1,`Find først, hvor meget der skal bruges til én person. Gang med ${n1}.`,{suffix:u,visual:EMO('🍳',2)})}
   const n1=pick([5,7,9,10,12]);return NUM(`En opskrift på ${nm} til 4 personer bruger ${per*4} ${u} ${ing} og 3 dl vand. Hvor mange dl vand skal der bruges til ${n1} personer?`,R3(3*n1/4),`Find først vandet til én person (3 dl : 4). Gang med ${n1}.`,{suffix:'dl',comma:true,paper:true,visual:EMO('🍳',2),noEval:true});
 });
 B.maal=mk('b_maal',L=>{
@@ -1466,7 +1466,7 @@ B.chance=mk('b_chance',L=>{
 B.chancePct=mk('b_chancePct',L=>{
   const tot=pick([4,5,10,20,25,50]),n=rnd(1,tot-1),p=n*100/tot;if(p!==Math.round(p))return B.chancePct(L);
   const cs=pick(BALLS),vis=balls([[n,cs[1]],[tot-n,'#bbb']]);
-  if(L===1)return NUM(`I en pose er der ${tot} kugler. ${n} af dem er ${cs[0]}, resten er grå. Hvor mange procent chance er der for at trække en ${cs[2]} kugle?`,p,'Skriv chancen som en brøk, og gør den om til procent.',{visual:vis,suffix:'%'});
+  if(L===1)return NUM(`I en pose er der ${tot} kugler. ${n} af dem er ${n===1?cs[2]:cs[0]}, resten er grå. Hvor mange procent chance er der for at trække en ${cs[2]} kugle?`,p,'Skriv chancen som en brøk, og gør den om til procent.',{visual:vis,suffix:'%'});
   if(L===2)return MC(`Vejrudsigten siger ${p} % chance for regn. Hvad betyder det?`,`Regn er ${p<50?'mindre':'mere'} sandsynligt end tørvejr`,[`Det regner i ${p} timer af døgnet`,`Der falder ${p} mm regn i dag`,`Der er ${p} skyer på himlen`],'Procent er en måde at sige sandsynlighed på.',{visual:EMO('🌦️',2.4)});
   return NUM(`Chancen for at trække en ${cs[2]} kugle er ${p} %. Der er ${tot} kugler i alt. Hvor mange kugler er ${cs[0]}?`,n,`Find ${p} % af ${tot}.`,{visual:vis,paper:true});
 });
@@ -1525,7 +1525,7 @@ A.cirkelA=mk('a_cirkelA',L=>{
   const j=(i+1)%4;return NUM(`${tot} børn har svaret. Hvor mange har valgt enten ${labs[i]} eller ${labs[j]}?`,tot*(vals[i]+vals[j])/100,'Læg procenterne sammen. Find så den procent af hele gruppen.',{visual:vis,paper:true});
 });
 A.sands=mk('a_sands',L=>{
-  if(L===1){const t=rnd(4,10),[c,w]=FRK(Math.max(1,t-1),12);const k=rnd(2,6),tt=7-k;const [c2,w2]=FRK(tt,6);return MC(`Du kaster en terning. Hvad er chancen for et tal større end ${k}? (Forkortet mest muligt)`,c2,w2,'Tæl de tal på terningen, der er større end '+k+'. Del med 6.',{visual:EMO('🎲',2.4),art:true})}
+  if(L===1){const k=rnd(1,5),[c2,w2]=FRK(6-k,6);return MC(`Du kaster en terning. Hvad er chancen for et tal større end ${k}? (Forkortet mest muligt)`,c2,w2,'Tæl de tal på terningen, der er større end '+k+'. Del med 6.',{visual:EMO('🎲',2.4),art:true})}
   if(L===2){const s=rnd(4,10),n=[...Array(6)].map((_,a)=>[...Array(6)].filter((_,b)=>a+b+2===s).length).reduce((x,y)=>x+y,0),[c,w]=FRK(n,36);return MC(`Du kaster to terninger. Hvad er chancen for, at summen af øjnene er ${s}? (Forkortet mest muligt)`,c,w,'Skriv alle kombinationer op, der giver summen. Der er 36 mulige udfald i alt.',{visual:EMO('🎲🎲',2),art:true,paper:true})}
   const bad=rnd(1,4),tot=pick([8,10,12,20]),[c,w]=FRK(tot-bad,tot);return MC(`I en æske er ${bad} af ${tot} pærer defekte. Hvor stor er chancen for at trække en pære, der <b>virker</b>? (Forkortet mest muligt)`,c,w,'Chancen for noget og chancen for det modsatte giver tilsammen 1 hel. Tæl de pærer, der virker.',{art:true});
 });

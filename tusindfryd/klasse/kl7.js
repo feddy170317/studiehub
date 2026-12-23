@@ -749,7 +749,7 @@ B.toLin=mk('b_toLin',L=>{
   const x0=rnd(2,6),pa=rnd(10,20),pb=pa+rnd(5,12),fb=rnd(1,4)*10,fa=fb+(pb-pa)*x0,nm=['A','B'];
   const xs=[0,1,2,3,4,5,6,7],rows=[['Pris A',...xs.map(x=>fa+pa*x)],['Pris B',...xs.map(x=>fb+pb*x)]];
   if(L===1)return NUM('Tabellen viser prisen i kr. hos to firmaer for x timer. Ved hvilket antal timer er priserne ens?',x0,'Kig i tabellen efter den kolonne, hvor de to tal er ens.',{visual:tbl(['Timer',...xs],rows)});
-  if(L===2){let n;do n=rnd(0,7);while(n===x0);const ans=n>x0?'A er billigst':'B er billigst';return MC(`Tabellen viser prisen i kr. hos to firmaer for x timer. Hvilket firma er billigst ved ${n} timer?`,ans,['A er billigst','B er billigst','De koster det samme','Det kan ikke afgøres'].filter(z=>z!==ans),'Find kolonnen for '+n+' timer. Sammenlign de to tal.',{visual:tbl(['Timer',...xs],rows)})}
+  if(L===2){let n;do n=rnd(0,7);while(n===x0);const ans=n>x0?'A er billigst':'B er billigst';return MC(`Tabellen viser prisen i kr. hos to firmaer for x timer. Hvilket firma er billigst ved ${n===1?'1 time':n+' timer'}?`,ans,['A er billigst','B er billigst','De koster det samme','Det kan ikke afgøres'].filter(z=>z!==ans),'Find kolonnen for '+(n===1?'1 time':n+' timer')+'. Sammenlign de to tal.',{visual:tbl(['Timer',...xs],rows)})}
   return NUM(`Firma A tager ${fa} kr. i start og ${pa} kr. i timen. Firma B tager ${fb} kr. i start og ${pb} kr. i timen. Efter hvor mange timer koster de lige meget?`,x0,'Skriv prisen for begge firmaer med x timer. Sæt dem lig med hinanden. Løs ligningen.',{paper:true,visual:EMO('⚖️',2)});
 });
 B.skaerGraf=mk('b_skaerGraf',L=>{
@@ -757,7 +757,7 @@ B.skaerGraf=mk('b_skaerGraf',L=>{
   const gr=G0([{a:a1,b:b1,l:'Firma A',lx:Math.max(1,Math.min(7,Math.floor((9-b1)/a1)))},{a:a2,b:b2,l:'Firma B',lx:8}]);
   if(L===1)return NUM('Figuren viser prisen (lodret akse, i hundrede kr.) hos to firmaer for x timer. Ved hvilket antal timer er priserne ens?',x0,'Se, hvor de to linjer krydser hinanden. Aflæs x-værdien.',{visual:gr});
   if(L===2)return NUM('Figuren viser prisen (i hundrede kr.) hos to firmaer for x timer. Hvad er prisen, når priserne er ens? (Aflæs y i skæringspunktet)',y0,'Find krydset mellem linjerne. Aflæs y-værdien.',{visual:gr,suffix:'hundrede kr.'});
-  let n;do n=rnd(0,8);while(n===x0);const ans=n>x0?'Firma B':'Firma A';return MC(`Figuren viser prisen (i hundrede kr.) hos to firmaer for x timer. Hvilket firma er billigst ved ${n} timer?`,ans,['Firma A','Firma B','De koster det samme','Det kan ikke afgøres'].filter(z=>z!==ans),'Find '+n+' på x-aksen. Gå op til begge linjer. Hvilken linje ligger lavest?',{visual:gr});
+  let n;do n=rnd(0,8);while(n===x0);const ans=n>x0?'Firma B':'Firma A';return MC(`Figuren viser prisen (i hundrede kr.) hos to firmaer for x timer. Hvilket firma er billigst ved ${n===1?'1 time':n+' timer'}?`,ans,['Firma A','Firma B','De koster det samme','Det kan ikke afgøres'].filter(z=>z!==ans),'Find '+n+' på x-aksen. Gå op til begge linjer. Hvilken linje ligger lavest?',{visual:gr});
 });
 B.prop=mk('b_prop',L=>{
   const k=rnd(2,9),xs=[2,4,6,8];
@@ -886,8 +886,8 @@ B.prAndel=mk('b_prAndel',L=>{
 });
 B.prHel=mk('b_prHel',L=>{
   const nm=navn();
-  if(L===1){const p=pick([10,25,50]),h=rnd(2,20)*p;return NUM(`${p} % af et tal er ${h*p/100}. Hvad er tallet?`,h,p===10?'10 % er en tiendedel. Gang med 10.':p===25?'25 % er en fjerdedel. Gang med 4.':'50 % er halvdelen. Gang med 2.')}
-  if(L===2){const p=pick([20,30,40,60,80]),h=rnd(2,15)*10*100/p*p/100,w=h*10;return NUM(`${nm} har sparet ${p} % af beløbet til en cykel, og det er ${p*w/100} kr. Hvad koster cyklen?`,w,'Find først, hvad 1 % er. Gang så med 100.',{suffix:'kr.',paper:true,visual:EMO('🚲',2)})}
+  if(L===1){const p=pick([10,25,50]),h=rnd(2,20)*p;return NUM(`${p} % af et tal er ${fmt(h*p/100)}. Hvad er tallet?`,h,p===10?'10 % er en tiendedel. Gang med 10.':p===25?'25 % er en fjerdedel. Gang med 4.':'50 % er halvdelen. Gang med 2.')}
+  if(L===2){const p=pick([20,30,40,60,80]),w=rnd(2,15)*100;return NUM(`${nm} har sparet ${p} % af beløbet til en cykel, og det er ${fmt(p*w/100)} kr. Hvad koster cyklen?`,w,'Find først, hvad 1 % er. Gang så med 100.',{suffix:'kr.',paper:true,visual:EMO('🚲',2)})}
   const p=pick([12,15,35,45,8]),g=100/gcd(p,100),h=g*rnd(2,8);return NUM(`${p} % af en klasses elever er ${h*p/100} elever. Hvor mange elever er der i klassen?`,h,'Find 1 % ved at dele med '+p+'. Gang med 100.',{paper:true});
 });
 B.stigPr=mk('b_stigPr',L=>{
@@ -903,7 +903,7 @@ B.faldPr=mk('b_faldPr',L=>{
   const p=pick([2.5,4,7.5,12.5]),n=pick([800,1200,2000,4000]);return NUM(`En aktie til ${fmt(n)} kr. falder med ${fmt(p)} %. Hvad er den nye kurs?`,R2(n*(100-p)/100),'Find faldet som procent af kursen. Træk det fra.',{suffix:'kr.',paper:true,visual:EMO('📉',2)});
 });
 B.pctAend=mk('b_pctAend',L=>{
-  if(L===1){const a=rnd(2,10)*10,p=pick([10,20,25,50]),dir=rnd(0,1),b=dir?a*(100+p)/100:a*(100-p)/100;return NUM(`En pris går fra ${a} kr. til ${b} kr. Hvor mange procent er prisen ${dir?'steget':'faldet'}?`,p,'Find ændringen i kroner. Del med den gamle pris. Gang med 100.',{suffix:'%',paper:true})}
+  if(L===1){const a=rnd(2,10)*10,p=pick([10,20,25,50]),dir=rnd(0,1),b=dir?a*(100+p)/100:a*(100-p)/100;return NUM(`En pris går fra ${a} kr. til ${fmt(b)} kr. Hvor mange procent er prisen ${dir?'steget':'faldet'}?`,p,'Find ændringen i kroner. Del med den gamle pris. Gang med 100.',{suffix:'%',paper:true})}
   if(L===2){const a=pick([40,50,80,200,250,400]),p=pick([5,10,15,20,25,30,40,60]),dir=rnd(0,1),b=a*(dir?100+p:100-p)/100;if(b%1)return B.pctAend(L);return NUM(`Antal besøgende går fra ${fmt(a)} til ${fmt(b)}. Hvor mange procent er det ${dir?'steget':'faldet'}?`,p,'Find forskellen. Del den med startværdien (ikke slutværdien). Gang med 100.',{suffix:'%',paper:true})}
   const a=pick([20,25,40,50,80,125]),p=pick([12,15,24,35,45,60]),b=a*(100+p)/100;if(b%1)return B.pctAend(L);return NUM(`En plante er ${a} cm høj og vokser til ${fmt(b)} cm. Hvor mange procent er den vokset?`,p,'Find væksten i cm. Del med den gamle højde. Gang med 100.',{suffix:'%',paper:true,visual:EMO('🌱',2)});
 });
@@ -1207,12 +1207,12 @@ B.hverdVol=mk('b_hverdVol',L=>{
   const nm=navn();
   if(L===1){const l=rnd(5,12)*10,b=rnd(3,6)*10,h=rnd(3,6)*10;return NUM(`${nm} har et bassin på ${l} cm gange ${b} cm gange ${h} cm. Hvor mange liter vand er der i det, når det er helt fyldt?`,l*b*h/1000,'Rumfang i cm³. Skift til liter ved at dividere med 1000.',{suffix:'liter',paper:true,visual:EMO('💧',2)})}
   if(L===2){const v=rnd(2,6)*10,n=rnd(2,5)*10;return NUM(`Et badekar rummer ${v*n} liter. Hanen løber med ${v} liter i minuttet. Hvor mange minutter tager det at fylde karret?`,n,'Del antal liter med liter pr. minut.',{suffix:'min',paper:true,visual:EMO('🛁',2)})}
-  const L2=rnd(4,8),b=rnd(3,5),d=rnd(1,2)+0.5;return NUM(`En svømmepøl er ${L2} m lang, ${b} m bred og ${d} m dyb. Hvor mange liter vand kan den rumme?`,R2(L2*b*d)*1000,'Find rumfanget i m³. 1 m³ er 1000 liter.',{suffix:'liter',paper:true,visual:EMO('🏊',2)});
+  const L2=rnd(4,8),b=rnd(3,5),d=rnd(1,2)+0.5;return NUM(`En svømmepøl er ${L2} m lang, ${b} m bred og ${fmt(d)} m dyb. Hvor mange liter vand kan den rumme?`,R2(L2*b*d)*1000,'Find rumfanget i m³. 1 m³ er 1000 liter.',{suffix:'liter',paper:true,visual:EMO('🏊',2)});
 });
 B.massef=mk('b_massef',L=>{
   const m=pick([[ 'vand',1],['sand',1.6],['jern',7.8],['aluminium',2.7],['træ',0.6]]),V=rnd(2,9)*10;
   if(L===1)return NUM(`${m[0].charAt(0).toUpperCase()+m[0].slice(1)} vejer ${String(m[1]).replace('.',',')} g pr. cm³. Hvad vejer ${V} cm³?`,R2(m[1]*V),'Masse = massefylde · rumfang.',{suffix:'g',comma:true});
-  if(L===2){const a=rnd(2,6),b=rnd(2,6),c=rnd(2,6);return NUM(`En jernblok på ${a} cm gange ${b} cm gange ${c} cm vejer ${R2(7.8*a*b*c)} g. Hvor mange g vejer 1 cm³ jern?`,7.8,'Find rumfanget. Del massen med rumfanget.',{suffix:'g',comma:true,paper:true})}
+  if(L===2){const a=rnd(2,6),b=rnd(2,6),c=rnd(2,6);return NUM(`En jernblok på ${a} cm gange ${b} cm gange ${c} cm vejer ${fmt(R2(7.8*a*b*c))} g. Hvor mange g vejer 1 cm³ jern?`,7.8,'Find rumfanget. Del massen med rumfanget.',{suffix:'g',comma:true,paper:true})}
   return NUM(`En blok aluminium på ${V} cm³ vejer ${R2(2.7*V)} g. Hvor mange cm³ fylder ${R2(2.7*V*3)} g aluminium?`,V*3,'Masse divideret med massefylde giver rumfang. Tre gange så meget masse giver tre gange så stort rumfang.',{suffix:'cm³',paper:true});
 });
 B.hast=mk('b_hast',L=>{
@@ -1480,7 +1480,7 @@ B.relFrek=mk('b_relFrek',L=>{
   const n=pick([50,100,200,250]),k=rnd(5,Math.floor(n/2));
   if(L===1)return NUM(`En mønt kastes ${n} gange og lander ${k} gange på krone. Hvad er den relative frekvens for krone i procent? Afrund til nærmeste hele procent.`,Math.round(k/n*100),'Relativ frekvens = antal krone divideret med antal kast. Gang med 100.',{suffix:'%',paper:true,visual:EMO('🪙',2)});
   if(L===2){const p=pick([10,20,25,50]);return NUM(`Sandsynligheden for et hit er ${p} %. Du prøver ${n} gange. Hvor mange hit kan du forvente?`,n*p/100,'Forventet antal = sandsynlighed · antal forsøg.',{paper:true,comma:true})}
-  const p=pick([10,20,25,40]);return NUM(`I et spil vinder man med sandsynligheden ${p} %. Hvor mange gange skal man spille for at kunne forvente ${n/10} gevinster?`,n/10*100/p,'Forventet antal gevinster = p · antal spil. Isolér antal spil.',{paper:true,comma:true});
+  const p=pick([10,20,25,40].filter(v=>n*10%v===0));return NUM(`I et spil vinder man med sandsynligheden ${p} %. Hvor mange gange skal man spille for at kunne forvente ${n/10} gevinster?`,n/10*100/p,'Forventet antal gevinster = p · antal spil. Isolér antal spil.',{paper:true,comma:true});
 });
 B.fair=mk('b_fair',L=>{
   if(L===1){const a=rnd(1,3),b=pick([a,a,rnd(1,3)]),ans=a===b?'Ja, begge har samme chance':a>b?'Nej, A har størst chance':'Nej, B har størst chance';return MC(`A vinder ved at slå ${a===1?'1':'1 til '+a} på en terning. B vinder ved at slå ${b===1?'6':(7-b)+' til 6'}. Er spillet fair?`,ans,['Ja, begge har samme chance','Nej, A har størst chance','Nej, B har størst chance'].filter(x=>x!==ans),'Tæl, hvor mange øjental hver spiller vinder på.',{visual:EMO('🎲',2)})}
@@ -1496,7 +1496,7 @@ B.sandTab=mk('b_sandTab',L=>{
 B.hverdagS=mk('b_hverdagS',L=>{
   if(L===1){const t=pick([20,25,50,100]),g=pick([2,3,4,5,8]);return NUM(`I en tombola er ${t} lodder. ${g} af dem er gevinster. Hvor mange lodder er nitter?`,t-g,'Træk gevinsterne fra det samlede antal lodder.',{visual:EMO('🎟️',2)})}
   if(L===2){const t=pick([20,50,100]),g=pick([2,5,10]);return NUM(`I en tombola er ${t} lodder og ${g} gevinster. Hvor mange procent er sandsynligheden for at vinde?`,g/t*100,'Gevinster divideret med lodder. Gang med 100.',{suffix:'%',comma:true,visual:EMO('🎟️',2)})}
-  const p=pick([5,10,20,25]),n=pick([20,40,60,100]);return NUM(`Sandsynligheden for gevinst på et lod er ${p} %. ${navn()} køber ${n} lodder. Hvor mange gevinster kan hun forvente?`,n*p/100,'Forventet antal = sandsynlighed · antal lodder.',{paper:true,comma:true,visual:EMO('🎟️',2)});
+  const p=pick([5,10,20,25]),n=pick([20,40,60,100]);return NUM(`Sandsynligheden for gevinst på et lod er ${p} %. ${navn()} køber ${n} lodder. Hvor mange gevinster kan man forvente med så mange lodder?`,n*p/100,'Forventet antal = sandsynlighed · antal lodder.',{paper:true,comma:true,visual:EMO('🎟️',2)});
 });
 A.tovej=mk('a_tovej',L=>{
   const x=rnd(4,12),y=rnd(3,12),z=rnd(3,12),w=rnd(3,12),tot=x+y+z+w,nm=['Piger','Drenge'],ctx=['Spiller fodbold','Spiller ikke fodbold'];

@@ -506,7 +506,7 @@ M2.chanceBank=bank('chanceBank',[
   [2,'Du slår en terning. Hvad er mest sandsynligt?','At få et tal mellem 1 og 6','At få 6','At få 1','At få 7','Tænk på, hvilke udfald der er.'],
   [3,'Du slår en terning. Hvor mange forskellige tal kan du få?','6','5','12','1','Se på terningens sider.'],
   [3,'Et lykkehjul har 4 lige store felter: 3 røde og 1 blåt. Hvilken farve rammer hjulet mest sandsynligt?','Rød','Blå','Lige sandsynligt','Ingen af dem','Hvilken farve fylder mest på hjulet?'],
-  [3,'Du slår en terning. Hvilket udsagn er rigtigt?','Der er flere ulige end lige tal på 1, 2 og 3','Du får altid 6','Tallene 1 og 6 er lige sandsynlige','Du kan få 0','Sammenlign antallet af lige og ulige tal.'],
+  [3,'Du slår en terning. Hvilket udsagn er rigtigt?','Tallene 1 og 6 er lige sandsynlige','Du får altid 6','Du får oftere 1 end 6','Du kan få 0','Tænk på, hvor mange sider der er med hvert tal.'],
 ]);
 M2.lykkehjul=mk('lykkehjul',(L)=>{
   const cols=[['🔴','røde'],['🔵','blå'],['🟡','gule']],n=L===1?4:L===2?6:8,c=cols.map(()=>0);

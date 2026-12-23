@@ -186,7 +186,7 @@ const linje120=nm('linje120',(L)=>{
 });
 const springLinje=nm('springLinje',(L)=>{
   const s=pick(L===1?[2,5]:L===2?[2,5,10]:[2,5,10]),mx=L===1?20:L===2?50:100,k=rnd(1,L===3?4:3),st=rnd(0,Math.floor((mx-k*s)/s))*s,dn=L===3&&st>=k*s&&Math.random()<.4,e=dn?st-k*s:st+k*s;
-  return q.num(`Du står på ${st} og hopper ${k} gange i spring på ${s} ${dn?'tilbage':'frem'}. Hvor lander du?`,e,{visual:linje(0,mx,s===10?10:s,st),skill:'tal',hint:`Hvert hop er ${s}. Hop ét ad gangen, og tæl hvor mange hop du har taget.`});
+  return q.num(`Du står på ${st} og hopper ${k===1?'1 gang':k+' gange'} i spring på ${s} ${dn?'tilbage':'frem'}. Hvor lander du?`,e,{visual:linje(0,mx,s===10?10:s,st),skill:'tal',hint:`Hvert hop er ${s}. Hop ét ad gangen, og tæl hvor mange hop du har taget.`});
 });
 const halvVejs=nm('halvVejs',(L)=>{
   const g=L===1?10:L===2?20:50,a=rnd(0,5)*g,m=a+g;

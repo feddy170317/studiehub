@@ -913,7 +913,7 @@ A.tidsplan=mk('a_tidsplan',L=>{
 });
 A.varighed=mk('a_varighed',L=>{
   if(L===1){const h=rnd(7,15),a=rnd(1,11)*5,hh=rnd(1,3),mm=rnd(1,11)*5,e=h*60+a+hh*60+mm;
-    return q.time(`En film starter klokken ${tt(h,a)} og varer ${hh} timer og ${mm} minutter. Hvornår slutter den?`,Math.floor(e/60),e%60,{hint:'Læg timer til timer og minutter til minutter. Går minutterne over 60, tæller det som en ekstra time.'})}
+    return q.time(`En film starter klokken ${tt(h,a)} og varer ${hh} ${hh===1?'time':'timer'} og ${mm} minutter. Hvornår slutter den?`,Math.floor(e/60),e%60,{hint:'Læg timer til timer og minutter til minutter. Går minutterne over 60, tæller det som en ekstra time.'})}
   if(L===2){const h=rnd(18,22),a=rnd(1,11)*5,d=rnd(5,9)*60+rnd(1,11)*5,e=h*60+a+d,e2=e%1440,hr=Math.floor(e2/60),mn=e2%60;
     return MC(`Et fly letter klokken ${tt(h,a)} og flyver i ${Math.floor(d/60)} t ${d%60} min. Hvornår lander det?`,tt(hr,mn),[tt((hr+1)%24,mn),tt(hr,(mn+5)%60),tt((hr+23)%24,mn)],'Læg timerne og minutterne til. Går tiden over midnat, starter du forfra på 0:00.')}
   const d=rnd(3,12)*5+rnd(1,5)*60,n=rnd(2,5);return NUM(`En tur tager ${Math.floor(d/60)} t ${d%60} min. Hvor mange minutter tager ${n} ture tilsammen?`,d*n,'Gør tiden om til minutter, før du ganger.',{suffix:'min.',paper:true});
