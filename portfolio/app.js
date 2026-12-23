@@ -51,7 +51,6 @@ const P = [
 ];
 // thumbnails at the bottom of the first screen: [link, picture, name, position]
 const DOCK = [['#sag-drivlinje','t_aksel.webp',['Drivlinje','Drivetrain'],'50% 50%'],['#sag-udsugning','ud_cfd.webp',['Udsugning','Fume extraction'],'50% 50%'],['#sag-gribetang','grib_cad.webp',['Gribetang','Gripping tong'],'50% 12%'],['#cv','t_cv.webp',['CV','CV'],'0 0'],['#anbefaling','brev.webp',['Anbefalinger','References'],'50% 20%'],['#natteskift','front.webp',['Simulator','Simulator'],'50% 50%'],['#lab','lab.webp',['3D-lab','3D lab'],'22% 50%']];
-const BARS = [[['Frost','Frost'],99.5],[['Isslag','Black ice'],97.3],[['Let sne','Light snow'],96.9],[['Blandet','Mixed'],57.6],[['Snestorm','Snowstorm'],0]];
 const UI = {open:['Åbn projektet','Open project'],how:['Sådan er det lavet','How it was made'],what:['Hvad er det?','What is it?'],login:['Åbn login','Open login'],prev:['Forrige','Previous'],next:['Næste','Next'],copied:['Kopieret','Copied'],copyfail:['Markér adressen ovenfor','Select the address above']};
 
 const $ = s => document.querySelector(s), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -66,7 +65,6 @@ function draw() {
    <div class="txt"><h3>${nm(p)}</h3><p>${t(p.short)}</p><small>${t(p.tech)}</small><div class="act"><a href="${HUB+p.url}">${t(p.login?UI.login:UI.open)}</a><button data-i="${i}">${t(UI.how)}</button></div></div></article>`, pile = f => P.map((p,i) => !p.app === f ? card(p,i) : '').join('');
   $('#grid').innerHTML = pile(true); $('#apps').innerHTML = pile(false);
   document.querySelectorAll('#grid video').forEach(v => see.observe(v));
-  $('#bars').innerHTML = BARS.map(([n,v]) => `<div class="bar${v<95?' bad':''}"><span>${t(n)}</span><i><u style="width:${v}%"></u></i><b>${v.toLocaleString(L?'en':'da')} %</b></div>`).join('');
 }
 const fixed = [...document.querySelectorAll('[data-en]')].map(e => [e, e.textContent, e.dataset.en]);
 function lang(n) {

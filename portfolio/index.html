@@ -130,17 +130,18 @@
 
 <section id="metode" class="band snow">
   <div class="head"><h2 data-en="AI is one of my tools">AI er et af mine værktøjer</h2>
-  <p data-en="I use it for code, overview and checking. The method, the assumptions and the final figures are my responsibility. Here is how I used it for the snow robot simulator.">Jeg bruger det til kode, overblik og kontrol. Metoden, antagelserne og de endelige tal står jeg selv for. Her er vist, hvordan jeg brugte det til simulatoren af snerydderen.</p></div>
-  <div class="how">
-    <ol class="steps">
-      <li><h3 data-en="Split the job">Del opgaven</h3><p data-en="Three AI agents worked in parallel: one on the Blender models, one on the driving world, one on the garage.">Tre AI-agenter arbejdede parallelt: én på Blender-modellerne, én på køreverdenen og én på garagen.</p></li>
-      <li><h3 data-en="Use real numbers">Brug rigtige tal</h3><p data-en="Forces, friction and torque come from the group's own engineering calculations. The game's own assumptions are written down in its help page.">Kræfter, friktion og momenter kommer fra gruppens egne beregninger. Spillets egne antagelser står i hjælpen.</p></li>
-      <li><h3 data-en="Test without guessing">Test uden at gætte</h3><p data-en="The physics ran on autopilot without a browser, one whole night per weather type. The interface was tested separately.">Fysikken kørte på autopilot uden browser, én hel nat for hver vejrtype. Brugerfladen blev testet for sig.</p></li>
-      <li><h3 data-en="Act on the result">Brug resultatet</h3><p data-en="The robot cleared nothing in a snowstorm. The model showed why: the bank from each lane lands in the next until the plough overflows. I put that in the project log as a design question.">I snestorm ryddede robotten ingenting. Modellen viste hvorfor: volden fra hver bane lander i den næste, til ploven løber over. Det skrev jeg i projektets logbog som et spørgsmål til designet.</p></li>
-    </ol>
-    <figure><figcaption data-en="Area cleared by 6 am, autopilot">Ryddet areal kl. 06.00, autopilot</figcaption><div id="bars"></div><small data-en="Results from the game's model, not measurements. The requirement is 95%.">Resultater fra spillets model, ikke målinger. Kravet er 95 %.</small></figure>
+  <p data-en="I start and finish the job myself. AI is engaged in the middle, where it is fast, and disengaged again before anything is decided.">Jeg begynder og slutter selv. AI bliver koblet ind i midten, hvor den er hurtig, og koblet ud igen, før noget bliver besluttet.</p></div>
+  <div class="work">
+    <div class="mesh"><svg id="gears" viewBox="0 0 930 690" role="img" aria-label="To tandhjul, mig og AI / Two gears, me and AI"></svg><p id="mesh" aria-live="off"></p><button class="btn" id="run"></button></div>
+    <div class="spots" id="loop"></div>
   </div>
-  <blockquote><p data-en="AI gets sums wrong. Check them against the book and the answer key.">AI regner forkert. Regn efter mod bog og facit.</p><cite data-en="From my own talk, “AI as a study partner”, VIA Horsens">Fra mit eget oplæg “AI som studiemakker”, VIA Horsens</cite></blockquote>
+  <div class="catch">
+    <div><h3 data-en="AI gets sums wrong. Find the mistake.">AI regner forkert. Find fejlen.</h3>
+      <p data-en="Will the shaft hold? It is 25 mm thick, its yield strength is 235 MPa, and the safety factor must be at least 1.5.">Holder akslen? Den er 25 mm tyk, flydespændingen er 235 MPa, og sikkerheden skal være mindst 1,5.</p>
+      <svg id="beam" viewBox="0 0 460 210" role="img" aria-label="Aksel mellem to lejer, 4 kN på midten / Shaft between two bearings, 4 kN at the centre"><path class="ld" d="M230 14V78m-12 -18l12 18l12 -18"/><text x="250" y="38">4 kN</text><path class="sh" d="M30 104Q230 104 430 104"/><path class="br" d="M48 124l-20 34h40zM412 124l-20 34h40z"/><path class="dm" d="M48 184H412M48 174v20M412 174v20"/><text class="mid" x="230" y="204">300 mm</text></svg>
+      <small data-en="Made-up example. The advice to check every sum is from my own talk on AI at VIA.">Konstrueret eksempel. Rådet om altid at regne efter er fra mit eget oplæg om AI på VIA.</small></div>
+    <div><div id="lines"></div><p id="say" aria-live="polite"></p><button class="btn" id="again" data-en="Try again" hidden>Prøv igen</button></div>
+  </div>
 </section>
 
 <section id="projekter" class="band">
@@ -164,6 +165,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="app.js"></script>
 <script src="maskiner.js"></script>
+<script src="ai.js"></script>
 <script src="cv.js"></script>
 <script src="breve.js"></script>
 <script src="hero.js"></script>
