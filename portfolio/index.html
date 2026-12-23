@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Frederiks AI-projekter</title>
-<meta name="claude:search" content="Interactive portfolio of a mechanical engineering student who builds games, learning apps and 3D tools with AI. A live 3D snow-plough robot comes apart as you scroll and then drives into real game footage. Visitors browse projects with real screenshots, open the live apps, read how each was made, follow the robot down a snowy road through the CV and find quotes in a real recommendation letter. Dark night look with orange. Danish and English.">
+<meta name="claude:search" content="Interactive portfolio of a mechanical engineering student who builds games, learning apps and 3D tools with AI. A live 3D snow-plough robot comes apart as you scroll and then drives into real game footage. Visitors browse projects with real screenshots, open the live apps, read how each was made, follow the robot down a snowy road through the CV and leaf through a pile of real reference letters that zoom to each quote. Dark night look with orange. Danish and English.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Spil, apps og 3D-værktøjer bygget med AI af Frederik Rasmussen, maskiningeniørstuderende.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website"><meta property="og:url" content="https://feddy170317.github.io/studiehub/portfolio/">
 <meta property="og:title" content="Frederik Rasmussen: spil, apps og 3D bygget med AI">
-<meta property="og:description" content="Interaktiv portefølje. Skil robotten ad, kør spillet, og læs CV og anbefaling.">
+<meta property="og:description" content="Interaktiv portefølje. Skil robotten ad, kør spillet, og læs CV og anbefalinger.">
 <meta property="og:image" content="https://feddy170317.github.io/studiehub/portfolio/media/deling.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,7 @@
     <a href="#udvikling" data-en="Progress">Udvikling</a>
     <a href="#metode" data-en="Method">Metode</a>
     <a href="#cv">CV</a>
-    <a href="#anbefaling" data-en="Reference">Anbefaling</a>
+    <a href="#anbefaling" data-en="References">Anbefalinger</a>
     <a href="#kontakt" data-en="Contact">Kontakt</a>
   </nav>
   <div class="lang" role="group" aria-label="Sprog / Language"><button id="da" aria-pressed="true">DA</button><button id="en" aria-pressed="false">EN</button></div>
@@ -100,14 +100,14 @@
 </section>
 
 <section id="anbefaling" class="band">
-  <div class="head"><h2 data-en="“I would hire Frederik back in a heartbeat”">“Jeg ville ansætte Frederik igen på et øjeblik”</h2>
-  <p data-en="Erin Brown, City &amp; South Manager, was my manager at AUT in Auckland. Tap a quote to find it in the letter.">Erin Brown, City &amp; South Manager, var min chef på AUT i Auckland. Tryk på et citat, og find det i brevet. Citaterne er oversat fra engelsk.</p></div>
+  <div class="head"><h2 data-en="What people I worked with say">Det siger dem, jeg har arbejdet sammen med</h2>
+  <p data-en="The real letters are on the table. Pick a letter, then tap a quote to find it on the page.">De rigtige breve ligger på bordet. Vælg et brev, og tryk på et citat for at finde det på siden. Citaterne er oversat fra engelsk.</p></div>
+  <div class="docs" id="docs" role="group" aria-label="Breve / Letters"></div>
   <div class="letter">
-    <div class="quotes" id="quotes"></div>
-    <div class="desk" id="desk"><div id="paper"><img src="media/brev.webp" width="1608" height="1890" alt="Anbefalingsbrev på engelsk fra Erin Brown, AUT Sport &amp; Fitness Centres" loading="lazy"><div id="marks"></div></div>
-      <button class="btn" id="whole" hidden data-en="Show the whole letter">Vis hele brevet</button></div>
+    <div class="side"><p id="who" aria-live="polite"></p><div class="quotes" id="quotes"></div></div>
+    <div class="desk" id="desk"><div class="tools"><button class="btn" id="turn" hidden></button><button class="btn" id="whole" hidden data-en="Show the whole letter">Vis hele brevet</button></div></div>
   </div>
-  <p class="fine" data-en="Direct contact details are covered here. You are welcome to ask me for them.">Direkte kontaktoplysninger er dækket her. Du er velkommen til at få dem hos mig.</p>
+  <p class="fine" data-en="My address, direct contact details, a signature and lines about one specific application are covered. You are welcome to ask me.">Min adresse, direkte kontaktoplysninger, en underskrift og linjer om én bestemt ansøgning er dækket. Du er velkommen til at spørge mig.</p>
 </section>
 
 <section id="kontakt" class="band end">
@@ -123,6 +123,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="app.js"></script>
 <script src="cv.js"></script>
+<script src="breve.js"></script>
 <script src="hero.js"></script>
 </body>
 </html>
