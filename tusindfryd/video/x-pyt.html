@@ -1,279 +1,57 @@
 <!doctype html>
-<html lang="da">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pythagoras · video</title>
-<meta name="description" content="">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Gloria+Hallelujah&family=Inter:wght@300;400;600;800&display=block">
-<link rel="stylesheet" href="../../html/video-motor/afspiller.css">
-</head>
-<body>
-<div class="top"></div>
-<div id="vid">
-  <div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Pythagoras"></canvas><div id="cap" aria-live="polite"></div>
-    <button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Indlæser …</div></div>
-  <div id="bar">
-    <button id="play" aria-label="Afspil">▶</button>
-    <button id="back" title="10 sekunder tilbage">↺ 10</button>
-    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje">
-    <span id="time">0:00</span>
-    <select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option></select>
-    <button id="cc" title="Undertekster (c)">CC</button>
-    <button id="fs" title="Fuld skærm (f)">⛶</button>
-  </div>
-</div>
-<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · eksempelvideo · AI-stemme (Google Gemini)</p></div>
-<script src="../../html/video-motor/harness.js"></script>
-<script src="../../html/video-motor/motor.js"></script>
-<script src="../../html/video-motor/afspiller.js"></script>
-<script>
-// kid.js: Tusindfryd-eksempelvideoer (Ballpoint-motoren, men til børn i 0.–3. klasse).
-// Én video = titelkort med Snuse → et regnet eksempel i små trin → "Prøv selv" med tænkepause → "Nu er det din tur".
-// Brug: TFK.video({ header }, (K) => { K.titel(...); K.side('replik'); K.skriv(...); ... })
-// Tider: 'replik' = replikkens start, ['replik', 'ord'] = ordets start (n'te forekomst som 3. element), tal = sekunder.
-(function () {
-'use strict';
-const TFK = (window.TFK = {});
-TFK.video = (meta, fn) => BP.scene({ header: meta.header || 'Mimbro' }, (B) => {
-  const { L, wt, we, text, bubble, line, arrow, dot, ring, under, box, hatch, ell, dashed, strike, PI, TAU } = B;
-  const S = (id) => L(id).start, E = (id) => L(id).end;
-  const T = (x) => (typeof x === 'number' ? x : Array.isArray(x) ? wt(x[0], x[1], x[2] || 0) : S(x));
-  const TE = (x) => (typeof x === 'number' ? x : Array.isArray(x) ? we(x[0], x[1], x[2] || 0) : E(x));
-  let sec = 0;
-  const K = { B, S, E, T, TE, PI, TAU };
-  K.k = () => sec;
-  K.side = (id) => { sec++; B.goto(id, sec); return sec; };
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pythagoras · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Pythagoras"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · AI-stemme (Google Gemini)</p></div>
+<script src="rum/three.min.js"></script><script src="rum/rum.js?v=0d87ea26"></script><script src="rum/afspiller.js"></script>
+<script>RUM.dele='rum/';</script>
+<script>RUM.film({
+  id: 'x-pyt', titel: 'Pythagoras', stor: true, sider: ['m7a_f1', 'm7a_f2', 'm7a_f3', 'm8b_p1', 'm8b_p2', 'm8b_p3', 'm8b_p5', 'm9b_h1'],
+  replikker: [
+    ['hej', 'Alle retvinklede trekanter gemmer på den samme hemmelighed. Den hedder Pythagoras.'],
+    ['navne', 'De to sider ved den rette vinkel hedder kateter. Den lange side over for hedder hypotenusen.'],
+    ['kvad', 'Nu bygger vi et kvadrat på hver katete. Den ene er tre lang, så der er ni felter. Den anden er fire lang, så der er seksten felter.'],
+    ['flyt', 'Se, hvad der sker, når vi flytter alle felterne op på den lange side. De passer præcis! Ni plus seksten er femogtyve.'],
+    ['rod', 'Et kvadrat med femogtyve felter er fem på hver led. Så hypotenusen er fem lang.'],
+    ['regel', 'Det gælder for alle retvinklede trekanter: a i anden plus b i anden er lig med c i anden. Og c er altid hypotenusen.'],
+    ['katete', 'Mangler du en katete, trækker du fra i stedet: c i anden minus a i anden.'],
+    ['proev_q', 'Prøv selv. Kateterne er seks og otte. Hvor lang er hypotenusen?', { pause: 5 }],
+    ['proev_a', 'Seksogtredive plus fireogtres er hundrede. Kvadratroden af hundrede er ti.'],
+    ['slut', 'Nu er det din tur. Find først den rette vinkel, så ved du, hvem hypotenusen er.']]
+}, K => {
+  K.titel('Pythagoras', 'hej', { planet: 'guld' });
 
-  // ---------------------------------------------------------------- tekst
-  const dur = (s) => Math.min(2.4, 0.35 + String(s).length * 0.075);
-  K.skriv = (s, x, y, size, col, fra, til, o = {}) => { const a = T(fra), b = til != null ? TE(til) : a + dur(s); return text(sec, String(s), x, y, size, col || 'blue', a, Math.max(b, a + 0.25), o); };
-  K.stor = (s, x, y, size, col, fra, til, o = {}) => { const a = T(fra), b = til != null ? TE(til) : a + 0.9; return bubble(sec, String(s), x, y, size, col || 'blue', a, Math.max(b, a + 0.3), o); };
-  K.ring = (it, fra, col = 'red') => { const a = T(fra); ring(it, col, a, a + 0.6); };
-  K.under = (it, fra, col = 'red') => { const a = T(fra); under(it, col, a, a + 0.4); };
-  K.streg = (it, fra, col = 'red') => { const a = T(fra); strike(it, a, a + 0.4, col); };
-  K.ramme = (x, y, w, h, fra, col = 'green') => { const a = T(fra); box(sec, x, y, w, h, col, a, a + 0.7); };
-  K.pil = (p, q, fra, col = 'red', d = 0.5) => { const a = T(fra); arrow(sec, [p, q], col, 3.4, a, a + d, 16); };
-  K.linje = (pts, fra, col = 'blue', w = 3.2, d = 0.5) => { const a = T(fra); line(sec, pts, col, w, a, a + d); };
-  K.stiplet = (p, q, fra, col = 'red', d = 0.8) => { const a = T(fra); dashed(sec, p, q, col, a, a + d); };
-  K.prik = (x, y, r, col, fra) => dot(sec, x, y, r, col || 'blue', T(fra));
-  K.kryds = (x, y, s, fra, col = 'red') => { const a = T(fra); line(sec, [[x - s, y - s], [x + s, y + s]], col, 4, a, a + 0.2); line(sec, [[x + s, y - s], [x - s, y + s]], col, 4, a + 0.2, a + 0.4); };
-  K.flueben = (x, y, s, fra) => { const a = T(fra); line(sec, [[x - s, y], [x - s * 0.3, y + s * 0.7], [x + s, y - s * 0.9]], 'green', 5, a, a + 0.45); };
+  K.side('navne', { sted: 'daek', kam: { x: -1.2, y: .4, zoom: 1.35 } });
+  const s = .58, X = -4.1, Y = -.7, A = [X, Y], B = [X + 4 * s, Y], C = [X, Y + 3 * s];
+  K.polygon([A, B, C], 'gul', 'navne', { w: 8, alfa: .3 });
+  K.linje([[X + .28, Y], [X + .28, Y + .28], [X, Y + .28]], 'hvid', ['navne', 'rette'], .4, { w: 5 });
+  K.navn([X + 2 * s, Y], 'katete', 1.7, -1.3, .42, 'blaa', ['navne', 'kateter'], { ud: 'kvad' }); K.navn([X, Y + 1.5 * s], 'katete', -1.5, 1, .42, 'orange', ['navne', 'kateter', .4], { ud: 'kvad' });
+  K.navn([X + 2 * s, Y + 1.5 * s], 'hypotenuse', 1.9, 1.3, .42, 'groen', ['navne', 'hypotenusen'], { ud: 'kvad' });
+  K.kam(K.T('kvad') - .6, { x: 0, y: 0, zoom: 1 });
+  // kvadraterne på kateterne, og hvor hvert felt skal hen på hypotenusen
+  const u = [-.8, .6], n = [.6, .8], maal = k => { const i = k % 5, j = Math.floor(k / 5); return [B[0] + (u[0] * (i + .5) + n[0] * (j + .5)) * s, B[1] + (u[1] * (i + .5) + n[1] * (j + .5)) * s, .1, Math.atan2(u[1], u[0]) - Math.PI] };
+  const L9 = [], L16 = []; for (let i = 0; i < 9; i++) L9.push({ x: X - (i % 3 + .5) * s, y: Y + (Math.floor(i / 3) + .5) * s }); for (let i = 0; i < 16; i++) L16.push({ x: X + (i % 4 + .5) * s, y: Y - (Math.floor(i / 4) + .5) * s });
+  const F9 = K.flok(L9, s * .92, { d: .18, farve: 'orange', t: ['kvad', 'tre'], dt: .1 }), F16 = K.flok(L16, s * .92, { d: .18, farve: 'blaa', t: ['kvad', 'fire'], dt: .07 });
+  K.tekst('3² = 9', X - 1.5 * s, Y + 3.75 * s, .55, 'orange', ['kvad', 'ni']); K.tekst('4² = 16', X + 2 * s, Y - 4.75 * s, .55, 'blaa', ['kvad', 'seksten']);
+  F9.flyt(['flyt', 'flytter'], (i) => maal(i), 1.1, { dt: .1, bue: .5 }); F16.flyt(['flyt', 'flytter', .6], (i) => maal(9 + i), 1.1, { dt: .1, bue: .5 });
+  K.tekst('<orange>9</> + <blaa>16</> = <groen>25</>', 3.7, 2.2, 1.05, 'hvid', ['flyt', 'ni'], { vaegt: 700 });
+  F9.farve('rod', 'groen'); F16.farve('rod', 'groen');
+  K.tekst('√{25} = 5', 3.7, .4, 1.15, 'groen', ['rod', 'fem'], { vaegt: 700 }); K.tekst('Hypotenusen er 5', 3.7, -1.2, .6, 'hvid', ['rod', 'hypotenusen']);
+  K.figur(6.3, -2.9, .85, ['flyt'], { vend: -.35, vink: [['flyt', 'passer']] });
 
-  // ---------------------------------------------------------------- Snuse (pindsvinet)
-  K.snuse = (x, y, s, fra, k = sec, glad = true) => {
-    const a = T(fra), P = (px, py) => [x + px * s, y + py * s];
-    line(k, ell(x, y, 70 * s, 48 * s, PI, 2 * PI), 'black', 3, a, a + 0.5);
-    const z = [];
-    for (let j = 0; j <= 16; j++) { const an = PI + 0.08 + j * (0.74 * PI / 16), r = j % 2 ? 1.3 : 1.0; z.push([x + Math.cos(an) * 70 * s * r, y + Math.sin(an) * 48 * s * r]); }
-    line(k, z, 'black', 2.6, a + 0.4, a + 1.2);
-    line(k, ell(x + 62 * s, y - 16 * s, 32 * s, 22 * s, PI * 0.6, PI * 2.45), 'black', 2.8, a + 1.1, a + 1.5);
-    dot(k, x + 92 * s, y - 20 * s, 7 * s, 'red', a + 1.5);
-    dot(k, x + 66 * s, y - 25 * s, 4.2 * s, 'black', a + 1.55);
-    if (glad) line(k, [P(68, -8), P(76, -3), P(86, -8)], 'black', 2.2, a + 1.6, a + 1.75);
-    line(k, [P(-40, 2), P(-46, 14)], 'black', 2.6, a + 1.7, a + 1.8);
-    line(k, [P(30, 2), P(36, 14)], 'black', 2.6, a + 1.8, a + 1.9);
-    line(k, [P(-100, 16), P(120, 17)], 'green', 2.4, a + 1.9, a + 2.3);
-  };
-  K.taleboble = (s, x, y, w, fra, k = sec) => {
-    const a = T(fra), h = 74;
-    line(k, [[x, y], [x + w, y + 2], [x + w - 2, y + h], [x + 60, y + h], [x + 30, y + h + 30], [x + 40, y + h], [x + 2, y + h - 2], [x, y]], 'blue', 2.8, a, a + 0.6);
-    text(k, s, x + w / 2, y + 50, 36, 'blue', a + 0.5, a + 0.5 + dur(s), { align: 'center' });
-  };
+  K.side('regel', { sted: 'guld' });
+  K.tekst('a^{2} + b^{2} = c^{2}', 0, 1.9, 1.9, 'gul', ['regel', 'a'], { vaegt: 700 });
+  K.tekst('c er altid hypotenusen', 0, .3, .72, 'groen', ['regel', 'altid']);
+  K.panel(0, -2.1, 10.4, 2.7, 'katete', { farve: 'roed' }); K.tekst('Mangler du en katete?', 0, -1.4, .62, 'roed', 'katete'); K.tekst('b^{2} = c^{2} − a^{2}', 0, -2.55, 1.05, 'hvid', ['katete', 'c'], { vaegt: 700 });
 
-  // ---------------------------------------------------------------- kort
-  K.titel = (titel, id, underTitel) => {
-    const a = S(id);
-    bubble(0, titel, 640, 290, titel.length > 22 ? 62 : titel.length > 15 ? 74 : 88, 'blue', a, a + 1.3, { align: 'center', rot: -0.012 });
-    text(0, underTitel || 'Se et eksempel', 640, 380, 40, 'red', a + 1.0, a + 1.8, { align: 'center' });
-    if (!meta.stor) K.snuse(540, 585, 1.35, a + 0.6, 0);
-  };
-  K.proev = (sporg, svar, qId, aId) => {
-    const q = L(qId), s = L(aId);
-    bubble(sec, 'Prøv selv!', 200, 130, 64, 'green', q.start - 0.1, q.start + 1.0);
-    const ls = Array.isArray(sporg) ? sporg : [sporg];
-    ls.forEach((sp, i) => text(sec, sp, 200, 240 + i * 66, 52, 'blue', q.start + 0.8 + i * 0.7, Math.min(q.end, q.start + 2.4 + i * 0.9)));
-    B.clock(sec, 1090, 300, q.end + 0.1, s.start - 0.1);
-    text(sec, 'tænk dig om', 1090, 375, 32, 'blue', q.end + 0.1, q.end + 0.8, { align: 'center' });
-    const sl = Array.isArray(svar) ? svar : [svar], y0 = 240 + ls.length * 66 + 50;
-    sl.forEach((sv, i) => text(sec, sv, 200, y0 + i * 66, 52, 'green', s.start + 0.2 + i * 0.7, Math.min(s.end, s.start + 1.6 + i * 0.9)));
-    K.flueben(String(sl[0]).length > 19 ? 860 : 760, y0 - 20, 22, s.end - 0.3);
-  };
-  K.slut = (id, linjer) => {
-    const a = S(id);
-    bubble(sec, 'Nu er det din tur!', 640, 200, 74, 'blue', a - 0.1, a + 1.2, { align: 'center', rot: -0.01 });
-    (linjer || []).forEach((s, i) => text(sec, s, 640, 300 + i * 60, 44, 'black', a + 1.0 + i * 0.6, a + 1.8 + i * 0.6, { align: 'center' }));
-    if (meta.stor) return;
-    K.snuse(560, 600, 0.95, a + 0.5, sec);
-    K.taleboble('Du kan godt!', 760, 420, 300, a + 2.2, sec);
-  };
+  K.side('proev_q', { sted: 'daek' });
+  const q = .42, x0 = -6.6, y0 = -1.9; K.polygon([[x0, y0], [x0 + 8 * q, y0], [x0, y0 + 6 * q]], 'gul', 'proev_q', {}); K.linje([[x0 + .3, y0], [x0 + .3, y0 + .3], [x0, y0 + .3]], 'hvid', ['proev_q', .6], .3, { w: 5 });
+  K.tekst('8', x0 + 4 * q, y0 - .5, .65, 'blaa', ['proev_q', 'otte']); K.tekst('6', x0 - .45, y0 + 3 * q, .65, 'orange', ['proev_q', 'seks']); K.tekst('?', x0 + 4.7 * q, y0 + 4 * q, .8, 'groen', ['proev_q', 'hypotenusen'], { ud: ['proev_a', 'ti'] }); K.tekst('10', x0 + 4.9 * q, y0 + 4.1 * q, .8, 'groen', ['proev_a', 'ti']);
+  K.proev(['Hvor lang er', 'hypotenusen?'], ['36 + 64 = 100', '√{100} = 10'], 'proev_q', 'proev_a', { x: 3, y: 2, z: .8, sz: .95 });
 
-  // ---------------------------------------------------------------- ting at tælle
-  K.aeble = (x, y, r, fra, col = 'red') => {
-    const a = T(fra);
-    line(sec, ell(x, y, r, r * 0.92, -PI / 2 + 0.25, 1.5 * PI + 0.2), col, 3, a, a + 0.3);
-    hatch(sec, ell(x, y, r * 0.82, r * 0.74), col, a + 0.25, a + 0.5, { gap: 7 });
-    line(sec, [[x, y - r * 0.85], [x + 4, y - r * 1.35]], 'black', 3, a + 0.3, a + 0.38);
-    line(sec, [[x + 4, y - r * 1.2], [x + r * 0.6, y - r * 1.45], [x + 6, y - r * 1.05]], 'green', 2.6, a + 0.38, a + 0.48);
-  };
-  // n prikker/æbler i rækker á 5 (som en tælleramme)
-  K.raekke = (n, x, y, fra, o = {}) => {
-    const a = T(fra), g = o.gap || 62, per = o.per || 5, step = o.step ?? 0.22, out = [];
-    for (let i = 0; i < n; i++) {
-      const cx = x + (i % per) * g + (i % per >= 5 ? 18 : 0), cy = y + Math.floor(i / per) * g, t = a + i * step;
-      if (o.form === 'prik') dot(sec, cx, cy, o.r || 15, o.col || 'blue', t); else K.aeble(cx, cy, o.r || 22, t, o.col || 'red');
-      out.push([cx, cy, t]);
-    }
-    return out;
-  };
-  K.tael = (pts, fra, step = 0.45, col = 'black') => pts.forEach(([x, y], i) => text(sec, String(i + 1), x, y + 52, 28, col, T(fra) + i * step, T(fra) + i * step + 0.3, { align: 'center' }));
-
-  // ---------------------------------------------------------------- tallinje
-  K.tallinje = (x0, x1, y, min, max, step, fra, o = {}) => {
-    const a = T(fra), n = Math.round((max - min) / step), dx = (x1 - x0) / n, every = o.hver || 1, X = (v) => x0 + (v - min) / step * dx;
-    arrow(sec, [[x0 - 20, y], [x1 + 40, y]], 'black', 3, a, a + 0.6, 16);
-    for (let i = 0; i <= n; i++) {
-      const t = a + 0.5 + i * (o.fart ?? 0.06);
-      line(sec, [[x0 + i * dx, y - 14], [x0 + i * dx, y + 14]], 'black', 2.4, t, t + 0.08);
-      if (i % every === 0) text(sec, String(min + i * step), x0 + i * dx, y + 52, o.size || 30, 'black', t, t + 0.25, { align: 'center' });
-    }
-    return X;
-  };
-  K.hop = (xa, xb, y, fra, col = 'red', label, d = 0.6) => {
-    const a = T(fra), h = Math.min(70, 18 + Math.abs(xb - xa) * 0.35), pts = xb > xa ? ell((xa + xb) / 2, y - 6, (xb - xa) / 2, h, PI, 2 * PI) : ell((xa + xb) / 2, y - 6, (xa - xb) / 2, h, 2 * PI, PI);
-    arrow(sec, pts, col, 3, a, a + d, 13);
-    if (label) text(sec, label, (xa + xb) / 2, y - h - 18, 30, col, a + d * 0.6, a + d + 0.3, { align: 'center' });
-  };
-
-  // ---------------------------------------------------------------- figurer
-  const ngon = (cx, cy, r, n, rot = -PI / 2) => Array.from({ length: n + 1 }, (_, i) => [cx + Math.cos(rot + i * TAU / n) * r, cy + Math.sin(rot + i * TAU / n) * r]);
-  K.figur = (type, cx, cy, s, fra, col = 'blue', o = {}) => {
-    const a = T(fra), d = o.d || 0.9, F = (pts) => { line(sec, pts, col, 3.6, a, a + d); if (o.fyld) hatch(sec, pts.slice(0, -1), o.fyld, a + d * 0.8, a + d + 0.5, { gap: 9 }); };
-    const R = (w, h) => [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2], [cx + w / 2, cy + h / 2], [cx - w / 2, cy + h / 2], [cx - w / 2, cy - h / 2]];
-    const sh = {
-      cirkel: () => F(ell(cx, cy, s, s)), trekant: () => F(ngon(cx, cy + s * 0.15, s * 1.1, 3)), kvadrat: () => F(R(s * 1.6, s * 1.6)),
-      rektangel: () => F(R(s * 2.4, s * 1.3)), femkant: () => F(ngon(cx, cy, s, 5)), sekskant: () => F(ngon(cx, cy, s, 6)),
-      rettrekant: () => F([[cx - s, cy - s], [cx - s, cy + s], [cx + s, cy + s], [cx - s, cy - s]]),
-      parallelogram: () => F([[cx - s * 0.6, cy - s * 0.7], [cx + s * 1.4, cy - s * 0.7], [cx + s * 0.6, cy + s * 0.7], [cx - s * 1.4, cy + s * 0.7], [cx - s * 0.6, cy - s * 0.7]]),
-      terning: () => { const w = s * 1.4, o2 = s * 0.55; line(sec, R(w, w).map(([x, y]) => [x - o2 / 2, y + o2 / 2]), col, 3.4, a, a + d * 0.5); line(sec, [[cx - w / 2 - o2 / 2, cy - w / 2 + o2 / 2], [cx - w / 2 + o2 / 2, cy - w / 2 - o2 / 2], [cx + w / 2 + o2 / 2, cy - w / 2 - o2 / 2], [cx + w / 2 + o2 / 2, cy + w / 2 - o2 / 2], [cx + w / 2 - o2 / 2, cy + w / 2 + o2 / 2]], col, 3.4, a + d * 0.5, a + d); line(sec, [[cx + w / 2 - o2 / 2, cy - w / 2 + o2 / 2], [cx + w / 2 + o2 / 2, cy - w / 2 - o2 / 2]], col, 3.4, a + d, a + d + 0.15); const hb = [cx - w / 2 + o2 / 2, cy + w / 2 - o2 / 2]; dashed(sec, hb, [cx - w / 2 + o2 / 2, cy - w / 2 - o2 / 2], col, a + d + 0.15, a + d + 0.5, 9); dashed(sec, hb, [cx + w / 2 + o2 / 2, cy + w / 2 - o2 / 2], col, a + d + 0.15, a + d + 0.5, 9); dashed(sec, hb, [cx - w / 2 - o2 / 2, cy + w / 2 + o2 / 2], col, a + d + 0.15, a + d + 0.5, 9); },
-      kasse: () => { const w = s * 2.2, h = s * 1.1, o2 = s * 0.55; line(sec, R(w, h).map(([x, y]) => [x - o2 / 2, y + o2 / 2]), col, 3.4, a, a + d * 0.5); line(sec, [[cx - w / 2 - o2 / 2, cy - h / 2 + o2 / 2], [cx - w / 2 + o2 / 2, cy - h / 2 - o2 / 2], [cx + w / 2 + o2 / 2, cy - h / 2 - o2 / 2], [cx + w / 2 + o2 / 2, cy + h / 2 - o2 / 2], [cx + w / 2 - o2 / 2, cy + h / 2 + o2 / 2]], col, 3.4, a + d * 0.5, a + d); line(sec, [[cx + w / 2 - o2 / 2, cy - h / 2 + o2 / 2], [cx + w / 2 + o2 / 2, cy - h / 2 - o2 / 2]], col, 3.4, a + d, a + d + 0.15); },
-      kugle: () => { line(sec, ell(cx, cy, s, s), col, 3.6, a, a + d); dashed(sec, [cx - s, cy], [cx + s, cy], col, a + d, a + d + 0.4, 9); line(sec, ell(cx, cy, s, s * 0.28, 0, PI), col, 2.4, a + d, a + d + 0.4); },
-      cylinder: () => { line(sec, ell(cx, cy - s, s * 0.8, s * 0.25), col, 3.4, a, a + d * 0.4); line(sec, [[cx - s * 0.8, cy - s], [cx - s * 0.8, cy + s]], col, 3.4, a + d * 0.4, a + d * 0.6); line(sec, ell(cx, cy + s, s * 0.8, s * 0.25, 0, PI), col, 3.4, a + d * 0.6, a + d * 0.85); line(sec, [[cx + s * 0.8, cy + s], [cx + s * 0.8, cy - s]], col, 3.4, a + d * 0.85, a + d); },
-      kegle: () => { line(sec, [[cx - s * 0.8, cy + s], [cx, cy - s * 1.2], [cx + s * 0.8, cy + s]], col, 3.4, a, a + d * 0.6); line(sec, ell(cx, cy + s, s * 0.8, s * 0.25, 0, PI), col, 3.4, a + d * 0.6, a + d); dashed(sec, [cx - s * 0.8, cy + s], [cx + s * 0.8, cy + s], col, a + d, a + d + 0.3, 8); },
-      pyramide: () => { line(sec, [[cx - s, cy + s * 0.7], [cx + s * 0.6, cy + s * 0.9], [cx + s * 1.1, cy + s * 0.4], [cx, cy - s * 1.1], [cx - s, cy + s * 0.7]], col, 3.4, a, a + d * 0.7); line(sec, [[cx, cy - s * 1.1], [cx + s * 0.6, cy + s * 0.9]], col, 3.4, a + d * 0.7, a + d); },
-    };
-    sh[type]();
-  };
-  // hjørner som prikker, så man kan tælle dem
-  K.hjoerner = (pts, fra, col = 'red', step = 0.55) => pts.forEach(([x, y], i) => { const t = T(fra) + i * step; dot(sec, x, y, 9, col, t); text(sec, String(i + 1), x + 16, y - 12, 28, col, t, t + 0.25); });
-  K.ngon = ngon;
-
-  // ---------------------------------------------------------------- ur
-  K.ur = (cx, cy, r, h, m, fra, viser) => {
-    const a = T(fra), vt = viser != null ? T(viser) : a + 1.6;
-    line(sec, ell(cx, cy, r, r), 'black', 3.6, a, a + 0.6);
-    for (let i = 1; i <= 12; i++) { const an = -PI / 2 + i * TAU / 12; text(sec, String(i), cx + Math.cos(an) * r * 0.78, cy + Math.sin(an) * r * 0.78 + r * 0.09, Math.round(r * 0.2), 'black', a + 0.5 + i * 0.05, a + 0.6 + i * 0.05, { align: 'center' }); }
-    const ha = -PI / 2 + ((h % 12) + m / 60) * TAU / 12, ma = -PI / 2 + m * TAU / 60;
-    line(sec, [[cx, cy], [cx + Math.cos(ha) * r * 0.5, cy + Math.sin(ha) * r * 0.5]], 'red', 7, vt, vt + 0.4);
-    line(sec, [[cx, cy], [cx + Math.cos(ma) * r * 0.78, cy + Math.sin(ma) * r * 0.78]], 'blue', 4.5, vt + 0.4, vt + 0.8);
-    dot(sec, cx, cy, 7, 'black', vt + 0.8);
-  };
-
-  // ---------------------------------------------------------------- gitter og felter
-  K.gitter = (x, y, R, C, s, fra, col = 'gray') => {
-    const a = T(fra);
-    for (let r = 0; r <= R; r++) line(sec, [[x, y + r * s], [x + C * s, y + r * s]], col, 1.8, a + r * 0.04, a + r * 0.04 + 0.3, { wob: 0.3 });
-    for (let c = 0; c <= C; c++) line(sec, [[x + c * s, y], [x + c * s, y + R * s]], col, 1.8, a + 0.2 + c * 0.04, a + 0.5 + c * 0.04, { wob: 0.3 });
-  };
-  K.felter = (x, y, s, cells, fra, col = 'blue', step = 0.12) => cells.forEach(([r, c], i) => { const t = T(fra) + i * step; hatch(sec, [[x + c * s + 3, y + r * s + 3], [x + (c + 1) * s - 3, y + r * s + 3], [x + (c + 1) * s - 3, y + (r + 1) * s - 3], [x + c * s + 3, y + (r + 1) * s - 3]], col, t, t + 0.3, { gap: 6, w: 2.2, alpha: 0.8 }); });
-
-  // ---------------------------------------------------------------- penge
-  K.moent = (x, y, v, fra, r = 38) => {
-    const a = T(fra), guld = v >= 10;
-    line(sec, ell(x, y, r, r), guld ? 'red' : 'gray', 3.4, a, a + 0.35);
-    line(sec, ell(x, y, r - 7, r - 7), guld ? 'red' : 'gray', 1.6, a + 0.3, a + 0.5);
-    text(sec, String(v), x, y + 12, v >= 10 ? 32 : 36, 'black', a + 0.4, a + 0.6, { align: 'center' });
-  };
-  K.seddel = (x, y, v, fra) => { const a = T(fra); box(sec, x, y, 170, 84, 'green', a, a + 0.5); text(sec, v + ' kr.', x + 85, y + 56, 40, 'green', a + 0.4, a + 0.8, { align: 'center' }); };
-
-  // ---------------------------------------------------------------- søjler
-  K.soejler = (x, yBund, labels, vals, enhed, fra, o = {}) => {
-    const a = T(fra), bw = o.bw || 90, gap = o.gap || 40, max = Math.max(...vals), H = o.h || 330, sc = H / (o.max || max);
-    arrow(sec, [[x - 10, yBund], [x + labels.length * (bw + gap) + 30, yBund]], 'black', 2.6, a, a + 0.5, 14);
-    arrow(sec, [[x, yBund + 10], [x, yBund - H - 40]], 'black', 2.6, a + 0.2, a + 0.7, 14);
-    for (let v = 0; v <= (o.max || max); v += (o.trin || 1)) { const yy = yBund - v * sc; line(sec, [[x - 8, yy], [x + 8, yy]], 'black', 2, a + 0.6, a + 0.7); text(sec, String(v), x - 16, yy + 9, 24, 'black', a + 0.6, a + 0.8, { align: 'right' }); }
-    labels.forEach((l, i) => {
-      const bx = x + gap + i * (bw + gap), t = a + 0.9 + i * 0.5, h = vals[i] * sc;
-      line(sec, [[bx, yBund], [bx, yBund - h], [bx + bw, yBund - h], [bx + bw, yBund]], o.cols ? o.cols[i] : 'blue', 3.2, t, t + 0.4);
-      hatch(sec, [[bx + 3, yBund - h + 3], [bx + bw - 3, yBund - h + 3], [bx + bw - 3, yBund], [bx + 3, yBund]], o.cols ? o.cols[i] : 'blue', t + 0.3, t + 0.6, { gap: 10 });
-      text(sec, l, bx + bw / 2, yBund + 40, 30, 'black', t + 0.2, t + 0.5, { align: 'center' });
-    });
-    return (i) => [x + gap + i * (bw + gap) + bw / 2, yBund - vals[i] * sc];
-  };
-
-  // ---------------------------------------------------------------- stil op (kolonne)
-  K.kolonne = (nums, op, xr, y, size, fra, o = {}) => {
-    const a = T(fra), cw = size * 0.66, lh = size * 1.15, out = [];
-    nums.forEach((n, i) => { const s = String(n); s.split('').forEach((c, j) => out.push(text(sec, c, xr - (s.length - 1 - j) * cw, y + i * lh, size, 'blue', a + i * 0.7 + j * 0.12, a + i * 0.7 + j * 0.12 + 0.2, { align: 'center' }))); });
-    const w = Math.max(...nums.map((n) => String(n).length)) + 1;
-    text(sec, op, xr - (w - 1) * cw - cw * 0.35, y + (nums.length - 1) * lh, size, 'blue', a + nums.length * 0.7, a + nums.length * 0.7 + 0.2, { align: 'center' });
-    line(sec, [[xr - w * cw - cw * 0.4, y + (nums.length - 1) * lh + size * 0.35], [xr + cw * 0.6, y + (nums.length - 1) * lh + size * 0.35]], 'blue', 3.2, a + nums.length * 0.7 + 0.2, a + nums.length * 0.7 + 0.5);
-    // cifferpladser: x for plads p (0 = enere)
-    return { x: (p) => xr - p * cw, y: y + nums.length * lh, cw, lh };
-  };
-
-  // ---------------------------------------------------------------- til de større elever (4.–9. klasse, meta.stor)
-  // Brøk med brøkstreg, midt i (x, y)
-  K.brok = (t, n, x, y, size, col, fra) => {
-    const a = T(fra), len = Math.max(String(t).length, String(n).length), w = len * size * (len > 5 ? 0.225 : len > 3 ? 0.24 : 0.34) + size * 0.22;
-    text(sec, String(t), x, y - size * 0.22, size, col, a, a + 0.35, { align: 'center' });
-    line(sec, [[x - w, y], [x + w, y]], col, 3.4, a + 0.35, a + 0.55);
-    text(sec, String(n), x, y + size * 0.98, size, col, a + 0.55, a + 0.9, { align: 'center' });
-  };
-  // Stang delt i n lige store dele, hvoraf k er farvet
-  K.stang = (x, y, w, h, n, k, fra, col = 'blue') => {
-    const a = T(fra), d = w / n;
-    line(sec, [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], 'black', 3, a, a + 0.5);
-    for (let i = 1; i < n; i++) line(sec, [[x + i * d, y], [x + i * d, y + h]], 'black', 2.2, a + 0.5 + i * 0.05, a + 0.6 + i * 0.05);
-    for (let i = 0; i < k; i++) hatch(sec, [[x + i * d + 4, y + 4], [x + (i + 1) * d - 4, y + 4], [x + (i + 1) * d - 4, y + h - 4], [x + i * d + 4, y + h - 4]], col, a + 0.7 + i * 0.12, a + 1 + i * 0.12, { gap: 9 });
-  };
-  // Koordinatsystem: nulpunkt (ox, oy), s px pr. enhed; giver funktionen (x, y) → [px, py]
-  K.akser = (ox, oy, s, xm, ym, fra, o = {}) => { // o.yt: hvad én enhed op ad y-aksen er værd
-    const a = T(fra);
-    for (let i = Math.ceil(xm[0]); i <= xm[1]; i++) if (i) line(sec, [[ox + i * s, oy - ym[0] * s], [ox + i * s, oy - ym[1] * s]], 'gray', 1.2, a + 0.5, a + 0.8, { wob: 0.2 });
-    for (let j = Math.ceil(ym[0]); j <= ym[1]; j++) if (j) line(sec, [[ox + xm[0] * s, oy - j * s], [ox + xm[1] * s, oy - j * s]], 'gray', 1.2, a + 0.5, a + 0.8, { wob: 0.2 });
-    arrow(sec, [[ox + xm[0] * s - 8, oy], [ox + xm[1] * s + 26, oy]], 'black', 3, a, a + 0.4, 14);
-    arrow(sec, [[ox, oy - ym[0] * s + 8], [ox, oy - ym[1] * s - 26]], 'black', 3, a + 0.2, a + 0.6, 14);
-    for (let i = 1; i <= xm[1]; i++) text(sec, String(i), ox + i * s, oy + 30, 24, 'black', a + 0.7, a + 0.9, { align: 'center' });
-    for (let j = 1; j <= ym[1]; j++) text(sec, String(j * (o.yt || 1)), ox - 14, oy - j * s + 9, 24, 'black', a + 0.7, a + 0.9, { align: 'right' });
-    text(sec, 'x', ox + xm[1] * s + 40, oy + 10, 32, 'black', a + 0.8, a + 1); text(sec, 'y', ox + 18, oy - ym[1] * s - 14, 32, 'black', a + 0.8, a + 1);
-    return (x, y) => [ox + x * s, oy - y * s];
-  };
-  // Ret vinkel (kvadrat i hjørnet): dx, dy = retning ind i figuren
-  K.ret = (x, y, dx, dy, fra, s = 26) => { const a = T(fra); line(sec, [[x + dx * s, y], [x + dx * s, y + dy * s], [x, y + dy * s]], 'red', 2.8, a, a + 0.3); };
-
-  fn(K);
+  K.slut('slut', ['a^{2} + b^{2} = c^{2}', 'c er over for den rette vinkel']);
 });
-})();
-
-TFK.video({"header": "Mimbro", "stor": true}, (K) => {
-  K.titel('Pythagoras', 'hej');
-  K.side('navne');
-  const A = [200, 520], B = [560, 520], C = [200, 250];
-  K.linje([A, B, C, A], 'navne', 'blue', 4, 1.1); K.ret(200, 520, 1, -1, ['navne', 'vinkel']);
-  K.skriv('katete a', 380, 570, 36, 'red', ['navne', 'kateter'], null, { align: 'center' }); K.skriv('katete b', 130, 225, 36, 'red', ['navne', 'kateter']);
-  K.skriv('hypotenuse c', 400, 340, 38, 'green', ['navne', 'hypotenusen']);
-  K.skriv('a² + b² = c²', 940, 170, 68, 'blue', ['regel', 'a'], null, { align: 'center' });
-  K.skriv('4', 380, 500, 42, 'black', ['ind', 'fire'], null, { align: 'center' }); K.skriv('3', 225, 400, 42, 'black', ['ind', 'tre']);
-  K.skriv('3² + 4² = 9 + 16 = 25', 940, 270, 48, 'black', ['ind', 'ni'], null, { align: 'center' });
-  K.skriv('c = √25 = 5', 940, 370, 60, 'green', 'rod', null, { align: 'center' });
-  K.skriv('Mangler en katete:', 940, 500, 40, 'red', 'katete', null, { align: 'center' }); K.skriv('b² = c² − a²', 940, 575, 56, 'red', ['katete', 'c'], null, { align: 'center' });
-  K.side('proev_q'); K.proev(['Kateter: 6 og 8', 'Hypotenuse = ?'], ['36 + 64 = 100', '√100 = 10'], 'proev_q', 'proev_a');
-  K.side('slut'); K.slut('slut', ['a² + b² = c²', 'c er over for den rette vinkel']);
-});
-
 </script>
-<script>BP.live({"duration":52.87,"audio":"x-pyt.mp3","order":["hej","navne","regel","ind","rod","katete","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.65,"end":3.926,"words":[["Hej",0.65,0.81],["Pythagoras",1.566,2.146],["gælder",2.166,2.406],["i",2.506,2.526],["alle",2.686,2.886],["retvinklede",2.966,3.466],["trekanter",3.486,3.926]],"text":"Hej! Pythagoras gælder i alle retvinklede trekanter.","seg":[0.6,3.986]},"navne":{"start":5.716,"end":10.856,"words":[["De",5.716,5.776],["to",5.856,5.936],["sider",6.096,6.316],["ved",6.356,6.436],["den",6.456,6.536],["rette",6.576,6.796],["vinkel",6.836,7.096],["hedder",7.216,7.396],["kateter",7.416,7.856],["Den",8.756,8.876],["lange",8.936,9.136],["side",9.216,9.376],["over",9.476,9.656],["for",9.676,9.816],["hedder",10.016,10.196],["hypotenusen",10.216,10.856]],"text":"De to sider ved den rette vinkel hedder kateter. Den lange side over for hedder hypotenusen.","seg":[5.686,10.896]},"regel":{"start":11.816,"end":17.921,"words":[["Reglen",11.816,12.076],["siger",12.156,12.396],["a",13.008,13.028],["i",13.168,13.188],["anden",13.268,13.468],["plus",13.668,13.888],["b",13.948,13.968],["i",14.148,14.168],["anden",14.248,14.448],["er",14.648,14.708],["lig",14.748,14.848],["med",14.908,15.008],["c",15.068,15.088],["i",15.288,15.308],["anden",15.388,15.588],["c",16.56,16.58],["er",16.8,16.86],["altid",16.96,17.26],["hypotenusen",17.32,17.921]],"text":"Reglen siger: a i anden plus b i anden er lig med c i anden. c er altid hypotenusen.","seg":[11.346,17.97]},"ind":{"start":18.901,"end":22.949,"words":[["Er",18.901,18.981],["kateterne",19.001,19.481],["tre",19.541,19.681],["og",19.821,19.881],["fire",19.921,20.181],["får",20.381,20.521],["vi",20.561,20.621],["ni",20.841,20.921],["plus",21.121,21.281],["seksten",21.341,21.701],["Det",22.349,22.449],["er",22.449,22.489],["femogtyve",22.529,22.949]],"text":"Er kateterne tre og fire, får vi ni plus seksten. Det er femogtyve.","seg":[18.45,23.029]},"rod":{"start":23.799,"end":26.091,"words":[["Tag",23.799,23.919],["kvadratroden",23.919,24.479],["Hypotenusen",25.091,25.671],["er",25.811,25.871],["fem",25.951,26.091]],"text":"Tag kvadratroden. Hypotenusen er fem.","seg":[23.479,26.131]},"katete":{"start":27.131,"end":31.423,"words":[["Mangler",27.131,27.391],["du",27.431,27.471],["en",27.511,27.591],["katete",27.611,27.971],["trækker",28.111,28.351],["du",28.371,28.411],["fra",28.451,28.571],["i",28.691,28.711],["stedet",28.751,29.011],["c",29.803,29.823],["i",30.003,30.023],["anden",30.123,30.323],["minus",30.523,30.843],["a",30.983,31.003],["i",31.143,31.163],["anden",31.243,31.423]],"text":"Mangler du en katete, trækker du fra i stedet. c i anden minus a i anden.","seg":[26.731,31.463]},"proev_q":{"start":33.183,"end":37.351,"words":[["Prøv",33.183,33.363],["selv",33.423,33.583],["Kateterne",34.375,34.875],["er",34.955,35.015],["seks",35.115,35.315],["og",35.435,35.515],["otte",35.615,35.815],["Hvor",36.391,36.491],["lang",36.531,36.651],["er",36.691,36.731],["hypotenusen",36.751,37.351]],"text":"Prøv selv. Kateterne er seks og otte. Hvor lang er hypotenusen?","seg":[33.163,37.391]},"proev_a":{"start":41.092,"end":44.58,"words":[["Seksogtredive",41.092,41.672],["plus",41.752,41.912],["fireogtres",41.972,42.392],["er",42.572,42.652],["hundrede",42.712,43.012],["Kvadratroden",43.66,44.24],["er",44.34,44.4],["ti",44.46,44.58]],"text":"Seksogtredive plus fireogtres er hundrede. Kvadratroden er ti.","seg":[40.991,44.66]},"slut":{"start":46.42,"end":50.78,"words":[["Nu",46.42,46.48],["er",46.5,46.54],["det",46.54,46.6],["din",46.62,46.76],["tur",46.8,46.96],["Find",48.1,48.26],["først",48.32,48.54],["den",48.56,48.66],["rette",48.72,48.9],["vinkel",48.94,49.16],["så",49.52,49.62],["ved",49.64,49.74],["du",49.8,49.84],["hvem",49.98,50.12],["hypotenusen",50.16,50.66],["er",50.72,50.78]],"text":"Nu er det din tur. Find først den rette vinkel, så ved du, hvem hypotenusen er.","seg":[46.36,50.82]}}}, { audio: 'x-pyt.mp3', id: 'x-pyt' });</script>
-</body>
-</html>
+<script>BP.live({"duration":104.691,"audio":"x-pyt.mp3","order":["hej","navne","kvad","flyt","rod","regel","katete","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.7,"end":7.521,"words":[["Alle",0.7,0.96],["retvinklede",1.16,1.8],["trekanter",1.88,2.42],["gemmer",2.82,3.1],["på",3.18,3.32],["den",3.34,3.46],["samme",3.68,3.961],["hemmelighed",4.101,4.621],["Den",5.941,6.081],["hedder",6.141,6.361],["Pythagoras",6.581,7.521]],"text":"Alle retvinklede trekanter gemmer på den samme hemmelighed. Den hedder Pythagoras.","seg":[0.6,7.621]},"navne":{"start":9.351,"end":17.432,"words":[["De",9.351,9.431],["to",9.531,9.651],["sider",9.831,10.111],["ved",10.251,10.331],["den",10.371,10.471],["rette",10.591,10.871],["vinkel",10.951,11.231],["hedder",11.551,11.811],["kateter",11.951,12.631],["Den",14.072,14.212],["lange",14.432,14.732],["side",14.832,15.072],["over",15.192,15.372],["for",15.412,15.552],["hedder",15.952,16.192],["hypotenusen",16.452,17.432]],"text":"De to sider ved den rette vinkel hedder kateter. Den lange side over for hedder hypotenusen.","seg":[9.321,17.452]},"kvad":{"start":18.772,"end":31.013,"words":[["Nu",18.772,18.832],["bygger",18.932,19.172],["vi",19.212,19.272],["et",19.352,19.452],["kvadrat",19.512,20.112],["på",20.452,20.592],["hver",20.632,20.832],["katete",20.912,21.372],["Den",22.773,22.893],["ene",23.053,23.293],["er",23.573,23.653],["tre",23.833,24.053],["lang",24.333,24.513],["så",25.013,25.133],["der",25.153,25.253],["er",25.273,25.333],["ni",25.493,25.593],["felter",25.833,26.133],["Den",27.553,27.673],["anden",27.813,28.073],["er",28.333,28.433],["fire",28.653,28.933],["lang",29.033,29.213],["så",29.773,29.873],["der",29.893,29.973],["er",29.993,30.073],["seksten",30.233,30.633],["felter",30.713,31.013]],"text":"Nu bygger vi et kvadrat på hver katete. Den ene er tre lang, så der er ni felter. Den anden er fire lang, så der er seksten felter.","seg":[18.682,31.053]},"flyt":{"start":32.274,"end":42.935,"words":[["Se",32.274,32.354],["hvad",32.434,32.534],["der",32.574,32.654],["sker",32.694,32.914],["når",33.234,33.374],["vi",33.374,33.434],["flytter",33.514,33.794],["alle",33.994,34.194],["felterne",34.274,34.634],["op",34.714,34.794],["på",34.994,35.114],["den",35.134,35.234],["lange",35.394,35.674],["side",35.774,35.994],["De",37.354,37.414],["passer",37.514,37.854],["præcis",38.014,38.694],["Ni",40.174,40.254],["plus",40.755,40.955],["seksten",40.975,41.535],["er",42.035,42.115],["femogtyve",42.335,42.935]],"text":"Se, hvad der sker, når vi flytter alle felterne op på den lange side. De passer præcis! Ni plus seksten er femogtyve.","seg":[32.123,42.885]},"rod":{"start":44.155,"end":51.856,"words":[["Et",44.155,44.255],["kvadrat",44.295,44.775],["med",45.035,45.135],["femogtyve",45.255,45.815],["felter",45.875,46.175],["er",46.635,46.715],["fem",46.915,47.095],["på",47.355,47.475],["hver",47.555,47.735],["led",47.835,47.975],["Så",49.416,49.536],["hypotenusen",49.576,50.456],["er",50.916,51.016],["fem",51.216,51.396],["lang",51.676,51.856]],"text":"Et kvadrat med femogtyve felter er fem på hver led. Så hypotenusen er fem lang.","seg":[44.095,51.806]},"regel":{"start":53.546,"end":64.947,"words":[["Det",53.546,53.646],["gælder",53.686,53.906],["for",53.946,54.066],["alle",54.286,54.486],["retvinklede",54.666,55.246],["trekanter",55.306,55.826],["a",57.326,57.346],["i",57.486,57.506],["anden",57.626,57.846],["plus",58.266,58.527],["b",58.687,58.707],["i",58.907,58.927],["anden",59.007,59.207],["er",59.647,59.707],["lig",59.767,59.907],["med",59.967,60.067],["c",60.387,60.407],["i",60.807,60.827],["anden",60.947,61.167],["Og",62.407,62.487],["c",62.627,62.647],["er",62.707,63.327],["altid",63.567,63.927],["hypotenusen",64.147,64.947]],"text":"Det gælder for alle retvinklede trekanter: a i anden plus b i anden er lig med c i anden. Og c er altid hypotenusen.","seg":[53.506,64.957]},"katete":{"start":66.307,"end":73.348,"words":[["Mangler",66.307,66.647],["du",66.667,66.727],["en",66.847,66.927],["katete",66.987,67.528],["trækker",67.988,68.288],["du",68.328,68.368],["fra",68.488,68.648],["i",68.968,68.988],["stedet",69.048,69.348],["c",70.988,71.008],["i",71.208,71.228],["anden",71.328,71.548],["minus",72.188,72.608],["a",72.888,72.908],["i",73.028,73.048],["anden",73.148,73.348]],"text":"Mangler du en katete, trækker du fra i stedet: c i anden minus a i anden.","seg":[66.207,73.348]},"proev_q":{"start":75.078,"end":82.099,"words":[["Prøv",75.078,75.278],["selv",75.358,75.538],["Kateterne",76.859,77.419],["er",77.639,77.719],["seks",77.939,78.179],["og",78.539,78.619],["otte",78.799,79.059],["Hvor",80.479,80.599],["lang",80.699,80.899],["er",81.139,81.219],["hypotenusen",81.299,82.099]],"text":"Prøv selv. Kateterne er seks og otte. Hvor lang er hypotenusen?","seg":[75.048,82.119]},"proev_a":{"start":87.279,"end":94.42,"words":[["Seksogtredive",87.279,87.899],["plus",88.239,88.479],["fireogtres",88.819,89.38],["er",89.84,89.92],["hundrede",90.22,90.62],["Kvadratroden",92.18,92.92],["af",92.96,93.02],["hundrede",93.08,93.44],["er",93.88,93.96],["ti",94.28,94.42]],"text":"Seksogtredive plus fireogtres er hundrede. Kvadratroden af hundrede er ti.","seg":[87.119,94.46]},"slut":{"start":95.84,"end":102.241,"words":[["Nu",95.84,95.92],["er",95.96,96.0],["det",96.0,96.08],["din",96.12,96.28],["tur",96.32,96.52],["Find",98.06,98.24],["først",98.36,98.641],["den",98.821,98.961],["rette",99.061,99.341],["vinkel",99.401,99.661],["så",100.381,100.481],["ved",100.501,100.621],["du",100.681,100.741],["hvem",100.801,100.961],["hypotenusen",101.201,102.041],["er",102.161,102.241]],"text":"Nu er det din tur. Find først den rette vinkel, så ved du, hvem hypotenusen er.","seg":[95.76,102.641]}}},{audio:'x-pyt.mp3?v=6812b906',id:'rum-x-pyt'});</script></body></html>
