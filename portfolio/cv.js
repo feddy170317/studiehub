@@ -8,11 +8,11 @@ const l = () => document.documentElement.lang === 'en' ? 1 : 0;
 const ROAD = [
  {land:['Danmark, 2025 til nu','Denmark, 2025 to now']},
  {y:['2025–nu','2025–now'], r:['Maskiningeniør, 3. semester','Mechanical engineering, 3rd semester'], w:['VIA University College, Horsens','VIA University College, Horsens'],
-  sub:[[['Autonom snerydningsrobot, efterår 2026','Autonomous snow-clearing robot, autumn 2026'],['Gruppe på tre. Drivlinje til en 4WD-robot med plov: tandhjul, aksler, lejer, kæde og slipkobling, beregnet og modelleret i CAD.','Group of three. Drivetrain for a 4WD plough robot: gears, shafts, bearings, chain and slip clutch, calculated and modelled in CAD.']],
-       [['Udsugning i en mikroskoparm, forår 2026','Fume extraction inside a microscope arm, spring 2026'],['Projekt med en virksomhed. Armen bliver selv luftkanalen. Strømningssimulering, 3D-printet prototype og en fysisk brudtest ved ca. 312 N.','Company project. The arm itself becomes the air duct. Flow simulation, 3D-printed prototype and a physical break test at about 312 N.']],
-       [['Oplægget “AI som studiemakker”','The talk “AI as a study partner”'],['For produktionsteknologer: hvordan studerende og undervisere kan bruge AI inden for reglerne.','For the production technology programme: how students and teachers can use AI within the rules.'],HUB+'ai-foredrag/']]},
+  sub:[[['Drivlinje til en snerydningsrobot','Drivetrain for a snow-clearing robot'],['3. semester. Tandhjul, aksler, lejer, kæder og glidenav, regnet i Mathcad og tegnet i Inventor.','3rd semester. Gears, shafts, bearings, chains and slip hub, calculated in Mathcad and drawn in Inventor.'],'#sag-drivlinje'],
+       [['Udsugning i en mikroskoparm','Fume extraction in a microscope arm'],['2. semester. Strømningssimulering, 3D-printet prototype, målinger og brudtest.','2nd semester. Flow simulation, 3D-printed prototype, measurements and break test.'],'#sag-udsugning'],
+       [['Gribetang til 800 kg beton','Gripping tong for 800 kg of concrete'],['1. semester. Statik, materialevalg og CAD. Dertil værkstedskursus med drejebænk, fræser og svejsning.','1st semester. Statics, material selection and CAD, plus a workshop course with lathe, mill and welding.'],'#sag-gribetang']]},
  {y:['2025–nu','2025–now'], r:['Operatør, elektronikproduktion','Operator, electronics production'], w:['Terma A/S','Terma A/S'],
-  d:['Jeg monterer og kontrollerer print og elektronik, finder fejl og dokumenterer afvigelser. Jeg taler tæt med teknikere og ingeniører om at gøre nye designs klar til produktion.','I assemble and inspect circuit boards and electronics, trace faults and document deviations. I work closely with technicians and engineers on getting new designs ready for production.'],
+  d:['Jeg monterer og kontrollerer print og elektronik, finder fejl og dokumenterer afvigelser. Sammen med ingeniørerne er jeg også med til at indkøre nye produkter (NPI), gennemføre ændringer (ECR/ECO) og kontrollere det første emne (FAI).','I assemble and inspect circuit boards and electronics, trace faults and document deviations. With the engineers I also help introduce new products (NPI), carry out changes (ECR/ECO) and inspect the first article (FAI).'],
   f:[['IPC-A-610',['standarden, jeg kontrollerer efter','the standard I inspect to']]]},
  {land:['New Zealand, 2020 til 2025','New Zealand, 2020 to 2025']},
  {y:['2024–2025','2024–2025'], r:['Process Optimization Consultant','Process Optimization Consultant'], w:['OneStaff, Tauranga','OneStaff, Tauranga'],
@@ -32,11 +32,12 @@ const ROAD = [
   d:['Bachelorprojekt om, hvordan træning dæmper smerte (exercise-induced hypoalgesia).','Thesis on how exercise dampens pain (exercise-induced hypoalgesia).']},
 ];
 const SKILLS = [
- [['Konstruktion og 3D','Design and 3D'],['Fusion, Inventor, Blender, 3D-print','Fusion, Inventor, Blender, 3D printing']],
- [['Beregning','Calculation'],['Mathcad, strømnings- og styrkesimulering','Mathcad, flow and strength simulation']],
- [['AI og kode','AI and code'],['Claude Code, JavaScript, Three.js, Python, Firebase, Git','Claude Code, JavaScript, Three.js, Python, Firebase, Git']],
- [['Produktion og kvalitet','Production and quality'],['LEAN, produktionsplanlægning, supply chain og logistik, IPC-A-610, kvalitetssikring','LEAN, production planning, supply chain and logistics, IPC-A-610, quality assurance']],
- [['Ledelse og drift','Management and operations'],['Projekt- og teamledelse, budgetstyring, dataanalyse i Excel og Power Automate','Project and team management, budgeting, data analysis in Excel and Power Automate']],
+ [['Konstruktion','Design'],['Inventor og Fusion. Maskintegninger med pasninger, overflader og geometriske tolerancer efter ISO. 3D-print.','Inventor and Fusion. Machine drawings with fits, surfaces and geometric tolerances to ISO. 3D printing.']],
+ [['Beregning','Calculation'],['Mathcad. Statik, styrkelære, dynamik og maskinelementer, også udmattelse og lejers levetid. Autodesk CFD.','Mathcad. Statics, strength of materials, dynamics and machine elements, including fatigue and bearing life. Autodesk CFD.']],
+ [['Materialer og værksted','Materials and workshop'],['Materialevalg i Granta EduPack. Værkstedskursus med drejebænk, fræser, svejsning og pladearbejde.','Material selection in Granta EduPack. Workshop course with lathe, mill, welding and sheet metal.']],
+ [['Produktion og kvalitet','Production and quality'],['IPC-A-610, LEAN, indkøring af nye produkter, ændringsstyring, produktionsplanlægning og logistik','IPC-A-610, LEAN, new product introduction, change control, production planning and logistics']],
+ [['Ledelse','Management'],['Projekt- og teamledelse, budgetstyring, dataanalyse i Excel og Power Automate','Project and team management, budgeting, data analysis in Excel and Power Automate']],
+ [['AI og kode','AI and code'],['Claude Code, Python, JavaScript og Git til beregning, kontrol og simulering','Claude Code, Python, JavaScript and Git for calculation, checking and simulation']],
  [['Sprog','Languages'],['Dansk er mit modersmål. Engelsk taler jeg flydende efter fem år i New Zealand.','Danish is my first language. I am fluent in English after five years in New Zealand.']],
 ];
 
