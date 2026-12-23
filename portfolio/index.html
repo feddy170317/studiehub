@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Frederiks AI-projekter</title>
+<meta name="claude:search" content="Interactive portfolio of a mechanical engineering student who builds games, learning apps and 3D tools with AI. A live 3D snow-plough robot comes apart as you scroll and then drives into real game footage. Visitors browse projects with real screenshots, open the live apps, read how each was made and see a short CV. Dark night look with orange. Danish and English.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Spil, apps og 3D-værktøjer bygget med AI af Frederik Rasmussen, maskiningeniørstuderende.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website"><meta property="og:url" content="https://feddy170317.github.io/studiehub/portfolio/">
+<meta property="og:title" content="Frederik Rasmussen: spil, apps og 3D bygget med AI">
+<meta property="og:description" content="Interaktiv portefølje. Skil robotten ad, kør spillet, og se hvordan det er lavet.">
+<meta property="og:image" content="https://feddy170317.github.io/studiehub/portfolio/media/deling.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Saira:wdth,wght@50..125,400..800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="me" href="#top">Frederik Rasmussen</a>
+  <nav>
+    <a href="#projekter" data-en="Projects">Projekter</a>
+    <a href="#udvikling" data-en="Progress">Udvikling</a>
+    <a href="#metode" data-en="Method">Metode</a>
+    <a href="#cv">CV</a>
+    <a href="#kontakt" data-en="Contact">Kontakt</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Sprog / Language"><button id="da" aria-pressed="true">DA</button><button id="en" aria-pressed="false">EN</button></div>
+</header>
+
+<main>
+<section id="top">
+  <div class="stage" id="stage">
+    <canvas id="robot" role="img" aria-label="3D-model af snerydderrobotten, som kan drejes"></canvas>
+    <video id="cut" muted loop playsinline preload="auto" poster="media/front.webp" src="media/front.mp4" aria-hidden="true"></video>
+    <svg id="wires" aria-hidden="true"></svg><div id="labels" aria-hidden="true"></div>
+    <div class="shade"></div>
+
+    <div class="cap" id="cap0">
+      <h1>Frederik Rasmussen</h1>
+      <p data-en="I study mechanical engineering and build games, apps and 3D tools with AI. This robot was designed in CAD and drives in my own browser game. Spin it, or scroll to take it apart.">Jeg læser til maskiningeniør og bygger spil, apps og 3D-værktøjer med AI. Robotten her er tegnet i CAD og kører i mit eget browserspil. Drej den, eller scroll for at skille den ad.</p>
+      <div class="go"><a class="btn hot" href="https://feddy170317.github.io/studiehub/sep3-natteskift/" data-en="Play Natteskift 3D">Spil Natteskift 3D</a><a class="btn" href="#projekter" data-en="See the projects">Se projekterne</a></div>
+    </div>
+    <div class="cap" id="cap1">
+      <h2 data-en="All 35 components come apart">Alle 35 komponenter kan skilles ad</h2>
+      <p data-en="The robot is a third-semester project by a group of three. I took the CAD model through Blender and into the browser with every component named, so the game can wear them down, colour them by load and pull them apart.">Robotten er et projekt på 3. semester i en gruppe på tre. Jeg fik CAD-modellen gennem Blender og ind i browseren med navn på hver komponent, så spillet kan slide på dem, farve dem efter belastning og skille dem ad.</p>
+    </div>
+    <div class="cap" id="cap2">
+      <h2 data-en="Then I put it on the night shift">Så satte jeg den på nattevagt</h2>
+      <p data-en="Footage from the game, with the autopilot driving. 2,000 m² must be clear by 6 am. Overload the machine and the drivetrain breaks.">Optagelse fra spillet med autopiloten ved rattet. 2.000 m² skal være ryddet kl. 06.00. Overbelaster du maskinen, går drivlinjen i stykker.</p>
+      <div class="go"><a class="btn hot" href="https://feddy170317.github.io/studiehub/sep3-natteskift/" data-en="Take the wheel">Tag rattet</a></div>
+    </div>
+    <div id="load" role="status"><span data-en="Loading the robot">Henter robotten</span> <b id="pct"></b><i><u id="bar"></u></i></div>
+  </div>
+  <div class="dock" id="dock"></div>
+</section>
+
+<section id="projekter" class="band">
+  <div class="head"><h2 data-en="Projects you can open right now">Projekter, du kan åbne med det samme</h2>
+  <p data-en="Every picture and clip is captured from the finished project. The links open in the browser without an account unless the card says otherwise.">Alle billeder og klip er optaget i de færdige projekter. Links åbner i browseren uden konto, medmindre kortet siger andet.</p></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="udvikling" class="band">
+  <div class="head"><h2 data-en="From a grey table to a game with physics">Fra et gråt bord til et spil med fysik</h2>
+  <p data-en="Both are 3D in the browser, built with AI. Second semester, spring 2026, against third semester, November 2026. Drag the handle.">Begge er 3D i browseren, bygget med AI. 2. semester i foråret 2026 mod 3. semester i november 2026. Træk i håndtaget.</p></div>
+  <div class="cmp" id="cmp"><img src="media/front.webp" alt="Natteskift 3D: robotten rydder sne om natten"><img class="old" src="media/udsugning.webp" alt="3D-scene fra 2. semester: mikroskoparm med udsugning over et bord">
+    <span class="l" data-en="2nd semester">2. semester</span><span class="r" data-en="3rd semester">3. semester</span>
+    <input id="cut-at" type="range" min="0" max="100" value="46" aria-label="Sammenlign 2. og 3. semester"><i></i></div>
+  <ol class="line" id="line"></ol>
+</section>
+
+<section id="metode" class="band snow">
+  <div class="head"><h2 data-en="How I work with AI">Sådan arbejder jeg med AI</h2>
+  <p data-en="Shown with one real case, Natteskift 3D. The AI writes most of the code. I decide what gets built, where the numbers come from and when it is good enough.">Vist med ét rigtigt forløb, Natteskift 3D. AI skriver det meste af koden. Jeg bestemmer, hvad der skal bygges, hvor tallene kommer fra, og hvornår det er godt nok.</p></div>
+  <div class="how">
+    <ol class="steps">
+      <li><h3 data-en="Split the job">Del opgaven</h3><p data-en="Three AI agents worked in parallel: one on the Blender models, one on the driving world, one on the garage.">Tre AI-agenter arbejdede parallelt: én på Blender-modellerne, én på køreverdenen og én på garagen.</p></li>
+      <li><h3 data-en="Use real numbers">Brug rigtige tal</h3><p data-en="Forces, friction and torque come from the group's own engineering calculations. The game's own assumptions are written down in its help page.">Kræfter, friktion og momenter kommer fra gruppens egne beregninger. Spillets egne antagelser står i hjælpen.</p></li>
+      <li><h3 data-en="Test without guessing">Test uden at gætte</h3><p data-en="The physics ran on autopilot without a browser, one whole night per weather type. The interface was tested separately.">Fysikken kørte på autopilot uden browser, én hel nat for hver vejrtype. Brugerfladen blev testet for sig.</p></li>
+      <li><h3 data-en="Act on the result">Brug resultatet</h3><p data-en="The robot cleared nothing in a snowstorm. The model showed why: the bank from each lane lands in the next until the plough overflows. I put that in the project log as a design question.">I snestorm ryddede robotten ingenting. Modellen viste hvorfor: volden fra hver bane lander i den næste, til ploven løber over. Det skrev jeg i projektets logbog som et spørgsmål til designet.</p></li>
+    </ol>
+    <figure><figcaption data-en="Area cleared by 6 am, autopilot">Ryddet areal kl. 06.00, autopilot</figcaption><div id="bars"></div><small data-en="Results from the game's model, not measurements. The requirement is 95%.">Resultater fra spillets model, ikke målinger. Kravet er 95 %.</small></figure>
+  </div>
+  <blockquote><p data-en="AI gets sums wrong. Check them against the book and the answer key.">AI regner forkert. Regn efter mod bog og facit.</p><cite data-en="From my own talk, “AI as a study partner”, VIA Horsens">Fra mit eget oplæg “AI som studiemakker”, VIA Horsens</cite></blockquote>
+</section>
+
+<section id="cv" class="band">
+  <div class="head"><h2>CV</h2></div>
+  <div class="cv">
+    <div><h3 data-en="Education">Uddannelse</h3>
+      <dl><dt data-en="Mechanical engineering, 3rd semester">Maskiningeniør, 3. semester</dt><dd>VIA University College, Horsens</dd></dl>
+      <h3 data-en="Talks">Formidling</h3>
+      <dl><dt><a href="https://feddy170317.github.io/studiehub/ai-foredrag/" data-en="AI as a study partner">AI som studiemakker</a></dt><dd data-en="Talk for the production technology programme: how students and teachers can use AI within the rules.">Oplæg til produktionsteknolog om, hvordan studerende og undervisere kan bruge AI inden for reglerne.</dd></dl></div>
+    <div><h3 data-en="Engineering projects">Ingeniørprojekter</h3>
+      <dl><dt data-en="Autonomous snow-clearing robot, autumn 2026">Autonom snerydningsrobot, efterår 2026</dt><dd data-en="Group of three. Drivetrain for a 4WD plough robot: gears, shafts, bearings, chain and slip clutch, calculated and modelled in CAD.">Gruppe på tre. Drivlinje til en 4WD-robot med plov: tandhjul, aksler, lejer, kæde og slipkobling, beregnet og modelleret i CAD.</dd>
+      <dt data-en="Fume extraction inside a microscope arm, spring 2026">Udsugning i en mikroskoparm, forår 2026</dt><dd data-en="Company project. The arm itself becomes the air duct. Flow simulation, 3D-printed prototype and a physical break test at about 312 N.">Projekt med en virksomhed. Armen bliver selv luftkanalen. Strømningssimulering, 3D-printet prototype og en fysisk brudtest ved ca. 312 N.</dd></dl></div>
+    <div><h3 data-en="Tools I use">Værktøjer, jeg bruger</h3>
+      <dl class="tools"><dt data-en="AI and code">AI og kode</dt><dd>Claude Code, JavaScript, Three.js, Python, Firebase, Git, GitHub Pages</dd><dt data-en="Design and 3D">Konstruktion og 3D</dt><dd data-en="Fusion, Inventor, Blender, 3D printing">Fusion, Inventor, Blender, 3D-print</dd><dt data-en="Calculation">Beregning</dt><dd data-en="Mathcad, flow and strength simulation">Mathcad, strømnings- og styrkesimulering</dd></dl></div>
+  </div>
+</section>
+
+<section id="kontakt" class="band end">
+  <h2 data-en="Want something like this built?">Skal vi bygge noget sammen?</h2>
+  <p><a class="mail" href="mailto:frederikr93@gmail.com">frederikr93@gmail.com</a></p>
+  <div class="go"><button class="btn hot" id="copy" data-en="Copy email">Kopiér e-mail</button><a class="btn" href="https://github.com/feddy170317/studiehub" data-en="Code on GitHub">Kode på GitHub</a></div>
+</section>
+</main>
+
+<dialog id="sheet" aria-labelledby="sheet-t"><button class="x" id="close" aria-label="Luk / Close">✕</button><div id="sheet-b"></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="app.js"></script>
+<script src="hero.js"></script>
+</body>
+</html>
