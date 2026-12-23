@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00:00.650 --> 00:00:01.040
+Hej!
+
+00:00:02.151 --> 00:00:04.561
+Noget vokser med det samme antal hver gang.
+
+00:00:05.211 --> 00:00:06.981
+Andet vokser med den samme procent.
+
+00:00:07.775 --> 00:00:08.865
+Det er en stor forskel.
+
+00:00:10.425 --> 00:00:12.861
+Lineær vækst: To, fire,
+
+00:00:12.861 --> 00:00:13.792
+seks, otte.
+
+00:00:14.370 --> 00:00:15.580
+Vi lægger to til hver gang.
+
+00:00:16.170 --> 00:00:18.850
+Eksponentiel vækst: To, fire,
+
+00:00:18.850 --> 00:00:19.860
+otte, seksten.
+
+00:00:20.474 --> 00:00:21.784
+Vi ganger med to hver gang.
+
+00:00:22.314 --> 00:00:24.535
+Formlen er y er lig med b gange
+
+00:00:24.535 --> 00:00:25.405
+a i x-te.
+
+00:00:26.395 --> 00:00:27.225
+b er starten.
+
+00:00:27.947 --> 00:00:29.057
+a er det, vi ganger med.
+
+00:00:29.567 --> 00:00:30.757
+Er a større end en,
+
+00:00:30.807 --> 00:00:31.417
+vokser det.
+
+00:00:32.283 --> 00:00:33.633
+Er a mellem nul og en,
+
+00:00:33.723 --> 00:00:34.773
+bliver det mindre og mindre.
+
+00:00:36.324 --> 00:00:36.934
+Prøv selv.
+
+00:00:37.884 --> 00:00:40.064
+En bestand starter på fem hundrede og vokser
+
+00:00:40.064 --> 00:00:41.334
+med tyve procent om året.
+
+00:00:41.948 --> 00:00:43.238
+Hvad er b og a?
+
+00:00:46.758 --> 00:00:47.708
+b er fem hundrede,
+
+00:00:47.838 --> 00:00:49.129
+og a er en komma to.
+
+00:00:50.699 --> 00:00:51.449
+Nu er det din tur.
+
+00:00:52.207 --> 00:00:54.165
+Spørg: Lægger vi til,
+
+00:00:54.355 --> 00:00:55.085
+eller ganger vi?

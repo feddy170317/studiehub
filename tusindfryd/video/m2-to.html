@@ -24,7 +24,7 @@
     <button id="fs" title="Fuld skærm (f)">⛶</button>
   </div>
 </div>
-<div class="under"><p style="font-size:13px;color:#9a9aa3">Tusindfryd · eksempelvideo · AI-stemme (Google Gemini)</p></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · eksempelvideo · AI-stemme (Google Gemini)</p></div>
 <script src="../../html/video-motor/harness.js"></script>
 <script src="../../html/video-motor/motor.js"></script>
 <script src="../../html/video-motor/afspiller.js"></script>
@@ -36,7 +36,7 @@
 (function () {
 'use strict';
 const TFK = (window.TFK = {});
-TFK.video = (meta, fn) => BP.scene({ header: meta.header || 'Tusindfryd' }, (B) => {
+TFK.video = (meta, fn) => BP.scene({ header: meta.header || 'Mimbro' }, (B) => {
   const { L, wt, we, text, bubble, line, arrow, dot, ring, under, box, hatch, ell, dashed, strike, PI, TAU } = B;
   const S = (id) => L(id).start, E = (id) => L(id).end;
   const T = (x) => (typeof x === 'number' ? x : Array.isArray(x) ? wt(x[0], x[1], x[2] || 0) : S(x));
@@ -87,7 +87,7 @@ TFK.video = (meta, fn) => BP.scene({ header: meta.header || 'Tusindfryd' }, (B) 
     const a = S(id);
     bubble(0, titel, 640, 290, titel.length > 22 ? 62 : titel.length > 15 ? 74 : 88, 'blue', a, a + 1.3, { align: 'center', rot: -0.012 });
     text(0, underTitel || 'Se et eksempel', 640, 380, 40, 'red', a + 1.0, a + 1.8, { align: 'center' });
-    K.snuse(540, 585, 1.35, a + 0.6, 0);
+    if (!meta.stor) K.snuse(540, 585, 1.35, a + 0.6, 0);
   };
   K.proev = (sporg, svar, qId, aId) => {
     const q = L(qId), s = L(aId);
@@ -98,12 +98,13 @@ TFK.video = (meta, fn) => BP.scene({ header: meta.header || 'Tusindfryd' }, (B) 
     text(sec, 'tænk dig om', 1090, 375, 32, 'blue', q.end + 0.1, q.end + 0.8, { align: 'center' });
     const sl = Array.isArray(svar) ? svar : [svar], y0 = 240 + ls.length * 66 + 50;
     sl.forEach((sv, i) => text(sec, sv, 200, y0 + i * 66, 52, 'green', s.start + 0.2 + i * 0.7, Math.min(s.end, s.start + 1.6 + i * 0.9)));
-    K.flueben(200 + 560, y0 - 20, 22, s.end - 0.3);
+    K.flueben(String(sl[0]).length > 19 ? 860 : 760, y0 - 20, 22, s.end - 0.3);
   };
   K.slut = (id, linjer) => {
     const a = S(id);
     bubble(sec, 'Nu er det din tur!', 640, 200, 74, 'blue', a - 0.1, a + 1.2, { align: 'center', rot: -0.01 });
     (linjer || []).forEach((s, i) => text(sec, s, 640, 300 + i * 60, 44, 'black', a + 1.0 + i * 0.6, a + 1.8 + i * 0.6, { align: 'center' }));
+    if (meta.stor) return;
     K.snuse(560, 600, 0.95, a + 0.5, sec);
     K.taleboble('Du kan godt!', 760, 420, 300, a + 2.2, sec);
   };
@@ -222,11 +223,41 @@ TFK.video = (meta, fn) => BP.scene({ header: meta.header || 'Tusindfryd' }, (B) 
     return { x: (p) => xr - p * cw, y: y + nums.length * lh, cw, lh };
   };
 
+  // ---------------------------------------------------------------- til de større elever (4.–9. klasse, meta.stor)
+  // Brøk med brøkstreg, midt i (x, y)
+  K.brok = (t, n, x, y, size, col, fra) => {
+    const a = T(fra), len = Math.max(String(t).length, String(n).length), w = len * size * (len > 5 ? 0.225 : len > 3 ? 0.24 : 0.34) + size * 0.22;
+    text(sec, String(t), x, y - size * 0.22, size, col, a, a + 0.35, { align: 'center' });
+    line(sec, [[x - w, y], [x + w, y]], col, 3.4, a + 0.35, a + 0.55);
+    text(sec, String(n), x, y + size * 0.98, size, col, a + 0.55, a + 0.9, { align: 'center' });
+  };
+  // Stang delt i n lige store dele, hvoraf k er farvet
+  K.stang = (x, y, w, h, n, k, fra, col = 'blue') => {
+    const a = T(fra), d = w / n;
+    line(sec, [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], 'black', 3, a, a + 0.5);
+    for (let i = 1; i < n; i++) line(sec, [[x + i * d, y], [x + i * d, y + h]], 'black', 2.2, a + 0.5 + i * 0.05, a + 0.6 + i * 0.05);
+    for (let i = 0; i < k; i++) hatch(sec, [[x + i * d + 4, y + 4], [x + (i + 1) * d - 4, y + 4], [x + (i + 1) * d - 4, y + h - 4], [x + i * d + 4, y + h - 4]], col, a + 0.7 + i * 0.12, a + 1 + i * 0.12, { gap: 9 });
+  };
+  // Koordinatsystem: nulpunkt (ox, oy), s px pr. enhed; giver funktionen (x, y) → [px, py]
+  K.akser = (ox, oy, s, xm, ym, fra, o = {}) => { // o.yt: hvad én enhed op ad y-aksen er værd
+    const a = T(fra);
+    for (let i = Math.ceil(xm[0]); i <= xm[1]; i++) if (i) line(sec, [[ox + i * s, oy - ym[0] * s], [ox + i * s, oy - ym[1] * s]], 'gray', 1.2, a + 0.5, a + 0.8, { wob: 0.2 });
+    for (let j = Math.ceil(ym[0]); j <= ym[1]; j++) if (j) line(sec, [[ox + xm[0] * s, oy - j * s], [ox + xm[1] * s, oy - j * s]], 'gray', 1.2, a + 0.5, a + 0.8, { wob: 0.2 });
+    arrow(sec, [[ox + xm[0] * s - 8, oy], [ox + xm[1] * s + 26, oy]], 'black', 3, a, a + 0.4, 14);
+    arrow(sec, [[ox, oy - ym[0] * s + 8], [ox, oy - ym[1] * s - 26]], 'black', 3, a + 0.2, a + 0.6, 14);
+    for (let i = 1; i <= xm[1]; i++) text(sec, String(i), ox + i * s, oy + 30, 24, 'black', a + 0.7, a + 0.9, { align: 'center' });
+    for (let j = 1; j <= ym[1]; j++) text(sec, String(j * (o.yt || 1)), ox - 14, oy - j * s + 9, 24, 'black', a + 0.7, a + 0.9, { align: 'right' });
+    text(sec, 'x', ox + xm[1] * s + 40, oy + 10, 32, 'black', a + 0.8, a + 1); text(sec, 'y', ox + 18, oy - ym[1] * s - 14, 32, 'black', a + 0.8, a + 1);
+    return (x, y) => [ox + x * s, oy - y * s];
+  };
+  // Ret vinkel (kvadrat i hjørnet): dx, dy = retning ind i figuren
+  K.ret = (x, y, dx, dy, fra, s = 26) => { const a = T(fra); line(sec, [[x + dx * s, y], [x + dx * s, y + dy * s], [x, y + dy * s]], 'red', 2.8, a, a + 0.3); };
+
   fn(K);
 });
 })();
 
-TFK.video({"header": "Tusindfryd"}, (K) => {
+TFK.video({"header": "Mimbro"}, (K) => {
   K.titel('Tal i ord til 100', 'hej');
   K.side('eks');
   K.skriv('fem-og-tyve', 200, 180, 70, 'blue', 'eks');
@@ -240,6 +271,6 @@ TFK.video({"header": "Tusindfryd"}, (K) => {
 });
 
 </script>
-<script>BP.live({"duration":54.6,"audio":"m2-to.mp3","order":["hej","eks","skriv","tiere","eks2","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.65,"end":4.546,"words":[["Hej",0.65,0.81],["På",1.422,1.522],["dansk",1.582,1.882],["siger",1.962,2.102],["vi",2.122,2.162],["tallene",2.222,2.502],["lidt",2.562,2.682],["bagvendt",2.722,3.122],["Lad",3.986,4.086],["os",4.086,4.146],["se",4.186,4.246],["hvordan",4.306,4.546]],"text":"Hej! På dansk siger vi tallene lidt bagvendt. Lad os se hvordan.","seg":[0.6,4.616]},"eks":{"start":6.386,"end":12.65,"words":[["Femogtyve",6.386,6.966],["Vi",8.01,8.07],["siger",8.15,8.35],["fem",8.45,8.61],["først",8.71,8.99],["men",9.49,9.61],["fem",9.69,9.83],["er",9.91,9.99],["eneren",10.09,10.43],["Tyve",11.63,11.97],["er",12.15,12.23],["tierne",12.31,12.65]],"text":"Femogtyve. Vi siger fem først, men fem er eneren. Tyve er tierne.","seg":[6.316,12.73]},"skriv":{"start":13.59,"end":18.29,"words":[["Så",13.59,13.69],["vi",13.71,13.75],["skriver",13.77,14.03],["totallet",14.07,14.51],["først",14.55,14.79],["og",14.95,15.01],["så",15.03,15.13],["femtallet",15.17,15.63],["Femogtyve",16.83,17.31],["er",17.43,17.51],["to",17.77,17.87],["fem",18.15,18.29]],"text":"Så vi skriver totallet først og så femtallet. Femogtyve er to, fem.","seg":[13.55,18.32]},"tiere":{"start":19.37,"end":28.211,"words":[["Husk",19.37,19.59],["tiernes",19.67,20.09],["navne",20.17,20.49],["tyve",21.57,21.87],["tredive",22.29,22.69],["fyrre",23.29,23.59],["halvtreds",24.131,24.551],["tres",25.051,25.331],["halvfjerds",25.871,26.331],["firs",26.891,27.151],["og",27.711,27.771],["halvfems",27.811,28.211]],"text":"Husk tiernes navne: tyve, tredive, fyrre, halvtreds, tres, halvfjerds, firs og halvfems.","seg":[19.33,28.301]},"eks2":{"start":29.191,"end":35.451,"words":[["Syvoghalvfjerds",29.191,29.891],["er",29.971,30.051],["syv",30.171,30.351],["og",30.631,30.691],["halvfjerds",30.771,31.271],["Halvfjerds",32.315,32.695],["er",32.715,32.795],["syv",32.835,32.975],["tiere",33.055,33.375],["Så",34.311,34.391],["vi",34.411,34.451],["skriver",34.491,34.731],["syv",34.931,35.071],["syv",35.311,35.451]],"text":"Syvoghalvfjerds er syv og halvfjerds. Halvfjerds er syv tiere. Så vi skriver syv, syv.","seg":[29.061,35.511]},"proev_q":{"start":37.251,"end":39.799,"words":[["Prøv",37.251,37.391],["selv",37.431,37.591],["Skriv",38.419,38.619],["seksogtres",38.659,39.219],["med",39.419,39.519],["cifre",39.559,39.799]],"text":"Prøv selv. Skriv seksogtres med cifre.","seg":[37.211,39.879]},"proev_a":{"start":43.189,"end":47.369,"words":[["Seks",43.189,43.429],["seks",43.709,43.969],["Tres",45.229,45.469],["er",45.549,45.629],["seks",45.689,45.869],["tiere",45.929,46.269],["og",46.569,46.649],["så",46.689,46.809],["seks",46.869,47.049],["enere",47.129,47.369]],"text":"Seks, seks. Tres er seks tiere, og så seks enere.","seg":[43.079,47.439]},"slut":{"start":49.239,"end":52.48,"words":[["Nu",49.239,49.299],["er",49.339,49.379],["det",49.379,49.459],["din",49.499,49.619],["tur",49.659,49.839],["Find",51.019,51.199],["tierne",51.259,51.579],["og",51.819,51.879],["skriv",51.919,52.08],["dem",52.12,52.22],["først",52.26,52.48]],"text":"Nu er det din tur. Find tierne, og skriv dem først.","seg":[49.139,52.55]}}}, { audio: 'm2-to.mp3', id: 'm2-to' });</script>
+<script>BP.live({"duration":63.313,"audio":"m2-to.mp3","order":["hej","eks","skriv","tiere","eks2","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.64,"end":5.481,"words":[["Hej",0.64,0.82],["På",2.1,2.22],["dansk",2.26,2.6],["siger",2.68,2.86],["vi",2.86,2.92],["tallene",2.98,3.3],["lidt",3.36,3.48],["bagvendt",3.56,4.0],["Lad",4.9,4.98],["os",5.001,5.061],["se",5.101,5.161],["hvordan",5.221,5.481]],"text":"Hej! På dansk siger vi tallene lidt bagvendt. Lad os se hvordan.","seg":[0.6,5.581]},"eks":{"start":7.371,"end":14.588,"words":[["Femogtyve",7.371,8.051],["Vi",9.331,9.391],["siger",9.491,9.751],["fem",9.991,10.151],["først",10.371,10.671],["men",11.111,11.251],["fem",11.591,11.751],["er",11.951,12.051],["eneren",12.191,12.571],["Tyve",13.687,14.028],["er",14.108,14.188],["tierne",14.248,14.588]],"text":"Femogtyve. Vi siger fem først, men fem er eneren. Tyve er tierne.","seg":[7.281,14.668]},"skriv":{"start":15.408,"end":21.128,"words":[["Så",15.408,15.508],["vi",15.548,15.608],["skriver",15.668,15.928],["totallet",16.008,16.468],["først",16.528,16.808],["og",17.088,17.148],["så",17.248,17.388],["femtallet",17.428,17.908],["Femogtyve",19.128,19.708],["er",19.988,20.068],["to",20.268,20.408],["fem",20.968,21.128]],"text":"Så vi skriver totallet først og så femtallet. Femogtyve er to, fem.","seg":[15.328,21.168]},"tiere":{"start":22.389,"end":32.91,"words":[["Husk",22.389,22.649],["tiernes",22.809,23.209],["navne",23.289,23.609],["tyve",24.749,25.049],["tredive",25.669,26.089],["fyrre",26.789,27.089],["halvtreds",27.749,28.209],["tres",28.99,29.33],["halvfjerds",30.07,30.65],["firs",31.45,31.77],["og",32.35,32.43],["halvfems",32.47,32.91]],"text":"Husk tiernes navne: tyve, tredive, fyrre, halvtreds, tres, halvfjerds, firs og halvfems.","seg":[21.928,33.02]},"eks2":{"start":34.23,"end":42.119,"words":[["Syvoghalvfjerds",34.23,35.01],["er",35.31,35.41],["syv",35.771,35.971],["og",36.271,36.411],["halvfjerds",36.651,37.211],["Halvfjerds",38.411,38.811],["er",38.931,39.011],["syv",39.211,39.351],["tiere",39.471,39.851],["Så",40.499,40.599],["vi",40.619,40.679],["skriver",40.719,41.019],["syv",41.319,41.499],["syv",41.959,42.119]],"text":"Syvoghalvfjerds er syv og halvfjerds. Halvfjerds er syv tiere. Så vi skriver syv, syv.","seg":[33.75,42.159]},"proev_q":{"start":43.889,"end":47.61,"words":[["Prøv",43.889,44.069],["selv",44.129,44.31],["Skriv",45.51,45.79],["seksogtres",46.23,46.91],["med",47.17,47.27],["cifre",47.33,47.61]],"text":"Prøv selv. Skriv seksogtres med cifre.","seg":[43.859,47.69]},"proev_a":{"start":51.01,"end":56.211,"words":[["Seks",51.01,51.27],["seks",51.67,51.93],["Tres",53.07,53.33],["er",53.47,53.55],["seks",53.83,54.03],["tiere",54.13,54.471],["og",54.951,55.031],["så",55.071,55.191],["seks",55.451,55.711],["enere",55.891,56.211]],"text":"Seks, seks. Tres er seks tiere, og så seks enere.","seg":[50.89,56.311]},"slut":{"start":58.071,"end":61.183,"words":[["Nu",58.071,58.131],["er",58.151,58.191],["det",58.191,58.271],["din",58.291,58.431],["tur",58.471,58.671],["Find",59.643,59.803],["tierne",59.843,60.203],["og",60.383,60.443],["skriv",60.483,60.683],["dem",60.723,60.823],["først",60.903,61.183]],"text":"Nu er det din tur. Find tierne, og skriv dem først.","seg":[58.011,61.263]}}}, { audio: 'm2-to.mp3', id: 'm2-to' });</script>
 </body>
 </html>

@@ -24,7 +24,7 @@
     <button id="fs" title="Fuld skærm (f)">⛶</button>
   </div>
 </div>
-<div class="under"><p style="font-size:13px;color:#9a9aa3">Tusindfryd · eksempelvideo · AI-stemme (Google Gemini)</p></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · eksempelvideo · AI-stemme (Google Gemini)</p></div>
 <script src="../../html/video-motor/harness.js"></script>
 <script src="../../html/video-motor/motor.js"></script>
 <script src="../../html/video-motor/afspiller.js"></script>
@@ -36,7 +36,7 @@
 (function () {
 'use strict';
 const TFK = (window.TFK = {});
-TFK.video = (meta, fn) => BP.scene({ header: meta.header || 'Tusindfryd' }, (B) => {
+TFK.video = (meta, fn) => BP.scene({ header: meta.header || 'Mimbro' }, (B) => {
   const { L, wt, we, text, bubble, line, arrow, dot, ring, under, box, hatch, ell, dashed, strike, PI, TAU } = B;
   const S = (id) => L(id).start, E = (id) => L(id).end;
   const T = (x) => (typeof x === 'number' ? x : Array.isArray(x) ? wt(x[0], x[1], x[2] || 0) : S(x));
@@ -87,7 +87,7 @@ TFK.video = (meta, fn) => BP.scene({ header: meta.header || 'Tusindfryd' }, (B) 
     const a = S(id);
     bubble(0, titel, 640, 290, titel.length > 22 ? 62 : titel.length > 15 ? 74 : 88, 'blue', a, a + 1.3, { align: 'center', rot: -0.012 });
     text(0, underTitel || 'Se et eksempel', 640, 380, 40, 'red', a + 1.0, a + 1.8, { align: 'center' });
-    K.snuse(540, 585, 1.35, a + 0.6, 0);
+    if (!meta.stor) K.snuse(540, 585, 1.35, a + 0.6, 0);
   };
   K.proev = (sporg, svar, qId, aId) => {
     const q = L(qId), s = L(aId);
@@ -98,12 +98,13 @@ TFK.video = (meta, fn) => BP.scene({ header: meta.header || 'Tusindfryd' }, (B) 
     text(sec, 'tænk dig om', 1090, 375, 32, 'blue', q.end + 0.1, q.end + 0.8, { align: 'center' });
     const sl = Array.isArray(svar) ? svar : [svar], y0 = 240 + ls.length * 66 + 50;
     sl.forEach((sv, i) => text(sec, sv, 200, y0 + i * 66, 52, 'green', s.start + 0.2 + i * 0.7, Math.min(s.end, s.start + 1.6 + i * 0.9)));
-    K.flueben(200 + 560, y0 - 20, 22, s.end - 0.3);
+    K.flueben(String(sl[0]).length > 19 ? 860 : 760, y0 - 20, 22, s.end - 0.3);
   };
   K.slut = (id, linjer) => {
     const a = S(id);
     bubble(sec, 'Nu er det din tur!', 640, 200, 74, 'blue', a - 0.1, a + 1.2, { align: 'center', rot: -0.01 });
     (linjer || []).forEach((s, i) => text(sec, s, 640, 300 + i * 60, 44, 'black', a + 1.0 + i * 0.6, a + 1.8 + i * 0.6, { align: 'center' }));
+    if (meta.stor) return;
     K.snuse(560, 600, 0.95, a + 0.5, sec);
     K.taleboble('Du kan godt!', 760, 420, 300, a + 2.2, sec);
   };
@@ -222,11 +223,41 @@ TFK.video = (meta, fn) => BP.scene({ header: meta.header || 'Tusindfryd' }, (B) 
     return { x: (p) => xr - p * cw, y: y + nums.length * lh, cw, lh };
   };
 
+  // ---------------------------------------------------------------- til de større elever (4.–9. klasse, meta.stor)
+  // Brøk med brøkstreg, midt i (x, y)
+  K.brok = (t, n, x, y, size, col, fra) => {
+    const a = T(fra), len = Math.max(String(t).length, String(n).length), w = len * size * (len > 5 ? 0.225 : len > 3 ? 0.24 : 0.34) + size * 0.22;
+    text(sec, String(t), x, y - size * 0.22, size, col, a, a + 0.35, { align: 'center' });
+    line(sec, [[x - w, y], [x + w, y]], col, 3.4, a + 0.35, a + 0.55);
+    text(sec, String(n), x, y + size * 0.98, size, col, a + 0.55, a + 0.9, { align: 'center' });
+  };
+  // Stang delt i n lige store dele, hvoraf k er farvet
+  K.stang = (x, y, w, h, n, k, fra, col = 'blue') => {
+    const a = T(fra), d = w / n;
+    line(sec, [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], 'black', 3, a, a + 0.5);
+    for (let i = 1; i < n; i++) line(sec, [[x + i * d, y], [x + i * d, y + h]], 'black', 2.2, a + 0.5 + i * 0.05, a + 0.6 + i * 0.05);
+    for (let i = 0; i < k; i++) hatch(sec, [[x + i * d + 4, y + 4], [x + (i + 1) * d - 4, y + 4], [x + (i + 1) * d - 4, y + h - 4], [x + i * d + 4, y + h - 4]], col, a + 0.7 + i * 0.12, a + 1 + i * 0.12, { gap: 9 });
+  };
+  // Koordinatsystem: nulpunkt (ox, oy), s px pr. enhed; giver funktionen (x, y) → [px, py]
+  K.akser = (ox, oy, s, xm, ym, fra, o = {}) => { // o.yt: hvad én enhed op ad y-aksen er værd
+    const a = T(fra);
+    for (let i = Math.ceil(xm[0]); i <= xm[1]; i++) if (i) line(sec, [[ox + i * s, oy - ym[0] * s], [ox + i * s, oy - ym[1] * s]], 'gray', 1.2, a + 0.5, a + 0.8, { wob: 0.2 });
+    for (let j = Math.ceil(ym[0]); j <= ym[1]; j++) if (j) line(sec, [[ox + xm[0] * s, oy - j * s], [ox + xm[1] * s, oy - j * s]], 'gray', 1.2, a + 0.5, a + 0.8, { wob: 0.2 });
+    arrow(sec, [[ox + xm[0] * s - 8, oy], [ox + xm[1] * s + 26, oy]], 'black', 3, a, a + 0.4, 14);
+    arrow(sec, [[ox, oy - ym[0] * s + 8], [ox, oy - ym[1] * s - 26]], 'black', 3, a + 0.2, a + 0.6, 14);
+    for (let i = 1; i <= xm[1]; i++) text(sec, String(i), ox + i * s, oy + 30, 24, 'black', a + 0.7, a + 0.9, { align: 'center' });
+    for (let j = 1; j <= ym[1]; j++) text(sec, String(j * (o.yt || 1)), ox - 14, oy - j * s + 9, 24, 'black', a + 0.7, a + 0.9, { align: 'right' });
+    text(sec, 'x', ox + xm[1] * s + 40, oy + 10, 32, 'black', a + 0.8, a + 1); text(sec, 'y', ox + 18, oy - ym[1] * s - 14, 32, 'black', a + 0.8, a + 1);
+    return (x, y) => [ox + x * s, oy - y * s];
+  };
+  // Ret vinkel (kvadrat i hjørnet): dx, dy = retning ind i figuren
+  K.ret = (x, y, dx, dy, fra, s = 26) => { const a = T(fra); line(sec, [[x + dx * s, y], [x + dx * s, y + dy * s], [x, y + dy * s]], 'red', 2.8, a, a + 0.3); };
+
   fn(K);
 });
 })();
 
-TFK.video({"header": "Tusindfryd"}, (K) => {
+TFK.video({"header": "Mimbro"}, (K) => {
   K.titel('Del med 6, 7, 8 og 9', 'hej');
   K.side('eks');
   K.skriv('56 : 8 = ?', 200, 180, 90, 'blue', 'eks');
@@ -239,6 +270,6 @@ TFK.video({"header": "Tusindfryd"}, (K) => {
 });
 
 </script>
-<script>BP.live({"duration":54.288,"audio":"m3-d69.mp3","order":["hej","eks","tael","svar","tjek","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.65,"end":3.81,"words":[["Hej",0.65,0.81],["Nu",2.11,2.17],["skal",2.23,2.35],["vi",2.35,2.39],["dividere",2.45,2.85],["med",2.89,2.97],["de",2.99,3.03],["store",3.11,3.41],["tabeller",3.47,3.81]],"text":"Hej! Nu skal vi dividere med de store tabeller.","seg":[0.6,3.85]},"eks":{"start":5.6,"end":12.3,"words":[["Seksoghalvtreds",5.6,6.32],["divideret",6.58,6.96],["med",6.98,7.06],["otte",7.18,7.48],["Vi",8.56,8.6],["spørger",8.64,9.78],["Otte",9.78,10.08],["gange",10.18,10.42],["hvad",10.5,10.72],["giver",11.08,11.26],["seksoghalvtreds",11.62,12.3]],"text":"Seksoghalvtreds divideret med otte. Vi spørger: Otte gange hvad giver seksoghalvtreds?","seg":[5.55,12.45]},"tael":{"start":13.62,"end":24.401,"words":[["Vi",13.62,13.68],["går",13.72,13.84],["otte-tabellen",13.9,14.44],["igennem",14.48,14.78],["otte",16.06,16.38],["seksten",17.16,17.66],["fireogtyve",18.36,19.02],["toogtredive",19.76,20.441],["fyrre",21.321,21.641],["otteogfyrre",22.541,23.061],["seksoghalvtreds",23.721,24.401]],"text":"Vi går otte-tabellen igennem: otte, seksten, fireogtyve, toogtredive, fyrre, otteogfyrre, seksoghalvtreds.","seg":[13.56,24.551]},"svar":{"start":25.361,"end":28.209,"words":[["Det",25.361,25.441],["var",25.461,25.561],["den",25.561,25.661],["syvende",25.761,26.061],["Så",27.069,27.189],["svaret",27.209,27.489],["er",27.549,27.629],["syv",28.049,28.209]],"text":"Det var den syvende. Så svaret er syv.","seg":[25.331,28.259]},"tjek":{"start":29.209,"end":35.081,"words":[["Tjek",29.209,29.409],["altid",29.449,29.669],["baglæns",29.729,30.169],["Otte",31.549,31.789],["gange",31.789,31.989],["syv",32.109,32.269],["er",32.869,32.929],["seksoghalvtreds",33.009,33.689],["Det",34.661,34.761],["passer",34.801,35.081]],"text":"Tjek altid baglæns: Otte gange syv er seksoghalvtreds. Det passer!","seg":[29.169,35.131]},"proev_q":{"start":36.861,"end":40.721,"words":[["Prøv",36.861,37.021],["selv",37.081,37.241],["Hvad",38.541,38.701],["er",38.801,38.921],["treogtres",39.241,39.841],["divideret",40.121,40.501],["med",40.521,40.621],["ni",40.661,40.721]],"text":"Prøv selv. Hvad er treogtres divideret med ni?","seg":[36.831,40.971]},"proev_a":{"start":44.331,"end":47.251,"words":[["Syv",44.331,44.471],["Ni",45.631,45.711],["gange",45.811,45.991],["syv",46.051,46.191],["er",46.711,46.771],["treogtres",46.791,47.251]],"text":"Syv. Ni gange syv er treogtres.","seg":[44.171,47.361]},"slut":{"start":49.391,"end":52.149,"words":[["Nu",49.391,49.451],["er",49.471,49.511],["det",49.511,49.591],["din",49.611,49.771],["tur",49.811,49.991],["Gangetabellen",51.109,51.689],["baglæns",51.749,52.149]],"text":"Nu er det din tur. Gangetabellen baglæns.","seg":[49.061,52.239]}}}, { audio: 'm3-d69.mp3', id: 'm3-d69' });</script>
+<script>BP.live({"duration":52.973,"audio":"m3-d69.mp3","order":["hej","eks","tael","svar","tjek","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.65,"end":4.251,"words":[["Hej",0.65,0.83],["Nu",2.191,2.231],["skal",2.291,2.411],["vi",2.431,2.491],["dividere",2.531,3.011],["med",3.171,3.271],["de",3.351,3.411],["store",3.511,3.811],["tabeller",3.871,4.251]],"text":"Hej! Nu skal vi dividere med de store tabeller.","seg":[0.6,4.301]},"eks":{"start":6.141,"end":12.202,"words":[["Seksoghalvtreds",6.141,6.921],["divideret",7.141,7.601],["med",7.661,7.761],["otte",7.881,8.121],["Vi",9.461,9.521],["spørger",9.561,10.342],["Otte",10.342,10.562],["gange",10.622,10.822],["hvad",10.902,11.082],["giver",11.262,11.462],["seksoghalvtreds",11.542,12.202]],"text":"Seksoghalvtreds divideret med otte. Vi spørger: Otte gange hvad giver seksoghalvtreds?","seg":[6.001,12.282]},"tael":{"start":13.162,"end":23.163,"words":[["Vi",13.162,13.222],["går",13.282,13.442],["otte-tabellen",13.582,14.162],["igennem",14.242,14.562],["otte",15.842,16.062],["seksten",16.802,17.202],["fireogtyve",17.963,18.463],["toogtredive",19.083,19.723],["fyrre",20.383,20.623],["otteogfyrre",21.423,21.903],["seksoghalvtreds",22.503,23.163]],"text":"Vi går otte-tabellen igennem: otte, seksten, fireogtyve, toogtredive, fyrre, otteogfyrre, seksoghalvtreds.","seg":[12.832,23.243]},"svar":{"start":23.803,"end":26.624,"words":[["Det",23.803,23.903],["var",23.923,24.023],["den",24.043,24.143],["syvende",24.223,24.504],["Så",25.704,25.824],["svaret",25.844,26.184],["er",26.324,26.384],["syv",26.464,26.624]],"text":"Det var den syvende. Så svaret er syv.","seg":[23.783,26.634]},"tjek":{"start":27.724,"end":33.578,"words":[["Tjek",27.724,27.924],["altid",28.024,28.324],["baglæns",28.384,28.844],["Otte",30.084,30.324],["gange",30.524,30.724],["syv",30.844,31.004],["er",31.244,31.324],["seksoghalvtreds",31.524,32.184],["Det",33.158,33.258],["passer",33.298,33.578]],"text":"Tjek altid baglæns: Otte gange syv er seksoghalvtreds. Det passer!","seg":[27.664,33.608]},"proev_q":{"start":35.348,"end":39.448,"words":[["Prøv",35.348,35.528],["selv",35.608,35.788],["Hvad",37.048,37.228],["er",37.348,37.468],["treogtres",37.788,38.428],["divideret",38.668,39.148],["med",39.208,39.308],["ni",39.368,39.448]],"text":"Prøv selv. Hvad er treogtres divideret med ni?","seg":[35.308,39.538]},"proev_a":{"start":42.888,"end":46.289,"words":[["Syv",42.888,43.068],["Ni",44.489,44.569],["gange",44.749,44.949],["syv",45.049,45.229],["er",45.489,45.569],["treogtres",45.749,46.289]],"text":"Syv. Ni gange syv er treogtres.","seg":[42.738,46.369]},"slut":{"start":48.129,"end":50.853,"words":[["Nu",48.129,48.189],["er",48.229,48.269],["det",48.269,48.349],["din",48.369,48.489],["tur",48.529,48.709],["Gangetabellen",49.753,50.373],["baglæns",50.453,50.853]],"text":"Nu er det din tur. Gangetabellen baglæns.","seg":[48.069,50.923]}}}, { audio: 'm3-d69.mp3', id: 'm3-d69' });</script>
 </body>
 </html>
