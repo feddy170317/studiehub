@@ -63,6 +63,20 @@ self.addEventListener('fetch', event => {
     );
   }
 
+  // Mimbro (tusindfryd/): selve siden altid nyest fra nettet, ellers hang enheder med Studiehub fast i en gammel udgave.
+  // Kopien i cachen bruges kun uden net. klasse/kl<N>.js?v=… skifter adresse, når de ændres, og må gerne caches.
+  if (event.request.method === 'GET' && /\/tusindfryd\/(index\.html)?(\?.*)?$/.test(event.request.url)) {
+    return event.respondWith(
+      fetch(event.request.url, { cache: 'no-cache' }).then(response => {
+        if (response && response.status === 200) {
+          const kopi = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, kopi));
+        }
+        return response;
+      }).catch(() => caches.match(event.request))
+    );
+  }
+
   // Stale-while-revalidate for content.json (always up-to-date)
   if (event.request.url.endsWith('content.json')) {
     event.respondWith(
