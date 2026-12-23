@@ -1137,7 +1137,7 @@ side2(null,'d7','Hav det sjovt: Hvem er jeg?','Hav det sjovt: Gåder og sandt el
 side2(null,'d8','Tegn og fortæl: Mig selv','Tegn og fortæl: Mig selv','nkrop',[sk(3),[kropsdelW,1,2,3],[sansGR,1,2,3],[jnK,1,2,3],[kropFunk,1,2,3]],[sk(3),[sansA,3,3,4],[kropFunkA,3,3,4],[kropJNA,3,3,3]]);
 /* ===== Del 5: Sund mad og tænder (Basis) · Mad, tænder og gode vaner (Avanceret) ===== */
 const sundGR=GR('sundGR',w=>`Hvor tit må man spise ${w}?`,[
-['Hver dag','Det er mad, der gør dig stærk og fuld af energi.',['🥕 gulerødder','🍎 æbler','🥦 broccoli','🍞 rugbrød','🥛 mælk']],
+['Hver dag','Det er mad, der gør dig stærk og fuld af energi.',['🥕 gulerødder','🍎 æbler','🥦 broccoli','🍞 rugbrød','🍌 bananer']],
 ['Kun en gang imellem','Det er mad, der er meget sødt eller fedt og er til fest.',['🍬 slik','🍰 kage','🍟 pommes frites','🍫 chokolade','🍭 en slikkepind']]]);
 const sundBK=BK('sundBK',[
 '1|Hvad er sundt at spise hver dag?|Frugt og grønt|Slik;Kage;Chokolade og is|Tænk på det, der vokser i haven.|🍎',
@@ -1491,7 +1491,7 @@ const dagBK=BK('dagBK',[
 '1|Hvornår spiser du morgenmad?|Om morgenen|Om natten;Om aftenen;Midt om natten|Når du lige er stået op.|🥣',
 '1|Hvad bruger du til at se i mørke?|En lommelygte|En ske;En bold;En stor kikkert|Den lyser, når du tænder den.|🔦',
 '2|Hvad kalder man dagen og natten tilsammen?|Et døgn|En uge;En time|Det er tyve og fire timer.|⏰',
-'2|Hvorfor lyser månen?|Solen lyser på den|Den er en lampe;Den brænder;Den har en stor lampe i sig|Den kaster sollyset tilbage.|🌕',
+'2|Hvor får månen sit lys fra?|Fra Solen|Fra Jorden;Fra en lampe;Fra en stor ild inde i den|Den kaster sollyset tilbage.|🌕',
 '2|Hvad er solen?|En stjerne|En planet;En sten;En stor lampe|Den er meget varm og langt væk.|☀️']);
 const dagUD=UD('dagUD',[
 ['dag','Tre af dem hører til dagen.',['☀️ solen','🏫 en skole','🍽️ en frokost','🌈 en regnbue']],
@@ -1588,7 +1588,7 @@ side2(null,'h8','Tegn og fortæl: Dag og nat','Tegn og fortæl: Dag og nat','njo
 const flydW=W(NG.flyd),magnetW=W(NG.magnet);
 const flydGR=GR('flydGR',w=>`Flyder eller synker ${w} i vand?`,[
 ['Flyder','Det er let og har luft i sig, eller det er lavet af træ.',['🧩 en træklods','🦆 en badeand','🍎 et æble','🏐 en bold','🍃 et blad','🪵 en pind','🛶 en lille båd']],
-['Synker','Det er tungt og lille, og det er tit af sten eller metal.',['🪨 en sten','🪙 en mønt','🔑 en nøgle','✂️ en saks','🔩 en skrue','⚓ et anker']]]);
+['Synker','Det er tungt for sin størrelse, og det er tit af sten eller metal.',['🪨 en sten','🪙 en mønt','🔑 en nøgle','✂️ en saks','🔩 en skrue','⚓ et anker']]]);
 const magnetGR=GR('magnetGR',w=>`Hænger ${w} fast på en magnet?`,[
 ['Ja','Tænk på ting af jern, fx sømme og dåser.',['🔩 en skrue','📎 en papirclips','🔧 en jernnøgle','🍳 en jernpande','🧷 en sikkerhedsnål']],
 ['Nej','Tænk på ting af træ, plastik, papir eller glas.',['✏️ en blyant','🧸 en bamse','📄 et papir','🪟 et glas','🧱 en legoklods','🍃 et blad']]]);
@@ -1605,6 +1605,18 @@ const stofBK=BK('stofBK',[
 '2|Hvad sker der med en sten i vand?|Den synker|Den flyder;Den smelter|Den er tung.|🪨',
 '2|Hvad kan en magnet trække på afstand?|Et søm|En fjer;Et stykke papir|Den virker, selv uden at røre.|🧲',
 '2|Hvad laver lyden i en guitar?|Strengene dirrer|Knoglerne;Skyerne;Træet bliver varmt og tungt|Du plukker i dem.|🎸']);
+const lysBK=BK('lysBK',[
+'1|Hvad skal du gøre, hvis du vil have lys i et mørkt rum?|Tænde en lampe|Slukke lyset;Lukke øjnene;Lukke alle gardiner|Der skal være lys i rummet.|💡',
+'1|Hvad giver lys om dagen?|Solen|En sten;Et træ;En bold|Den er varm og står på himlen.|☀️',
+'1|Hvad bruger du til at lave en høj lyd?|En trompet|En pude;En bamse;Et stykke tøj|Du blæser i den.|🎺',
+'1|Hvad sker der, når du slår på en tromme?|Det siger bum|Det bliver mørkt;Det bliver koldt|Du hører en lyd.|🥁',
+'1|Du holder hånden foran en lommelygte. Hvad ser du på væggen?|En skygge|En regnbue;En stjerne|Hånden stopper lyset.|🖐️',
+'2|Hvad laver lyden i en guitar?|Strengene dirrer|Knoglerne;Skyerne;Træet bliver varmt og tungt|Du plukker i dem.|🎸',
+'2|Hvad ser du først, når det er tordenvejr?|Lynet|Braget;Regnbuen|Lys er hurtigere end lyd.|⚡',
+'2|En brandbil kører langt væk. Hvad sker der med lyden?|Den bliver svagere|Den bliver højere;Den bliver til lys|Tænk på en ven, der råber langt væk.|🚒',
+'2|Hvilken ting giver selv lys?|Et stearinlys|En sten;En bog;En kold ske|Der er en flamme.|🕯️',
+'2|Hvad sker der med skindet, når du slår på en tromme?|Det ryster|Det smelter;Det bliver koldt|Læg hånden på det, og mærk efter.|🥁',
+'2|Hvilken lyd er stille?|En hvisken|En brandbil;En trompet;Et kæmpe tordenbrag|Du skal tæt på for at høre den.|🤫']);
 const stofForsogB=BK('stofForsogB',[
 '1|Gæt først. Du lægger en kork og en sten i en balje vand. Hvad sker der?|Korken flyder, stenen synker|Begge flyder;Begge synker;Korken synker, og stenen flyder|Den ene er let, den anden er tung.|🪣',
 '1|Du holder en magnet ind mod en papirclips. Hvad sker der?|Clipsen hænger fast|Clipsen bliver rød;Clipsen flyver væk;Clipsen bliver stor og grøn|Magneten trækker i den.|🧲',
@@ -1695,7 +1707,7 @@ side2(null,'i2','Lær ordene: Magneter','Magneter og kræfter','nstof',[[magnetW
 side2(null,'i3','Flyd og synk','Skubbe og trække','nstof',[[flydGR,1,2,5],[flydW,1,2,4],[stofBK,1,2,4]],[[skubGR,3,3,5],[bevaegA,3,3,4],[jnA9,3,3,4]]);
 side2(null,'i4','Sortér: Magnet eller ej?','Sortér: Skub eller træk?','nstof',[[magnetGR,1,2,5],[flydGR,1,2,4],[magnetW,1,2,4]],[[skubGR,3,3,5],[stofA,3,3,4],[bevaegA,3,3,4]]);
 side2(null,'i5','Undersøg som en forsker: Flyd, synk og magnet','Undersøg som en forsker: Kræfter og lyd','nstof',[[stofForsogB,1,2,6],[flydGR,1,2,4],[magnetGR,1,2,3]],[[stofForsogA,3,3,6],[bevaegA,3,3,4],[lydA,3,3,4]]);
-side2('n0_lt','i6','Lys og lyd','Lyde','nstof',[[stofBK,1,2,5],[magnetW,1,2,4],[flydW,1,2,4]],[[lydA,3,3,5],[bevaegA,3,3,4],[stofA,3,3,4]]);
+side2('n0_lt','i6','Lys og lyd','Lyde','nstof',[[lysBK,1,2,8],[W(NG.lysLyd),1,2,5]],[[lydA,3,3,5],[bevaegA,3,3,4],[stofA,3,3,4]]);
 side2(null,'i7','Hav det sjovt: Magnetgåder','Hav det sjovt: Gåder og sandt eller falsk','nstof',[[gaadeF,1,2,5],[jnF,1,2,5],[magnetGR,1,2,3]],[[gaadeA9,3,3,5],[jnA9,3,3,5],[skubGR,3,3,3]]);
 side2(null,'i8','Tegn og fortæl: Flyder eller synker?','Tegn og fortæl: Flyder eller synker?','nstof',[sk(8),[flydGR,1,2,3],[magnetGR,1,2,3],[jnF,1,2,3],[stofBK,1,2,3]],[sk(8),[stofA,3,3,4],[lydA,3,3,4],[jnA9,3,3,3]]);
 /* ===== Del 10: Materialer og affald (Basis) · Materialers egenskaber og genbrug (Avanceret) ===== */
@@ -1727,10 +1739,10 @@ const egenskabBK=BK('egenskabBK',[
 '2|Hvad er blødt og varmt om vinteren?|En uldtrøje|En sten;En ske;En jerngryde|Den er strikket af uld.|🧶']);
 const affaldGR=GR('affaldGR',w=>`Hvor skal ${w} sorteres?`,[
 ['Madaffald','Det kan blive til jord og gødning.',['🍌 bananskræl','🍎 et æbleskrog','🥔 kartoffelskræl','☕ kaffegrums']],
-['Papir','Det er tyndt, og det kan rives.',['📰 en avis','📄 tegnepapir','✉️ en kuvert','📚 en gammel bog']],
-['Plast','Det er let, og det kan være blødt eller hårdt.',['🧴 en plastikflaske','🥛 et yoghurtbæger','🛍️ en plastikpose','🪣 en spand']],
-['Glas','Man kan se igennem det, og det er hårdt.',['🫙 et syltetøjsglas','🍾 en glasflaske','🍶 en lille krukke']],
-['Metal','Det er hårdt og kan være koldt.',['🥫 en konservesdåse','🥤 en sodavandsdåse','🔩 en jernskrue']]]);
+['Papir','Det er tyndt, og det kan rives.',['📰 en avis','📄 tegnepapir','✉️ en kuvert','🗞️ et reklameblad']],
+['Plast','Det er let, og det kan være blødt eller hårdt.',['🧴 en shampooflaske','🥛 et yoghurtbæger','🛍️ en plastikpose','🪣 en spand']],
+['Glas','Man kan se igennem det, og det er hårdt.',['🫙 et syltetøjsglas','🍾 en glasflaske','🍯 et honningglas']],
+['Metal','Det er hårdt og kan være koldt.',['🥫 en konservesdåse','🥄 en gammel ske af metal','🔩 en jernskrue']]]);
 const affaldBK=BK('affaldBK',[
 '1|Hvor smider man skrald?|I skraldespanden|På gulvet;I haven;Ude i den store skov|Det skal ikke ligge i naturen.|🗑️',
 '1|Hvad skal man gøre med skrald i naturen?|Tage det med hjem|Lade det ligge;Kaste det i søen;Grave det ned i jorden|Dyr kan komme til skade.|🌲',

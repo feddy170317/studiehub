@@ -1660,9 +1660,9 @@ const pages=(g,lo,hi,skk)=>{const S=(x,n)=>[x,lo,hi,n],o2=g.oev[2]||g.oev[0];ret
   [S(g.af,5),S(o2,4),S(g.def,4)],
   [S(g.gaade,5),S(g.jn,5),S(g.eR,3)],
   [skk,S(g.opd,4),S(g.def,4),S(g.oev[1],4)]]};
-/* cfg: p (delnummer), idB (8 gamle id'er eller null), skill (én eller 8), tB/tA (8 titler), B/A: data, p1 (egne afsnit til side 1 i Basis) */
+/* cfg: p (delnummer), idB (8 gamle id'er eller null), skill (én eller 8), tB/tA (8 titler), B/A: data, p1 og b3 (egne afsnit til side 1 og side 3 i Basis) */
 const part=cfg=>{const d=cfg.p-1,gB=kit(cfg.p,'B',cfg.B),gA=kit(cfg.p,'A',cfg.A);SKR[d]={e:cfg.e,b:cfg.B.sk,a:cfg.A.sk};
-  const pb=pages(gB,1,2,[skriv(d),1,2,1,NT]),pa=pages(gA,2,3,[skriv(d),3,3,1,NT]);if(cfg.p1)pb[0]=cfg.p1(gB);
+  const pb=pages(gB,1,2,[skriv(d),1,2,1,NT]),pa=pages(gA,2,3,[skriv(d),3,3,1,NT]);if(cfg.p1)pb[0]=cfg.p1(gB);if(cfg.b3)pb[2]=cfg.b3(gB);
   for(let i=0;i<8;i++)side2(cfg.idB[i],`${cfg.p}${i+1}`,cfg.tB[i],cfg.tA[i],Array.isArray(cfg.skill)?cfg.skill[i]:cfg.skill,pb[i],pa[i])};
 
 /* ===== Del 1: Dyregrupper (Basis) · Ydre træk og hvorfor dyr ser sådan ud (Avanceret) ===== */
@@ -2576,8 +2576,8 @@ part({p:9,e:'🧲',skill:'nstof',
   oev:[W('n1_9B_o0',N.materiale,'Tænk på, hvordan tingen føles, når du rører ved den.'),W('n1_9B_o1',N.flyd,'Tænk på, om tingen er let eller tung, og om der er luft i den.'),W('n1_9B_o2',N.magnet,'Tænk på, om tingen er lavet af jern eller stål.')],
   cats:[['metal',['🥄|ske','🔑|nøgle','📎|papirclips','🥫|konservesdåse']],['træ',['✏️|blyant','🪵|brændeknude','🥢|spisepinde','🪑|stol']],['stof',['🧦|sok','👕|T-shirt','🧸|bamse','🧣|halstørklæde']],['glas',['🪟|vindue','🫙|syltetøjsglas','🍷|vinglas','🔭|linse']]],
   exps:[
-   ['🧲','Du holder en magnet hen til en papirclips, en blyant og en nøgle. Hvad tror du, magneten tager fat i?','Papirclipsen og nøglen','Blyanten','Ingen af dem','Alle tre ens','Magneten tog fat i papirclipsen. Hvad er papirclips lavet af?','Metal med jern','Træ','Glas','Papir'],
-   ['🛁','Du lægger en kork, en sten og et æble i en balje vand. Hvad tror du, der sker?','Korken og æblet flyder, og stenen synker','Alle tre flyder','Alle tre synker','Kun stenen flyder','Stenen synker. Hvorfor?','Den er tung og tæt','Den er let og hul','Den er lavet af luft','Den er varm'],
+   ['🧲','Du holder en magnet hen til en papirclips, en blyant og et søm. Hvad tror du, magneten tager fat i?','Papirclipsen og sømmet','Blyanten','Ingen af dem','Alle tre ens','Magneten tog fat i papirclipsen. Hvad er papirclips lavet af?','Metal med jern','Træ','Glas','Papir'],
+   ['🛁','Du lægger en kork, en sten og et æble i en balje vand. Hvad tror du, der sker?','Korken og æblet flyder, og stenen synker','Alle tre flyder','Alle tre synker','Kun stenen flyder','Stenen synker. Hvorfor?','Den er tung for sin størrelse','Den er let og hul','Den er lavet af luft','Den er varm'],
    ['🧊','Du lægger en isterning i vand og i en tom skål. Hvad tror du, der sker i vandet?','Isterningen flyder','Isterningen synker','Isterningen bliver sort','Isterningen forsvinder med det samme','Isen flyder i vand. Hvad er is lavet af?','Frosset vand, der er lettere end vand','Sten','Jern','Sand'],
    ['📄','Du holder et ark papir og en papirkugle op i luften og slipper dem på samme tid. Hvad tror du, der sker?','Kuglen rammer gulvet først','Arket rammer gulvet først','De rammer samtidig','Ingen af dem falder','Kuglen falder hurtigere. Hvorfor?','Luften bremser arket mere','Kuglen er blå','Arket er tungere','Gulvet trækker i arket']],
   af:{t:'hvad magneten tog fat i',rows:[['📎','papirclips'],['🔩','skruer'],['✏️','blyanter'],['🪙','mønter'],['🗝️','nøgler']]},
@@ -2652,7 +2652,7 @@ part({p:9,e:'🧲',skill:'nstof',
   sk:['Beskriv et forsøg, du har lavet med materialer. Skriv, hvad du gættede, og hvad der skete.','Jeg har skrevet, hvad jeg gjorde.','Jeg har skrevet mit gæt.','Jeg har skrevet, hvad der skete.']}});
 
 /* ===== Del 10: Redskaber, affald og genbrug, lys og lyd (Basis) · Lys og lyd, og at passe på jorden (Avanceret) ===== */
-part({p:10,e:'♻️',skill:'nstof',
+part({p:10,e:'♻️',skill:'nstof',b3:g=>[[g.oev[0],1,2,9],[g.oev[2],1,2,4]],
  idB:['n1_re',null,'n1_ly','n1_af',null,null,null,null],
  tB:['Opdag: redskaber','Lær ordene: hvad bruger vi det til?','Øv: lys og skygge','Sortér affaldet','Undersøg som en forsker: genbrug','Billeddiagram: affald i en uge','Hav det sjovt: gæt redskabet','Skriv selv: noget at genbruge'],
  tA:['Opdag: lys og lyd','Lær ordene: lyskilde, svinge og høj lyd','Øv: hvordan laves og rejser lyd?','Sortér og sammenlign lys og lyd','Undersøg som en forsker: lyd og skygge','Aflæs tabellen: lyde fra ting','Hav det sjovt: påstande om lys og lyd','Skriv selv: min undersøgelse af lyd'],
@@ -2680,7 +2680,21 @@ part({p:10,e:'♻️',skill:'nstof',
    [2,'Hvad er <b>madaffald</b>?','Rester fra mad, fx bananskræl','Papir og pap','Glas og dåser','Batterier'],
    [2,'Hvad er <b>teknologi</b>?','Ting og ideer, mennesker har lavet for at hjælpe os','Dyr i skoven','Planter i haven','Vejret'],
    [2,'Hvad er et <b>værktøj</b>?','Et redskab til at lave noget med','Et dyr','En plante','En mad']]),
-  oev:[W('n1_10B_o0',N.redskab,'Tænk på, hvad redskabet bruges til hjemme eller i skolen.'),W('n1_10B_o1',N.affald,'Tænk på, hvad tingen er lavet af, og hvilken kasse den hører til.'),W('n1_10B_o2',N.lysLyd,'Tænk på, hvad du ved om lys og lyd.')],
+  oev:[H('Tænk på, hvor lyset kommer fra, og hvad der står i vejen for det.',[
+   [1,'🧍|Hvad er en skygge?','Et sted, hvor lyset ikke kan komme hen','Et sted med ekstra meget lys','Et hul i jorden','En våd plet på jorden'],
+   [1,'🔦|Hvordan løber lyset fra en lommelygte?','Lige ud','Rundt om hjørner','I store buer','Baglæns'],
+   [1,'🖐️|Du holder hånden foran en lampe. Hvad ser du på væggen?','En skygge af hånden','En regnbue','Et spejl','Ingenting, for lyset går igennem hånden'],
+   [1,'🌙|Hvorfor har du ingen skygge i et helt mørkt rum?','Der er intet lys at stå i vejen for','Skyggen er gået ud','Du er for lille','Skyggen er blevet hvid'],
+   [1,'⚽|Hvilken form har skyggen af en bold på væggen?','Rund','Firkantet','Trekantet','Som en stjerne'],
+   [1,'💡|Hvilken af tingene laver selv lys?','En tændt lampe','Et spejl','En hvid væg','En blank ske'],
+   [1,'😎|Hvad må du aldrig gøre, når solen skinner?','Kigge lige ind i solen','Lege i skyggen','Kigge på din skygge','Tage solhat på'],
+   [2,'🌅|Hvornår er din skygge længst?','Om morgenen, når solen står lavt','Midt på dagen, når solen står højt','Når det er overskyet','Når lyset er slukket'],
+   [2,'🌞|Hvornår er din skygge kortest?','Midt på dagen, når solen står højest','Tidligt om morgenen','Sent om aftenen','Lige før solen går ned'],
+   [2,'🧸|Du flytter en bamse tættere på lampen. Hvad sker der med skyggen på væggen?','Den bliver større','Den bliver mindre','Den forsvinder','Den får farver'],
+   [2,'🧸|Du flytter en bamse tættere på væggen. Hvad sker der med skyggen på væggen?','Den bliver mindre','Den bliver større','Den bliver gul','Den forsvinder'],
+   [2,'🌳|Solen skinner på den ene side af et træ. Hvor er skyggen?','På den anden side af træet','På samme side som solen','Oppe i luften','Hele vejen rundt om træet'],
+   [2,'🪟|Hvilken ting går lyset lige igennem?','Et klart vindue','En trædør','En bog','En sten'],
+   [2,'☁️|Hvorfor er din skygge svag, når det er overskyet?','Skyerne spreder solens lys','Det er koldt','Skyggen sover','Jorden er våd']]),W('n1_10B_o1',N.affald,'Tænk på, hvad tingen er lavet af, og hvilken kasse den hører til.'),W('n1_10B_o2',N.lysLyd,'Tænk på, hvad du ved om lys og lyd.')],
   cats:[['papir',['📰|avis','📄|tegnepapir','✉️|kuvert','📚|gamle blade']],['plast',['🧴|plastflaske','🥤|yoghurtbæger','🛍️|plastpose','🥡|plastbakke']],['glas og metal',['🫙|syltetøjsglas','🥫|konservesdåse','🍾|vinflaske','🥄|metalske']],['madaffald',['🍌|bananskræl','🍎|æbleskrog','🥔|kartoffelskræl','☕|kaffegrums']]],
   exps:[
    ['♻️','Du har et tomt yoghurtbæger. Du kan smide det ud, eller du kan bruge det igen til frø. Hvad er bedst for naturen?','Bruge den igen','Smide den i skoven','Brænde den','Gemme den i fryseren','Du brugte bægeret igen. Hvorfor er det godt?','Der bliver mindre affald','Det bliver mere affald','Det bliver varmere','Det bliver koldere'],

@@ -1204,8 +1204,10 @@ A.cdGns=mk('a_cdGns',L=>{
 });
 A.cdUdlig=mk('a_cdUdlig',L=>{
   if(L===1){const q1=rnd(10,30),w=rnd(0,1),i=rnd(2,5)*2,q3=q1+i;return NUM(`Et datasæt har Q1 = ${q1} og Q3 = ${q3}. En observation regnes for en outlier, hvis den ligger mere end 1,5 gange kvartilbredden fra boksen. Hvad er grænsen for ${w?'store':'små'} outliers?`,w?q3+1.5*i:q1-1.5*i,'Kvartilbredden er Q3 minus Q1. Læg 1,5 gange den til Q3, eller træk den fra Q1.',{paper:true,comma:true})}
-  const base=bpl(DD(9,20,30));let a,s,c=0,out;
-  do{const x=pick([5,6,7,8,9,10,45,50,55,60,65]);a=base.concat([x]);s=qs(a);const iq=s.q3-s.q1,hi=s.q3+1.5*iq,lo=s.q1-1.5*iq;out=a.filter(v=>v>hi||v<lo);c++}while(c<500&&!(out.length===1&&Math.abs(out[0]-(s.q3+1.5*(s.q3-s.q1)))>1.5&&Math.abs(out[0]-(s.q1-1.5*(s.q3-s.q1)))>1.5));
+  /* grundtallene vælges forfra i hvert forsøg; på niveau 3 er der 0, 1 eller 2 outliers. Ingen værdi må ligge tæt på en grænse */
+  const X=[5,6,7,8,9,10,45,50,55,60,65],vil=L===2?1:pick([0,1,1,2]);let a,out;
+  for(let c=0;c<2000;c++){a=bpl(DD(vil===1?9:8,20,30));for(let k=0;k<vil;k++)a=a.concat([pick(X)]);const s=qs(a),iq=s.q3-s.q1,hi=s.q3+1.5*iq,lo=s.q1-1.5*iq;out=a.filter(v=>v>hi||v<lo);if(out.length===vil&&(vil<2||out[0]!==out[1])&&a.every(v=>Math.abs(v-hi)>1.5&&Math.abs(v-lo)>1.5))break;out=null}
+  if(!out)return A.cdUdlig(L);
   if(L===2)return NUM(`Datasættet er ${lst(shuffle(a))}. Brug reglen om 1,5 gange kvartilbredden fra boksen. Hvilken værdi er en outlier?`,out[0],'Find Q1 og Q3, og regn begge grænser ud. Se, hvilken værdi der falder udenfor.',{paper:true});
   return NUM(`Datasættet er ${lst(shuffle(a))}. Hvor mange outliers er der efter reglen om 1,5 gange kvartilbredden fra boksen?`,out.length,'Find Q1 og Q3, og regn begge grænser ud. Tæl værdierne udenfor.',{paper:true});
 });
