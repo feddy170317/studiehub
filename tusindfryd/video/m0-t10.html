@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tæl til 10 · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Tæl til 10"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · AI-stemme (Google Gemini)</p></div>
+<script src="rum/three.min.js"></script><script src="rum/rum.js?v=0d87ea26"></script><script src="rum/afspiller.js"></script>
+<script>RUM.dele='rum/';</script>
+<script>RUM.film({
+  id: 'm0-t10', titel: 'Tæl til 10', sider: ['m0_t10', 'm0_tt'],
+  replikker: [
+    ['hej', 'Hej! Snuses raket skal bruge energikugler. Kom, vi tæller dem!'],
+    ['raekke', 'En række har plads til fem. Et. To. Tre. Fire. Fem.', { pause: 1.2 }],
+    ['videre', 'Så tæller vi videre i den næste række. Seks. Syv. Otte.', { pause: 1.2 }],
+    ['svar', 'Der er otte. Det er en hel række og tre mere.', { pause: 1.2 }],
+    ['proev_q', 'Prøv selv. Når begge rækker er helt fulde, hvor mange er der så?', { pause: 6 }],
+    ['proev_a', 'Ni. Ti! Fem og fem er ti. Af sted, raket!', { pause: 2 }],
+    ['slut', 'Nu er det din tur. Tæl en række ad gangen.']]
+}, K => {
+  const ORD = ['et', 'to', 'tre', 'fire', 'fem', 'seks', 'syv', 'otte', 'ni', 'ti'];
+  const X = i => -3.9 + (i % 5) * 1.75, Y = i => i < 5 ? 1 : -1.2, F = i => i < 5 ? 'tyrkis' : 'orange';
+  const rep = i => i < 5 ? 'raekke' : i < 8 ? 'videre' : 'proev_a';
+
+  K.titel('Tæl til 10', 'hej', { planet: 'blaa' });
+
+  K.side('raekke', { sted: 'guld' });
+  for (let i = 0; i < 10; i++) K.linje([[X(i) - .8, Y(i) - 1], [X(i) - .8, Y(i) + 1], [X(i) + .8, Y(i) + 1], [X(i) + .8, Y(i) - 1], [X(i) - .8, Y(i) - 1]], i < 5 ? 'tyrkis' : 'orange', K.T('raekke') - .4 + i * .05, .4, { w: 5 });
+  for (let i = 0; i < 10; i++) {
+    const t = [rep(i), ORD[i]];
+    const h = K.ting('kugle', X(i), 5.6, { s: 1.45, farve: F(i), t: K.T(t) - .5, ind: .1, svaev: .03 });
+    h.flyt(K.T(t) - .42, [X(i), Y(i) + .2], .45);
+    h.puls(K.T(t) + .05);
+    K.tekst(String(i + 1), X(i), Y(i) - .65, .72, 'hvid', t, { vaegt: 700 });
+  }
+  K.figur(-6.6, -1.9, 1, 'raekke', { vend: .45, hop: [['proev_a', 'raket']] });
+  K.raket([[K.T('raekke') - .3, 6.2, -1.4], [K.T('proev_a', 0), 6.2, -1.4]], { s: 1.1, staa: true, t: K.T('raekke'), flamme: false, ud: ['proev_a', 'af'] });
+  K.raket([[['proev_a', 'af'], 6.2, -1.4], [['proev_a', 'af', 1], 6.2, .2], [['proev_a', 'af', 2.4], 6.2, 8]], { s: 1.1, staa: true, t: ['proev_a', 'af', 0] });
+  K.klamme(-4.6, 3.8, 2.2, 'tyrkis', ['svar', 'hel'], { op: true, tekst: '5', tz: .85, ud: 'proev_q' });
+  K.klamme(-4.6, -0.0, -2.4, 'orange', ['svar', 'tre'], { tekst: '3', tz: .7, ud: 'proev_q' });
+  K.tekst('8', 6, 1.9, 1.8, 'groen', ['svar', 'otte'], { vaegt: 700, ud: 'proev_q' });
+  K.proev([], [], 'proev_q', 'proev_a', { y: 2.06, ax: 6.2, ay: 1.8 });
+  K.tekst('5 + 5 = 10', -.4, -2.95, 1.1, 'groen', ['proev_a', 'fem'], { vaegt: 700 });
+
+  K.slut('slut', []);
+  for (let i = 0; i < 10; i++) K.ting('kugle', -.9 + (i % 5) * .95, .6 - Math.floor(i / 5) * 1.1, { s: .9, farve: F(i), t: ['slut', 0] }).puls(['slut', 'række', Math.floor(i / 5) * .7]);
+  K.tekst('10', 4.8, .1, 1.3, 'gul', ['slut', 'gangen'], { vaegt: 700 });
+});
+</script>
+<script>BP.live({"duration":72.35,"audio":"m0-t10.mp3","order":["hej","raekke","videre","svar","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.9,"end":8.961,"words":[["Hej",0.9,1.24],["Snuses",2.8,3.44],["raket",3.5,3.881],["skal",4.241,4.421],["bruge",4.461,4.701],["energikugler",4.861,5.881],["Kom",7.601,7.801],["vi",8.341,8.401],["tæller",8.501,8.801],["dem",8.841,8.961]],"text":"Hej! Snuses raket skal bruge energikugler. Kom, vi tæller dem!","seg":[0.6,9.041]},"raekke":{"start":10.822,"end":23.163,"words":[["En",10.822,10.982],["række",11.102,11.442],["har",11.802,11.922],["plads",11.962,12.262],["til",12.382,12.522],["fem",12.622,12.782],["Et",14.582,14.802],["To",16.642,16.842],["Tre",18.683,18.923],["Fire",20.903,21.263],["Fem",23.003,23.163]],"text":"En række har plads til fem. Et. To. Tre. Fire. Fem.","seg":[10.741,23.173]},"videre":{"start":24.514,"end":33.335,"words":[["Så",24.514,24.654],["tæller",24.714,25.014],["vi",25.054,25.094],["videre",25.194,25.534],["i",25.834,25.854],["den",25.914,26.034],["næste",26.114,26.474],["række",26.534,26.854],["Seks",28.654,29.034],["Syv",30.915,31.135],["Otte",32.955,33.335]],"text":"Så tæller vi videre i den næste række. Seks. Syv. Otte.","seg":[24.373,33.435]},"svar":{"start":34.665,"end":40.046,"words":[["Der",34.665,34.805],["er",34.925,35.025],["otte",35.445,35.825],["Det",37.405,37.525],["er",37.525,37.566],["en",37.586,37.666],["hel",37.806,38.106],["række",38.226,38.566],["og",39.146,39.226],["tre",39.346,39.566],["mere",39.786,40.046]],"text":"Der er otte. Det er en hel række og tre mere.","seg":[34.635,40.116]},"proev_q":{"start":41.346,"end":47.847,"words":[["Prøv",41.346,41.606],["selv",41.706,41.926],["Når",43.747,43.887],["begge",44.047,44.347],["rækker",44.427,44.807],["er",45.147,45.227],["helt",45.307,45.627],["fulde",45.707,46.007],["hvor",46.967,47.107],["mange",47.147,47.407],["er",47.467,47.527],["der",47.547,47.667],["så",47.707,47.847]],"text":"Prøv selv. Når begge rækker er helt fulde, hvor mange er der så?","seg":[41.316,47.887]},"proev_a":{"start":54.098,"end":63.859,"words":[["Ni",54.098,54.198],["Ti",56.178,56.318],["Fem",58.338,58.518],["og",59.518,59.598],["fem",59.738,59.918],["er",60.759,60.839],["ti",60.979,61.119],["Af",62.839,62.919],["sted",63.019,63.359],["raket",63.459,63.859]],"text":"Ni. Ti! Fem og fem er ti. Af sted, raket!","seg":[53.887,63.919]},"slut":{"start":66.009,"end":70.29,"words":[["Nu",66.009,66.089],["er",66.169,66.229],["det",66.229,66.349],["din",66.449,66.629],["tur",66.709,66.909],["Tæl",68.41,68.59],["en",68.91,69.07],["række",69.23,69.55],["ad",69.85,69.93],["gangen",69.99,70.29]],"text":"Nu er det din tur. Tæl en række ad gangen.","seg":[65.919,70.3]}}},{audio:'m0-t10.mp3?v=e41eebdf',id:'rum-m0-t10'});</script></body></html>

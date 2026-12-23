@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Flest og færrest · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Flest og færrest"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · AI-stemme (Google Gemini)</p></div>
+<script src="rum/three.min.js"></script><script src="rum/rum.js?v=0d87ea26"></script><script src="rum/afspiller.js"></script>
+<script>RUM.dele='rum/';</script>
+<script>RUM.film({
+  id: 'm0-fl', titel: 'Flest og færrest', sider: ['m0_fl'],
+  replikker: [
+    ['hej', 'Hej! Er der flest æbler eller flest krystaller? Det finder vi ud af.'],
+    ['eks', 'Her er fem æbler. Og her er tre krystaller.', { pause: 1 }],
+    ['par', 'Vi sætter dem sammen to og to. Et par. Et par mere. Og et par til.', { pause: 1 }],
+    ['svar', 'To æbler har ingen makker. Så der er flest æbler.', { pause: 1.2 }],
+    ['faerre', 'Og der er færrest krystaller.', { pause: 1.2 }],
+    ['proev_q', 'Prøv selv. Raketter og kugler. Hvad er der flest af?', { pause: 7 }],
+    ['proev_a', 'Kuglerne! To kugler har ingen raket.', { pause: 1.2 }],
+    ['slut', 'Nu er det din tur. Sæt tingene sammen to og to.']]
+}, K => {
+  K.titel('Flest og færrest', 'hej', { planet: 'mars' });
+
+  K.side('eks', { sted: 'mars' });
+  const X = i => -3.4 + i * 2, A = [], B = [];
+  for (let i = 0; i < 5; i++) A.push(K.ting('aeble', X(i), 1.5, { s: 1.7, t: ['eks', 'æbler', i * .14 - .5] }));
+  for (let i = 0; i < 3; i++) B.push(K.ting('krystal', X(i), -1.2, { s: 1.6, t: ['eks', 'krystaller', i * .14 - .4] }));
+  K.figur(-6.3, -1.9, 1.05, 'eks', { vend: .45, peg: [[['svar', 'ingen'], 'h', 115, 'faerre']] });
+  [['par', 'par'], ['par', 'par#2'], ['par', 'par#3']].forEach((t, i) => {
+    K.linje([[X(i), .75], [X(i), -.4]], 'groen', t, .35, { w: 12 }); A[i].puls(t); B[i].puls(t);
+  });
+  [3, 4].forEach((i, n) => { const t = ['svar', 'ingen', n * .3]; K.cirkel(X(i), 1.55, .9, 'gul', t, { w: 8, d: .5 }); A[i].puls(t); K.tekst('?', X(i), -1.2, 1.3, 'graa', ['svar', 'makker', n * .2], { vaegt: 700, ud: ['svar', 'flest'] }) });
+  const krone = K.ting('stjerne', .6, 6, { s: 1.6, t: ['svar', 'flest', -.3] }); krone.flyt(['svar', 'flest', -.2], [.6, 3.25], .7);
+  K.gnist(.6, 3.2, ['svar', 'flest', .4]);
+  K.tekst('5', 6.4, 1.5, 1.5, 'gul', ['svar', 'flest'], { vaegt: 700 });
+  K.tekst('3', 6.4, -1.2, 1.5, 'tyrkis', ['faerre', 'færrest'], { vaegt: 700 });
+  B.forEach((h, i) => h.puls(['faerre', 'krystaller', i * .12]));
+
+  K.side('proev_q', { sted: 'mars' });
+  const Q = i => -5 + i * 2, R = [], C = [];
+  for (let i = 0; i < 4; i++) R.push(K.ting('raket', Q(i), 1.2, { s: 1.45, t: ['proev_q', 'raketter', i * .15 - .3], svaev: .04 }));
+  for (let i = 0; i < 6; i++) C.push(K.ting('kugle', Q(i), -1.4, { s: 1.6, farve: 'lilla', t: ['proev_q', 'kugler', i * .12 - .3] }));
+  K.proev([], [], 'proev_q', 'proev_a', { y: 2.3, ax: 6.6, ay: .2 });
+  for (let i = 0; i < 4; i++) K.linje([[Q(i), .2], [Q(i), -.6]], 'groen', ['proev_a', 0, i * .2], .25, { w: 12 });
+  [4, 5].forEach((i, n) => { const t = ['proev_a', 'to', n * .35]; K.cirkel(Q(i), -1.4, .95, 'gul', t, { w: 8, d: .4 }); C[i].puls(t) });
+  const k2 = K.ting('stjerne', Q(4.5), 6, { s: 1.4, t: ['proev_a', 'kuglerne', -.3] }); k2.flyt(['proev_a', 'kuglerne'], [Q(4.5), .5], .7);
+
+  K.slut('slut', []);
+  for (let i = 0; i < 3; i++) { const x = -.6 + i * 1.6, t = ['slut', 'to', i * .35]; K.ting('aeble', x, .7, { s: 1.2, t: ['slut', 0] }); K.ting('krystal', x, -1.1, { s: 1.1, t: ['slut', 0] }); K.linje([[x, .15], [x, -.55]], 'groen', t, .25, { w: 11 }) }
+});
+</script>
+<script>BP.live({"duration":64.74,"audio":"m0-fl.mp3","order":["hej","eks","par","svar","faerre","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.68,"end":8.001,"words":[["Hej",0.68,0.88],["Er",2.54,2.6],["der",2.62,2.721],["flest",2.781,3.121],["æbler",3.321,3.721],["eller",4.321,4.521],["flest",4.541,4.881],["krystaller",4.941,5.481],["Det",7.141,7.261],["finder",7.321,7.561],["vi",7.581,7.661],["ud",7.721,7.841],["af",7.901,8.001]],"text":"Hej! Er der flest æbler eller flest krystaller? Det finder vi ud af.","seg":[0.6,7.981]},"eks":{"start":9.732,"end":15.813,"words":[["Her",9.732,9.912],["er",10.332,10.432],["fem",10.852,11.032],["æbler",11.492,11.832],["Og",13.532,13.592],["her",13.652,13.832],["er",14.232,14.312],["tre",14.712,14.932],["krystaller",15.292,15.813]],"text":"Her er fem æbler. Og her er tre krystaller.","seg":[9.681,15.822]},"par":{"start":16.863,"end":27.445,"words":[["Vi",16.863,16.923],["sætter",17.003,17.263],["dem",17.283,17.403],["sammen",17.503,17.783],["to",18.123,18.283],["og",18.743,18.823],["to",18.903,19.043],["Et",21.184,21.304],["par",21.404,21.564],["Et",23.644,23.744],["par",23.844,24.004],["mere",24.084,24.384],["Og",26.504,26.584],["et",26.744,26.864],["par",26.964,27.124],["til",27.244,27.445]],"text":"Vi sætter dem sammen to og to. Et par. Et par mere. Og et par til.","seg":[16.822,27.474]},"svar":{"start":28.555,"end":33.956,"words":[["To",28.555,28.715],["æbler",29.015,29.355],["har",29.715,29.835],["ingen",30.015,30.255],["makker",30.295,30.615],["Så",32.556,32.696],["der",32.716,32.816],["er",32.856,32.936],["flest",32.996,33.396],["æbler",33.616,33.956]],"text":"To æbler har ingen makker. Så der er flest æbler.","seg":[28.474,33.986]},"faerre":{"start":35.256,"end":36.796,"words":[["Og",35.256,35.316],["der",35.376,35.476],["er",35.516,35.596],["færrest",35.736,36.216],["krystaller",36.276,36.796]],"text":"Og der er færrest krystaller.","seg":[35.186,36.816]},"proev_q":{"start":38.057,"end":44.578,"words":[["Prøv",38.057,38.297],["selv",38.397,38.597],["Raketter",40.377,40.917],["og",41.317,41.397],["kugler",41.457,41.857],["Hvad",43.718,43.818],["er",43.818,43.918],["der",43.958,44.058],["flest",44.098,44.418],["af",44.478,44.578]],"text":"Prøv selv. Raketter og kugler. Hvad er der flest af?","seg":[38.016,44.558]},"proev_a":{"start":51.608,"end":56.309,"words":[["Kuglerne",51.608,52.208],["To",54.128,54.289],["kugler",54.469,54.889],["har",55.349,55.449],["ingen",55.629,55.869],["raket",55.929,56.309]],"text":"Kuglerne! To kugler har ingen raket.","seg":[51.558,56.349]},"slut":{"start":57.629,"end":62.39,"words":[["Nu",57.629,57.709],["er",57.769,57.849],["det",57.849,57.949],["din",58.049,58.229],["tur",58.309,58.509],["Sæt",60.07,60.23],["tingene",60.33,60.67],["sammen",60.77,61.05],["to",61.49,61.63],["og",62.09,62.17],["to",62.25,62.39]],"text":"Nu er det din tur. Sæt tingene sammen to og to.","seg":[57.549,62.69]}}},{audio:'m0-fl.mp3?v=64dd25c8',id:'rum-m0-fl'});</script></body></html>

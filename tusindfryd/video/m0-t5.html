@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tæl til 5 · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Tæl til 5"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · AI-stemme (Google Gemini)</p></div>
+<script src="rum/three.min.js"></script><script src="rum/rum.js?v=0d87ea26"></script><script src="rum/afspiller.js"></script>
+<script>RUM.dele='rum/';</script>
+<script>RUM.film({
+  id: 'm0-t5', titel: 'Tæl til 5', sider: ['m0_t5'],
+  replikker: [
+    ['hej', 'Hej! Snuse har fundet nogle stjerner. Hvor mange mon der er? Vi tæller sammen.'],
+    ['tael', 'Peg på dem, en efter en. Et. To. Tre. Fire.', { pause: 1.2 }],
+    ['tip', 'Det sidste tal var fire. Så der er fire stjerner.', { pause: 1.2 }],
+    ['bland', 'Se! Nu bytter stjernerne plads. Hvor mange er der nu? Stadig fire!', { pause: 1.2 }],
+    ['proev_q', 'Prøv selv. Der er kommet en ny stjerne. Hvor mange er der nu?', { pause: 6 }],
+    ['proev_a', 'Et. To. Tre. Fire. Fem. Der er fem stjerner.', { pause: 1.2 }],
+    ['slut', 'Nu er det din tur. Peg og tæl. Det sidste tal er svaret.']]
+}, K => {
+  const ORD = ['et', 'to', 'tre', 'fire', 'fem'];
+  const stjerne = (x, y, t) => K.ting('stjerne', x, y, { s: 1.9, t: t, farve: '#5b5a86', svaev: .06 });
+  /* stjernen vågner, når den bliver talt */
+  const taend = (h, x, y, n, t, ud) => { h.farve(t, 'gul', .25).puls(t); K.tekst(String(n), x, y - 1.55, 1.25, 'gul', t, { vaegt: 700, ud: ud }); K.cirkel(x, y, .98, 'gul', t, { ud: ud, d: .35, w: 6 }) };
+
+  K.titel('Tæl til 5', 'hej', { planet: 'guld' });
+
+  K.side('tael', { sted: 'maane' });
+  const X = [-3.4, -1.1, 1.2, 3.5], y = .5;
+  const S = X.map((x, i) => stjerne(x, y, K.T('tael') - .3 + i * .15));
+  S.forEach((h, i) => taend(h, X[i], y, i + 1, ['tael', ORD[i]], 'bland'));
+  K.figur(-6.3, -1.9, 1.1, 'tael', { vend: .45, peg: [[['tael', 'peg'], 'h', 100, 'bland']] });
+  K.tekst('4', .05, 3, 1.8, 'groen', ['tip', 'fire#2'], { vaegt: 700, ud: 'bland' });
+  K.gnist(3.5, -1.05, ['tip', 'fire']);
+  const ny = [[1.2, 1.4], [3.5, -.5], [-3.4, -.5], [-1.1, 1.4]];
+  S.forEach((h, i) => h.flyt(['bland', 'bytter', i * .12], ny[i], 1.1, { bue: i % 2 ? -.8 : .9 }));
+  K.tekst('4', .05, 3, 1.8, 'groen', ['bland', 'stadig'], { vaegt: 700 });
+
+  K.side('proev_q', { sted: 'maane' });
+  const P = [[-4.6, .1], [-2.3, 1.3], [0, -.1], [2.3, 1.3], [4.6, .1]];
+  const F = P.map((p, i) => stjerne(p[0], p[1], K.T('proev_q') - .2 + i * .1));
+  F.forEach((h, i) => taend(h, P[i][0], P[i][1], i + 1, ['proev_a', ORD[i]]));
+  K.proev([], [], 'proev_q', 'proev_a', { y: 2.2, ax: 0, ay: -2.2 });
+  K.tekst('5', 6.7, .2, 1.7, 'groen', ['proev_a', 'fem#2'], { vaegt: 700 });
+
+  K.slut('slut', []);
+  for (let i = 0; i < 5; i++) { const t = ['slut', 'peg', i * .35], x = -1.8 + i * 1.5; K.ting('stjerne', x, .3, { s: 1.4, t: ['slut', 0], farve: '#5b5a86' }).farve(t, 'gul', .2).puls(t); K.tekst(String(i + 1), x, -1, .9, 'gul', t, { vaegt: 700 }) }
+});
+</script>
+<script>BP.live({"duration":74.68,"audio":"m0-t5.mp3","order":["hej","tael","tip","bland","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.9,"end":10.103,"words":[["Hej",0.9,1.16],["Snuse",2.581,3.101],["har",3.161,3.281],["fundet",3.361,3.701],["nogle",3.761,3.961],["stjerner",4.101,4.721],["Hvor",6.182,6.322],["mange",6.442,6.762],["mon",6.842,6.982],["der",7.022,7.142],["er",7.322,7.442],["Vi",9.102,9.162],["tæller",9.303,9.663],["sammen",9.783,10.103]],"text":"Hej! Snuse har fundet nogle stjerner. Hvor mange mon der er? Vi tæller sammen.","seg":[0.6,10.153]},"tael":{"start":11.873,"end":22.936,"words":[["Peg",11.873,12.093],["på",12.213,12.353],["dem",12.393,12.493],["en",13.054,13.234],["efter",13.834,14.134],["en",14.294,14.434],["Et",16.355,16.515],["To",18.315,18.495],["Tre",20.396,20.656],["Fire",22.576,22.936]],"text":"Peg på dem, en efter en. Et. To. Tre. Fire.","seg":[11.853,23.026]},"tip":{"start":24.257,"end":29.339,"words":[["Det",24.257,24.377],["sidste",24.517,24.837],["tal",24.937,25.137],["var",25.197,25.317],["fire",25.497,25.857],["Så",27.278,27.398],["der",27.438,27.538],["er",27.678,27.778],["fire",28.198,28.558],["stjerner",28.818,29.339]],"text":"Det sidste tal var fire. Så der er fire stjerner.","seg":[24.226,29.378]},"bland":{"start":30.729,"end":38.691,"words":[["Se",30.729,30.829],["Nu",32.189,32.249],["bytter",32.349,32.589],["stjernerne",32.649,33.15],["plads",33.23,33.55],["Hvor",35.09,35.23],["mange",35.27,35.53],["er",35.61,35.67],["der",35.69,35.79],["nu",35.83,35.91],["Stadig",37.831,38.291],["fire",38.391,38.691]],"text":"Se! Nu bytter stjernerne plads. Hvor mange er der nu? Stadig fire!","seg":[30.578,38.791]},"proev_q":{"start":40.022,"end":45.943,"words":[["Prøv",40.022,40.282],["selv",40.362,40.602],["Der",42.242,42.342],["er",42.362,42.422],["kommet",42.442,42.743],["en",42.803,42.883],["ny",43.003,43.083],["stjerne",43.263,43.703],["Hvor",45.083,45.223],["mange",45.283,45.563],["er",45.643,45.703],["der",45.723,45.823],["nu",45.863,45.943]],"text":"Prøv selv. Der er kommet en ny stjerne. Hvor mange er der nu?","seg":[39.991,46.013]},"proev_a":{"start":52.114,"end":64.137,"words":[["Et",52.114,52.274],["To",54.055,54.255],["Tre",56.175,56.415],["Fire",58.436,58.776],["Fem",60.656,60.856],["Der",62.917,63.017],["er",63.037,63.097],["fem",63.217,63.417],["stjerner",63.657,64.137]],"text":"Et. To. Tre. Fire. Fem. Der er fem stjerner.","seg":[52.013,64.167]},"slut":{"start":65.468,"end":72.23,"words":[["Nu",65.468,65.548],["er",65.588,65.628],["det",65.628,65.748],["din",65.808,65.968],["tur",66.068,66.288],["Peg",67.708,67.969],["og",68.529,68.589],["tæl",68.689,68.949],["Det",70.469,70.589],["sidste",70.709,71.049],["tal",71.129,71.35],["er",71.67,71.75],["svaret",71.83,72.23]],"text":"Nu er det din tur. Peg og tæl. Det sidste tal er svaret.","seg":[65.367,72.63]}}},{audio:'m0-t5.mp3?v=50045d1f',id:'rum-m0-t5'});</script></body></html>

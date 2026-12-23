@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Før og efter · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Før og efter"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · AI-stemme (Google Gemini)</p></div>
+<script src="rum/three.min.js"></script><script src="rum/rum.js?v=0d87ea26"></script><script src="rum/afspiller.js"></script>
+<script>RUM.dele='rum/';</script>
+<script>RUM.film({
+  id: 'm0-fe', titel: 'Før og efter', sider: ['m0_fe'],
+  replikker: [
+    ['hej', 'Hej! Snuse vil hoppe hen over syv måneklipper. Tæl med!'],
+    ['raekke', 'Et. To. Tre. Fire. Fem. Seks. Syv.', { pause: 1.2 }],
+    ['orden', 'Tallene står altid i den samme række.', { pause: 1 }],
+    ['efter', 'Snuse står på fire. Hvad kommer lige efter? Et hop frem. Fem!', { pause: 1.4 }],
+    ['foer', 'Og hvad kommer lige før fire? Et hop tilbage. Tre!', { pause: 1.4 }],
+    ['proev_q', 'Prøv selv. Hvilket tal kommer lige efter seks?', { pause: 5.5 }],
+    ['proev_a', 'Syv! Et hop frem fra seks.', { pause: 1.2 }],
+    ['slut', 'Nu er det din tur. Før er et hop tilbage. Efter er et hop frem.']]
+}, K => {
+  const ORD = ['et', 'to', 'tre', 'fire', 'fem', 'seks', 'syv'], X = i => -6 + (i - 1) * 2, SY = -1.5, FY = .02;
+  const sten = (i, t) => K.ting('sten', X(i), SY, { s: 1.75, farve: '#9a86c8', t: t, svaev: 0, spin: 0 });
+  const tal = (i, s, t, f, ud) => K.tekst(s, X(i), SY - 1.35, 1.05, f || 'hvid', t, { vaegt: 700, ud: ud });
+
+  K.titel('Før og efter', 'hej', { planet: 'lilla' });
+
+  K.side('raekke', { sted: 'lilla' });
+  const S = []; for (let i = 1; i <= 7; i++) { S[i] = sten(i, K.T('raekke') - .4 + i * .06); tal(i, String(i), ['raekke', ORD[i - 1]]) }
+  const f = K.figur(X(1), FY, .62, ['raekke', -.3], {});
+  for (let i = 2; i <= 7; i++) f.flyt(['raekke', ORD[i - 1], -.28], [X(i), FY], .42, { bue: .8 });
+  for (let i = 1; i <= 7; i++) S[i].puls(['raekke', ORD[i - 1]]);
+  K.linje([[X(1), -3.35], [X(7), -3.35]], 'gul', ['orden', 'tallene'], 1.4, { w: 8, ud: 'efter' });
+  f.flyt(['efter', 'snuse'], [X(4), FY], .9, { bue: 1.6 });
+  S[4].farve(['efter', 'fire'], 'gul'); S[4].puls(['efter', 'fire']);
+  K.tekst('?', X(5), 1.9, 1.3, 'groen', ['efter', 'efter'], { ud: ['efter', 'frem'], vaegt: 700 });
+  f.flyt(['efter', 'frem', -.1], [X(5), FY], .7, { bue: 1.3 });
+  K.hop(X(4), X(5), 1.15, ['efter', 'frem'], { farve: 'groen', h: .9, ud: 'foer' });
+  S[5].farve(['efter', 'fem'], 'groen'); S[5].puls(['efter', 'fem']);
+  K.tekst('5', X(5), 3.2, 1.5, 'groen', ['efter', 'fem'], { vaegt: 700, ud: 'foer' });
+  S[5].farve('foer', '#9a86c8');
+  f.flyt(['foer', 'og'], [X(4), FY], .7, { bue: 1 });
+  K.tekst('?', X(3), 1.9, 1.3, 'orange', ['foer', 'før'], { ud: ['foer', 'tilbage'], vaegt: 700 });
+  f.flyt(['foer', 'tilbage', -.1], [X(3), FY], .7, { bue: 1.3 });
+  K.hop(X(4), X(3), 1.15, ['foer', 'tilbage'], { farve: 'orange', h: .9 });
+  S[3].farve(['foer', 'tre'], 'orange'); S[3].puls(['foer', 'tre']);
+  K.tekst('3', X(3), 3.2, 1.5, 'orange', ['foer', 'tre'], { vaegt: 700 });
+
+  K.side('proev_q', { sted: 'lilla' });
+  const T = []; for (let i = 1; i <= 7; i++) { T[i] = sten(i, K.T('proev_q') - .3 + i * .05); if (i < 7) tal(i, String(i), K.T('proev_q') + i * .08) }
+  T[6].farve(['proev_q', 'seks'], 'gul'); T[6].puls(['proev_q', 'seks']);
+  tal(7, '?', 'proev_q', 'gul', ['proev_a', 'syv']); tal(7, '7', ['proev_a', 'syv'], 'groen');
+  const g = K.figur(X(6), FY, .62, ['proev_q', -.3], {});
+  g.flyt(['proev_a', 'syv', -.2], [X(7), FY], .7, { bue: 1.3 });
+  T[7].farve(['proev_a', 'syv'], 'groen');
+  K.hop(X(6), X(7), 1.15, ['proev_a', 'hop'], { farve: 'groen', h: .9 });
+  K.proev([], [], 'proev_q', 'proev_a', { y: 2.2, ax: 0, ay: 1.3 });
+
+  K.slut('slut', []);
+  [3, 4, 5].forEach((n, i) => { const x = -.9 + i * 2; K.ting('sten', x, -.6, { s: 1.6, farve: ['orange', 'gul', 'groen'][i], t: ['slut', 0], spin: 0, svaev: 0 }); K.tekst(String(n), x, -1.8, 1, 'hvid', ['slut', 0], { vaegt: 700 }) });
+  K.hop(1.1, -.9, .4, ['slut', 'tilbage'], { farve: 'orange', h: .7 });
+  K.hop(1.1, 3.1, .4, ['slut', 'frem'], { farve: 'groen', h: .7 });
+});
+</script>
+<script>BP.live({"duration":63.01,"audio":"m0-fe.mp3","order":["hej","raekke","orden","efter","foer","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.651,"end":6.872,"words":[["Hej",0.651,0.851],["Snuse",2.251,2.831],["vil",2.891,3.011],["hoppe",3.051,3.251],["hen",3.311,3.471],["over",3.551,3.731],["syv",4.171,4.351],["måneklipper",4.651,5.331],["Tæl",6.512,6.672],["med",6.732,6.872]],"text":"Hej! Snuse vil hoppe hen over syv måneklipper. Tæl med!","seg":[0.6,6.902]},"raekke":{"start":8.712,"end":19.233,"words":[["Et",8.712,8.852],["To",10.372,10.532],["Tre",12.112,12.272],["Fire",13.873,14.153],["Fem",15.633,15.793],["Seks",17.273,17.553],["Syv",19.053,19.233]],"text":"Et. To. Tre. Fire. Fem. Seks. Syv.","seg":[8.602,19.213]},"orden":{"start":20.474,"end":23.074,"words":[["Tallene",20.474,20.874],["står",20.954,21.134],["altid",21.354,21.774],["i",22.034,22.054],["den",22.114,22.234],["samme",22.394,22.694],["række",22.774,23.074]],"text":"Tallene står altid i den samme række.","seg":[20.413,23.104]},"efter":{"start":24.485,"end":32.226,"words":[["Snuse",24.485,24.905],["står",24.985,25.165],["på",25.205,25.325],["fire",25.385,25.645],["Hvad",27.385,27.525],["kommer",27.565,27.845],["lige",28.005,28.225],["efter",28.325,28.605],["Et",30.025,30.125],["hop",30.185,30.325],["frem",30.385,30.586],["Fem",32.066,32.226]],"text":"Snuse står på fire. Hvad kommer lige efter? Et hop frem. Fem!","seg":[24.104,32.246]},"foer":{"start":33.976,"end":39.197,"words":[["Og",33.976,34.056],["hvad",34.076,34.216],["kommer",34.236,34.496],["lige",34.616,34.816],["før",34.956,35.156],["fire",35.276,35.556],["Et",36.937,37.017],["hop",37.057,37.177],["tilbage",37.257,37.617],["Tre",39.057,39.197]],"text":"Og hvad kommer lige før fire? Et hop tilbage. Tre!","seg":[33.646,39.297]},"proev_q":{"start":40.717,"end":44.618,"words":[["Prøv",40.717,40.917],["selv",40.997,41.177],["Hvilket",42.417,42.798],["tal",42.898,43.098],["kommer",43.198,43.478],["lige",43.638,43.858],["efter",44.018,44.258],["seks",44.358,44.618]],"text":"Prøv selv. Hvilket tal kommer lige efter seks?","seg":[40.697,44.688]},"proev_a":{"start":50.358,"end":52.899,"words":[["Syv",50.358,50.538],["Et",51.858,51.938],["hop",51.998,52.138],["frem",52.198,52.378],["fra",52.459,52.539],["seks",52.659,52.899]],"text":"Syv! Et hop frem fra seks.","seg":[50.188,52.979]},"slut":{"start":54.499,"end":60.56,"words":[["Nu",54.499,54.579],["er",54.619,54.659],["det",54.659,54.739],["din",54.819,54.959],["tur",55.039,55.199],["Før",56.539,56.739],["er",57.139,57.219],["et",57.259,57.319],["hop",57.359,57.499],["tilbage",57.539,57.919],["Efter",59.16,59.44],["er",59.92,60.0],["et",60.04,60.12],["hop",60.16,60.28],["frem",60.36,60.56]],"text":"Nu er det din tur. Før er et hop tilbage. Efter er et hop frem.","seg":[54.179,60.96]}}},{audio:'m0-fe.mp3?v=81d752b6',id:'rum-m0-fe'});</script></body></html>
