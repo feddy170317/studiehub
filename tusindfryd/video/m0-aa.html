@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Årstiderne · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Årstiderne"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · AI-stemme (Google Gemini)</p></div>
+<script src="rum/three.min.js"></script><script src="rum/rum.js?v=30fa3989"></script><script src="rum/afspiller.js"></script>
+<script>RUM.dele='rum/';</script>
+<script>RUM.film({
+  id: 'm0-aa', titel: 'Årstiderne', sider: ['m0_aa'],
+  replikker: [
+    ['hej', 'Hej! Snuse har et magisk træ. Det skifter tøj fire gange på et år.'],
+    ['foraar', 'Først kommer forår. Nu springer blomsterne ud.'],
+    ['sommer', 'Så kommer sommer. Det er varmt, og bladene er grønne.'],
+    ['efteraar', 'Derefter kommer efterår. Bladene bliver gule og røde, og så falder de ned.'],
+    ['vinter', 'Til sidst kommer vinter. Træet står bart, og det kan sne.'],
+    ['rundt', 'Efter vinter kommer forår igen. Sådan går det rundt og rundt.', { pause: 1.8 }],
+    ['proev_q', 'Prøv selv. Hvilken årstid kommer efter sommer?', { pause: 4.4 }],
+    ['proev_a', 'Efterår! Først sommer, og så efterår.'],
+    ['slut', 'Nu er det din tur. Sig dem højt. Forår, sommer, efterår, vinter.']]
+}, K => {
+  const T3 = K.THREE, NAVN = ['forår', 'sommer', 'efterår', 'vinter'], FV = ['pink', 'gul', 'orange', 'blaa'];
+  const lf = h => new T3.Color(h).convertSRGBToLinear();
+  const C_FORAAR = lf('#a6ec63'), C_SOMMER = lf('#2fae4a'), C_EFT = ['#ffc21f', '#ff7a1f', '#e8362f', '#ffa01f'].map(lf), C_GRAES = lf('#4cbb58'), C_GRAESS = lf('#2f9e45'), C_GRAESE = lf('#a8913a'), C_SNE = lf('#eef6ff');
+  const kugle = new T3.SphereGeometry(1, 14, 10);
+  const mk = (p, ge, m, x, y, z) => { const q = new T3.Mesh(ge, m); q.position.set(x || 0, y || 0, z || 0); p.add(q); return q };
+  /* træet: tid = [forår, sommer, efterår, blade falder, vinter, forår igen] */
+  function trae(x, y, s, tid, o) {
+    const g = new T3.Group(), bark = K.mat('#8a5530', { roughness: .9, emissiveIntensity: .1 });
+    mk(g, new T3.CylinderGeometry(.22, .42, 2.3, 16), bark, 0, 1.15, 0);
+    [[-.62, 2.25, .8, 1.5], [.66, 2.35, -.75, 1.6], [-.3, 2.75, .3, 1.3], [.35, 2.95, -.3, 1.2], [0, 2.7, 0, 1.4]].forEach(q => { const m = mk(g, new T3.CylinderGeometry(.06, .12, q[3], 8), bark, q[0], q[1], 0); m.rotation.z = q[2] });
+    const jordM = K.mat('#4cbb58', { roughness: .9 });
+    mk(g, new T3.CylinderGeometry(2.55, 1.9, .45, 48), jordM, 0, -.2, 0);
+    const L = [], B = [], S = [];
+    for (let i = 0; i < 150; i++) {
+      const u = K.rnd(i * 1.7) * 2 - 1, a = K.rnd(i * 2.9) * 6.283, r = Math.pow(K.rnd(i * 5.3), .35), q = Math.sqrt(1 - u * u);
+      const p = [Math.cos(a) * q * r * 1.75, 3.05 + u * r * 1.15, Math.sin(a) * q * r * 1.1];
+      const m = mk(g, kugle, K.mat('#2fae4a', { roughness: .6, emissiveIntensity: .25 }), p[0], p[1], p[2]); L.push({ m, p, i });
+    }
+    for (let i = 0; i < 55; i++) {
+      const u = K.rnd(i * 3.7 + 9) * 1.8 - .8, a = K.rnd(i * 4.1 + 3) * 3.14, q = Math.sqrt(1 - u * u * .9);
+      const p = [Math.cos(a) * q * 1.8, 3.05 + u * 1.2, Math.sin(a) * q * 1.2 + .08];
+      B.push({ m: mk(g, kugle, K.mat(i % 3 ? '#ff9ed0' : '#ffffff', { emissiveIntensity: .45 }), p[0], p[1], p[2]), i });
+    }
+    for (let i = 0; i < 110; i++) S.push({ m: mk(g, kugle, K.mat('#ffffff', { emissiveIntensity: .7 }), 0, 0, 0), i });
+    const G = (t, a, d) => K.io((t - a) / (d || .8));
+    return K.tre(g, x, y, Object.assign({ s, svaev: 0, rot: [.16, 0, 0] }, o || {}), t => {
+      const so = G(t, tid[1]), ef = G(t, tid[2]), vi = G(t, tid[4]), ig = G(t, tid[5]);
+      L.forEach(l => {
+        const i = l.i, rn = K.rnd(i * 7.1), fa = K.io((t - tid[3] - rn * 1.5) / 1.4) * (1 - G(t, tid[5] - .2, .1));
+        let k = G(t, tid[0] + rn * .7, .6) * (1 - G(t, tid[4] + rn * .5, .6)); k = Math.max(k, G(t, tid[5] + rn * .7, .6));
+        const c = l.m.material.color; c.copy(C_FORAAR).lerp(C_SOMMER, so).lerp(C_EFT[i % 4], ef).lerp(C_FORAAR, ig); l.m.material.emissive.copy(c);
+        const gy = .1 + K.rnd(i * 8.3) * .12, gx = l.p[0] * 1.15 + (K.rnd(i * 9.7) - .5) * .7;
+        l.m.position.set(T3.MathUtils.lerp(l.p[0], gx, fa) + Math.sin(fa * 9 + i) * .25 * Math.sin(fa * Math.PI), T3.MathUtils.lerp(l.p[1], gy, fa), T3.MathUtils.lerp(l.p[2], l.p[2] * 1.3, fa));
+        l.m.scale.set(.26 * k, .2 * k, .17 * k); l.m.visible = k > .01; l.m.rotation.z = i + fa * 6;
+      });
+      B.forEach(b => { const rn = K.rnd(b.i * 2.3), k = Math.max(G(t, tid[0] + .5 + rn, .4) * (1 - G(t, tid[1] + rn * .4, .5)), G(t, tid[5] + .5 + rn * .8, .4)); b.m.scale.setScalar(Math.max(.001, .14 * k)); b.m.visible = k > .01 });
+      const sne = vi * (1 - ig);
+      S.forEach(p => { const i = p.i, v = (K.rnd(i * 3.3) + (t * (.16 + .1 * K.rnd(i)))) % 1; p.m.position.set((K.rnd(i * 6.1) - .5) * 6.4 + Math.sin(t + i) * .15, 5 - v * 5, (K.rnd(i * 4.9) - .5) * 2.6); p.m.scale.setScalar(Math.max(.001, .055 * sne)); p.m.visible = sne > .02 });
+      const j = jordM.color; j.copy(C_GRAES).lerp(C_GRAESS, so).lerp(C_GRAESE, ef).lerp(C_SNE, vi).lerp(C_GRAES, ig); jordM.emissive.copy(j);
+    });
+  }
+  const NIX = 1e6, FAST = [[0, NIX, NIX, NIX, NIX, NIX], [-9, 0, NIX, NIX, NIX, NIX], [-9, -9, 0, NIX, NIX, NIX], [-9, -9, -9, -9, 0, NIX]];
+  const mini = (n, x, y, s, t, o) => { const a = K.T(t), e = FAST[n].map(v => v === 0 ? a - .3 : v === -9 ? a - 9 : v); return trae(x, y, s, e, Object.assign({ t: a }, o || {})) };
+  const overskrift = () => NAVN.forEach((n, i) => {
+    const r = ['foraar', 'sommer', 'efteraar', 'vinter'][i], x = -5.4 + i * 3.6;
+    K.tekst(n, x, 3.7, .62, FV[i], [r, n], { vaegt: 700 });
+    if (i < 3) K.pil([x + 1.25, 3.7], [x + 2.15, 3.7], 'graa', [['foraar', 'sommer', 'efteraar', 'vinter'][i + 1], NAVN[i + 1], -.3], .4, { w: 6 });
+  });
+
+  K.titel('Årstiderne', 'hej', { planet: 'groen' });
+
+  K.side('foraar', { sted: 'groen' });
+  const tid = [K.T(['foraar', 'forår']), K.T(['sommer', 'sommer']), K.T(['efteraar', 'efterår']), K.T(['efteraar', 'falder']), K.T(['vinter', 'vinter']), NIX];
+  trae(.6, -2.5, 1, tid, { t: 'foraar' });
+  overskrift();
+  K.planet('sol', -5.4, 1.2, .8, { t: ['sommer', 'varmt', -.5], ud: ['efteraar', 'efterår'] });
+  K.figur(-4.7, -2, .95, 'foraar', { vend: .5, hop: [['foraar', 'blomsterne']], peg: [[['efteraar', 'falder'], 'h', 100, ['efteraar', 'ned', .6]]] });
+
+  K.side('rundt', { sted: 'lilla' });
+  // hjulet: fire små træer i en ring
+  const P = [[0, 1.75], [4.6, -.35], [0, -2.45], [-4.6, -.35]];
+  P.forEach((p, i) => { mini(i, p[0], p[1] - .65, .4, K.T('rundt') + i * .3); });
+  const bue = (a0, a1) => { const L = []; for (let i = 0; i <= 20; i++) { const a = (a0 + (a1 - a0) * i / 20) * Math.PI / 180; L.push([Math.cos(a) * 4.6, -.1 + Math.sin(a) * 2.75]) } return L };
+  [[72, 22], [-22, -68], [-112, -158], [158, 108]].forEach((q, i) => {
+    const t = K.T(['rundt', 'Sådan']) + i * .45, L = bue(q[0], q[1]), a = L[19], b = L[20];
+    K.linje(L, 'gul', t, .4, { w: 8 }); K.pil([a[0], a[1]], [b[0] + (b[0] - a[0]) * 1.4, b[1] + (b[1] - a[1]) * 1.4], 'gul', t + .35, .15, { w: 8 });
+  });
+  [['forår', 1.9, 2.55], ['sommer', 6.45, .1], ['efterår', 2.45, -2.3], ['vinter', -6.45, .1]].forEach((q, i) => K.tekst(q[0], q[1], q[2], .6, FV[i], K.T('rundt') + i * .3, { vaegt: 700 }));
+  K.tekst('Rundt og rundt', 0, .1, .7, 'hvid', ['rundt', 'rundt']);
+
+  K.side('proev_q', { sted: 'daek' });
+  K.proev(['Hvad kommer efter sommer?'], ['Efterår'], 'proev_q', 'proev_a', { y: 2.7, z: .8, ay: 1.05 });
+  const X = [-5.4, -1.8, 1.8, 5.4];
+  [0, 1, 3].forEach(i => { mini(i, X[i], -2.35, .42, K.T('proev_q') + .4 + i * .2); K.tekst(NAVN[i], X[i], -3.2, .5, FV[i], K.T('proev_q') + .4 + i * .2) });
+  K.tekst('?', X[2], -1.2, 1.5, 'hvid', K.T('proev_q') + .8, { ud: 'proev_a' });
+  mini(2, X[2], -2.35, .42, 'proev_a'); K.tekst(NAVN[2], X[2], -3.2, .5, FV[2], 'proev_a');
+  K.ring(X[2], -1.35, 1.35, 1.6, 'groen', ['proev_a', 'Først']);
+
+  K.slut('slut', ['<pink>forår</>, <gul>sommer</>', '<orange>efterår</>, <blaa>vinter</>']);
+});
+</script>
+<script>BP.live({"duration":70.246,"audio":"m0-aa.mp3","order":["hej","foraar","sommer","efteraar","vinter","rundt","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.68,"end":9.521,"words":[["Hej",0.68,0.92],["Snuse",2.82,3.4],["har",3.6,3.78],["et",3.92,4.02],["magisk",4.22,4.72],["træ",4.8,4.96],["Det",6.86,6.96],["skifter",7.02,7.38],["tøj",7.42,7.64],["fire",8.12,8.541],["gange",8.701,8.981],["på",9.081,9.201],["et",9.241,9.301],["år",9.381,9.521]],"text":"Hej! Snuse har et magisk træ. Det skifter tøj fire gange på et år.","seg":[0.6,9.621]},"foraar":{"start":11.491,"end":16.231,"words":[["Først",11.491,11.811],["kommer",12.071,12.291],["forår",12.491,12.931],["Nu",14.611,14.691],["springer",14.971,15.311],["blomsterne",15.431,16.011],["ud",16.111,16.231]],"text":"Først kommer forår. Nu springer blomsterne ud.","seg":[11.321,16.231]},"sommer":{"start":17.551,"end":22.392,"words":[["Så",17.551,17.691],["kommer",17.731,17.951],["sommer",18.131,18.472],["Det",19.952,20.072],["er",20.092,20.132],["varmt",20.312,20.712],["og",21.012,21.092],["bladene",21.192,21.792],["er",21.872,21.932],["grønne",21.992,22.392]],"text":"Så kommer sommer. Det er varmt, og bladene er grønne.","seg":[17.391,22.442]},"efteraar":{"start":23.652,"end":30.093,"words":[["Derefter",23.652,24.092],["kommer",24.152,24.372],["efterår",24.612,25.112],["Bladene",26.532,26.992],["bliver",27.052,27.232],["gule",27.472,27.952],["og",28.092,28.152],["røde",28.293,28.673],["og",29.093,29.173],["så",29.313,29.473],["falder",29.513,29.753],["de",29.773,29.833],["ned",29.913,30.093]],"text":"Derefter kommer efterår. Bladene bliver gule og røde, og så falder de ned.","seg":[23.632,30.063]},"vinter":{"start":31.213,"end":36.313,"words":[["Til",31.213,31.373],["sidst",31.473,31.733],["kommer",32.093,32.333],["vinter",32.493,32.853],["Træet",34.233,34.613],["står",34.693,34.873],["bart",35.053,35.353],["og",35.673,35.753],["det",35.773,35.853],["kan",35.873,36.013],["sne",36.113,36.313]],"text":"Til sidst kommer vinter. Træet står bart, og det kan sne.","seg":[31.163,36.373]},"rundt":{"start":38.154,"end":43.294,"words":[["Efter",38.154,38.414],["vinter",38.474,38.754],["kommer",38.994,39.214],["forår",39.394,39.754],["igen",39.814,40.074],["Sådan",41.574,41.794],["går",41.854,41.974],["det",41.994,42.074],["rundt",42.274,42.634],["og",42.814,42.894],["rundt",43.014,43.294]],"text":"Efter vinter kommer forår igen. Sådan går det rundt og rundt.","seg":[38.073,43.364]},"proev_q":{"start":45.184,"end":49.365,"words":[["Prøv",45.184,45.384],["selv",45.464,45.644],["Hvilken",47.224,47.584],["årstid",47.684,48.104],["kommer",48.304,48.524],["efter",48.765,49.045],["sommer",49.105,49.365]],"text":"Prøv selv. Hvilken årstid kommer efter sommer?","seg":[45.164,49.405]},"proev_a":{"start":53.885,"end":57.965,"words":[["Efterår",53.885,54.345],["Først",55.745,56.045],["sommer",56.165,56.445],["og",56.985,57.065],["så",57.265,57.405],["efterår",57.545,57.965]],"text":"Efterår! Først sommer, og så efterår.","seg":[53.805,58.055]},"slut":{"start":59.205,"end":68.146,"words":[["Nu",59.205,59.285],["er",59.345,59.385],["det",59.385,59.485],["din",59.585,59.765],["tur",59.845,60.045],["Sig",61.245,61.385],["dem",61.405,61.485],["højt",61.545,61.806],["Forår",63.386,63.806],["sommer",64.906,65.246],["efterår",66.286,66.766],["vinter",67.786,68.146]],"text":"Nu er det din tur. Sig dem højt. Forår, sommer, efterår, vinter.","seg":[59.115,68.196]}}},{audio:'m0-aa.mp3?v=f8186606',id:'rum-m0-aa'});</script></body></html>

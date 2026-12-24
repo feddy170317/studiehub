@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hele og halve timer · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Hele og halve timer"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · AI-stemme (Google Gemini)</p></div>
+<script src="rum/three.min.js"></script><script src="rum/rum.js?v=30fa3989"></script><script src="rum/afspiller.js"></script>
+<script>RUM.dele='rum/';</script>
+<script>RUM.film({
+  id: 'm1-kh', titel: 'Hele og halve timer', sider: ['m1_kh'],
+  replikker: [
+    ['hej', 'Hej! Snuses raket skal afsted klokken halv fire. Men hvordan ser det ud på et ur?'],
+    ['visere', 'Et ur har to visere. Den lille viser timerne, og den store viser minutterne.'],
+    ['hel', 'Peger den store lige op på tolv, er det en hel time. Den lille peger på tre. Klokken er tre.'],
+    ['halv', 'Nu løber den store viser en halv omgang, helt ned til seks. Og den lille flytter sig midt imellem tre og fire.', { pause: 1.2 }],
+    ['navn', 'Det hedder halv fire, for vi er halvvejs hen til fire. Nu letter raketten!', { pause: 1.8 }],
+    ['proev_q', 'Prøv selv. Den store viser er på seks, og den lille er mellem syv og otte. Hvad er klokken?', { pause: 4.6 }],
+    ['proev_a', 'Halv otte! Vi er halvvejs hen til otte.', { pause: 1.4 }],
+    ['slut', 'Nu er det din tur. Kig først på den store viser.']]
+}, K => {
+  // plads på urskiven: tal n (1–12) i afstanden k gange radius
+  const paa = (x, y, r, n, k) => [x + Math.sin(n / 6 * Math.PI) * r * k, y + Math.cos(n / 6 * Math.PI) * r * k];
+  const flamme = (h, t) => { h.op = (q, g) => { g.children[0].userData.flamme.visible = q > t } };
+  K.titel('Hele og halve timer', 'hej', { planet: 'blaa' });
+
+  K.side('visere', { sted: 'maane' });
+  const x = -2.4, y = .55, r = 2.75, flyt = K.T(['halv', 'løber']);
+  K.ur(x, y, r, [['visere', 3, 0], [flyt, 3, 30]], 'visere', { d: 2.4 });
+  // hvem er hvem
+  const lille = K.T(['visere', 'lille']), stor = K.T(['visere', 'store']);
+  K.tekst('lille = timer', 4, -.1, .75, 'gul', lille, { ud: 'hel', vaegt: 700 });
+  K.tekst('stor = minutter', 4, 2.8, .75, 'blaa', stor, { ud: 'hel', vaegt: 700 });
+  K.pil([2.2, -.05], [x + 1.45, y - .05], 'gul', lille, .6, { ud: 'hel' });
+  K.pil([1.7, 2.8], [x + .2, y + 1.75], 'blaa', stor, .6, { ud: 'hel' });
+  // hel time
+  const t12 = paa(x, y, r, 0, .72), t3 = paa(x, y, r, 3, .72), t4 = paa(x, y, r, 4, .72), t6 = paa(x, y, r, 6, .72);
+  K.ring(t12[0], t12[1], .42, .4, 'blaa', ['hel', 'tolv'], { ud: flyt });
+  K.ring(t3[0], t3[1], .4, .4, 'gul', ['hel', 'tre'], { ud: flyt });
+  K.tekst('Klokken 3', 4.1, 2.4, 1.1, 'hvid', ['hel', 'Klokken'], { ud: flyt, vaegt: 700 });
+  // den halve omgang
+  K.bue(x, y, r * .57, 90, -90, 'blaa', flyt, { d: 2.4, ud: 'proev_q' });
+  K.tekst('en halv omgang', 3.9, -.2, .65, 'blaa', ['halv', 'omgang'], { ud: 'navn' });
+  K.ring(t6[0], t6[1], .42, .4, 'blaa', ['halv', 'seks'], { ud: 'navn' });
+  K.ring(t3[0], t3[1], .38, .38, 'gul', ['halv', 'tre'], { ud: 'navn' });
+  K.ring(t4[0], t4[1], .38, .38, 'gul', ['halv', 'fire'], { ud: 'navn' });
+  K.tekst('halv fire', 4.1, 2.4, 1.25, 'gul', ['navn', 'halv'], { vaegt: 700 });
+  K.ring(t4[0], t4[1], .42, .42, 'groen', ['navn', 'fire#2']);
+  // raketten venter og letter
+  const op = K.T(['navn', 'letter']);
+  const R = K.ting('raket', 4.6, -2, { s: 2.3, t: 'visere', svaev: 0 }); flamme(R, op); R.flyt(op + .2, [9.5, 6.5, 0], 1.9);
+  K.figur(6.6, -1.9, .85, 'visere', { vend: -.4, vink: [['navn', 'letter']] });
+
+  K.side('proev_q', { sted: 'daek' });
+  const x2 = -3.5, y2 = .2, r2 = 2.6, q = K.T('proev_q');
+  K.ur(x2, y2, r2, [[q, 7, 30]], 'proev_q');
+  const s6 = paa(x2, y2, r2, 6, .72), s7 = paa(x2, y2, r2, 7, .72), s8 = paa(x2, y2, r2, 8, .72);
+  K.ring(s6[0], s6[1], .4, .38, 'blaa', ['proev_q', 'seks'], { ud: 'proev_a' });
+  K.ring(s7[0], s7[1], .36, .36, 'gul', ['proev_q', 'syv'], { ud: 'proev_a' });
+  K.ring(s8[0], s8[1], .36, .36, 'gul', ['proev_q', 'otte'], { ud: 'proev_a' });
+  K.proev(['Hvad er', 'klokken?'], ['Halv otte'], 'proev_q', 'proev_a', { x: 3.2, y: 2.2, z: .95, ay: -.6, sz: 1.3 });
+  K.ring(s8[0], s8[1], .4, .4, 'groen', ['proev_a', 'otte#2']);
+  K.figur(6.8, -2.1, .8, 'proev_q', { vend: -.4, hop: ['proev_a'] });
+
+  K.slut('slut', ['1. Kig på den store viser', '2. Kig på den lille']);
+});
+</script>
+<script>BP.live({"duration":79.71,"audio":"m1-kh.mp3","order":["hej","visere","hel","halv","navn","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.9,"end":10.162,"words":[["Hej",0.9,1.36],["Snuses",2.921,3.661],["raket",3.741,4.161],["skal",4.381,4.561],["afsted",4.581,4.921],["klokken",5.081,5.381],["halv",5.601,5.861],["fire",6.101,6.401],["Men",8.182,8.302],["hvordan",8.682,9.082],["ser",9.162,9.302],["det",9.322,9.402],["ud",9.482,9.582],["på",9.642,9.742],["et",9.762,9.842],["ur",9.982,10.162]],"text":"Hej! Snuses raket skal afsted klokken halv fire. Men hvordan ser det ud på et ur?","seg":[0.6,10.252]},"visere":{"start":12.023,"end":19.825,"words":[["Et",12.023,12.143],["ur",12.323,12.483],["har",12.743,12.903],["to",13.183,13.363],["visere",13.564,14.004],["Den",15.424,15.544],["lille",15.724,16.024],["viser",16.264,16.584],["timerne",16.684,17.204],["og",17.905,17.985],["den",18.005,18.125],["store",18.225,18.625],["viser",18.905,19.205],["minutterne",19.265,19.825]],"text":"Et ur har to visere. Den lille viser timerne, og den store viser minutterne.","seg":[11.952,19.835]},"hel":{"start":21.366,"end":31.848,"words":[["Peger",21.366,21.686],["den",21.706,21.806],["store",21.886,22.206],["lige",22.546,22.866],["op",22.966,23.066],["på",23.126,23.266],["tolv",23.286,23.566],["er",24.146,24.206],["det",24.246,24.326],["en",24.346,24.386],["hel",24.606,24.847],["time",24.987,25.327],["Den",27.567,27.707],["lille",27.847,28.107],["peger",28.307,28.587],["på",28.627,28.747],["tre",28.787,28.948],["Klokken",30.468,30.948],["er",31.288,31.388],["tre",31.588,31.848]],"text":"Peger den store lige op på tolv, er det en hel time. Den lille peger på tre. Klokken er tre.","seg":[21.335,31.918]},"halv":{"start":33.519,"end":42.341,"words":[["Nu",33.519,33.599],["løber",33.699,33.979],["den",33.999,34.099],["store",34.179,34.479],["viser",34.559,34.899],["en",35.059,35.159],["halv",35.359,35.62],["omgang",35.72,36.1],["helt",36.62,36.88],["ned",37.0,37.12],["til",37.2,37.32],["seks",37.36,37.62],["Og",39.28,39.34],["den",39.36,39.48],["lille",39.6,39.881],["flytter",40.141,40.441],["sig",40.481,40.621],["midt",40.821,41.021],["imellem",41.141,41.501],["tre",41.581,41.741],["og",41.941,42.001],["fire",42.061,42.341]],"text":"Nu løber den store viser en halv omgang, helt ned til seks. Og den lille flytter sig midt imellem tre og fire.","seg":[33.418,42.381]},"navn":{"start":43.622,"end":50.944,"words":[["Det",43.622,43.722],["hedder",43.802,44.082],["halv",44.462,44.722],["fire",44.982,45.262],["for",46.142,46.242],["vi",46.282,46.363],["er",46.443,46.503],["halvvejs",46.663,47.203],["hen",47.263,47.403],["til",47.643,47.763],["fire",47.843,48.103],["Nu",50.103,50.183],["letter",50.263,50.463],["raketten",50.503,50.944]],"text":"Det hedder halv fire, for vi er halvvejs hen til fire. Nu letter raketten!","seg":[43.581,50.973]},"proev_q":{"start":52.804,"end":62.567,"words":[["Prøv",52.804,53.104],["selv",53.224,53.464],["Den",55.185,55.345],["store",55.465,55.845],["viser",55.905,56.245],["er",56.485,56.545],["på",56.585,56.705],["seks",56.805,57.085],["og",58.006,58.086],["den",58.106,58.226],["lille",58.366,58.626],["er",58.846,58.926],["mellem",58.966,59.206],["syv",59.346,59.526],["og",59.746,59.806],["otte",59.946,60.206],["Hvad",61.906,62.087],["er",62.107,62.167],["klokken",62.207,62.567]],"text":"Prøv selv. Den store viser er på seks, og den lille er mellem syv og otte. Hvad er klokken?","seg":[52.773,62.577]},"proev_a":{"start":67.357,"end":71.758,"words":[["Halv",67.357,67.677],["otte",67.917,68.278],["Vi",69.798,69.858],["er",69.938,70.038],["halvvejs",70.218,70.778],["hen",70.838,70.978],["til",71.218,71.358],["otte",71.478,71.758]],"text":"Halv otte! Vi er halvvejs hen til otte.","seg":[67.177,71.778]},"slut":{"start":73.239,"end":77.36,"words":[["Nu",73.239,73.319],["er",73.379,73.419],["det",73.419,73.539],["din",73.579,73.739],["tur",73.819,74.059],["Kig",75.419,75.619],["først",75.779,76.08],["på",76.3,76.42],["den",76.42,76.52],["store",76.62,76.96],["viser",77.02,77.36]],"text":"Nu er det din tur. Kig først på den store viser.","seg":[73.178,77.66]}}},{audio:'m1-kh.mp3?v=e77bed50',id:'rum-m1-kh'});</script></body></html>

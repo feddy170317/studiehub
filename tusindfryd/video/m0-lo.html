@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Længst og kortest · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Længst og kortest"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · AI-stemme (Google Gemini)</p></div>
+<script src="rum/three.min.js"></script><script src="rum/rum.js?v=30fa3989"></script><script src="rum/afspiller.js"></script>
+<script>RUM.dele='rum/';</script>
+<script>RUM.film({
+  id: 'm0-lo', titel: 'Længst og kortest', sider: ['m0_lo'],
+  replikker: [
+    ['hej', 'Hej! Tre raketter skal ud at flyve. Hvem kommer længst?'],
+    ['start', 'De starter samme sted. Klar, parat, flyv!', { pause: 1.8 }],
+    ['laengst', 'Den blå nåede længst ud. Den blå stribe er længst.', { pause: 1.2 }],
+    ['kortest', 'Den røde nåede ikke så langt. Den røde stribe er kortest.', { pause: 1.2 }],
+    ['snyd', 'Pas på! Starter den røde længere fremme, ser den længst ud. Det er snyd. Tilbage til stregen!', { pause: 1.2 }],
+    ['proev_q', 'Prøv selv. Hvilken stribe er længst nu?', { pause: 5.5 }],
+    ['proev_a', 'Den gule! Den når længst ud.', { pause: 1.2 }],
+    ['slut', 'Nu er det din tur. Start samme sted, og se, hvem der når længst.']]
+}, K => {
+  const THREE = K.THREE, X0 = -5.6, RY = [1.9, .1, -1.7];
+  /* en lysstribe med længden L(t); start(t) = hvor den begynder */
+  const stribe = (y, farve, L, start, t, medRaket) => {
+    const g = new THREE.Group(), bar = new THREE.Mesh(K.rundkasse(1, .62, .4, .05), K.mat(farve, { emissiveIntensity: .45 })); g.add(bar);
+    let r = null; if (medRaket) { r = K.raketG(farve); r.rotation.z = -Math.PI / 2; r.scale.setScalar(.75); g.add(r) }
+    return K.tre(g, 0, y, { t: t, svaev: 0, ind: 0 }, q => { const l = Math.max(.01, L(q)), a = start(q); bar.scale.x = l; bar.position.x = a + l / 2; if (r) { r.position.x = a + l + .72; r.userData.flamme.visible = false } });
+  };
+  const streg = t => K.linje([[X0, 3], [X0, -2.8]], 'hvid', t, .5, { stiplet: true, w: 7 });
+
+  K.titel('Længst og kortest', 'hej', { planet: 'gas' });
+
+  K.side('start', { sted: 'daek' });
+  streg('start');
+  const go = K.T(['start', 'flyv']), flyv = L => q => L * K.io((q - go) / 1.6);
+  const snyd = K.T(['snyd', 'starter']), tilbage = K.T(['snyd', 'tilbage']);
+  const fast = () => X0, rod = q => X0 + 6.6 * (K.io((q - snyd) / 1) - K.io((q - tilbage) / 1));
+  stribe(RY[0], 'groen', flyv(6.6), fast, K.T('start') - .3, true);
+  stribe(RY[1], 'blaa', flyv(9.6), fast, K.T('start') - .3, true);
+  stribe(RY[2], 'roed', flyv(4), rod, K.T('start') - .3, true);
+  K.cirkel(X0 + 9.6 + .7, RY[1], 1.15, 'gul', ['laengst', 'længst'], { w: 8, ud: 'kortest' });
+  const s1 = K.ting('stjerne', X0 + 10.4, 6, { s: 1.3, t: ['laengst', 'længst#2', -.3], ud: 'snyd' }); s1.flyt(['laengst', 'længst#2', -.2], [X0 + 10.6, RY[1] + 1.15], .6);
+  K.linje([[X0, RY[1] + .75], [X0 + 9.6, RY[1] + .75]], 'gul', ['laengst', 'stribe'], .9, { w: 7, ud: 'kortest' });
+  K.linje([[X0, RY[2] - .7], [X0 + 4, RY[2] - .7]], 'gul', ['kortest', 'stribe'], .7, { w: 7, ud: 'snyd' });
+  K.cirkel(X0 + 4 + .7, RY[2], 1.1, 'orange', ['kortest', 'kortest'], { w: 8, ud: 'snyd' });
+  K.tekst('?', X0 + 3.3, RY[2], 1.3, 'gul', ['snyd', 'længst'], { vaegt: 700, ud: ['snyd', 'tilbage'] });
+  K.linje([[X0, -2.6], [X0 + 6.5, -2.6]], 'roed', ['snyd', 'snyd'], .5, { w: 8, stiplet: true, ud: ['snyd', 'tilbage'] });
+  K.figur(-7, -1.9, .8, 'start', { vend: .5, hop: [['start', 'flyv']] });
+  K.tekst('!', X0 + .6, 3.2, 1.2, 'gul', ['start', 'flyv'], { vaegt: 700, ud: 'laengst' });
+
+  K.side('proev_q', { sted: 'rum' });
+  streg('proev_q');
+  const gro = L => { const a = K.T('proev_q') + .2; return q => L * K.io((q - a) / 1.2) };
+  stribe(RY[0], 'lilla', gro(6), () => X0, K.T('proev_q'), false);
+  stribe(RY[1], 'tyrkis', gro(8), () => X0, K.T('proev_q'), false);
+  stribe(RY[2], 'gul', gro(10.6), () => X0, K.T('proev_q'), false);
+  K.proev([], [], 'proev_q', 'proev_a', { y: 2.4, ax: 6.4, ay: 1.2 });
+  K.cirkel(X0 + 10.6, RY[2], .95, 'hvid', ['proev_a', 'gule'], { w: 9 });
+  K.linje([[X0, RY[2] - .75], [X0 + 10.6, RY[2] - .75]], 'gul', ['proev_a', 'når'], .9, { w: 8 });
+  K.gnist(X0 + 10.6, RY[2], ['proev_a', 'gule']);
+
+  K.slut('slut', []);
+  K.linje([[-1.6, 1.4], [-1.6, -1.8]], 'hvid', ['slut', 'start'], .5, { stiplet: true, w: 7 });
+  [['groen', 3.2, .9], ['blaa', 5.4, -.2], ['roed', 2, -1.3]].forEach(a => { const t = K.T(['slut', 'se']); stribe(a[2], a[0], q => a[1] * K.io((q - t) / 1.2), () => -1.6, ['slut', 0], false) });
+});
+</script>
+<script>BP.live({"duration":72.84,"audio":"m0-lo.mp3","order":["hej","start","laengst","kortest","snyd","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.88,"end":8.322,"words":[["Hej",0.88,1.2],["Tre",2.801,3.181],["raketter",3.461,4.081],["skal",4.141,4.341],["ud",4.441,4.561],["at",4.641,4.721],["flyve",4.801,5.181],["Hvem",7.102,7.302],["kommer",7.442,7.742],["længst",7.882,8.322]],"text":"Hej! Tre raketter skal ud at flyve. Hvem kommer længst?","seg":[0.6,8.412]},"start":{"start":10.143,"end":17.765,"words":[["De",10.143,10.223],["starter",10.363,10.843],["samme",11.083,11.403],["sted",11.523,11.783],["Klar",14.164,14.564],["parat",15.704,16.264],["flyv",17.485,17.765]],"text":"De starter samme sted. Klar, parat, flyv!","seg":[10.112,17.845]},"laengst":{"start":19.876,"end":25.777,"words":[["Den",19.876,20.016],["blå",20.176,20.436],["nåede",20.576,20.816],["længst",21.036,21.416],["ud",21.496,21.576],["Den",23.576,23.717],["blå",23.877,24.157],["stribe",24.297,24.737],["er",25.117,25.197],["længst",25.357,25.777]],"text":"Den blå nåede længst ud. Den blå stribe er længst.","seg":[19.645,25.847]},"kortest":{"start":27.288,"end":33.089,"words":[["Den",27.288,27.428],["røde",27.548,27.848],["nåede",27.968,28.228],["ikke",28.348,28.488],["så",28.528,28.668],["langt",28.688,28.948],["Den",30.829,30.969],["røde",31.129,31.449],["stribe",31.569,32.049],["er",32.309,32.389],["kortest",32.469,33.089]],"text":"Den røde nåede ikke så langt. Den røde stribe er kortest.","seg":[27.047,33.159]},"snyd":{"start":34.58,"end":47.464,"words":[["Pas",34.58,34.78],["på",34.88,35.06],["Starter",36.741,37.161],["den",37.181,37.301],["røde",37.381,37.661],["længere",37.801,38.121],["fremme",38.221,38.541],["ser",39.441,39.662],["den",39.682,39.802],["længst",39.922,40.262],["ud",40.322,40.422],["Det",42.802,42.942],["er",42.942,43.002],["snyd",43.082,43.383],["Tilbage",46.203,46.823],["til",46.903,47.043],["stregen",47.083,47.464]],"text":"Pas på! Starter den røde længere fremme, ser den længst ud. Det er snyd. Tilbage til stregen!","seg":[34.359,47.493]},"proev_q":{"start":48.814,"end":52.876,"words":[["Prøv",48.814,49.034],["selv",49.155,49.355],["Hvilken",51.195,51.575],["stribe",51.675,52.095],["er",52.215,52.295],["længst",52.395,52.735],["nu",52.795,52.876]],"text":"Prøv selv. Hvilken stribe er længst nu?","seg":[48.693,52.935]},"proev_a":{"start":58.696,"end":62.557,"words":[["Den",58.696,58.836],["gule",59.076,59.517],["Den",61.437,61.577],["når",61.677,61.857],["længst",62.037,62.397],["ud",62.457,62.557]],"text":"Den gule! Den når længst ud.","seg":[58.435,62.547]},"slut":{"start":63.888,"end":70.47,"words":[["Nu",63.888,63.968],["er",64.028,64.068],["det",64.068,64.188],["din",64.288,64.448],["tur",64.548,64.768],["Start",66.949,67.269],["samme",67.409,67.649],["sted",67.769,67.989],["og",68.669,68.749],["se",68.889,68.989],["hvem",69.45,69.61],["der",69.69,69.79],["når",69.83,69.97],["længst",70.11,70.47]],"text":"Nu er det din tur. Start samme sted, og se, hvem der når længst.","seg":[63.747,70.79]}}},{audio:'m0-lo.mp3?v=0e38f354',id:'rum-m0-lo'});</script></body></html>

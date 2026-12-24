@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ugedage og måneder · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Ugedage og måneder"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · AI-stemme (Google Gemini)</p></div>
+<script src="rum/three.min.js"></script><script src="rum/rum.js?v=30fa3989"></script><script src="rum/afspiller.js"></script>
+<script>RUM.dele='rum/';</script>
+<script>RUM.film({
+  id: 'm1-ka', titel: 'Ugedage og måneder', sider: ['m1_ka', 'm0_ud'],
+  replikker: [
+    ['hej', 'Hej! Snuse flyver på en rumtur, der varer en hel uge. Hvor mange dage er det?'],
+    ['dage', 'En uge har syv dage: mandag, tirsdag, onsdag, torsdag, fredag, lørdag og søndag.'],
+    ['weekend', 'Lørdag og søndag er weekend. Så holder vi fri.'],
+    ['rundt', 'Og efter søndag? Så starter vi forfra med mandag. Dagene går i ring.'],
+    ['aar', 'Et år er den tid, det tager jorden at flyve én gang rundt om solen.'],
+    ['mdr', 'Turen deler vi i tolv måneder: januar, februar, marts, april, maj, juni, juli, august, september, oktober, november og december.', { pause: 1 }],
+    ['proev_q', 'Prøv selv. Hvilken dag kommer efter onsdag?', { pause: 4.4 }],
+    ['proev_a', 'Torsdag. Den står lige efter onsdag i ringen.'],
+    ['slut', 'Nu er det din tur. Sig dagene højt, så husker du rækkefølgen.']]
+}, K => {
+  K.titel('Ugedage og måneder', 'hej', { planet: 'blaa' });
+
+  K.side('dage', { sted: 'rum' });
+  const dage = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag'];
+  const typer = ['is', 'groen', 'lilla', 'mars', 'blaa', 'guld', 'guld'];
+  const pl = (i, rx, ry) => { const a = Math.PI / 2 - i / 7 * Math.PI * 2; return [Math.cos(a) * rx, .35 + Math.sin(a) * ry] };
+  dage.forEach((d, i) => {
+    const p = pl(i, 5.2, 2.55);
+    K.planet(typer[i], p[0], p[1], .55, { t: ['dage', d, -.15] });
+    K.tekst(d, p[0], p[1] + (i ? -.92 : .9), .55, i > 4 ? 'gul' : 'hvid', ['dage', d]);
+  });
+  // raketten flyver fra dag til dag og til sidst rundt til mandag igen
+  const q = i => pl(i, 3.5, 1.55);
+  K.raket([[['dage', 'mandag', -.7], -8, 3.5]].concat(dage.map((d, i) => [['dage', d, .25], q(i)[0], q(i)[1]]), [[['rundt', 'forfra', .5], q(0)[0], q(0)[1]]]), { s: .5 });
+  K.figur(0, .1, .8, 'dage', { vink: [['weekend', 'fri']], hop: [['weekend', 'weekend']] });
+  K.ring(pl(5, 5.2, 2.55)[0], pl(5, 5.2, 2.55)[1] - .25, 1.15, 1.05, 'gul', ['weekend', 'lørdag'], { ud: 'rundt' });
+  K.ring(pl(6, 5.2, 2.55)[0], pl(6, 5.2, 2.55)[1] - .25, 1.15, 1.05, 'gul', ['weekend', 'søndag'], { ud: 'rundt' });
+  K.tekst('weekend', -5.9, -2.6, .7, 'gul', ['weekend', 'weekend'], { ud: 'rundt' });
+  const a = pl(6, 5.2, 2.55), b = pl(0, 5.2, 2.55);
+  K.pil([a[0] + .5, a[1] + .75], [b[0] - .95, b[1] + .1], 'groen', ['rundt', 'forfra'], .8, { w: 10 });
+  K.gnist(b[0], b[1], ['rundt', 'mandag', .1]);
+
+  K.side('aar', { sted: 'guld' });
+  const mdr = ['januar', 'februar', 'marts', 'april', 'maj', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'december'];
+  const vin = i => Math.PI / 2 - i / 12 * Math.PI * 2;
+  K.planet('sol', 0, .3, 1.05, { t: 'aar' });
+  const bane = []; for (let i = 0; i <= 72; i++) { const v = vin(i / 6); bane.push([Math.cos(v) * 3.9, .3 + Math.sin(v) * 2.05]) }
+  K.linje(bane, 'blaa', ['aar', 'jorden'], 1.6, { w: 4 });
+  // jordens vinkel: en hel runde i "aar", derefter et hop for hver måned
+  const t0 = K.T(['aar', 'flyve']), t1 = K.T('aar.'), tm = mdr.map(m => K.T(['mdr', m]));
+  const hvor = t => {
+    if (t < tm[0] - .5) return K.io((t - t0) / Math.max(1, t1 - t0)) * 12;
+    let v = 12; tm.forEach((s, i) => { v += (i ? 1 : 0) * K.io((t - s + .1) / .3) });
+    return v;
+  };
+  const jord = K.planet('jord', 0, .3, .52, { t: ['aar', 'jorden', -.2], z: .2, svaev: 0 });
+  jord.paa(t => { const v = vin(hvor(t)); return [Math.cos(v) * 3.9, Math.sin(v) * 2.05, 0] });
+  mdr.forEach((m, i) => { const v = vin(i); K.tekst(m, Math.cos(v) * 5.85, .3 + Math.sin(v) * 2.95, .55, i % 2 ? 'gul' : 'hvid', ['mdr', m]) });
+  K.tekst('1 år', -5.9, -2.7, .9, 'gul', ['aar', 'gang'], { ud: ['mdr', 'tolv'] });
+  K.tekst('12 måneder', -5.2, -3.45, .7, 'groen', ['mdr', 'tolv']);
+
+  K.side('proev_q', { sted: 'daek' });
+  const x = i => -5.1 + i * 3.4;
+  ['mandag', 'tirsdag', 'onsdag', 'torsdag'].forEach((d, i) => {
+    const t = i < 3 ? ['proev_q', .3 + i * .25] : ['proev_a', 'torsdag'];
+    K.planet(typer[i], x(i), .25, .72, { t }); K.tekst(d, x(i), -.95, .65, i < 3 ? 'hvid' : 'groen', t);
+  });
+  K.tekst('?', x(3), .25, 1.5, 'gul', ['proev_q', 'onsdag'], { ud: ['proev_a', 'torsdag'] });
+  K.pil([x(2) + .95, .25], [x(3) - .95, .25], 'groen', ['proev_q', 'efter'], .6);
+  K.proev(['Hvad kommer efter onsdag?'], ['torsdag'], 'proev_q', 'proev_a', { y: 2.4, z: .75, ay: -2.3 });
+
+  K.slut('slut', ['Sig dagene højt', 'mandag, tirsdag, onsdag …']);
+});
+</script>
+<script>BP.live({"duration":98.62,"audio":"m1-ka.mp3","order":["hej","dage","weekend","rundt","aar","mdr","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.88,"end":11.182,"words":[["Hej",0.88,1.18],["Snuse",2.86,3.501],["flyver",3.641,4.061],["på",4.141,4.281],["en",4.301,4.381],["rumtur",4.541,5.221],["der",5.741,5.841],["varer",5.901,6.261],["en",6.561,6.801],["hel",7.201,7.521],["uge",7.942,8.162],["Hvor",9.862,10.002],["mange",10.042,10.322],["dage",10.442,10.762],["er",10.882,10.962],["det",11.042,11.182]],"text":"Hej! Snuse flyver på en rumtur, der varer en hel uge. Hvor mange dage er det?","seg":[0.6,11.262]},"dage":{"start":13.443,"end":26.525,"words":[["En",13.443,13.543],["uge",13.803,14.023],["har",14.323,14.523],["syv",15.083,15.263],["dage",15.543,15.883],["mandag",17.403,17.863],["tirsdag",18.724,19.284],["onsdag",20.244,20.684],["torsdag",21.624,22.164],["fredag",23.145,23.625],["lørdag",24.665,25.085],["og",25.925,26.005],["søndag",26.145,26.525]],"text":"En uge har syv dage: mandag, tirsdag, onsdag, torsdag, fredag, lørdag og søndag.","seg":[12.962,26.555]},"weekend":{"start":28.326,"end":33.247,"words":[["Lørdag",28.326,28.766],["og",29.106,29.186],["søndag",29.326,29.706],["er",30.106,30.186],["weekend",30.406,31.006],["Så",32.447,32.587],["holder",32.627,32.887],["vi",32.907,32.967],["fri",33.087,33.247]],"text":"Lørdag og søndag er weekend. Så holder vi fri.","seg":[27.875,33.317]},"rundt":{"start":34.887,"end":42.509,"words":[["Og",34.887,34.947],["efter",35.047,35.327],["søndag",35.427,35.787],["Så",37.228,37.348],["starter",37.388,37.728],["vi",37.748,37.808],["forfra",37.968,38.388],["med",39.028,39.148],["mandag",39.268,39.688],["Dagene",41.348,41.808],["går",41.928,42.088],["i",42.148,42.168],["ring",42.309,42.509]],"text":"Og efter søndag? Så starter vi forfra med mandag. Dagene går i ring.","seg":[34.817,42.489]},"aar":{"start":44.269,"end":50.771,"words":[["Et",44.269,44.369],["år",44.669,44.809],["er",45.309,45.389],["den",45.509,45.669],["tid",45.829,46.069],["det",46.47,46.59],["tager",46.63,46.89],["jorden",46.99,47.35],["at",47.53,47.63],["flyve",47.71,48.05],["én",48.45,48.67],["gang",49.07,49.27],["rundt",49.69,49.95],["om",50.21,50.31],["solen",50.41,50.771]],"text":"Et år er den tid, det tager jorden at flyve én gang rundt om solen.","seg":[44.189,50.84]},"mdr":{"start":52.401,"end":73.145,"words":[["Turen",52.401,52.761],["deler",52.861,53.161],["vi",53.201,53.261],["i",53.561,53.581],["tolv",53.761,54.081],["måneder",54.441,54.902],["januar",56.502,57.002],["februar",57.982,58.522],["marts",59.562,60.003],["april",61.003,61.463],["maj",62.623,62.843],["juni",64.043,64.404],["juli",65.444,65.764],["august",66.764,67.284],["september",68.184,68.804],["oktober",69.685,70.225],["november",71.205,71.745],["og",72.465,72.545],["december",72.605,73.145]],"text":"Turen deler vi i tolv måneder: januar, februar, marts, april, maj, juni, juli, august, september, oktober, november og december.","seg":[52.34,73.165]},"proev_q":{"start":74.196,"end":79.317,"words":[["Prøv",74.196,74.416],["selv",74.496,74.696],["Hvilken",76.676,77.096],["dag",77.216,77.396],["kommer",77.877,78.157],["efter",78.277,78.577],["onsdag",78.897,79.317]],"text":"Prøv selv. Hvilken dag kommer efter onsdag?","seg":[74.165,79.337]},"proev_a":{"start":83.797,"end":88.638,"words":[["Torsdag",83.797,84.337],["Den",85.898,86.018],["står",86.118,86.318],["lige",86.538,86.798],["efter",87.138,87.418],["onsdag",87.578,87.938],["i",88.218,88.238],["ringen",88.338,88.638]],"text":"Torsdag. Den står lige efter onsdag i ringen.","seg":[83.737,88.648]},"slut":{"start":90.269,"end":96.17,"words":[["Nu",90.269,90.349],["er",90.449,90.509],["det",90.529,90.609],["din",90.669,90.849],["tur",90.909,91.149],["Sig",92.809,92.949],["dagene",93.089,93.509],["højt",93.649,93.929],["så",94.69,94.83],["husker",94.97,95.33],["du",95.37,95.43],["rækkefølgen",95.51,96.17]],"text":"Nu er det din tur. Sig dagene højt, så husker du rækkefølgen.","seg":[90.148,96.57]}}},{audio:'m1-ka.mp3?v=faf0263e',id:'rum-m1-ka'});</script></body></html>

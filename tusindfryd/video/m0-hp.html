@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plus-historier · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Plus-historier"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · AI-stemme (Google Gemini)</p></div>
+<script src="rum/three.min.js"></script><script src="rum/rum.js?v=30fa3989"></script><script src="rum/afspiller.js"></script>
+<script>RUM.dele='rum/';</script>
+<script>RUM.film({
+  id: 'm0-hp', titel: 'Plus-historier', sider: ['m0_hp', 'm0_hm', 'm0_ph'],
+  replikker: [
+    ['hej', 'Hej! Snuse har fundet en sø på en isplanet. Her sker der en historie.'],
+    ['tre', 'Der svømmer tre ænder i søen. Et. To. Tre.', { pause: 1 }],
+    ['mere', 'Så kommer der to ænder mere.', { pause: 1.4 }],
+    ['tegn', 'Vi tegner en prik for hver and. Tre prikker, og to prikker mere.', { pause: 1.2 }],
+    ['svar', 'Nu er der fem ænder. Tre plus to er fem.', { pause: 1.4 }],
+    ['minus', 'Hov! En and flyver væk. Så er der kun fire. Det er minus.', { pause: 1.4 }],
+    ['proev_q', 'Prøv selv. Fire fugle sidder på taget. En flyver væk. Hvor mange er der nu?', { pause: 6 }],
+    ['proev_a', 'Et. To. Tre. Der er tre fugle. Fire minus en er tre.', { pause: 1.2 }],
+    ['slut', 'Nu er det din tur. Kommer der flere, eller bliver der færre?']]
+}, K => {
+  const THREE = K.THREE, ORD = ['et', 'to', 'tre'];
+  const and = (farve) => {
+    const g = new THREE.Group(), m = K.mat(farve, { roughness: .45 }), A = (ge, ma, x, y, z, s) => { const q = new THREE.Mesh(ge, ma); q.position.set(x, y, z); if (s) q.scale.set(s[0], s[1], s[2]); g.add(q); return q }, K1 = new THREE.SphereGeometry(1, 32, 24);
+    A(K1, m, 0, 0, 0, [.66, .44, .46]); A(K1, m, .42, .52, .05, [.34, .34, .32]);
+    A(new THREE.ConeGeometry(.15, .34, 16), K.mat('orange'), .84, .47, .08).rotation.z = -Math.PI / 2;
+    A(K1, K.mat('#1c1410'), .55, .62, .32, [.06, .07, .05]);
+    A(new THREE.ConeGeometry(.22, .45, 16), m, -.66, .18, 0).rotation.z = .9;
+    A(K1, m, -.08, .05, .4, [.36, .22, .12]);
+    return g;
+  };
+  const tal = (n, x, y, t, ud, f) => K.tekst(String(n), x, y, 1, f || 'gul', t, { vaegt: 700, ud: ud });
+
+  K.titel('Plus-historier', 'hej', { planet: 'is' });
+
+  K.side('tre', { sted: 'is' });
+  const soe = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .12, 64), K.mat('#1f6fd0', { roughness: .1, metalness: .4 })); soe.scale.set(5.9, 1, 1.5);
+  K.tre(soe, 0, -.85, { t: K.T('tre') - .4, svaev: 0, rot: [.3, 0, 0], z: -.6 });
+  const X = [-4, -2, 0, 2.2, 4.2], Y = -.3, D = [];
+  for (let i = 0; i < 3; i++) { const h = K.tre(and('gul'), X[i], Y, { s: 1.2, t: ['tre', 'svømmer', i * .2 - .2], svaev: .08 }); h.puls(['tre', ORD[i]]); tal(i + 1, X[i], 1.1, ['tre', ORD[i]], 'mere'); D.push(h) }
+  for (let i = 3; i < 5; i++) { const h = K.tre(and('gul'), 9 + i, 4.5, { s: 1.2, t: ['mere', 0], svaev: .08, rot: [0, Math.PI, 0] }); h.flyt(['mere', 'kommer', (i - 3) * .35], [X[i], Y], 1.3, { bue: .8 }); h.drej(['mere', 'kommer', (i - 3) * .35 + 1.2], [0, 0, 0], .4); D.push(h) }
+  [0, 1, 2].forEach(i => K.prik(X[i], -2.4, 'gul', ['tegn', 'tre', i * .18], { r: .32 }));
+  [3, 4].forEach(i => K.prik(X[i], -2.4, 'orange', ['tegn', 'to', (i - 3) * .2], { r: .32 }));
+  [3, 4].forEach(i => D[i].farve(['tegn', 'to'], 'orange'));
+  K.linje([[1.1, -2], [1.1, -2.8]], 'hvid', ['tegn', 'og'], .3, { w: 6, ud: 'svar' });
+  K.tekst('<gul>3</> + <orange>2</>', -.7, 2.6, 1.5, 'hvid', ['svar', 'plus', -.4], { vaegt: 700, ud: 'minus' });
+  K.tekst('<groen>= 5</>', 2.2, 2.6, 1.5, 'hvid', ['svar', 'fem#2'], { vaegt: 700, ud: 'minus' });
+  D[4].flyt(['minus', 'flyver'], [11, 5], 1.8, { bue: .5 });
+  K.linje([[X[4] - .45, -1.95], [X[4] + .45, -2.85]], 'roed', ['minus', 'væk'], .3, { w: 14 });
+  K.tekst('5 − 1 = 4', 0, 2.6, 1.5, 'hvid', ['minus', 'fire'], { vaegt: 700 });
+  K.figur(-6.7, -1.9, 1, 'tre', { vend: .45, peg: [[['tre', 'tre'], 'h', 90, 'mere']], vink: [['minus', 'væk']] });
+
+  K.side('proev_q', { sted: 'daek' });
+  K.klods(0, -2.2, 7.4, 1.9, .8, '#8a5a4a', { t: ['proev_q', 0], svaev: 0 });
+  K.klods(0, -1.05, 8.6, .4, 1.2, '#c0453a', { t: ['proev_q', 0], svaev: 0 });
+  K.klods(-2, -2.2, .9, .9, .9, '#ffd970', { t: ['proev_q', 0], svaev: 0 }); K.klods(2, -2.2, .9, .9, .9, '#ffd970', { t: ['proev_q', 0], svaev: 0 });
+  const Q = [-3, -1, 1, 3], B = Q.map((x, i) => K.tre(and('tyrkis'), x, -.35, { s: 1.15, t: ['proev_q', 'fire', i * .2 - .3], svaev: 0 }));
+  B[3].flyt(['proev_q', 'flyver'], [11, 4.5], 1.8, { bue: .6 });
+  [0, 1, 2].forEach(i => { B[i].puls(['proev_a', ORD[i]]); tal(i + 1, Q[i], 1, ['proev_a', ORD[i]]) });
+  K.tekst('4 − 1 = 3', 0, 2.4, 1.3, 'groen', ['proev_a', 'minus'], { vaegt: 700 });
+  K.proev([], [], 'proev_q', 'proev_a', { y: 2.2, ax: 5.6, ay: 1 });
+
+  K.slut('slut', []);
+  [-.8, .8].forEach(x => K.tre(and('gul'), x, -.2, { s: .9, t: ['slut', 0] }));
+  K.tre(and('orange'), 6, 2, { s: .9, t: ['slut', 'flere', -.3] }).flyt(['slut', 'flere'], [2.4, -.2], 1);
+  K.tekst('+', -.8, -1.5, 1.4, 'groen', ['slut', 'flere'], { vaegt: 700 }); K.tekst('−', 2.4, -1.5, 1.4, 'roed', ['slut', 'færre'], { vaegt: 700 });
+});
+</script>
+<script>BP.live({"duration":72.396,"audio":"m0-hp.mp3","order":["hej","tre","mere","tegn","svar","minus","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.69,"end":8.251,"words":[["Hej",0.69,0.91],["Snuse",2.49,3.051],["har",3.191,3.291],["fundet",3.351,3.611],["en",3.671,3.771],["sø",3.931,4.071],["på",4.271,4.391],["en",4.411,4.491],["isplanet",4.691,5.311],["Her",6.791,6.971],["sker",7.231,7.451],["der",7.491,7.591],["en",7.611,7.691],["historie",7.711,8.251]],"text":"Hej! Snuse har fundet en sø på en isplanet. Her sker der en historie.","seg":[0.6,8.291]},"tre":{"start":10.021,"end":16.602,"words":[["Der",10.021,10.121],["svømmer",10.161,10.441],["tre",10.521,10.741],["ænder",11.041,11.281],["i",11.461,11.481],["søen",11.561,11.821],["Et",13.401,14.642],["To",14.662,14.782],["Tre",16.422,16.602]],"text":"Der svømmer tre ænder i søen. Et. To. Tre.","seg":[9.991,16.672]},"mere":{"start":17.752,"end":19.392,"words":[["Så",17.752,17.852],["kommer",17.872,18.072],["der",18.092,18.192],["to",18.272,18.412],["ænder",18.752,18.952],["mere",19.092,19.392]],"text":"Så kommer der to ænder mere.","seg":[17.672,19.462]},"tegn":{"start":20.902,"end":26.503,"words":[["Vi",20.902,20.962],["tegner",21.022,21.362],["en",21.382,21.462],["prik",21.522,21.782],["for",21.982,22.082],["hver",22.122,22.322],["and",22.462,22.602],["Tre",24.143,24.323],["prikker",24.463,24.763],["og",25.423,25.503],["to",25.623,25.763],["prikker",25.883,26.183],["mere",26.223,26.503]],"text":"Vi tegner en prik for hver and. Tre prikker, og to prikker mere.","seg":[20.862,26.563]},"svar":{"start":27.873,"end":32.173,"words":[["Nu",27.873,27.953],["er",28.033,28.093],["der",28.093,28.193],["fem",28.473,28.653],["ænder",28.933,29.153],["Tre",30.573,30.733],["plus",31.033,31.253],["to",31.333,31.453],["er",31.813,31.873],["fem",31.993,32.173]],"text":"Nu er der fem ænder. Tre plus to er fem.","seg":[27.763,32.153]},"minus":{"start":33.614,"end":40.274,"words":[["Hov",33.614,33.774],["En",34.934,35.034],["and",35.134,35.274],["flyver",35.354,35.594],["væk",35.654,35.834],["Så",37.254,37.374],["er",37.374,37.414],["der",37.414,37.494],["kun",37.534,37.674],["fire",37.854,38.174],["Det",39.534,39.634],["er",39.654,39.694],["minus",39.794,40.274]],"text":"Hov! En and flyver væk. Så er der kun fire. Det er minus.","seg":[33.553,40.384]},"proev_q":{"start":41.814,"end":49.215,"words":[["Prøv",41.814,42.014],["selv",42.094,42.274],["Fire",43.874,44.154],["fugle",44.234,44.554],["sidder",44.755,44.955],["på",44.975,45.075],["taget",45.115,45.395],["En",46.815,46.935],["flyver",47.015,47.295],["væk",47.335,47.495],["Hvor",47.515,48.555],["mange",48.595,48.815],["er",48.915,48.975],["der",49.015,49.095],["nu",49.155,49.215]],"text":"Prøv selv. Fire fugle sidder på taget. En flyver væk. Hvor mange er der nu?","seg":[41.784,49.275]},"proev_a":{"start":55.365,"end":64.626,"words":[["Et",55.365,55.565],["To",57.025,57.165],["Tre",58.665,58.845],["Der",60.325,60.425],["er",60.425,60.465],["tre",60.566,60.746],["fugle",60.906,61.246],["Fire",62.686,63.026],["minus",63.426,63.746],["en",63.886,64.006],["er",64.346,64.406],["tre",64.466,64.626]],"text":"Et. To. Tre. Der er tre fugle. Fire minus en er tre.","seg":[55.275,64.676]},"slut":{"start":65.956,"end":70.316,"words":[["Nu",65.956,66.036],["er",66.096,66.136],["det",66.136,66.236],["din",66.336,66.516],["tur",66.596,66.796],["Kommer",68.136,68.356],["der",68.376,68.456],["flere",68.576,68.956],["eller",69.376,69.536],["bliver",69.556,69.716],["der",69.736,69.816],["færre",69.956,70.316]],"text":"Nu er det din tur. Kommer der flere, eller bliver der færre?","seg":[65.876,70.346]}}},{audio:'m0-hp.mp3?v=a1922b8f',id:'rum-m0-hp'});</script></body></html>

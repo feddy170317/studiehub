@@ -159,8 +159,8 @@ const plusNul=bank('plusNul',[[1,'Hvad er 5 plus 0?','5',['0','6','50'],'At læg
 /* ================= Tiere og enere ================= */
 const tiereRamme=(n,R)=>nm(n,(L)=>{const [a,b]=R[L-1],k=rnd(a,b),e=pick(['🔴','🔵','🟡','🟢','⭐']);
   return tal('Hvor mange er der i alt? Hver ramme med ti er fuld.',k,L,'Tæl de fulde rammer som 10, 20 … og tæl så resten.',{visual:rammer(k,e),skill:'tal'},1,k+3)});
-const klodserTE=(n,mx)=>nm(n,(L)=>{const t=rnd(1,Math.floor(mx/10)),o=rnd(0,9),v=t*10+o;
-  return tal('Hvilket tal viser klodserne?',Math.min(v,mx),L,'Hver lang stang er 10. Hver lille klods er 1. Tæl stængerne først.',{visual:art.base10(0,t,o),skill:'tal'},1,mx)});
+const klodserTE=(n,mx)=>nm(n,(L)=>{const v=rnd(10,mx),t=Math.floor(v/10),o=v%10;
+  return tal('Hvilket tal viser klodserne?',v,L,'Hver lang stang er 10. Hver lille klods er 1. Tæl stængerne først.',{visual:art.base10(0,t,o),skill:'tal'},1,mx)});
 const tiEn=(n,mx)=>nm(n,(L)=>{const T=rnd(1,Math.floor(mx/10)),O=rnd(0,9),v=T*10+O,f=L===1?0:rnd(0,3);
   if(f===0||v<10)return tal(`${T} ${T===1?'tier':'tiere'} og ${O} ${O===1?'ener':'enere'} er det samme som hvilket tal?`,v,L,'Tiere først: 10, 20 … Læg så enerne til.',{skill:'tal'},1,mx+3);
   if(f===1)return tal(`Hvor mange tiere er der i ${v}?`,T,L,'Tallets første ciffer fortæller, hvor mange tiere der er.',{skill:'tal'},0,mx/10+2);

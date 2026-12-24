@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Plus med billeder · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Plus med billeder"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · AI-stemme (Google Gemini)</p></div>
+<script src="rum/three.min.js"></script><script src="rum/rum.js?v=30fa3989"></script><script src="rum/afspiller.js"></script>
+<script>RUM.dele='rum/';</script>
+<script>RUM.film({
+  id: 'm0-pb', titel: 'Plus med billeder', sider: ['m0_pb'],
+  replikker: [
+    ['hej', 'Hej! Plus betyder, at der kommer flere til. Se bare her.'],
+    ['to', 'Snuse har fundet to små planeter. Et. To.', { pause: 1.2 }],
+    ['kom', 'Se! Der kommer to planeter mere flyvende.', { pause: 1.2 }],
+    ['saml', 'Nu er de samlet. Vi tæller dem alle sammen. Et. To. Tre. Fire.', { pause: 1.2 }],
+    ['svar', 'To plus to er fire.', { pause: 1.5 }],
+    ['proev_q', 'Prøv selv. Der er tre planeter, og så kommer der en mere. Hvor mange er der?', { pause: 6 }],
+    ['proev_a', 'Et. To. Tre. Fire. Tre plus en er fire.', { pause: 1.2 }],
+    ['slut', 'Nu er det din tur. Saml dem, og tæl dem alle sammen.']]
+}, K => {
+  const ORD = ['et', 'to', 'tre', 'fire'];
+  const planet = (x, y, f, t) => K.ting('planet', x, y, { s: 1.75, farve: f, t: t, svaev: .07 });
+  const tal = (n, x, y, t, ud, f) => K.tekst(String(n), x, y, 1.05, f || 'gul', t, { vaegt: 700, ud: ud });
+
+  K.titel('Plus med billeder', 'hej', { planet: 'groen' });
+
+  K.side('to', { sted: 'groen' });
+  const a = [planet(-3.9, .5, 'mars', ['to', 'snuse']), planet(-2.1, .5, 'mars', ['to', 'snuse', .2])];
+  const b = [planet(11, 2.5, 'is', ['kom', 0]), planet(13, -.5, 'is', ['kom', 0])];
+  b[0].flyt(['kom', 'kommer'], [2.1, .5], 1.4, { bue: 1.2 }); b[1].flyt(['kom', 'kommer', .25], [3.9, .5], 1.4, { bue: -.8 });
+  a.forEach((h, i) => { h.puls(['to', ORD[i]]); tal(i + 1, -3.9 + i * 1.8, -1, ['to', ORD[i]], 'saml') });
+  K.tekst('+', 0, .5, 1.6, 'hvid', ['kom', 'mere'], { vaegt: 700, ud: 'saml' });
+  const alle = a.concat(b), X = [-2.7, -.9, .9, 2.7];
+  alle.forEach((h, i) => h.flyt(['saml', 'samlet', -.3], [X[i], .5], .8));
+
+  K.ring(0, .5, 3.9, 1.35, 'groen', ['saml', 'samlet', .4], { ud: 'proev_q' });
+  alle.forEach((h, i) => { h.puls(['saml', ORD[i]]); tal(i + 1, X[i], -1.55, ['saml', ORD[i]]) });
+  K.figur(-6.4, -1.9, 1.05, 'to', { vend: .45, hop: [['kom', 'se'], ['svar', 'fire']], peg: [[['to', 'snuse'], 'h', 100, 'kom']] });
+  K.tekst('2 + 2', -.55, 2.9, 1.4, 'hvid', ['svar', 'to'], { vaegt: 700 });
+  K.tekst('<groen>= 4</>', 2.2, 2.9, 1.4, 'hvid', ['svar', 'fire'], { vaegt: 700 });
+  K.gnist(0, .5, ['svar', 'fire']);
+
+  K.side('proev_q', { sted: 'groen' });
+  const c = [-3.6, -1.8, 0].map((x, i) => planet(x, .2, 'gas', ['proev_q', 'tre', i * .15 - .4]));
+  const d = planet(10, 2, 'blaa', ['proev_q', 0]); d.flyt(['proev_q', 'kommer'], [2.8, .2], 1.2, { bue: 1 });
+  c.concat([d]).forEach((h, i) => { h.puls(['proev_a', ORD[i]]); tal(i + 1, [-3.6, -1.8, 0, 2.8][i], -1.3, ['proev_a', ORD[i]]) });
+  K.proev([], [], 'proev_q', 'proev_a', { y: 2.2, ax: 5.6, ay: .2 });
+  K.tekst('3 + 1 = 4', -.4, 2.3, 1.3, 'groen', ['proev_a', 'plus', -.4], { vaegt: 700 });
+
+  K.slut('slut', []);
+  const e = [[-1.4, 1], [3.8, .9], [-.4, -1.4], [3.2, -1.3]].map((p, i) => planet(p[0], p[1], i < 2 ? 'mars' : 'is', ['slut', 0]));
+  e.forEach((h, i) => { h.flyt(['slut', 'saml'], [-.9 + i * 1.6, -.1], .9); h.puls(['slut', 'tæl', i * .3]); tal(i + 1, -.9 + i * 1.6, -1.6, ['slut', 'tæl', i * .3]) });
+});
+</script>
+<script>BP.live({"duration":68.636,"audio":"m0-pb.mp3","order":["hej","to","kom","saml","svar","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.9,"end":7.903,"words":[["Hej",0.9,1.221],["Plus",2.781,3.241],["betyder",3.601,4.121],["at",4.362,4.442],["der",4.482,4.582],["kommer",4.622,4.882],["flere",5.002,5.442],["til",5.622,5.862],["Se",7.263,7.363],["bare",7.483,7.683],["her",7.723,7.903]],"text":"Hej! Plus betyder, at der kommer flere til. Se bare her.","seg":[0.6,7.993]},"to":{"start":9.803,"end":15.645,"words":[["Snuse",9.803,10.423],["har",10.623,10.724],["fundet",10.804,11.124],["to",11.384,11.584],["små",11.924,12.164],["planeter",12.244,12.784],["Et",14.065,14.205],["To",15.505,15.645]],"text":"Snuse har fundet to små planeter. Et. To.","seg":[9.693,15.705]},"kom":{"start":17.256,"end":20.693,"words":[["Se",17.256,17.356],["Der",18.472,18.572],["kommer",18.612,18.852],["to",18.992,19.152],["planeter",19.292,19.832],["mere",19.912,20.153],["flyvende",20.253,20.693]],"text":"Se! Der kommer to planeter mere flyvende.","seg":[16.905,20.773]},"saml":{"start":22.043,"end":32.546,"words":[["Nu",22.043,22.143],["er",22.183,22.223],["de",22.243,22.303],["samlet",22.383,22.763],["Vi",24.064,24.124],["tæller",24.244,24.584],["dem",24.604,24.684],["alle",25.004,25.244],["sammen",25.364,25.644],["Et",27.245,27.405],["To",28.825,28.965],["Tre",30.506,30.686],["Fire",32.206,32.546]],"text":"Nu er de samlet. Vi tæller dem alle sammen. Et. To. Tre. Fire.","seg":[21.973,32.626]},"svar":{"start":33.877,"end":35.978,"words":[["To",33.877,34.037],["plus",34.497,34.757],["to",34.837,34.957],["er",35.517,35.597],["fire",35.677,35.978]],"text":"To plus to er fire.","seg":[33.826,36.087]},"proev_q":{"start":37.608,"end":45.111,"words":[["Prøv",37.608,37.848],["selv",37.948,38.148],["Der",39.529,39.649],["er",39.729,39.809],["tre",40.029,40.249],["planeter",40.529,41.049],["og",41.729,41.809],["så",41.849,41.97],["kommer",41.99,42.23],["der",42.25,42.35],["en",42.51,42.65],["mere",42.81,43.07],["Hvor",44.39,44.53],["mange",44.57,44.81],["er",44.89,44.971],["der",45.011,45.111]],"text":"Prøv selv. Der er tre planeter, og så kommer der en mere. Hvor mange er der?","seg":[37.587,45.151]},"proev_a":{"start":51.241,"end":60.244,"words":[["Et",51.241,51.381],["To",52.841,52.982],["Tre",54.442,54.642],["Fire",56.182,56.483],["Tre",58.043,58.243],["plus",58.623,58.883],["en",59.103,59.243],["er",59.784,59.864],["fire",59.944,60.244]],"text":"Et. To. Tre. Fire. Tre plus en er fire.","seg":[51.151,60.334]},"slut":{"start":61.764,"end":66.206,"words":[["Nu",61.764,61.864],["er",61.904,61.944],["det",61.984,62.084],["din",62.204,62.345],["tur",62.445,62.665],["Saml",63.945,64.225],["dem",64.325,64.405],["og",64.725,64.805],["tæl",64.905,65.105],["dem",65.185,65.305],["alle",65.606,65.846],["sammen",65.946,66.206]],"text":"Nu er det din tur. Saml dem, og tæl dem alle sammen.","seg":[61.534,66.586]}}},{audio:'m0-pb.mp3?v=13d1bc48',id:'rum-m0-pb'});</script></body></html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Talvenner til 5 · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Talvenner til 5"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · AI-stemme (Google Gemini)</p></div>
+<script src="rum/three.min.js"></script><script src="rum/rum.js?v=30fa3989"></script><script src="rum/afspiller.js"></script>
+<script>RUM.dele='rum/';</script>
+<script>RUM.film({
+  id: 'm0-v5', titel: 'Talvenner til 5', sider: ['m0_v5'],
+  replikker: [
+    ['hej', 'Hej! Du har fem fingre på hver hånd. Dem kan vi finde talvenner med.'],
+    ['fem', 'Tæl med! Et. To. Tre. Fire. Fem.', { pause: 1 }],
+    ['tre', 'Nu bukker vi to fingre ned. Tre er oppe. To er nede.', { pause: 1.2 }],
+    ['venner', 'Tre og to er talvenner. Sammen er de fem.', { pause: 1.2 }],
+    ['fire', 'Fire oppe, og en nede. Fire og en er også venner.', { pause: 1.2 }],
+    ['nul', 'Alle fem oppe, og nul nede. Fem og nul er også venner.', { pause: 1.2 }],
+    ['proev_q', 'Prøv selv. To fingre er oppe. Hvor mange er nede?', { pause: 6 }],
+    ['proev_a', 'Tre! To og tre er fem.', { pause: 1.2 }],
+    ['slut', 'Nu er det din tur. Brug din hånd, og find talvennerne.']]
+}, K => {
+  const THREE = K.THREE, ORD = ['et', 'to', 'tre', 'fire', 'fem'];
+  /* en hånd (tommel til venstre). plan = [[tid, antal oppe], …] ; taelles = replik, hvor fingrene tændes */
+  const haand = (x, y, s, t, plan, taelles) => {
+    const g = new THREE.Group(), hud = '#ffc59a';
+    const palm = new THREE.Mesh(K.rundkasse(2.8, 2.3, .75, .35), K.mat(hud, { roughness: .6 })); g.add(palm);
+    const arm = new THREE.Mesh(K.rundkasse(2.2, .8, .8, .2), K.mat('#e8edf6')); arm.position.y = -1.4; g.add(arm);
+    const F = [[-1.3, -.15, 1.35, .95], [-1.02, 1, 1.75, .08], [-.34, 1.05, 2, 0], [.34, 1.05, 1.9, -.03], [1.02, .95, 1.5, -.09]].map(f => {
+      const p = new THREE.Group(); p.position.set(f[0], f[1], .12); p.rotation.order = 'ZXY'; p.rotation.z = f[3]; g.add(p);
+      const m = K.mat(hud, { roughness: .6 }), c = new THREE.Mesh(new THREE.CylinderGeometry(.29, .31, f[2], 24), m), k = new THREE.Mesh(new THREE.SphereGeometry(.29, 24, 16), m), r = new THREE.Mesh(new THREE.SphereGeometry(.31, 24, 16), m);
+      c.position.y = f[2] / 2; k.position.y = f[2]; p.add(c, k, r); return { p, m, L: f[2], a: f[3], x: f[0], y: f[1] };
+    });
+    const Q = plan.map(q => [K.T(q[0]), q[1]]), TT = taelles ? ORD.map(o => K.T([taelles, o])) : null;
+    const base = new THREE.Color(hud).convertSRGBToLinear(), op = new THREE.Color(K.F('orange')).convertSRGBToLinear(), ned = new THREE.Color(K.F('blaa')).convertSRGBToLinear();
+    const h = K.tre(g, x, y, { s: s, t: t, svaev: .03 }, q => {
+      F.forEach((f, i) => {
+        let v = 0; let oppe = 1; Q.forEach(e => { const u = K.io((q - e[0] - i * .05) / .5); oppe = K.lerp(oppe, i < e[1] ? 1 : 0, u); v = Math.max(v, u) });
+        const lyt = TT ? K.io((q - TT[i]) / .2) : 1;
+        f.p.rotation.x = (1 - oppe) * Math.PI * .93; f.p.scale.y = 1 - (1 - oppe) * .28; f.p.position.z = .12 + (1 - oppe) * .45;
+        const col = base.clone().lerp(ned.clone().lerp(op, oppe), lyt); f.m.color.copy(col); f.m.emissive.copy(col);
+      });
+    });
+    return h;
+  };
+  const stykke = (a, b, t, ud) => { K.tekst('<orange>' + a + '</>', 1.7, .4, 2.1, 'hvid', t, { vaegt: 700, ud: ud }); K.tekst('+', 3, .4, 1.5, 'hvid', t, { vaegt: 700, ud: ud }); K.tekst('<blaa>' + b + '</>', 4.3, .4, 2.1, 'hvid', t, { vaegt: 700, ud: ud }) };
+
+  K.titel('Talvenner til 5', 'hej', { planet: 'pink' });
+
+  K.side('fem', { sted: 'rum' });
+  haand(-3.2, -1.1, 1.1, K.T('fem') - .4, [['tre', 5], [['tre', 'bukker'], 3], [['fire', 'fire'], 4], [['nul', 'alle'], 5]], 'fem');
+  const pos = [[-6.55, .15], [-4.55, 3.15], [-3.6, 3.3], [-2.65, 3.15], [-1.75, 2.65]];
+  pos.forEach((p, i) => K.tekst(String(i + 1), p[0], p[1], .85, 'gul', ['fem', ORD[i]], { vaegt: 700, ud: 'tre' }));
+  K.tekst('5', 3, .4, 2.6, 'gul', ['fem', 'fem'], { vaegt: 700, ud: 'tre' });
+  K.tekst('<orange>3</>', 1.7, .4, 2.1, 'hvid', ['tre', 'tre'], { vaegt: 700, ud: 'fire' });
+  K.tekst('+', 3, .4, 1.5, 'hvid', ['venner', 'og'], { vaegt: 700, ud: 'fire' });
+  K.tekst('<blaa>2</>', 4.3, .4, 2.1, 'hvid', ['tre', 'to#2'], { vaegt: 700, ud: 'fire' });
+  K.tekst('<groen>= 5</>', 3, -1.6, 1.7, 'hvid', ['venner', 'fem'], { vaegt: 700, ud: 'fire' });
+  stykke(4, 1, ['fire', 'fire#2'], 'nul'); K.tekst('<groen>= 5</>', 3, -1.6, 1.7, 'hvid', ['fire', 'venner'], { vaegt: 700, ud: 'nul' });
+  stykke(5, 0, ['nul', 'fem#2']); K.tekst('<groen>= 5</>', 3, -1.6, 1.7, 'hvid', ['nul', 'venner'], { vaegt: 700 });
+  K.figur(6.6, -1.9, .95, 'fem', { vend: -.4, vink: [['nul', 'venner']] });
+
+  K.side('proev_q', { sted: 'daek' });
+  haand(-3.2, -1.1, 1.1, K.T('proev_q') - .3, [['proev_q', 2]]);
+  K.tekst('<orange>2</>', 1.5, .4, 2.1, 'hvid', ['proev_q', 'to'], { vaegt: 700 }); K.tekst('+', 2.8, .4, 1.5, 'hvid', ['proev_q', 'to'], { vaegt: 700 });
+  K.tekst('?', 4.1, .4, 2.1, 'blaa', ['proev_q', 'mange'], { vaegt: 700, ud: 'proev_a' }); K.tekst('3', 4.1, .4, 2.1, 'blaa', ['proev_a', 'tre'], { vaegt: 700 });
+  K.tekst('<groen>= 5</>', 2.9, -1.6, 1.7, 'hvid', ['proev_a', 'fem'], { vaegt: 700 });
+  K.proev([], [], 'proev_q', 'proev_a', { y: 2.3, ax: 6.4, ay: .4 });
+
+  K.slut('slut', []);
+  haand(.6, -.6, .62, ['slut', 0], [[['slut', 'brug'], 4], [['slut', 'find'], 3]]);
+  K.tekst('5', 3.6, -.2, 2, 'gul', ['slut', 'talvennerne'], { vaegt: 700 });
+});
+</script>
+<script>BP.live({"duration":75.38,"audio":"m0-v5.mp3","order":["hej","fem","tre","venner","fire","nul","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.9,"end":8.441,"words":[["Hej",0.9,1.22],["Du",2.9,3.0],["har",3.14,3.281],["fem",3.521,3.721],["fingre",4.041,4.381],["på",4.461,4.601],["hver",4.741,4.941],["hånd",5.081,5.321],["Dem",6.781,6.921],["kan",7.001,7.101],["vi",7.141,7.181],["finde",7.281,7.521],["talvenner",7.681,8.261],["med",8.301,8.441]],"text":"Hej! Du har fem fingre på hver hånd. Dem kan vi finde talvenner med.","seg":[0.6,8.491]},"fem":{"start":10.242,"end":20.663,"words":[["Tæl",10.242,10.482],["med",10.582,10.762],["Et",12.622,12.802],["To",14.542,14.722],["Tre",16.422,16.662],["Fire",18.523,18.863],["Fem",20.483,20.663]],"text":"Tæl med! Et. To. Tre. Fire. Fem.","seg":[10.191,20.673]},"tre":{"start":21.753,"end":28.494,"words":[["Nu",21.753,21.833],["bukker",21.953,22.273],["vi",22.313,22.393],["to",22.673,22.893],["fingre",23.233,23.593],["ned",23.633,23.813],["Tre",25.554,25.814],["er",26.014,26.094],["oppe",26.214,26.474],["To",26.494,27.674],["er",28.014,28.094],["nede",28.174,28.494]],"text":"Nu bukker vi to fingre ned. Tre er oppe. To er nede.","seg":[21.673,28.584]},"venner":{"start":28.164,"end":34.705,"words":[["Tre",28.164,30.124],["og",30.705,30.785],["to",30.885,31.045],["er",31.485,31.565],["talvenner",31.665,32.285],["Sammen",33.865,34.165],["er",34.245,34.305],["de",34.345,34.405],["fem",34.525,34.705]],"text":"Tre og to er talvenner. Sammen er de fem.","seg":[29.784,34.695]},"fire":{"start":36.015,"end":42.556,"words":[["Fire",36.015,36.335],["oppe",36.496,36.716],["og",37.336,37.396],["en",37.656,37.796],["nede",38.076,38.416],["Fire",40.116,40.456],["og",40.856,40.936],["en",41.136,41.296],["er",41.676,41.756],["også",41.976,42.236],["venner",42.276,42.556]],"text":"Fire oppe, og en nede. Fire og en er også venner.","seg":[35.895,42.596]},"nul":{"start":43.887,"end":50.708,"words":[["Alle",43.887,44.107],["fem",44.247,44.427],["oppe",44.607,44.827],["og",45.647,45.727],["nul",45.967,46.187],["nede",46.447,46.767],["Fem",48.407,48.587],["og",48.967,49.047],["nul",49.147,49.348],["er",49.808,49.868],["også",50.108,50.368],["venner",50.388,50.708]],"text":"Alle fem oppe, og nul nede. Fem og nul er også venner.","seg":[43.796,50.738]},"proev_q":{"start":51.968,"end":57.749,"words":[["Prøv",51.968,52.188],["selv",52.328,52.528],["To",54.088,54.228],["fingre",54.408,54.688],["er",54.768,54.828],["oppe",54.928,55.128],["Hvor",56.609,56.749],["mange",56.869,57.189],["er",57.289,57.369],["nede",57.429,57.749]],"text":"Prøv selv. To fingre er oppe. Hvor mange er nede?","seg":[51.938,57.829]},"proev_a":{"start":61.869,"end":67.67,"words":[["Tre",61.869,64.069],["To",65.889,66.029],["og",66.489,66.569],["tre",66.649,66.829],["er",67.31,67.39],["fem",67.49,67.67]],"text":"Tre! To og tre er fem.","seg":[63.829,67.67]},"slut":{"start":68.96,"end":73.281,"words":[["Nu",68.96,69.04],["er",69.08,69.12],["det",69.12,69.24],["din",69.3,69.48],["tur",69.56,69.76],["Brug",71.14,71.32],["din",71.42,71.56],["hånd",71.62,71.84],["og",72.16,72.24],["find",72.34,72.54],["talvennerne",72.68,73.281]],"text":"Nu er det din tur. Brug din hånd, og find talvennerne.","seg":[68.87,73.33]}}},{audio:'m0-v5.mp3?v=cdc9e9ca',id:'rum-m0-v5'});</script></body></html>
