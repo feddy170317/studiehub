@@ -255,7 +255,8 @@ M2.hverdagB=hverdag('hverdagB',HV.filter(p=>[2,5,10].includes(p[2])));
 M2.hverdagA=hverdag('hverdagA',HV.filter(p=>[3,4,5].includes(p[2])));
 /* Rækker af ting */
 M2.raekke=mk('raekke',(L)=>{
-  const r=rnd(2,L===1?4:5),c=rnd(2,L===1?5:L===2?5:10),e=pick(['🍎','⭐','🌸','🐞','🍓','🐝']);
+  const r=rnd(2,L===1?4:5);let c=rnd(L>1&&r===2?3:2,L===1?5:L===2?5:10);if(L===3&&c===r)c++; /* 2 × 2 = 2 + 2 ville give to rigtige svar */
+  const e=pick(['🍎','⭐','🌸','🐞','🍓','🐝']);
   if(L===1)return NUM('Hvor mange er der i alt?',r*c,`Der er ${r} rækker. Hvor mange er der i hver række? Tæl i spring.`,{visual:rows(r,c,e),skill:'gd'});
   if(L===2)return MC('Hvilket regnestykke passer til billedet?',`${r} × ${c}`,[`${r} + ${c}`,`${r+1} × ${c}`,`${r} × ${c+1}`],'Hvor mange rækker er der, og hvor mange er der i hver række?',{visual:rows(r,c,e),skill:'gd'});
   return MC(`Billedet viser ${r} × ${c}. Hvilket regnestykke giver det samme?`,`${c} × ${r}`,[`${c} + ${r}`,`${c} × ${r+1}`,`${r} × ${c+1}`],'Drej billedet på siden. Hvor mange rækker er der så?',{visual:rows(r,c,e),skill:'gd'});

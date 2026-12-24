@@ -39,6 +39,10 @@ const blandet=(h,k,n)=>k?`<span class="brkm"><b>${h}</b>${brk(k,n)}</span>`:Stri
 const tbl=(head,rowsArr)=>`<table class="tbl"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rowsArr.map(r=>`<tr>${r.map((c,i)=>`<${i?'td':'th'}${c==='?'?' class="ask"':''}>${c}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</table>`;
 const tt=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
 const forkerte=TF.AV3forkerte;
+/* »1 enere« → »1 ener« i svarmuligheder (spørgsmål rettes i forvejen af q.num/q.mc) */
+const ental=TF.ental;
+/* Flertals-e: 1 elev er syg, 2 elever er syge */
+const FARV_FL={'rød':'røde','blå':'blå','grøn':'grønne'};
 const B={},A={};
 
 /* ================= TAL ================= */
@@ -69,19 +73,19 @@ B.ord5=mk('b_ord5',L=>{
   return MC(`Hvordan skrives <b>${fmt(n)}</b> med ord?`,ordTal(n),w,'Læs tallet op fra venstre: først tusinderne, så hundrederne, tierne og enerne.');
 });
 B.sml5=mk('b_sml5',L=>{
-  let a,b,eA,eB;
+  let a,b,eA;
   if(L===1){a=rnd(10000,99999);do b=rnd(10000,99999);while(b===a)}
-  else if(L===2){const base=rnd(10,99)*1000;a=base+rnd(0,999);b=pick([a,a+pick([1,10,100,-1,-10,-100])]);b=Math.max(10000,b)}
-  else{const x=rnd(1,9)*10000,y=rnd(0,9)*1000,z=rnd(0,9)*100;a=x+y+z;b=a+pick([0,0,100,-100,1000,-1000,-10]);eA=[x,y,z].filter(Boolean).map(v=>fmt(v)).join(' + ')}
+  else if(L===2){const base=rnd(10,99)*1000;a=base+rnd(0,999);b=pick([a,a+pick([1,10,100,-1,-10,-100])]);b=Math.min(99999,Math.max(10000,b))}
+  else{const x=rnd(1,9)*10000,y=rnd(1,9)*1000,z=rnd(0,9)*100;a=x+y+z;b=a+pick([0,0,100,-100,1000,-1000,-10]);eA=[x,y,z].filter(Boolean).map(v=>fmt(v)).join(' + ')}
   const ans=a<b?'<':a>b?'>':'=';
-  return q.mc('Hvilket tegn passer?',ans,['<','>','='].filter(x=>x!==ans),{count:3,eq:`${eA||fmt(a)} ? ${fmt(b)}`,noEval:true,hint:'Tegnet åbner munden mod det største tal. Sammenlign de største pladser først.'});
+  return q.mc('Hvilket tegn passer?',ans,['<','>','='].filter(x=>x!==ans),{count:3,eq:`${eA||fmt(a)} ? ${fmt(b)}`,noEval:true,hint:eA?'Skriv først summen som ét tal. Tegnet åbner munden mod det største tal.':'Tegnet åbner munden mod det største tal. Sammenlign de største pladser først.'});
 });
 B.ordn5=mk('b_ordn5',L=>{
   let a=[];
   if(L===1){while(a.length<4)a=uniq([...a,rnd(1000,99999)])}
-  else{const base=rnd(2,9)*10000+rnd(0,9)*1000;while(a.length<4)a=uniq([...a,base+(L===2?rnd(10,999):rnd(1,99)*pick([1,10,100]))])}
+  else{const tt9=rnd(2,9),base=tt9*10000+(L===3&&tt9===9?0:rnd(0,9)*1000);while(a.length<4)a=uniq([...a,base+(L===2?rnd(10,999):rnd(1,99)*pick([1,10,100]))])}
   const up=Math.random()<.6,s=a.slice().sort((x,y)=>up?x-y:y-x),txt=r=>r.map(x=>fmt(x)).join(' – '),right=txt(s);
-  return MC(`Hvilken række står fra <b>${up?'mindst til størst':'størst til mindst'}</b>?`,right,forkerte(s,right,txt),'Sammenlign først de cifre, der står længst til venstre. Er de ens, så se på næste plads.');
+  return MC(`Hvilken række står fra <b>${up?'mindst til størst':'størst til mindst'}</b>?`,right,forkerte(s,right,txt),L===1?'Tæl først cifrene i hvert tal. Har tallene lige mange cifre, så sammenlign dem fra venstre.':'Sammenlign cifrene fra venstre. Er de ens, så se på næste plads.');
 });
 B.spring5=mk('b_spring5',L=>{
   if(L===1){const st=pick([10,100]),up=Math.random()<.5,n=pick([rnd(1,9)*1000+pick([900,990,950]),rnd(10,98)*1000+pick([900,990,0,500])]);
@@ -89,7 +93,7 @@ B.spring5=mk('b_spring5',L=>{
   if(L===2){const st=pick([1000,10000]),up=Math.random()<.5,n=rnd(11,89)*1000+pick([0,500,900,100]);
     return NUM(`Hvad er ${fmt(st)} ${up?'mere':'mindre'} end ${fmt(n)}?`,up?n+st:n-st,'Tusinderne eller titusinderne ændrer sig. De andre cifre bliver stående.')}
   const st=pick([200,500,2000,5000]),k=rnd(3,6),up=Math.random()<.5,n=up?rnd(1,9)*1000+rnd(0,9)*10:rnd(40,90)*1000;
-  return NUM(`Start ved ${fmt(n)}. Tæl ${k} spring på ${fmt(st)} ${up?'frem':'tilbage'}. Hvor ender du?`,up?n+k*st:n-k*st,'Gang antal spring med springets størrelse, og læg til eller træk fra.');
+  return NUM(`Start ved ${fmt(n)}. Tæl ${k} spring på ${fmt(st)} ${up?'frem':'tilbage'}. Hvor ender du?`,up?n+k*st:n-k*st,up?'Gang antal spring med springets størrelse, og læg det til starttallet.':'Gang antal spring med springets størrelse, og træk det fra starttallet.');
 });
 B.afr5=mk('b_afr5',L=>{
   if(L===1){const n=rnd(1011,9999);return NUM(`Rund ${fmt(n)} af til nærmeste <b>tier</b>`,Math.round(n/10)*10,'Se på enerne. Er de 5 eller mere, runder du op.')}
@@ -102,17 +106,17 @@ B.ovs5=mk('b_ovs5',L=>{
   const ra=Math.round(a/u)*u,rb=Math.round(b/u)*u,est=plus?ra+rb:ra-rb;
   if(est<=0||rb===0)return B.ovs5(L);
   const c=[est+u,est-u,est+2*u,plus?ra-rb:ra+rb,est*10,Math.floor(a/u)*u+(plus?Math.floor(b/u)*u:-Math.floor(b/u)*u)].filter(v=>v>0&&v!==est);
-  return MC(`Hvad er det bedste <b>overslag</b> over ${fmt(a)} ${plus?'+':'−'} ${fmt(b)}?`,fmt(est),c.map(v=>fmt(v)),`Rund begge tal af til nærmeste ${u===100?'hundrede':'tusinde'}, og regn så med de runde tal.`);
+  return MC(`Rund begge tal af til nærmeste <b>${u===100?'hundrede':'tusinde'}</b>. Hvilket overslag får du så over ${fmt(a)} ${plus?'+':'−'} ${fmt(b)}?`,fmt(est),c.map(v=>fmt(v)),`Se på ${u===100?'tierne':'hundrederne'} i hvert tal. Er de 5 eller mere, runder du op. ${plus?'Læg så de runde tal sammen':'Træk så de runde tal fra hinanden'}.`);
 });
 B.ligeUlige5=mk('b_lu5',L=>{
   if(L===1){const n=rnd(1000,99999),ans=n%2?'Ulige':'Lige';return MC(`Er ${fmt(n)} et lige eller et ulige tal?`,ans,[ans==='Lige'?'Ulige':'Lige'],'Det er kun cifferet på enernes plads, der afgør det.')}
-  if(L===2){const a=rnd(2,60)*2+pick([0,1]),b=rnd(2,60)*2+pick([0,1]),t=pick([['summen','+',a+b],['differensen','−',Math.abs(a-b)]]);
+  if(L===2){const a=rnd(2,60)*2+pick([0,1]),b=rnd(2,60)*2+pick([0,1]),t=pick([['summen','+',a+b,'af'],['differensen','−',Math.abs(a-b),'mellem']]);
     const [x,y]=a>=b?[a,b]:[b,a];const v=t[1]==='+'?x+y:x-y;
-    return MC(`Er ${t[0]} af ${x} og ${y} lige eller ulige?`,v%2?'Ulige':'Lige',[v%2?'Lige':'Ulige'],'Regn stykket ud, og se på enerne i svaret.')}
-  const f=pick([2,5,10]),n=rnd(11,999),ok=n%f===0;
+    return MC(`Er ${t[0]} ${t[3]} ${x} og ${y} lige eller ulige?`,v%2?'Ulige':'Lige',[v%2?'Lige':'Ulige'],'Regn stykket ud, og se på enerne i svaret.')}
+  const f=pick([2,5,10]);
   const good=n=>n%f===0;let right;do right=rnd(11,999);while(!good(right));
   const bad=[];while(bad.length<3){const v=rnd(11,999);if(!good(v)&&!bad.includes(v))bad.push(v)}
-  return MC(`Hvilket tal står i ${f}-tabellen?`,String(right),bad.map(String),f===10?'Tal i 10-tabellen ender altid på det samme ciffer.':f===5?'Tal i 5-tabellen ender på to forskellige cifre.':'Tal i 2-tabellen er lige.');
+  return MC(`Hvilket tal kan <b>deles med ${f}</b> uden rest?`,String(right),bad.map(String),f===10?'Se på det sidste ciffer. Alle tal, der kan deles med 10, ender på det samme ciffer.':f===5?'Se på det sidste ciffer. Tal, der kan deles med 5, ender på et af to cifre.':'Se på det sidste ciffer. Alle lige tal kan deles med 2.');
 });
 
 /* Avanceret: tal til 1.000.000 */
@@ -129,28 +133,28 @@ A.ord6=mk('a_ord6',L=>{
   if(L===2){const n=nul(()=>rnd(100,989)*1000+rnd(0,99)*pick([1,10,100]));const c=[n+10000,n-1000,n+100,n+1000].filter(v=>v>100000&&v<1000000&&okTh(Math.floor(v/1000)));
     return MC(`Hvordan skrives <b>${fmt(n)}</b> med ord?`,ordTal(n),uniq(c.map(ordTal)).filter(x=>x!==ordTal(n)),'Tallet foran »tusind« læses som et almindeligt tal.')}
   const n=pick([100000,200000,500000,750000,900000,1000000]);
-  if(n===1000000)return MC('Hvor mange 0’er har tallet en million?','6',['5','7','4'],'En million er tusind tusinder. Tæl 0’erne i 1.000 og i 1.000 · 1.000.');
+  if(n===1000000)return MC('Hvor mange 0’er har tallet en million?','6',['5','7','4'],'En million er tusind tusinder. Skriv 1.000 × 1.000 som ét tal, og tæl 0’erne.');
   return NUM(`Hvor mange <b>tusinder</b> er der i ${fmt(n)}?`,n/1000,'Del tallet med 1.000.');
 });
 A.sml6=mk('a_sml6',L=>{
   let a,b;
   if(L===1){a=rnd(100000,999999);do b=rnd(100000,999999);while(b===a)}
   else if(L===2){a=rnd(100,999)*1000+rnd(0,999);b=pick([a+pick([1,10,100,1000,-1,-10,-100,-1000]),Number(String(a).split('').reverse().join('').padEnd(6,'0').slice(0,6))]);b=Math.min(999999,Math.max(100000,b))}
-  else{const x=rnd(1,9)*100000,y=rnd(0,9)*10000,z=rnd(0,9)*1000;a=x+y+z;b=a+pick([0,0,1000,-1000,10000,-10000,-100]);
+  else{const x=rnd(1,9)*100000,y=rnd(1,9)*10000,z=rnd(0,9)*1000;a=x+y+z;b=a+pick([0,0,1000,-1000,10000,-10000,-100]);
     return q.mc('Hvilket tegn passer?',a<b?'<':a>b?'>':'=',['<','>','='].filter(s=>s!==(a<b?'<':a>b?'>':'=')),{count:3,eq:`${[x,y,z].filter(Boolean).map(v=>fmt(v)).join(' + ')} ? ${fmt(b)}`,noEval:true,hint:'Skriv summen som ét tal, og sammenlign de største pladser først.'})}
   const ans=a<b?'<':a>b?'>':'=';
   return q.mc('Hvilket tegn passer?',ans,['<','>','='].filter(x=>x!==ans),{count:3,eq:`${fmt(a)} ? ${fmt(b)}`,noEval:true,hint:'Tegnet åbner munden mod det største tal. Sammenlign cifrene fra venstre mod højre.'});
 });
 A.ordn6=mk('a_ordn6',L=>{
-  const base=rnd(2,9)*100000+rnd(0,9)*10000;let a=[];
+  const ht=rnd(2,9),base=ht*100000+(L===1&&ht===9?0:rnd(0,9)*10000);let a=[];
   while(a.length<4)a=uniq([...a,base+(L===1?rnd(1000,99999):rnd(10,9999))]);
   const up=Math.random()<.5,s=a.slice().sort((x,y)=>up?x-y:y-x),txt=r=>r.map(x=>fmt(x)).join(' – '),right=txt(s);
-  return MC(`Hvilken række står fra <b>${up?'mindst til størst':'størst til mindst'}</b>?`,right,forkerte(s,right,txt),'De fleste tal begynder ens. Find den første plads, hvor de er forskellige.');
+  return MC(`Hvilken række står fra <b>${up?'mindst til størst':'størst til mindst'}</b>?`,right,forkerte(s,right,txt),L===1?'Alle tallene har seks cifre. Sammenlign dem fra venstre: først hundredetusinderne, så titusinderne og så videre.':'Tallene begynder ens. Find den første plads fra venstre, hvor de er forskellige.');
 });
 A.spring6=mk('a_spring6',L=>{
   if(L===1){const st=pick([25000,50000,5000,250000]),k=rnd(3,6),n=rnd(1,4)*st;return NUM(`Tæl ${k} spring på ${fmt(st)} frem fra ${fmt(n)}. Hvor ender du?`,n+k*st,'Gang antal spring med springets størrelse, og læg det til starttallet.')}
-  if(L===2){const st=pick([1000,10000,100000]),n=rnd(150,950)*1000+pick([0,500,50,5]);return NUM(`Hvad er ${fmt(st)} ${st===100000?'mindre':'mere'} end ${fmt(n)}?`,st===100000?n-st:n+st,'Ét cifferet ændrer sig. Husk at tjekke, om pladsen går over 9.')}
-  const st=pick([2500,7500,12500,15000]),k=rnd(3,8),n=rnd(2,4)*100000;return NUM(`Mia sparer ${fmt(st)} kr. hver måned og starter med ${fmt(n)} kr. Hvor mange kr. har hun efter ${k} måneder?`,n+k*st,'Find først, hvor meget hun sparer i alt. Læg det så til det, hun starter med.',{paper:true});
+  if(L===2){const st=pick([1000,10000,100000]),n=rnd(150,950)*1000+pick([0,500,50,5]);return NUM(`Hvad er ${fmt(st)} ${st===100000?'mindre':'mere'} end ${fmt(n)}?`,st===100000?n-st:n+st,`Kun ${st===1000?'tusinderne':st===10000?'titusinderne':'hundredetusinderne'} skal ændres. ${st===100000?'':'Går pladsen over 9, ændrer pladsen til venstre sig også.'}`.trim())}
+  const st=pick([2500,7500,12500,15000]),k=rnd(3,8),n=rnd(2,4)*100000;return NUM(`En familie sparer ${fmt(st)} kr. op hver måned og starter med ${fmt(n)} kr. Hvor mange kr. har familien efter ${k} måneder?`,n+k*st,`Find først, hvor meget familien sparer op på ${k} måneder. Læg det så til det, de starter med.`,{paper:true});
 });
 A.afr6=mk('a_afr6',L=>{
   const u=[[1000,'tusinde'],[10000,'titusinde'],[100000,'hundredetusinde']][L-1],n=rnd(100100,998999);
@@ -159,12 +163,12 @@ A.afr6=mk('a_afr6',L=>{
 A.ovs=mk('a_ovs',L=>{
   const a=rnd(L===1?20:200,L===1?98:980),b=rnd(L===1?11:11,L===1?89:89);
   if(L===1){const ra=Math.round(a/10)*10,rb=Math.round(b/10)*10,est=ra*rb;if(est===0)return A.ovs(L);
-    return MC(`Hvad er det bedste overslag over ${a} × ${b}?`,fmt(est),[est+ra*10,est-rb*10,est*10,est/10].filter(v=>v>0).map(v=>fmt(v)),'Rund begge tal af til nærmeste tier, og gang de runde tal.')}
+    return MC(`Rund begge tal af til nærmeste <b>tier</b>. Hvilket overslag får du så over ${a} × ${b}?`,fmt(est),[est+ra*10,est-rb*10,est*10,est/10].filter(v=>v>0).map(v=>fmt(v)),'Se på enerne i hvert tal. Er de 5 eller mere, runder du op. Gang så de runde tal.')}
   if(L===2){const big=rnd(45000,95000),sm=rnd(12000,48000),plus=Math.random()<.5,ra=Math.round(big/10000)*10000,rb=Math.round(sm/10000)*10000,est=plus?ra+rb:ra-rb;
     if(est<=0)return A.ovs(L);
-    return MC(`Hvad er det bedste overslag over ${fmt(big)} ${plus?'+':'−'} ${fmt(sm)}?`,fmt(est),[est+10000,est-10000,est+20000,est*10].filter(v=>v>0).map(v=>fmt(v)),'Rund hvert tal af til nærmeste titusinde.')}
+    return MC(`Rund begge tal af til nærmeste <b>titusinde</b>. Hvilket overslag får du så over ${fmt(big)} ${plus?'+':'−'} ${fmt(sm)}?`,fmt(est),[est+10000,est-10000,est+20000,est*10].filter(v=>v>0).map(v=>fmt(v)),`Se på tusinderne i hvert tal. Er de 5 eller mere, runder du op. ${plus?'Læg så de runde tal sammen':'Træk så de runde tal fra hinanden'}.`)}
   const n=rnd(11,99)*10+rnd(1,9),b2=rnd(21,79),ra=Math.round(n/100)*100,rb=Math.round(b2/10)*10,est=ra*rb;
-  return MC(`Hvad er det bedste overslag over ${n} × ${b2}?`,fmt(est),[est+ra*10,est-100*rb,est*10,est/10].filter(v=>v>0&&v!==est).map(v=>fmt(v)),'Rund det store tal til nærmeste hundrede og det andet til nærmeste tier. Gang så.');
+  return MC(`Rund ${fmt(n)} af til nærmeste <b>hundrede</b> og ${b2} af til nærmeste <b>tier</b>. Hvilket overslag får du så over ${fmt(n)} × ${b2}?`,fmt(est),[est+ra*10,est-100*rb,est*10,est/10].filter(v=>v>0&&v!==est).map(v=>fmt(v)),`Se på tierne i ${fmt(n)} og på enerne i ${b2}. Er de 5 eller mere, runder du op. Gang så de runde tal.`);
 });
 const PRIM=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47],isP=n=>n>1&&PRIM.includes(n);
 A.faktor=mk('a_faktor',L=>{
@@ -172,7 +176,7 @@ A.faktor=mk('a_faktor',L=>{
   if(L===1){const n=pick(N),fs=[];for(let i=2;i<n;i++)if(n%i===0)fs.push(i);const right=pick(fs),bad=[];for(let i=2;i<n&&bad.length<12;i++)if(n%i)bad.push(i);
     return MC(`Hvilket tal er en <b>faktor</b> i ${n}?`,String(right),sample(bad,3).map(String),'En faktor går op i tallet uden rest. Prøv at dele.')}
   if(L===2){const n=pick([12,16,18,20,24,28,36,48]),k=[];for(let i=1;i<=n;i++)if(n%i===0)k.push(i);
-    return MCN(`Hvor mange faktorer har ${n}? (Tæl også 1 og ${n} med)`,k.length,[1,2],'Find faktorerne i par: 1 og tallet selv, 2 og så videre, til du møder dig selv.',{min:2})}
+    return MCN(`Hvor mange faktorer har ${n}? (Tæl også 1 og ${n} med)`,k.length,[1,2],'Find faktorerne i par: 1 og tallet selv, 2 og så videre. Stop, når parrene begynder at gentage sig.',{min:2})}
   const n=pick([12,18,20,24,30,36]),fs=[];for(let i=1;i<=n;i++)if(n%i===0)fs.push(i);
   const miss=pick(fs.filter(x=>x!==1&&x!==n)),extra=[...fs.filter(x=>x!==miss)],ex2=fs.concat(pick([5,7,8,9,11].filter(x=>!fs.includes(x)))).sort((a,b)=>a-b),dropped=fs.slice(1);
   const lst=a=>a.join(', ');
@@ -183,21 +187,21 @@ A.multi=mk('a_multi',L=>{
     return MC(`Hvilket tal er et <b>multiplum</b> af ${t}?`,String(r),bad.map(String),`Et multiplum står i ${t}-tabellen, også hvis den fortsætter længere end 10.`)}
   if(L===2){const [a,b]=pick([[3,4],[4,6],[6,8],[3,5],[4,10],[6,9],[8,12],[5,6],[4,5]]),l=a*b/gcd(a,b);
     return MCN(`Hvad er det mindste tal, der står i både ${a}-tabellen og ${b}-tabellen?`,l,[a,b,l/2>1?l/2:a+1,l],'Skriv de første tal fra hver tabel, og find det første tal, der er med i begge.',{min:2})}
-  const t=pick([6,7,8,9,11]),lo=rnd(3,6)*10,hi=lo+rnd(4,6)*10;let c=0;for(let v=lo+1;v<hi;v++)if(v%t===0)c++;
-  return NUM(`Hvor mange multipla af ${t} er der mellem ${lo} og ${hi}?`,c,`Find det første tal i ${t}-tabellen efter ${lo}, og tæl i ${t}-hop, til du når ${hi}.`);
+  const t=pick([6,7,8,9,11]);let lo,hi;do{lo=rnd(3,6)*10;hi=lo+rnd(4,6)*10}while(lo%t===0||hi%t===0);let c=0;for(let v=lo+1;v<hi;v++)if(v%t===0)c++;
+  return NUM(`Hvor mange multipla af ${t} er der mellem ${lo} og ${hi}?`,c,`Find det første tal i ${t}-tabellen efter ${lo}, og tæl i ${t}-hop, så længe tallet er mindre end ${hi}.`);
 });
 A.prim=mk('a_prim',L=>{
   if(L===1){const COMP=[9,15,21,25,27,33,35,39,45,49,51,55],r=pick(PRIM.filter(x=>x>4));return MC('Hvilket tal er et <b>primtal</b>?',String(r),sample(COMP,3).map(String),'Et primtal kan kun deles med 1 og sig selv. Prøv at finde en faktor mellem de to.')}
-  if(L===2){const a=pick([1,10,20]),b=a+pick([10,20]),c=PRIM.filter(p=>p>a&&p<b).length;
-    return NUM(`Hvor mange primtal er der mellem ${a} og ${b}?`,c,'Gennemgå tallene ét ad gangen, og drop dem, der kan deles med 2, 3 eller 5.')}
+  if(L===2){const a=pick([1,10,20]),b=a===1?pick([12,20]):a+pick([10,20]),c=PRIM.filter(p=>p>a&&p<b).length;
+    return NUM(`Hvor mange primtal er der mellem ${a} og ${b}?`,c,a===1?'Tallene 2, 3 og 5 er selv primtal. Drop alle de andre tal, der kan deles med 2, 3 eller 5, og tæl resten.':'Gennemgå tallene ét ad gangen. Drop dem, der kan deles med 2, 3 eller 5, og tæl resten.')}
   const n=pick([30,42,66,70,78,105,110]),f=[];let m=n;for(let p=2;m>1;p++)while(m%p===0){f.push(p);m/=p}
-  const right=f.join(' × '),w=[f[0]*f[1]+' × '+f[2],f[0]+' × '+f[1]*f[2],f[1]+' × '+f[0]*f[2]];
-  return MC(`Hvilke primtal skal du gange for at få ${n}?`,right,w,'Del tallet op i faktorer, og bliv ved, til alle faktorer er primtal.');
+  const og=a=>`${a.slice(0,-1).join(', ')} og ${a[a.length-1]}`,right=og(f),w=[[f[0]*f[1],f[2]],[f[0],f[1]*f[2]],[f[1],f[0]*f[2]]].map(a=>og(a.sort((x,y)=>x-y)));
+  return MC(`Hvilke primtal skal du gange for at få ${n}?`,right,w,'Del tallet op i faktorer, og bliv ved, til alle faktorerne er primtal.');
 });
 A.kvad=mk('a_kvad',L=>{
-  if(L===1){const n=rnd(6,12);return MC(`Hvilket tal er et <b>kvadrattal</b>?`,String(n*n),sample([n*n-1,n*n+2,n*(n+1),n*n+n,n*n-n].filter(v=>v>0),3).map(String),'Et kvadrattal er et tal ganget med sig selv, fx 4 × 4.')}
-  if(L===2){const n=rnd(11,16);return NUM('Regn ud',n*n,'Gang tallet med sig selv. Del op: tierne og enerne hver for sig.',{eq:`${n} × ${n} = ?`,paper:true})}
-  const n=rnd(12,20);return NUM(`Hvilket tal ganget med sig selv giver ${fmt(n*n)}?`,n,'Prøv med tal tæt på: ender kvadratet på 9, må tallet ende på 3 eller 7.',{eq:`? × ? = ${fmt(n*n)}`,noEval:true});
+  if(L===1){const n=rnd(6,12);return MC(`Hvilket tal er et <b>kvadrattal</b>?`,String(n*n),sample([n*n-1,n*n+2,n*n+n,n*n-n],3).map(String),'Et kvadrattal er et tal ganget med sig selv, fx 4 × 4.')}
+  if(L===2){const n=rnd(11,16);return NUM('Regn ud',n*n,`Regn ${n} × 10 og ${n} × ${n-10}, og læg de to resultater sammen.`,{eq:`${n} × ${n} = ?`,paper:true})}
+  const n=rnd(12,20);return NUM(`Hvilket tal ganget med sig selv giver ${fmt(n*n)}?`,n,`${fmt(n*n)} ender på ${n*n%10}. Så må tallet ende på ${{0:'0',1:'1 eller 9',4:'2 eller 8',5:'5',6:'4 eller 6',9:'3 eller 7'}[n*n%10]}. Prøv dig frem.`,{eq:`? × ? = ${fmt(n*n)}`,noEval:true});
 });
 A.delel=mk('a_delel',L=>{
   const f=L===1?pick([2,5,10]):L===2?3:pick([3,9]);
@@ -245,19 +249,21 @@ B.ukendt=mk('b_ukendt',L=>{
   if(f===2)return NUM('Find tallet, der mangler',b,'Hvor meget skal der trækkes fra, for at du ender på resten?',{eq:`${fmt(s)} − ? = ${fmt(a)}`});
   return NUM('Find tallet, der mangler',s,'Her mangler det tal, man starter med. Læg de to tal sammen.',{eq:`? − ${fmt(b)} = ${fmt(a)}`});
 });
-const BY=['Odense','Silkeborg','Kolding','Hjørring','Skive','Nyborg','Aabenraa','Holstebro'];
+/* Opdigtede bynavne, så indbyggertallet aldrig er forkert for en rigtig by */
+const BY=['Lærkedal','Møllekær','Birkeholt','Egevang','Fuglebæk','Rosendal','Solhøj','Bækkeby'];
 const mkHist=(name,tpl)=>mk(name,L=>{
   const [lo,hi]=L===1?[120,900]:L===2?[1200,9000]:[12000,90000],a=rnd(lo*2,hi),b=rnd(lo,Math.round(a/3)),c=rnd(Math.round(lo/2),Math.round(a/4)),n=navn();
-  const [t,ans,h]=pick(tpl)({a,b,c,n,by:pick(BY),fa:fmt(a),fb:fmt(b),fc:fmt(c)});
+  const [t,ans,h]=pick(tpl)({L,a,b,c,n,by:pick(BY),fa:fmt(a),fb:fmt(b),fc:fmt(c)});
   return NUM(t,ans,h,{paper:L>1});
 });
 B.histA=mkHist('b_histA',[
  s=>[`I ${s.by} bor der ${s.fa} mennesker. I løbet af et år flytter ${s.fb} til byen, og ${s.fc} flytter væk. Hvor mange bor der i byen efter et år?`,s.a+s.b-s.c,'Regn i to trin: først dem, der kommer til, så dem, der flytter væk.'],
- s=>[`Hallen har plads til ${s.fa} tilskuere. Der er solgt ${s.fb} billetter til lørdag og ${s.fc} til søndag. Hvor mange billetter er der tilbage?`,s.a-s.b-s.c,'Læg først de solgte billetter sammen. Træk dem så fra det hele.'],
- s=>[`${s.n} sparer op til en cykel til ${s.fa} kr. ${s.n} har ${s.fb} kr. og får ${s.fc} kr. i gave. Hvor mange kr. mangler der endnu?`,s.a-s.b-s.c,'Find først, hvor mange kr. der er sparet i alt. Se så, hvor langt der er til prisen.'],
+ s=>[`Der er ${s.fa} billetter til en stor koncert. Der er solgt ${s.fb} billetter lørdag og ${s.fc} søndag. Hvor mange billetter er der tilbage?`,s.a-s.b-s.c,'Læg først de solgte billetter sammen. Træk dem så fra det hele.'],
+ s=>[`${s.n} sparer op til ${s.L===1?'et par rulleskøjter':s.L===2?'en cykel':'en brugt bil'} til ${s.fa} kr. ${s.n} har ${s.fb} kr. og får ${s.fc} kr. i gave. Hvor mange kr. mangler der endnu?`,s.a-s.b-s.c,'Find først, hvor mange kr. der er sparet i alt. Se så, hvor langt der er til prisen.'],
 ]);
 B.histB=mkHist('b_histB',[
- s=>[`Et tog har ${s.fa} passagerer. På stationen stiger ${s.fb} af, og ${s.fc} stiger på. Hvor mange passagerer er der nu?`,s.a-s.b+s.c,'Træk dem, der stiger af, fra. Læg så dem, der stiger på, til.'],
+ s=>s.L===1?[`Et tog har ${s.fa} passagerer. På stationen stiger ${s.fb} af, og ${s.fc} stiger på. Hvor mange passagerer er der nu?`,s.a-s.b+s.c,'Træk dem, der stiger af, fra. Læg så dem, der stiger på, til.']
+  :[`Der er ${s.fa} gæster til en festival. Om aftenen tager ${s.fb} gæster hjem, og der kommer ${s.fc} nye. Hvor mange gæster er der nu?`,s.a-s.b+s.c,'Træk dem, der tager hjem, fra. Læg så de nye gæster til.'],
  s=>[`På et bibliotek er der ${fmt(s.b+s.c)} udlånte bøger. ${s.fc} af dem bliver afleveret tilbage. Hvor mange bøger er så stadig udlånt?`,s.b,'Træk de afleverede bøger fra de udlånte.'],
  s=>[`${s.n} har ${s.fa} kr. på sin konto. ${s.n} hæver ${s.fb} kr. og sætter derefter ${s.fc} kr. ind. Hvor mange kr. står der nu?`,s.a-s.b+s.c,'Tag ét trin ad gangen: først hævet, så indsat.'],
 ]);
@@ -282,7 +288,7 @@ A.minus=mk('a_minus',L=>{
 A.smart=mk('a_smart',L=>{
   if(L===1){const a=rnd(2,9)*1000+rnd(2,9)*100+rnd(1,9)*10,c=pick([1,2,3]),b=rnd(11,69)*100-c;
     return NUM('Regn smart',a+b,`Det ene tal ligger lige under et rundt tal. Læg det runde tal til, og træk ${c} fra igen.`,{eq:`${fmt(a)} + ${fmt(b)} = ?`})}
-  if(L===2){const t=pick([1000,10000,100000]),b=rnd(1,9)*t/10+rnd(1,9)*t/100+rnd(1,9)*t/1000;return NUM('Regn smart',t-b,`Hvad mangler der op til ${fmt(t)}? Tæl op i store skridt.`,{eq:`${fmt(t)} − ${fmt(b)} = ?`})}
+  if(L===2){const t=pick([1000,10000,100000]),b=rnd(1,9)*t/10+rnd(1,9)*t/100+rnd(1,9)*t/1000;return NUM('Regn smart',t-b,`Hvor meget mangler der fra ${fmt(b)} op til ${fmt(t)}? Tæl op i store skridt.`,{eq:`${fmt(t)} − ${fmt(b)} = ?`})}
   const p=rnd(1,9)*100,r=pick([[p,1000-p,rnd(2,9)*100],[250,750,rnd(2,9)*100],[125,875,rnd(2,9)*100]]);
   return NUM('Regn smart. To af tallene giver tilsammen 1.000',r[0]+r[1]+r[2],'Find to tal, der giver 1.000, og læg dem sammen først. Læg det sidste tal til.',{eq:`${fmt(r[0])} + ${fmt(r[2])} + ${fmt(r[1])} = ?`});
 });
@@ -298,22 +304,23 @@ A.magisk=mk('a_magisk',L=>{
   for(;;){
     const ask=rnd(0,8),hidden=[ask];if(L>1){let o;do o=rnd(0,8);while(o===ask);hidden.push(o)}
     if(L===3){let o;do o=rnd(0,8);while(hidden.includes(o));hidden.push(o)}
-    if(!lines.some(l=>l.includes(ask)&&l.every(i=>i===ask||!hidden.includes(i))))continue;
+    /* Der skal være en hel linje (giver det magiske tal) og en linje, hvor kun spørgsmålstegnet mangler */
+    if(!lines.some(l=>l.includes(ask)&&l.every(i=>i===ask||!hidden.includes(i)))||!lines.some(l=>l.every(i=>!hidden.includes(i))))continue;
     const val=i=>m[Math.floor(i/3)][i%3];
     const cells=i=>`<td class="${i===ask?'ask':''}">${hidden.includes(i)?(i===ask?'?':''):fmt(val(i))}</td>`;
     const tab=`<table class="tbl mag">${[0,1,2].map(r=>`<tr>${[0,1,2].map(c=>cells(r*3+c)).join('')}</tr>`).join('')}</table>`;
-    return NUM('I et magisk kvadrat giver hver række, søjle og diagonal det samme. Hvilket tal skal stå på spørgsmålstegnets plads?',val(ask),'Find en række, søjle eller diagonal, hvor alle felter er kendt. Så ved du det magiske tal.',{visual:tab});
+    return NUM('I et magisk kvadrat giver hver række, søjle og diagonal det samme. Hvilket tal skal stå på spørgsmålstegnets plads?',val(ask),'Find en række, søjle eller diagonal, hvor alle tre tal står, og læg dem sammen. Det er det magiske tal. Brug det så i en linje med spørgsmålstegnet.',{visual:tab});
   }
 });
 const HIST_A=[
- s=>[`En fabrik laver ${s.fa} dåser om ugen. Efter ${s.k} uger er ${fmt(s.c)} dåser solgt. Hvor mange dåser er der tilbage?`,s.a*s.k-s.c,'Find først, hvor mange dåser der er lavet i alt. Træk så de solgte fra.'],
- s=>[`${s.n} kører ${fmt(s.b)} km om måneden. ${s.n2} kører ${fmt(s.c)} km om måneden. Hvor mange km kører de to tilsammen på ${s.k} måneder?`,(s.b+s.c)*s.k,'Find først, hvad de kører tilsammen på én måned.'],
- s=>[`Et bibliotek låner ${fmt(s.b)} bøger ud i januar og ${fmt(s.b+s.c)} i februar. I marts er der ${fmt(s.a)} udlån. Hvor mange flere udlån er der i marts end i de to første måneder tilsammen?`,s.a-(2*s.b+s.c),'Læg de to første måneder sammen, og sammenlign med marts.'],
- s=>[`En hal har ${s.k} sektioner med ${fmt(s.b)} pladser i hver. ${fmt(s.c)} pladser er optaget. Hvor mange er ledige?`,s.k*s.b-s.c,'Find først det samlede antal pladser. Træk så de optagede fra.'],
+ s=>[`En fabrik laver ${fmt(s.b)} dåser om ugen. Efter ${s.k} uger er ${fmt(s.c)} af dåserne solgt. Hvor mange dåser er der tilbage?`,s.b*s.k-s.c,'Find først, hvor mange dåser der er lavet i alt. Træk så de solgte fra.'],
+ s=>[`En brødfabrik bager ${fmt(s.b)} rugbrød om ugen. En anden bager ${fmt(s.c)} rugbrød om ugen. Hvor mange rugbrød bager de to fabrikker tilsammen på ${s.k} uger?`,(s.b+s.c)*s.k,'Find først, hvor mange rugbrød de bager tilsammen på én uge. Gang så med antal uger.'],
+ s=>[`En hjemmeside får ${fmt(s.b)} besøg i januar og ${fmt(s.b+s.c)} i februar. I marts får den ${fmt(s.a)} besøg. Hvor mange flere besøg får den i marts end i januar og februar tilsammen?`,s.a-(2*s.b+s.c),'Læg januar og februar sammen. Træk så summen fra tallet for marts.'],
+ s=>[`Et lager har ${s.k} haller med ${fmt(s.b)} kasser i hver. ${fmt(s.c)} kasser bliver kørt væk. Hvor mange kasser er der tilbage på lageret?`,s.k*s.b-s.c,'Find først, hvor mange kasser der er i alt. Træk så dem, der bliver kørt væk, fra.'],
 ];
 A.hist=mk('a_hist',L=>{
   for(let g=0;g<50;g++){
-    const k=rnd(3,L===1?6:9),b=rnd(L===1?1200:12000,L===1?9000:60000),c=rnd(2000,Math.round(b/2)),a=(L===3?rnd(2,4):1)*rnd(b*3,b*5),[n,n2]=navne2(),s={a,b,c,k,n,n2,fa:fmt(a)};
+    const k=rnd(3,L===1?6:9),b=rnd(L===1?1200:12000,L===1?9000:60000),c=rnd(2000,Math.round(b/2)),a=Math.min(rnd(980000,999999),(L===3?rnd(2,4):1)*rnd(b*3,b*5)),[n,n2]=navne2(),s={a,b,c,k,n,n2,fa:fmt(a)};
     const [t,ans,h]=pick(HIST_A)(s);
     if(ans>0)return NUM(t,ans,h,{paper:true});
   }
@@ -324,42 +331,49 @@ A.ukendt=mk('a_ukendt',L=>{
     if(f===0)return NUM('Find tallet, der mangler',b,'Træk det kendte tal fra summen.',{eq:`${fmt(a)} + ? = ${fmt(s)}`});
     if(f===1)return NUM('Find tallet, der mangler',a+b,'Det tal, man starter med, er svaret plus det, der er trukket fra.',{eq:`? − ${fmt(a)} = ${fmt(b)}`});
     return NUM('Find tallet, der mangler',a,'Træk det kendte tal fra summen.',{eq:`? + ${fmt(b)} = ${fmt(s)}`})}
-  if(L===2){const x=rnd(3,30),m=rnd(3,9),c=rnd(2,40),f=rnd(0,1);
-    if(f===0)return NUM('Find tallet, der mangler',x,'Fjern først det, der er lagt til. Del så med det tal, der er ganget med.',{eq:`${m} × ? + ${c} = ${m*x+c}`});
-    return NUM('Find tallet, der mangler',x,'Læg det, der er trukket fra, til først. Del så.',{eq:`? × ${m} − ${c} = ${m*x-c}`})}
+  if(L===2){const x=rnd(3,30),m=rnd(3,9),f=rnd(0,1),c=rnd(2,f?Math.min(40,m*x-1):40);
+    if(f===0)return NUM('Find tallet, der mangler',x,`Træk først de ${c}, der er lagt til, fra. Del så med ${m}.`,{eq:`${m} × ? + ${c} = ${m*x+c}`});
+    return NUM('Find tallet, der mangler',x,`Læg først de ${c}, der er trukket fra, til. Del så med ${m}.`,{eq:`? × ${m} − ${c} = ${m*x-c}`})}
   const x=rnd(4,40),m=rnd(3,9),c=rnd(2,9);
-  if(Math.random()<.5)return NUM('Find tallet, der mangler',x,'Regn parentesen først baglæns: del med det, der ganges, og træk så fra.',{eq:`(? + ${c}) × ${m} = ${(x+c)*m}`});
-  return NUM('Find tallet, der mangler',x,'Gå baglæns: træk fra, del bagefter.',{eq:`${m} × ? + ${c*m} = ${m*x+c*m}`});
+  if(Math.random()<.5)return NUM('Find tallet, der mangler',x,`Gå baglæns: del først med ${m}. Så har du parentesen. Træk så ${c} fra.`,{eq:`(? + ${c}) × ${m} = ${(x+c)*m}`});
+  return NUM('Find tallet, der mangler',x,`Gå baglæns: træk først ${c*m} fra. Del så med ${m}.`,{eq:`${m} × ? + ${c*m} = ${m*x+c*m}`});
 });
 A.taenk=mk('a_taenk',L=>{
   const x=rnd(5,40),m=rnd(2,9),c=rnd(3,30),f=L===1?0:rnd(0,3),n=navn();
-  if(f===0)return NUM(`${n} tænker på et tal. ${n} ganger det med ${m} og lægger ${c} til og får ${m*x+c}. Hvilket tal tænker ${n} på?`,x,'Gå baglæns: træk fra, og del så.');
-  if(f===1)return NUM(`${n} tænker på et tal. Dobbelt så meget, minus ${c}, er ${2*x-c}. Hvilket tal er det?`,x,'Læg først det fra, der blev trukket fra. Del så med 2.');
-  if(f===2)return NUM(`Et tal ganget med sig selv og med ${c} lagt til giver ${x*x+c}. Hvilket tal er det?`,x,'Træk først det tal fra, der blev lagt til. Hvilket tal ganget med sig selv giver resten?');
-  return NUM(`${n} tænker på et tal, deler det med ${m} og lægger ${c} til. Svaret er ${x+c}. Hvilket tal tænker ${n} på?`,x*m,'Gå baglæns: træk fra, og gang bagefter.');
+  if(f===0)return NUM(`${n} tænker på et tal. ${n} ganger det med ${m}, lægger ${c} til og får ${fmt(m*x+c)}. Hvilket tal tænker ${n} på?`,x,`Gå baglæns: træk først ${c} fra. Del så med ${m}.`);
+  if(f===1){const c1=rnd(3,Math.min(30,2*x-1));return NUM(`${n} tænker på et tal. ${n} ganger det med 2, trækker ${c1} fra og får ${2*x-c1}. Hvilket tal tænker ${n} på?`,x,`Gå baglæns: læg først ${c1} til. Del så med 2.`)}
+  if(f===2){const y=rnd(5,20);return NUM(`Et tal ganget med sig selv og med ${c} lagt til giver ${fmt(y*y+c)}. Hvilket tal er det?`,y,'Træk først det tal fra, der blev lagt til. Hvilket tal ganget med sig selv giver resten?')}
+  return NUM(`${n} tænker på et tal, deler det med ${m} og lægger ${c} til. Svaret er ${x+c}. Hvilket tal tænker ${n} på?`,x*m,`Gå baglæns: træk først ${c} fra. Gang så med ${m}.`);
 });
 A.reg=mk('a_reg',L=>{
   const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9),d=rnd(2,9);
   if(L===1){const f=rnd(0,2);
     if(f===0)return NUM('Regn ud',a+b*c,'Gange regnes før plus.',{eq:`${a} + ${b} × ${c} = ?`});
-    if(f===1)return NUM('Regn ud',a*b+c*d,'Regn begge gange-stykker først.',{eq:`${a} × ${b} + ${c} × ${d} = ?`});
+    if(f===1)return NUM('Regn ud',a*b+c*d,'Regn begge gangestykker først.',{eq:`${a} × ${b} + ${c} × ${d} = ?`});
     {const cc=Math.min(c,a*b-1);return NUM('Regn ud',a*b-cc,'Gange regnes før minus.',{eq:`${a} × ${b} − ${cc} = ?`})}}
   if(L===2){const f=rnd(0,2);
     if(f===0)return NUM('Regn ud',(a+b)*c,'Parenteser regnes først.',{eq:`(${a} + ${b}) × ${c} = ?`});
     if(f===1)return NUM('Regn ud',(a+b)*(c+1),'Regn begge parenteser først.',{eq:`(${a} + ${b}) × (${c} + 1) = ?`});
-    const y=rnd(2,9),x=rnd(2,9);return NUM('Regn ud',x+a*b,'Dividér og gang regnes før plus.',{eq:`${x*y} : ${y} + ${a} × ${b} = ?`})}
+    const y=rnd(2,9),x=rnd(2,9);return NUM('Regn ud',x+a*b,'Division og gange regnes før plus.',{eq:`${x*y} : ${y} + ${a} × ${b} = ?`})}
   const f=rnd(0,1);
   if(f===0){const dd=Math.min(d,a*(b+c)-1);return NUM('Regn ud',a*(b+c)-dd,'Parentesen først, så gange, så minus.',{eq:`${a} × (${b} + ${c}) − ${dd} = ?`})}
   const y=rnd(2,9),x=rnd(3,12);return NUM('Regn ud',x*y+a*(b+c),'Parentesen først. Så gange. Til sidst plus.',{eq:`${x} × ${y} + ${a} × (${b} + ${c}) = ?`});
 });
 A.parentes=mk('a_parentes',L=>{
-  for(let g=0;g<50;g++){
-    const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9),v1=(a+b)*c,v2=a+b*c;
-    if(v1===v2)continue;
-    const t=pick([v1,v2]),right=t===v1?`(${a} + ${b}) × ${c}`:`${a} + (${b} × ${c})`,wrong=t===v1?`${a} + (${b} × ${c})`:`(${a} + ${b}) × ${c}`;
-    return q.mc('Hvor skal parentesen stå, for at regnestykket passer?',right,[wrong],{count:2,eq:`${a} + ${b} × ${c} = ${t}`,noEval:true,hint:'Prøv begge placeringer. Regn parentesen først.'});
+  /* Resultatet passer aldrig uden parentes, så parentesen er nødvendig */
+  for(let g=0;g<200;g++){
+    const a=rnd(2,9),b=rnd(2,9),c=rnd(2,9),d=rnd(2,5),f=L===1?rnd(0,1):L===2?rnd(0,3):rnd(2,4);
+    /* [regnestykket uden parentes, dets værdi, mulighederne [tekst, værdi]] */
+    const [uden,v,M]=f===0?[`${a} + ${b} × ${c}`,a+b*c,[[`(${a} + ${b}) × ${c}`,(a+b)*c],[`${a} + (${b} × ${c})`,a+b*c]]]
+      :f===1?[`${a} × ${b} + ${c}`,a*b+c,[[`${a} × (${b} + ${c})`,a*(b+c)],[`(${a} × ${b}) + ${c}`,a*b+c]]]
+      :f===2?[`${a} × ${b} − ${c}`,a*b-c,[[`${a} × (${b} − ${c})`,a*(b-c)],[`(${a} × ${b}) − ${c}`,a*b-c]]]
+      :f===3?[`${a+b+c} − ${b} + ${c}`,a+c+c,[[`${a+b+c} − (${b} + ${c})`,a],[`(${a+b+c} − ${b}) + ${c}`,a+c+c]]]
+      :[`${a} × ${b} + ${c} × ${d}`,a*b+c*d,[[`${a} × (${b} + ${c}) × ${d}`,a*(b+c)*d],[`(${a} × ${b} + ${c}) × ${d}`,(a*b+c)*d],[`${a} × (${b} + ${c} × ${d})`,a*(b+c*d)]]];
+    const ok=M.filter(m=>m[1]!==v);if(!ok.length||ok.some(m=>m[1]<0)||v<0)continue;
+    const [right,t]=pick(ok);if(M.filter(m=>m[1]===t).length>1)continue;
+    return q.mc('Hvor skal parentesen stå, for at regnestykket passer?',right,shuffle(M.filter(m=>m[0]!==right).map(m=>m[0])),{count:M.length,eq:`${uden} = ${fmt(t)}`,noEval:true,hint:`Prøv placeringerne én ad gangen. Regn parentesen først, og se, om du får ${fmt(t)}.`});
   }
-  return NUM('Regn ud',14,'Gange før plus.',{eq:'2 + 3 × 4 = ?'});
+  return q.mc('Hvor skal parentesen stå, for at regnestykket passer?','(2 + 3) × 4',['2 + (3 × 4)'],{count:2,eq:'2 + 3 × 4 = 20',noEval:true,hint:'Prøv placeringerne én ad gangen. Regn parentesen først.'});
 });
 /* ================= GANGE ================= */
 B.g10=mk('b_g10',L=>{
@@ -376,8 +390,8 @@ B.g10=mk('b_g10',L=>{
   const a=rnd(2,99),x=rnd(2,9),y=rnd(2,9),f=rnd(0,3);
   if(f===0)return NUM('Regn ud',a*1000,'Med 1.000 rykker cifrene tre pladser til venstre.',{eq:`${a} × 1.000 = ?`});
   if(f===1)return NUM('Regn ud',a,'Med 1.000 rykker cifrene tre pladser til højre.',{eq:`${fmt(a*1000)} : 1.000 = ?`});
-  if(f===2)return NUM('Regn ud',x*y*100,'Gang 3 × 4 først, og tæl så 0’erne i begge tal.',{eq:`${x*10} × ${y*10} = ?`});
-  return NUM('Regn ud',x*y*10,'Regn gange-stykket uden nul, og sæt så 0’et på.',{eq:`${x*10} × ${y} = ?`});
+  if(f===2)return NUM('Regn ud',x*y*100,`Gang ${x} × ${y} først, og sæt så 0’erne fra begge tal på.`,{eq:`${x*10} × ${y*10} = ?`});
+  return NUM('Regn ud',x*y*10,'Regn gangestykket uden nul, og sæt så 0’et på.',{eq:`${x*10} × ${y} = ?`});
 });
 B.gE=mk('b_gE',L=>{
   const [a,b]=L===1?[rnd(12,99),rnd(3,9)]:L===2?[rnd(112,999),rnd(3,9)]:[rnd(1112,9999),rnd(3,9)];
@@ -386,20 +400,21 @@ B.gE=mk('b_gE',L=>{
 B.gOvs=mk('b_gOvs',L=>{
   const a=L===1?rnd(21,98):L===2?rnd(212,988):rnd(2120,9880),b=rnd(3,9),u=L===1?10:L===2?100:1000,est=Math.round(a/u)*u*b;
   const w=[est+u*b,est-u*b,est*10,Math.round(a/u)*u+b].filter(v=>v>0&&v!==est);
-  return MC(`Hvad er det bedste overslag over ${fmt(a)} × ${b}?`,fmt(est),w.map(v=>fmt(v)),`Rund ${fmt(a)} af til nærmeste ${u===10?'tier':u===100?'hundrede':'tusinde'}, og gang så.`);
+  return MC(`Rund ${fmt(a)} af til nærmeste <b>${u===10?'tier':u===100?'hundrede':'tusinde'}</b>. Hvilket overslag får du så over ${fmt(a)} × ${b}?`,fmt(est),w.map(v=>fmt(v)),`Se på ${u===10?'enerne':u===100?'tierne':'hundrederne'} i ${fmt(a)}. Er de 5 eller mere, runder du op. Gang så det runde tal med ${b}.`);
 });
 B.gHist=mk('b_gHist',L=>{
-  const a=rnd(3,9),b=rnd(L===1?12:L===2?35:120,L===1?60:L===2?190:480),n=navn(),f=rnd(0,3),p=rnd(12,45);
+  const a=rnd(3,9),b=rnd(L===1?12:L===2?35:120,L===1?60:L===2?190:480),n=navn(),f=rnd(0,3),p=rnd(12,45),b2=rnd(12,30);
   if(f===0)return NUM(`${n} køber ${a} pakker med ${b} klistermærker i hver. Hvor mange klistermærker er det i alt?`,a*b,'Hver pakke har lige mange. Så skal du gange.',{paper:true});
-  if(f===1)return NUM(`En biograf har ${b} rækker med ${a} sæder i hver. Hvor mange sæder er der i alt?`,a*b,'Antal rækker gange antal sæder i hver række.',{paper:true});
-  if(f===2)return NUM(`En lastbil kører ${a} ture med ${b} kasser. Hvor mange kasser kører den i alt?`,a*b,'Ture gange kasser pr. tur.',{paper:true});
+  if(f===1)return L===1?NUM(`En skolebygning har ${a} klasselokaler med ${b} stole i hvert. Hvor mange stole er der i alt?`.replace(/med \d+ stole/,`med ${b2} stole`),a*b2,'Antal klasselokaler gange antal stole i hvert lokale.',{paper:true})
+    :NUM(`Et stadion har ${a} afsnit med ${b} sæder i hvert. Hvor mange sæder er der i alt?`,a*b,'Antal afsnit gange antal sæder i hvert afsnit.',{paper:true});
+  if(f===2)return NUM(`En lastbil kører ${a} ture med ${b} kasser på hver tur. Hvor mange kasser kører den i alt?`,a*b,'Gang antal ture med antal kasser på hver tur.',{paper:true});
   const pay=(Math.floor((a*p)/100)+1)*100+(Math.random()<.5?0:100);
   return NUM(`${n} køber ${a} billetter til ${p} kr. stykket og betaler med ${fmt(pay)} kr. Hvor mange kr. får ${n} tilbage?`,pay-a*p,'Find først prisen for alle billetterne. Træk den så fra det beløb, du betaler med.',{paper:true,suffix:'kr.'});
 });
 B.tabHurtig=mk('b_tabHurtig',L=>{
   const a=rnd(L===1?2:4,L===1?6:10),b=rnd(L===1?2:5,10),p=a*b,f=rnd(0,2);
   if(f===0)return MCN(`Hvad er ${a} × ${b}?`,p,[a,b,a*2,b*2],'Tænk på gangetabellen. Hop i ' + a + '-hop, ' + b + ' gange.',{min:1});
-  if(f===1)return NUM('Find tallet, der mangler',b,'Hvor mange gange skal du tage tallet, for at nå produktet?',{eq:`${a} × ? = ${p}`});
+  if(f===1)return NUM('Find tallet, der mangler',b,'Hvor mange gange skal du tage det første tal for at nå produktet?',{eq:`${a} × ? = ${p}`});
   return NUM('Find tallet, der mangler',a,'Hvilket tal skal ganges med det andet for at nå produktet?',{eq:`? × ${b} = ${p}`});
 });
 B.reg=mk('b_reg',L=>{
@@ -407,11 +422,11 @@ B.reg=mk('b_reg',L=>{
   if(L===1){const f=rnd(0,1);return f?NUM('Regn ud',a+b*c,'Gange regnes før plus.',{eq:`${a} + ${b} × ${c} = ?`}):NUM('Regn ud',a*b+c,'Gange regnes før plus.',{eq:`${a} × ${b} + ${c} = ?`})}
   if(L===2){const f=rnd(0,2);
     if(f===0)return NUM('Regn ud',a*b-Math.min(c,a*b-1),'Gange regnes før minus.',{eq:`${a} × ${b} − ${Math.min(c,a*b-1)} = ?`});
-    if(f===1)return NUM('Regn ud',a*b+c*d,'Regn begge gange-stykker først, og læg dem så sammen.',{eq:`${a} × ${b} + ${c} × ${d} = ?`});
+    if(f===1)return NUM('Regn ud',a*b+c*d,'Regn begge gangestykker først, og læg dem så sammen.',{eq:`${a} × ${b} + ${c} × ${d} = ?`});
     return NUM('Regn ud',a+b*m,'Gange regnes før plus.',{eq:`${a} + ${b} × ${m} = ?`})}
   const f=rnd(0,1),s=rnd(2,9)*m;
   if(f===0)return NUM('Regn ud',s/m+a*b,'Division og gange regnes før plus.',{eq:`${s} : ${m} + ${a} × ${b} = ?`});
-  return NUM('Regn ud',a*b+c*d-1,'Regn gange-stykkerne først. Minus og plus regnes fra venstre mod højre.',{eq:`${a} × ${b} + ${c} × ${d} − 1 = ?`});
+  return NUM('Regn ud',a*b+c*d-1,'Regn gangestykkerne først. Minus og plus regnes fra venstre mod højre.',{eq:`${a} × ${b} + ${c} × ${d} − 1 = ?`});
 });
 /* ================= DIVISION ================= */
 B.div1=mk('b_div1',L=>{
@@ -420,19 +435,21 @@ B.div1=mk('b_div1',L=>{
 });
 B.divRest=mk('b_divRest',L=>{
   const d=rnd(3,9),k=L===1?rnd(11,Math.floor(95/d)):L===2?rnd(21,Math.floor(990/d)):rnd(101,Math.floor(9900/d)),r=rnd(1,d-1),n=d*k+r,f=rnd(0,2);
-  if(f===0)return NUM(`Hvad er <b>resten</b>, når ${fmt(n)} deles med ${d}?`,r,`Find det største tal i ${d}-tabellen, der er mindre end ${fmt(n)}. Resten er det, der er tilbage.`,{eq:`${fmt(n)} : ${d} = ${k} rest ?`,noEval:true});
+  if(f===0)return NUM(`Hvad er <b>resten</b>, når ${fmt(n)} deles med ${d}?`,r,`Gang ${fmt(k)} med ${d}. Resten er det, der mangler op til ${fmt(n)}.`,{eq:`${fmt(n)} : ${d} = ${fmt(k)} rest ?`,noEval:true});
   if(f===1)return NUM(`Hvor mange gange går ${d} op i ${fmt(n)}? (Se bort fra resten)`,k,'Del, og se bort fra resten.',{eq:`${fmt(n)} : ${d} = ? rest ${r}`,noEval:true,paper:L>1});
-  const w=uniq([`${k+1} rest ${r}`,`${k} rest ${r===1?d-1:r-1}`,`${k-1} rest ${r}`,`${k} rest ${r+1<d?r+1:r-1}`]).filter(x=>x!==`${k} rest ${r}`);
-  return MC(`Hvad giver ${fmt(n)} : ${d}?`,`${k} rest ${r}`,w,'Gang svaret med '+d+' og læg resten til. Så skal du få det tal, du startede med.',{noEval:true});
+  const w=uniq([`${fmt(k+1)} rest ${r}`,`${fmt(k)} rest ${r===1?d-1:r-1}`,`${fmt(k-1)} rest ${r}`,`${fmt(k)} rest ${r+1<d?r+1:r-1}`,`${fmt(k+10)} rest ${r}`]).filter(x=>x!==`${fmt(k)} rest ${r}`);
+  return MC(`Hvad giver ${fmt(n)} : ${d}?`,`${fmt(k)} rest ${r}`,w,'Gang svaret med '+d+' og læg resten til. Så skal du få det tal, du startede med.',{noEval:true});
 });
 B.divHist=mk('b_divHist',L=>{
-  const d=rnd(3,9),k=L===1?rnd(11,40):L===2?rnd(21,120):rnd(101,400),r=rnd(0,1)?rnd(1,d-1):0,n=d*k+r,[t,u,e]=pick([['elever','hold','Hold'],['æbler','kasser','Kasser'],['kroner','børn','Børn'],['perler','snore','Snore']]),nm=navn(),f=rnd(0,2);
+  const d=rnd(3,9),k=L===1?rnd(11,40):L===2?rnd(21,120):rnd(101,400),r=rnd(0,1)?rnd(1,d-1):0,n=d*k+r,/* [ting, »på 8 snore«, »kommer der på hver snor«]; elever kun ved små tal */
+    [t,u,e]=pick([['æbler','i # kasser','kommer der i hver kasse'],['kroner','mellem # børn','får hvert barn'],['perler','på # snore','kommer der på hver snor'],...(L===1?[['elever','på # hold','kommer der på hvert hold']]:[])]),nm=navn(),f=rnd(0,2);
   if(!r){
-    if(f===0)return NUM(`${fmt(n)} ${t} skal fordeles lige i ${d} ${u}. Hvor mange ${t} kommer der i hver?`,k,'Her deles et antal ud i lige store dele. Det er division.',{paper:true});
+    if(f===0)return NUM(`${fmt(n)} ${t} skal fordeles lige ${u.replace('#',d)}. Hvor mange ${t} ${e}?`,k,`Del ${fmt(n)} i ${d} lige store dele.`,{paper:true});
     if(f===1)return NUM(`${nm} har ${fmt(n)} kr. og vil dele dem lige mellem ${d} børn. Hvor mange kr. får hvert barn?`,k,'Del beløbet med antal børn.',{paper:true,suffix:'kr.'});
     return NUM(`En bagerforretning pakker ${fmt(n)} boller i poser med ${d} i hver. Hvor mange poser bliver der?`,k,'Hvor mange gange går '+d+' op i antallet af boller?',{paper:true});
   }
-  if(f===0)return NUM(`${fmt(n)} børn skal sidde i biler med plads til ${d} børn. Hvor mange biler skal der <b>mindst</b> bruges?`,k+1,'Alle børn skal med. Hvad gør du med de børn, der er tilovers?',{paper:true});
+  if(f===0)return L===1?NUM(`${fmt(n)} børn skal sidde i biler med plads til ${d} børn. Hvor mange biler skal der <b>mindst</b> bruges?`,k+1,'Alle børn skal med. Hvad gør du med de børn, der er tilovers?',{paper:true})
+    :NUM(`${fmt(n)} æg skal lægges i bakker med plads til ${d} æg. Hvor mange bakker skal der <b>mindst</b> bruges?`,k+1,'Alle æg skal i en bakke. Hvad gør du med de æg, der er tilovers?',{paper:true});
   if(f===1)return NUM(`${fmt(n)} æbler pakkes i kasser med ${d} i hver. Hvor mange <b>fyldte</b> kasser bliver der?`,k,'Kun de kasser, der er helt fyldt, tæller med.',{paper:true});
   return NUM(`${nm} deler ${fmt(n)} perler lige mellem ${d} venner. Hvor mange perler er der tilovers?`,r,'Find resten, når du deler perlerne ud.',{paper:true});
 });
@@ -465,14 +482,14 @@ A.g10=mk('a_g10',L=>{
     return NUM('Find tallet, der mangler',a,'Hvilket tal er rykket tre pladser til venstre?',{eq:`? × 1.000 = ${fmt(a*1000)}`})}
   if(L===2){const x=rnd(12,99),y=rnd(2,9)*10;
     if(f===0)return NUM('Regn ud',x*y,'Gang uden 0’et, og sæt det på bagefter.',{eq:`${x} × ${y} = ?`});
-    if(f===1)return NUM('Regn ud',x*y*10,'Gang 2 tal uden 0’er, og tæl 0’erne i begge.',{eq:`${x*10} × ${y} = ?`});
+    if(f===1)return NUM('Regn ud',x*y*10,'Gang tallene uden 0’er, og sæt alle 0’erne på bagefter.',{eq:`${x*10} × ${y} = ?`});
     if(f===2)return NUM('Regn ud',a,'Fjern ét nul i begge tal, og del så.',{eq:`${fmt(a*y)} : ${y} = ?`});
     return NUM('Find tallet, der mangler',y,'Hvilket rundt tal ganget med det første giver svaret?',{eq:`${x} × ? = ${fmt(x*y)}`})}
   const x=rnd(2,9)*10,y=rnd(2,9)*10,z=rnd(2,9)*100;
-  if(f===0)return NUM('Regn ud',x*y,'Gang 2 tal uden 0’er, og tæl 0’erne i begge tal.',{eq:`${x} × ${y} = ?`});
+  if(f===0)return NUM('Regn ud',x*y,'Gang tallene uden 0’er, og sæt alle 0’erne på bagefter.',{eq:`${x} × ${y} = ?`});
   if(f===1)return NUM('Regn ud',z*x,'Gang tallene uden 0’er, og sæt alle 0’erne på bagefter.',{eq:`${z} × ${x} = ?`});
   if(f===2)return NUM('Regn ud',z,'Fjern lige mange 0’er i begge tal, og del så.',{eq:`${fmt(x*z)} : ${x} = ?`});
-  return NUM('Find tallet, der mangler',x,'Hvilket rundt tal går op i det store tal?',{eq:`${fmt(z*x)} : ${z} = ?`});
+  return NUM('Regn ud',x,'Fjern lige mange 0’er i begge tal, og del så.',{eq:`${fmt(z*x)} : ${z} = ?`});
 });
 A.g1=mk('a_g1',L=>{
   const [a,b]=L===1?[rnd(112,999),rnd(3,9)]:L===2?[rnd(1112,9999),rnd(3,9)]:[rnd(10012,99999),rnd(3,9)];
@@ -484,17 +501,17 @@ A.g2=mk('a_g2',L=>{
 });
 A.delprod=mk('a_delprod',L=>{
   const a=rnd(L===1?12:23,L===1?39:89),t=rnd(1,L===3?9:4)*10,o=rnd(2,9),b=t+o,f=rnd(0,2);
-  if(f===0)return NUM('Find tallet, der mangler',o,'Del det andet tal op i tiere og ener. Hvor mange ener er der?',{eq:`${a} × ${b} = ${a} × ${t} + ${a} × ?`});
-  if(f===1)return NUM('Find tallet, der mangler',a*o,`Regn ${a} × ${o}.`,{eq:`${a} × ${b} = ${a*t} + ?`});
+  if(f===0)return NUM('Find tallet, der mangler',o,`Del ${b} op i tiere og enere. Tierne er allerede ganget med.`,{eq:`${a} × ${b} = ${a} × ${t} + ${a} × ?`});
+  if(f===1)return NUM('Find tallet, der mangler',a*o,`Regn ${a} × ${o}.`,{eq:`${a} × ${b} = ${fmt(a*t)} + ?`});
   const right=`${a} × ${t} + ${a} × ${o}`,w=[`${a} × ${t} + ${o}`,`${a} × ${t} × ${o}`,`${a} + ${t} + ${o}`];
-  return MC(`Hvilket regnestykke har samme værdi som ${a} × ${b}?`,right,w,'Del det ene tal op i tiere og ener. Begge dele skal ganges med det andet tal.',{noEval:true});
+  return MC(`Hvilket regnestykke har samme værdi som ${a} × ${b}?`,right,w,`Del ${b} op i tiere og enere. Begge dele skal ganges med ${a}.`,{noEval:true});
 });
 A.gHist=mk('a_gHist',L=>{
   const a=rnd(L===1?12:25,L===1?39:99),b=rnd(L===1?11:21,L===1?25:59),nm=navn(),f=rnd(0,3);
-  if(f===0)return NUM(`En skole har ${a} klasser med ${b} elever i hver. Hvor mange elever er der på skolen?`,a*b,'Antal klasser gange antal elever i hver.',{paper:true});
+  if(f===0){const kl=rnd(L===1?12:21,39),el=rnd(L===1?14:21,28);return NUM(`En skole har ${kl} klasser med ${el} elever i hver. Hvor mange elever er der på skolen?`,kl*el,'Antal klasser gange antal elever i hver.',{paper:true})}
   if(f===1)return NUM(`En bager laver ${b} brød hver dag i ${a} dage. Hvor mange brød bliver det til?`,a*b,'Antal dage gange antal brød hver dag.',{paper:true});
-  if(f===2){const c=rnd(10,40)*10;return NUM(`${nm} køber ${b} flasker til ${a} kr. stykket. ${nm} får ${fmt(c)} kr. i rabat på hele indkøbet. Hvor meget skal ${nm} betale?`,a*b-c>0?a*b-c:a*b,`Find først prisen uden rabat. Træk så rabatten fra.`,{paper:true,suffix:'kr.'})}
-  const c=rnd(2,9);return NUM(`Hver uge løber ${nm} ${b} km. Hvor mange km løber ${nm} på ${a} uger, hvis ${nm} også løber en tur på ${c} km hver uge?`,(b+c)*a,'Find først, hvad der løbes på én uge. Gang så med antal uger.',{paper:true,suffix:'km'});
+  if(f===2){const c=rnd(2,Math.min(40,Math.floor(a*b/20)))*10;return NUM(`${nm} køber ${b} flasker til ${a} kr. stykket. ${nm} får ${fmt(c)} kr. i rabat på hele indkøbet. Hvor meget skal ${nm} betale?`,a*b-c,`Find først prisen uden rabat. Træk så rabatten fra.`,{paper:true,suffix:'kr.'})}
+  const c=rnd(2,9);return NUM(`Hver uge cykler ${nm} ${b} km til skole og en tur på ${c} km i weekenden. Hvor mange km cykler ${nm} på ${a} uger?`,(b+c)*a,'Find først, hvor langt der cykles på én uge. Gang så med antal uger.',{paper:true,suffix:'km'});
 });
 A.faktorPar=mk('a_faktorPar',L=>{
   const lim=L===1?9:L===2?12:15;
@@ -508,9 +525,9 @@ A.faktorPar=mk('a_faktorPar',L=>{
 });
 A.div=mk('a_div',L=>{
   const d=rnd(3,9),k=L===1?rnd(101,300):rnd(301,1400),r=rnd(1,d-1),n=d*k+r,f=rnd(0,2);
-  if(f===0)return NUM(`Hvad er <b>resten</b>, når ${fmt(n)} deles med ${d}?`,r,'Del, og se, hvor meget der er til overs til sidst.',{eq:`${fmt(n)} : ${d} = ${k} rest ?`,noEval:true,paper:true});
-  const w=uniq([`${k+1} rest ${r}`,`${k} rest ${r===1?d-1:r-1}`,`${k-1} rest ${r}`,`${k} rest ${r+1<d?r+1:r-1}`]).filter(x=>x!==`${k} rest ${r}`);
-  return MC(`Hvad giver ${fmt(n)} : ${d}?`,`${k} rest ${r}`,w,'Kontrollér: gang svaret med '+d+' og læg resten til. Får du startstallet?',{noEval:true,paper:true});
+  if(f===0)return NUM(`Hvad er <b>resten</b>, når ${fmt(n)} deles med ${d}?`,r,`Gang ${fmt(k)} med ${d}. Resten er det, der mangler op til ${fmt(n)}.`,{eq:`${fmt(n)} : ${d} = ${fmt(k)} rest ?`,noEval:true,paper:true});
+  const w=uniq([`${fmt(k+1)} rest ${r}`,`${fmt(k)} rest ${r===1?d-1:r-1}`,`${fmt(k-1)} rest ${r}`,`${fmt(k)} rest ${r+1<d?r+1:r-1}`,`${fmt(k+10)} rest ${r}`]).filter(x=>x!==`${fmt(k)} rest ${r}`);
+  return MC(`Hvad giver ${fmt(n)} : ${d}?`,`${fmt(k)} rest ${r}`,w,'Kontrollér: gang svaret med '+d+' og læg resten til. Får du så '+fmt(n)+'?',{noEval:true,paper:true});
 });
 A.divKontrol=mk('a_divKontrol',L=>{
   const d=rnd(3,9),k=rnd(101,990),r=rnd(1,d-1),n=d*k+r,right=`${d} × ${fmt(k)} + ${r} = ${fmt(n)}`;
@@ -520,8 +537,8 @@ A.divKontrol=mk('a_divKontrol',L=>{
 A.restHist=mk('a_restHist',L=>{
   const d=rnd(L===1?3:6,L===1?9:12),k=rnd(L===1?21:51,L===1?99:300),r=rnd(1,d-1),n=d*k+r,f=rnd(0,2);
   if(f===0)return NUM(`${fmt(n)} elever skal med bus. Hver bus har ${d*4} pladser. Hvor mange busser skal der <b>mindst</b> bestilles?`,Math.ceil(n/(d*4)),'Alle elever skal med. Er der en rest, skal der bruges en bus mere.',{paper:true});
-  if(f===1)return NUM(`${fmt(n)} æg skal pakkes i bakker med ${d} æg i hver. Hvor mange æg er der <b>tilbage</b>, når alle fulde bakker er pakket?`,r,'Find resten ved division.',{paper:true});
-  return NUM(`${fmt(n)} sten lægges i bunker med ${d} sten. Hvor mange <b>helt fyldte</b> bunker bliver der?`,k,'Kun de bunker, der er helt fyldt, tæller med.',{paper:true});
+  if(f===1)return NUM(`${fmt(n)} æg skal pakkes i bakker med ${d} æg i hver. Hvor mange æg er der <b>tilbage</b>, når alle fulde bakker er pakket?`,r,`Del ${fmt(n)} med ${d}. Resten er de æg, der ikke fylder en hel bakke.`,{paper:true});
+  return NUM(`${fmt(n)} sten lægges i bunker med ${d} sten i hver. Hvor mange <b>helt fyldte</b> bunker bliver der?`,k,'Kun de bunker, der er helt fyldt, tæller med.',{paper:true});
 });
 A.div2=mk('a_div2',L=>{
   if(L===1){const t=rnd(2,9)*10,k=rnd(3,60);return NUM('Regn ud',k,'Del med 10 først, og del så med det, der er tilbage.',{eq:`${fmt(t*k)} : ${t} = ?`})}
@@ -533,6 +550,7 @@ const ENT={2:'halv',3:'tredjedel',4:'fjerdedel',5:'femtedel',6:'sjettedel',8:'ot
 const FLR={2:'halve',3:'tredjedele',4:'fjerdedele',5:'femtedele',6:'sjettedele',8:'ottendedele',10:'tiendedele',12:'tolvtedele'};
 const TALW=['nul','en','to','tre','fire','fem','seks','syv','otte','ni','ti','elleve','tolv'];
 const bord=(k,n)=>n===2?(k===1?'en halv':TALW[k]+' halve'):k===1?'en '+ENT[n]:TALW[k]+' '+FLR[n];
+const bordAf=(k,n)=>k===1&&n===2?'halvdelen':bord(k,n); /* »halvdelen af 26«, ikke »en halv af 26« */
 const C1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const same=(a,b,c,d)=>a*d===b*c; /* a/b = c/d */
 const cmp=(a,b,c,d)=>a*d<c*b?'<':a*d>c*b?'>':'=';
@@ -548,10 +566,10 @@ const nlB=(max,n,k)=>{
 B.brokAf=mk('b_brokAf',L=>{
   const nn=L===1?[2,3,4,5,10]:[2,3,4,5,6,8,10];
   if(L<3){const n=pick(nn),k=L===1?1:rnd(1,n-1),m=n*rnd(L===1?2:2,L===1?12:15);
-    return NUM(`Hvad er <b>${bord(k,n)}</b> af ${m}?`,m/n*k,`Del ${m} i ${n} lige store bunker. Hver bunke er ${n===2?'en halv':'en '+ENT[n]}.`,{paper:L>1})}
+    return NUM(`Hvad er <b>${bordAf(k,n)}</b> af ${m}?`,m/n*k,`Del ${m} i ${n} lige store bunker. Hver bunke er ${n===2?'halvdelen':'en '+ENT[n]}.${k>1?` Tag så ${k} af bunkerne.`:''}`,{paper:L>1})}
   const n=pick([3,4,5,6,8,10]),k=rnd(1,n-1),m=n*rnd(3,12),nm=navn(),f=rnd(0,1);
-  if(f===0)return NUM(`${nm} har ${m} kr. og bruger ${bord(k,n)} af dem. Hvor mange kr. har ${nm} tilbage?`,m-m/n*k,`Find først, hvor mange kr. der bruges. Træk dem så fra.`,{suffix:'kr.'});
-  return NUM(`I en klasse er der ${m} elever. ${cap(bord(k,n))} af dem cykler i skole. Hvor mange cykler i skole?`,m/n*k,`Find først, hvor mange elever én ${n===2?'halv':ENT[n]} er.`);
+  if(f===0)return NUM(`${nm} har ${m} kr. og bruger ${bord(k,n)} af dem. Hvor mange kr. har ${nm} tilbage?`,m-m/n*k,`Find først, hvor mange kr. der bruges. Træk dem så fra de ${m} kr.`,{suffix:'kr.'});
+  return NUM(`${m>28?'På en skole':'I en klasse'} er der ${m} elever. ${cap(bordAf(k,n))} af dem cykler i skole. Hvor mange cykler i skole?`,m/n*k,`Find først, hvor mange elever en ${ENT[n]} er: del ${m} med ${n}.${k>1?` Gang så med ${k}.`:''}`);
 });
 B.brokTegn=mk('b_brokTegn',L=>{
   let a,b,c,d;
@@ -564,11 +582,11 @@ B.brokTegn=mk('b_brokTegn',L=>{
 });
 B.brokHel=mk('b_brokHel',L=>{
   if(L===1){const n=pick([2,3,4,5,6,8,10]);const h=rnd(1,3);
-    if(Math.random()<.5)return NUM(`Hvor mange ${FLR[n]} er der i ${h===1?'en hel':h+' hele'}?`,h*n,`I én hel er der lige så mange dele, som nævneren siger.`);
+    if(Math.random()<.5)return NUM(`Hvor mange ${FLR[n]} er der i ${h===1?'en hel':h+' hele'}?`,h*n,h===1?`Tænk på en kage, der er delt i ${FLR[n]}. Hvor mange stykker er der?`:`Find først, hvor mange ${FLR[n]} der er i én hel. Gang så med ${h}.`);
     return NUM(`Hvor mange hele er der i ${h*n} ${FLR[n]}?`,h,`Hvor mange gange går ${n} op i ${h*n}?`)}
   if(L===2){const n=pick([4,5,6,8,10,12]),k=rnd(1,n-1);return NUM(`Hvor mange ${FLR[n]} mangler der for at få en hel?`,n-k,`En hel er ${n} ${FLR[n]}. Hvor mange har du allerede?`,{eq:`${brk(k,n)} + ${brk('?',n)} = 1`,noEval:true})}
   const n=pick([3,4,5,6,8,10]),k=rnd(1,n-1),h=rnd(1,3);
-  return NUM(`${h} hele og ${bord(k,n)} er hvor mange ${FLR[n]} i alt?`,h*n+k,`Gør hver hel om til ${FLR[n]}, og læg resten til.`);
+  return NUM(`${h===1?'1 hel':h+' hele'} og ${bord(k,n)} er hvor mange ${FLR[n]} i alt?`,h*n+k,`Gør hver hel om til ${FLR[n]}, og læg resten til.`);
 });
 B.brokFig=mk('b_brokFig',L=>{
   const n=pick(L===1?[2,4,5,10]:[3,4,5,6,8,10]),k=rnd(1,n-1);
@@ -578,8 +596,9 @@ B.brokFig=mk('b_brokFig',L=>{
 });
 B.brokHist=mk('b_brokHist',L=>{
   const n=pick([4,6,8,10,12]),a=rnd(1,Math.floor(n/2)-1||1),b=rnd(1,n-1-a),[x,y]=navne2(),f=L===1?0:rnd(0,1),what=pick(['pizza','chokoladekage','æbletærte']);
-  const right=f===0?brk(a+b,n):brk(n-a-b,n),w=[brk(a+b,n+n),brk(f===0?n-a-b:a+b,n),brk(a+b+1,n),brk(a,n)].filter(v=>v!==right);
-  return MC(`En ${what} er delt i ${n} lige store stykker. ${x} spiser ${a} stykker, og ${y} spiser ${b}. Hvor stor en del af ${what}n er ${f===0?'spist':'tilbage'}?`,right,w,`Stykkerne er lige store, så nævneren er ${n}. Tæl nu stykkerne ${f===0?'der er spist':'der er tilbage'}.`,{art:true});
+  const s=f===0?a+b:n-a-b,right=brk(s,n),w=uniq([[a+b,2*n],[n-s,n],[s+1,n],[a,n],[s-1,n],[s,n+1]].filter(([p,q2])=>p>0&&p*n!==s*q2).map(([p,q2])=>brk(p,q2)));
+  const best={pizza:'pizzaen',chokoladekage:'chokoladekagen','æbletærte':'æbletærten'}[what];
+  return MC(`En ${what} er delt i ${n} lige store stykker. ${x} spiser ${a} ${a===1?'stykke':'stykker'}, og ${y} spiser ${b}. Hvor stor en del af ${best} er ${f===0?'spist':'tilbage'}?`,right,w,`Stykkerne er lige store, så nævneren er ${n}. Tæl nu de stykker, der er ${f===0?'spist':'tilbage'}.`,{art:true});
 });
 /* Avanceret: brøker */
 A.ekv=mk('a_ekv',L=>{
@@ -640,13 +659,13 @@ A.brokOrd=mk('a_brokOrd',L=>{
   return NUM('Hvad er 1 + 1?',2,'Læg sammen.');
 });
 A.brokAf=mk('a_brokAf',L=>{
-  if(L===1){const n=pick([2,4,5,10]),k=rnd(1,n-1),m=n*rnd(12,80);return NUM(`Hvad er <b>${bord(k,n)}</b> af ${fmt(m)}?`,m/n*k,`Find først, hvad én ${n===2?'halv':ENT[n]} er, ved at dele med ${n}. Gang så med tælleren.`,{paper:true})}
+  if(L===1){const n=pick([2,4,5,10]),k=rnd(1,n-1),m=n*rnd(12,80);return NUM(`Hvad er <b>${bordAf(k,n)}</b> af ${fmt(m)}?`,m/n*k,k===1?`Del ${fmt(m)} i ${n} lige store dele.`:`Find først, hvad en ${ENT[n]} er, ved at dele ${fmt(m)} med ${n}. Gang så med ${k}.`,{paper:true})}
   if(L===2){const n=pick([3,6,8,12]),k=rnd(1,n-1),m=n*rnd(8,60),nm=navn(),f=rnd(0,1);
-    if(f===0)return NUM(`${nm} har ${fmt(m)} kr. og bruger ${bord(k,n)} af dem. Hvor mange kr. har ${nm} tilbage?`,m-m/n*k,'Find først, hvad der bruges. Træk det så fra.',{paper:true,suffix:'kr.'});
-    return NUM(`${C1(bord(k,n))} af ${fmt(m)} er hvor mange?`,m/n*k,`Del med ${n}, og gang med ${k}.`,{paper:true})}
-  const n=pick([3,4,5,6,8,10]),k=rnd(1,n-1),part=rnd(4,30),f=rnd(0,1);
-  if(f===0)return NUM(`${C1(bord(1,n))} af et tal er ${part}. Hvilket tal er det?`,part*n,`Når én ${n===2?'halv':ENT[n]} er ${part}, skal du bruge ${n} af dem for at få det hele.`);
-  return NUM(`${C1(bord(k,n))} af et tal er ${k*part}. Hvilket tal er det?`,part*n,`Find først, hvad én ${ENT[n]} er. Så ved du, hvad hele tallet er.`);
+    if(f===0)return NUM(`${nm} har ${fmt(m)} kr. og bruger ${bord(k,n)} af dem. Hvor mange kr. har ${nm} tilbage?`,m-m/n*k,`Find først, hvor mange kr. der bruges. Træk dem så fra de ${fmt(m)} kr.`,{paper:true,suffix:'kr.'});
+    return NUM(`${C1(bord(k,n))} af ${fmt(m)} er hvor mange?`,m/n*k,k===1?`Del ${fmt(m)} med ${n}.`:`Del ${fmt(m)} med ${n}, og gang så med ${k}.`,{paper:true})}
+  const n=pick([3,4,5,6,8,10]),k=rnd(2,n-1),part=rnd(4,30),f=rnd(0,1);
+  if(f===0)return NUM(`${C1(bord(1,n))} af et tal er ${part}. Hvilket tal er det?`,part*n,`Når en ${ENT[n]} er ${part}, skal du bruge ${n} af dem for at få det hele.`);
+  return NUM(`${C1(bord(k,n))} af et tal er ${k*part}. Hvilket tal er det?`,part*n,`Find først, hvad en ${ENT[n]} er: del ${k*part} med ${k}. Gang så med ${n}.`);
 });
 A.brokLinje=mk('a_brokLinje',L=>{
   const n=pick(L===1?[2,4,5,10]:L===2?[3,4,5,6]:[4,5,6,8]),max=L===1?2:3;let k;do k=rnd(1,max*n-1);while(k%n===0);
@@ -658,7 +677,7 @@ A.brokDec=mk('a_brokDec',L=>{
   const P=L===1?[[1,2,.5],[1,4,.25],[3,4,.75],[1,10,.1],[1,5,.2]]:L===2?[[3,10,.3],[7,10,.7],[2,5,.4],[3,5,.6],[4,5,.8],[9,10,.9],[3,20,.15],[1,20,.05]]:[[1,8,.125],[3,8,.375],[5,8,.625],[7,8,.875],[13,20,.65],[17,20,.85],[3,25,.12],[7,25,.28]];
   const [k,n,v]=pick(P);
   if(Math.random()<.5)return NUM('Skriv brøken som decimaltal',v,'Lav brøken om, så nævneren er 10, 100 eller 1.000. Så kan du aflæse decimaltallet.',{eq:`${brk(k,n)} = ?`,noEval:true,comma:true});
-  return MC(`Hvilken brøk er lige så stor som ${fmt(v)}?`,brk(k,n),sample([brk(k+1,n),brk(k,n+1),brk(n-k,n),brk(k+n,n)].filter(x=>x!==brk(k,n)),3),`Gør tallet til en brøk: 0,1 er en tiendedel, 0,01 er en hundrededel.`,{art:true});
+  return MC(`Hvilken brøk er lige så stor som ${fmt(v)}?`,brk(k,n),sample([brk(k+1,n),brk(k,n+1),brk(n-k,n),brk(k+n,n)].filter(x=>x!==brk(k,n)),3),'Lige efter kommaet står tiendedelene, så hundrededelene og så tusindedelene. Skriv tallet som en brøk, og forkort den.',{art:true});
 });
 /* ================= DECIMALTAL OG PENGE ================= */
 const hund=k=>TF.AV3H.hundredSvg(k);
@@ -679,16 +698,16 @@ B.dTiende=mk('b_dTiende',L=>{
   return NUM(`Hvor mange hundrededele er ${d2((t*10+h)/100)}?`,t*10+h,'En tiendedel er 10 hundrededele. Tæl begge cifre efter kommaet med.');
 });
 B.dPV=mk('b_dPV',L=>{
-  const e=rnd(1,9),t=rnd(1,9),h=rnd(1,9),n=e+t/10+h/100;
+  const [e,t,h]=sample([1,2,3,4,5,6,7,8,9],3),n=R2(e+t/10+h/100); /* tre forskellige cifre, så kun én plads passer */
   if(L===1)return NUM(`I tallet ${d2(n)}: hvilket ciffer står på <b>tiendedelenes</b> plads?`,t,'Tiendedelene står lige efter kommaet.');
-  if(L===2){const w=[['enere',e],['tiendedele',t],['hundrededele',h]],[nm,d]=pick(w.filter(x=>x[0]!=='enere')),opts=['tiendedele','hundrededele','enere','tiere'].map(x=>`${d} ${x}`);
-    return MC(`Hvad er værdien af cifret <b>${d}</b> i ${d2(n)}?`,`${d} ${nm}`,opts.filter(x=>x!==`${d} ${nm}`),'Første plads efter kommaet er tiendedele, anden plads er hundrededele.')}
+  if(L===2){const w=[['enere',e],['tiendedele',t],['hundrededele',h]],[nm,d]=pick(w.filter(x=>x[0]!=='enere')),right=ental(`${d} ${nm}`),opts=['tiendedele','hundrededele','enere','tiere'].map(x=>ental(`${d} ${x}`));
+    return MC(`Hvad er cifret <b>${d}</b> værd i ${d2(n)}?`,right,opts.filter(x=>x!==right),'Første plads efter kommaet er tiendedele, anden plads er hundrededele.')}
   return NUM(`Hvilket tal er ${e} enere, ${t} tiendedele og ${h} hundrededele?`,n,'Enerne står før kommaet. Så følger tiendedele og hundrededele.',{comma:true});
 });
 B.dKr=mk('b_dKr',L=>{
   const k=rnd(2,49),o=rnd(1,99);
   if(L===1)return NUM(`${k} kr. og ${o} øre er hvor mange øre i alt?`,k*100+o,'1 krone er 100 øre.',{suffix:'øre'});
-  if(L===2)return NUM(`Skriv ${k} kr. og ${o} øre som decimaltal i kroner`,k+o/100,'100 øre er 1 krone. Øre skrives som hundrededele efter kommaet.',{comma:true,suffix:'kr.'});
+  if(L===2)return NUM(`Skriv ${k} kr. og ${o} øre som decimaltal i kroner`,R2(k+o/100),'100 øre er 1 krone. Øre skrives som hundrededele efter kommaet.',{comma:true,suffix:'kr.'});
   const n=k+o/100;return NUM(`Hvor mange øre er ${kr2(n)}?`,k*100+o,'Gør kronerne til øre, og læg ørerne til.',{suffix:'øre'});
 });
 B.dTegn=mk('b_dTegn',L=>{
@@ -720,29 +739,33 @@ B.dPenge=mk('b_dPenge',L=>{
 B.dAfr=mk('b_dAfr',L=>{
   if(L===1){const n=rnd(11,990)/10+.0;return NUM(`Rund ${d1(n)} af til nærmeste hele tal`,Math.round(n),'Se på tiendedelene. Er de 5 eller mere, runder du op.')}
   if(L===2){const n=rnd(105,9995)/100;return NUM(`Rund ${d2(n)} kr. af til nærmeste hele krone`,Math.round(n),'Se på ørerne. 50 øre eller mere runder du op.',{suffix:'kr.'})}
-  const n=rnd(101,999)/10;return NUM(`Rund ${d1(n)} kr. af til nærmeste 10 kr.`,Math.round(n/10)*10,'Se på enerne. 5 kr. eller mere runder du op til næste tier.',{suffix:'kr.'});
+  const n=rnd(101,999)/10;return NUM(`Rund ${d2(n)} kr. af til nærmeste 10 kr.`,Math.round(n/10)*10,'Se på enerne. 5 kr. eller mere runder du op til næste tier.',{suffix:'kr.'});
 });
 B.dHist=mk('b_dHist',L=>{
   const nm=navn(),a=rnd(5,30)+pick([.5,.25,.75,0]),n=rnd(2,5),f=rnd(0,2);
-  if(f===0)return NUM(`${nm} køber ${n} ting, som koster ${d2(a)} kr. stykket. Hvor meget skal ${nm} betale?`,R2(a*n),'Gange kronerne og ørerne hver for sig, eller gang med et helt tal ad gangen.',{comma:true,suffix:'kr.',paper:true});
+  if(f===0)return NUM(`${nm} køber ${n} ting, som koster ${d2(a)} kr. stykket. Hvor meget skal ${nm} betale?`,R2(a*n),'Gang kronerne og ørerne hver for sig, og læg dem sammen. 100 øre er 1 krone.',{comma:true,suffix:'kr.',paper:true});
   const pay=(Math.floor(R2(a*n)/50)+1)*50;
-  if(f===1)return NUM(`${nm} køber ${n} ting til ${d2(a)} kr. stykket og betaler med ${pay} kr. Hvor mange kr. får ${nm} tilbage?`,R2(pay-a*n),'Find først prisen for alt. Træk den fra det, du betaler med.',{comma:true,suffix:'kr.',paper:true});
-  const b=R2(rnd(10,Math.max(11,pay-5))+pick([.5,.25]));if(b>=pay)return B.dHist(L);return NUM(`${nm} har ${pay} kr. og køber noget til ${d2(b)} kr. Hvor mange kr. har ${nm} tilbage?`,R2(pay-b),'Træk prisen fra. Stil op med kommaerne under hinanden.',{comma:true,suffix:'kr.',paper:true});
+  if(f===1)return NUM(`${nm} har et gavekort på ${pay} kr. og køber ${n} ting til ${d2(a)} kr. stykket. Hvor mange kr. er der tilbage på gavekortet?`,R2(pay-a*n),`Find først prisen for ${n===2?'begge':`alle ${n}`} ting. Træk den så fra ${pay} kr.`,{comma:true,suffix:'kr.',paper:true});
+  const b=R2(rnd(10,Math.max(11,pay-5))+pick([.5,.25]));if(b>=pay)return B.dHist(L);return NUM(`${nm} har et gavekort på ${pay} kr. og køber en ting til ${d2(b)} kr. Hvor mange kr. er der tilbage på gavekortet?`,R2(pay-b),'Træk prisen fra. Stil op med kommaerne under hinanden.',{comma:true,suffix:'kr.',paper:true});
 });
 /* Avanceret: decimaltal til tusindedele */
 A.dPV=mk('a_dPV',L=>{
-  const e=rnd(1,9),t=rnd(1,9),h=rnd(1,9),m=rnd(1,9),n=R3(e+t/10+h/100+m/1000);
-  if(L===1){const pl=[['tiendedele',t],['hundrededele',h],['tusindedele',m]],[nm,d]=pick(pl),opts=['tiendedele','hundrededele','tusindedele','enere'].map(x=>`${d} ${x}`);
-    return MC(`Hvad er værdien af cifret <b>${d}</b> i ${fmt(n)}?`,`${d} ${nm}`,opts.filter(x=>x!==`${d} ${nm}`),'Fra kommaet mod højre: tiendedele, hundrededele, tusindedele.')}
+  const [e,t,h,m]=sample([1,2,3,4,5,6,7,8,9],4),n=R3(e+t/10+h/100+m/1000);
+  if(L===1){const pl=[['tiendedele',t],['hundrededele',h],['tusindedele',m]],[nm,d]=pick(pl),right=ental(`${d} ${nm}`),opts=['tiendedele','hundrededele','tusindedele','enere'].map(x=>ental(`${d} ${x}`));
+    return MC(`Hvad er cifret <b>${d}</b> værd i ${fmt(n)}?`,right,opts.filter(x=>x!==right),'Fra kommaet mod højre: tiendedele, hundrededele, tusindedele.')}
   if(L===2){const k=rnd(11,999);return NUM(`Hvor mange tusindedele er ${fmt(k/1000)}?`,k,'En tiendedel er 100 tusindedele, og en hundrededel er 10 tusindedele.')}
   return NUM(`Hvilket tal er ${e} enere, ${t} tiendedele og ${m} tusindedele?`,R3(e+t/10+m/1000),'Står der ingen hundrededele, skal der stå 0 på hundrededelenes plads.',{comma:true});
 });
 A.dSml=mk('a_dSml',L=>{
-  if(L<3){let a,b;
-    if(L===1){const x=rnd(0,4);a=x+rnd(1,9)/10;b=x+rnd(11,99)/100}
-    else{const x=rnd(0,3),t=rnd(1,8);a=x+t/10+rnd(1,9)/1000;b=x+(t*10+rnd(1,9))/100}
-    a=R3(a);b=R3(b);const ans=a<b?'<':a>b?'>':'=';
-    return q.mc('Hvilket tegn passer?',ans,['<','>','='].filter(x=>x!==ans),{count:3,eq:`${fmt(a)} ? ${fmt(b)}`,noEval:true,hint:'Skriv begge tal med lige mange decimaler: 0,5 er det samme som 0,50 og 0,500. Sammenlign så.'})}
+  if(L<3){
+    /* Par af [heltal, tæller, antal decimaler]. Rækkefølgen er tilfældig, og ca. hvert sjette par er lige stort (2,3 og 2,300) */
+    const x=rnd(0,L===1?4:3),t=rnd(1,L===1?9:8),lige=Math.random()<1/6;let p;
+    if(L===1){let h=rnd(11,99);while(h===t*10)h=rnd(11,99);p=[[x,t,1],[x,lige?t*10:h,2]]}
+    else if(lige){const to=Math.random()<.5,h=t*10+rnd(1,9);p=to?[[x,h,2],[x,h*10,3]]:[[x,t,1],[x,t*100,3]]}
+    else p=[[x,t*100+rnd(1,9),3],[x,t*10+rnd(1,9),2]];
+    if(Math.random()<.5)p.reverse();
+    const vis=([h,n,d])=>h+','+String(n).padStart(d,'0'),v=p.map(([h,n,d])=>h*1000+n*Math.pow(10,3-d)),ans=v[0]<v[1]?'<':v[0]>v[1]?'>':'=';
+    return q.mc('Hvilket tegn passer?',ans,['<','>','='].filter(x=>x!==ans),{count:3,eq:`${vis(p[0])} ? ${vis(p[1])}`,noEval:true,hint:'Skriv 0’er bagpå, så begge tal har lige mange decimaler. Sammenlign så plads for plads fra venstre.'})}
   let a=[];const x=rnd(1,5);
   while(a.length<4)a=uniq([...a,R3(x+rnd(1,99)/pick([10,100,1000]))]);
   const up=Math.random()<.5,s=a.slice().sort((p,r)=>up?p-r:r-p),txt=r=>r.map(v=>fmt(v)).join(' – '),right=txt(s);
@@ -779,28 +802,30 @@ A.dAfr=mk('a_dAfr',L=>{
   return NUM(`Rund ${fmt(n)} af til nærmeste <b>${L===1?'hele tal':L===2?'tiendedel':'hundrededel'}</b>`,R3(ans),`Se på cifferet lige efter den plads, du runder af til. Er det 5 eller mere, runder du op.`,{comma:true});
 });
 A.dMidt=mk('a_dMidt',L=>{
-  if(L===1){const x=rnd(0,8);return NUM(`Hvilket tal ligger midt mellem ${x} og ${x+1}?`,x+.5,'Midten er halvdelen af afstanden mellem tallene.',{comma:true})}
-  if(L===2){const x=rnd(1,8)/10,y=R1(x+.1);return NUM(`Hvilket tal ligger midt mellem ${fmt(x)} og ${fmt(y)}?`,R2(x+.05),'Skriv tallene med hundrededele. Tæl derefter halvdelen af afstanden.',{comma:true})}
-  const x=rnd(10,89)/100,y=R2(x+.01);return NUM(`Hvilket tal ligger midt mellem ${fmt(x)} og ${fmt(y)}?`,R3(x+.005),'Skriv tallene med tusindedele. Hvad ligger midt mellem?',{comma:true});
+  if(L===1){const x=rnd(0,8);return NUM(`Hvilket tal ligger midt mellem ${x} og ${x+1}?`,x+.5,`Find halvdelen af afstanden mellem ${x} og ${x+1}, og læg den til ${x}.`,{comma:true})}
+  if(L===2){const x=rnd(1,8)/10,y=R1(x+.1);return NUM(`Hvilket tal ligger midt mellem ${fmt(x)} og ${fmt(y)}?`,R2(x+.05),`Skriv tallene med hundrededele: ${d2(x)} og ${d2(y)}. Hvad ligger lige midt imellem?`,{comma:true})}
+  const x=rnd(10,89)/100,y=R2(x+.01);return NUM(`Hvilket tal ligger midt mellem ${fmt(x)} og ${fmt(y)}?`,R3(x+.005),`Skriv tallene med tusindedele: ${fmt(x,3)} og ${fmt(y,3)}. Hvad ligger lige midt imellem?`,{comma:true});
 });
 A.dLinje=mk('a_dLinje',L=>{
   if(L===1){const x=rnd(1,8),k=rnd(1,9);return NUM('Hvilket tal peger pilen på?',R1(x+k/10),'Der er 10 små spring fra det ene hele tal til det næste. Hvert spring er 0,1.',{visual:decLine(x,x+1,.1,R1(x+k/10)),comma:true})}
   if(L===2){const x=rnd(0,4)+rnd(1,8)/10,k=rnd(1,9);return NUM('Hvilket tal peger pilen på?',R2(x+k/100),'Mellem de to tal er der 10 spring. Hvert spring er 0,01.',{visual:decLine(x,R1(x+.1),.01,R2(x+k/100)),comma:true})}
   const x=rnd(10,89)/100,k=rnd(1,9);return NUM('Hvilket tal peger pilen på?',R3(x+k/1000),'Mellem de to tal er der 10 spring. Hvert spring er 0,001.',{visual:decLine(x,R2(x+.01),.001,R3(x+k/1000)),comma:true});
 });
-const VARER=[['en pakke kiks',8,25],['en liter mælk',9,16],['en pose æbler',12,30],['en dåse tun',9,22],['et brød',15,40],['en pakke pasta',7,19],['en yoghurt',4,14],['en flaske sodavand',10,25]];
+/* [én vare, laveste og højeste pris, flertal] */
+const VARER=[['en pakke kiks',8,25,'pakker kiks'],['en liter mælk',9,16,'liter mælk'],['en pose æbler',12,30,'poser æbler'],['en dåse tun',9,22,'dåser tun'],['et brød',15,40,'brød'],['en pakke pasta',7,19,'pakker pasta'],['en yoghurt',4,14,'yoghurter'],['en flaske sodavand',10,25,'flasker sodavand']];
 A.bud=mk('a_bud',L=>{
-  const k=L===1?2:3,its=sample(VARER,k).map(v=>[v[0],R2(rnd(v[1]*100,v[2]*100)/100+(Math.random()<.5?.5:0)+pick([0,.25,.95]))]),nm=navn();
-  const tot=R2(sum(its.map(i=>i[1]))),pay=tot<50?50:tot<100?100:tot<200?200:500,list=its.map(i=>`${i[0]} til ${d2(i[1])} kr.`).join(', ');
-  if(L===1)return NUM(`${nm} køber ${list}. Hvad koster det i alt?`,tot,'Læg priserne sammen. Stil kommaerne under hinanden.',{comma:true,suffix:'kr.',paper:true});
-  if(L===2)return NUM(`${nm} køber ${list} og betaler med ${pay} kr. Hvor mange kr. får ${nm} tilbage?`,R2(pay-tot),'Find først prisen for det hele. Træk den fra det, du betaler med.',{comma:true,suffix:'kr.',paper:true});
-  const n2=rnd(2,4),i0=its[0],tot2=R2(i0[1]*n2+its[1][1]+its[2][1]),pay2=tot2<100?100:tot2<200?200:500;
-  return NUM(`${nm} køber ${n2} stk. af ${i0[0]} til ${d2(i0[1])} kr. stykket, ${its[1][0]} til ${d2(its[1][1])} kr. og ${its[2][0]} til ${d2(its[2][1])} kr. ${nm} betaler med ${pay2} kr. Hvor mange kr. får ${nm} tilbage?`,R2(pay2-tot2),'Find først prisen for de ens varer. Læg alle priser sammen. Træk så fra det, du betaler med.',{comma:true,suffix:'kr.',paper:true});
+  const its=sample(VARER,L===1?2:3).map(v=>[v[0],R2(rnd(v[1],v[2])+pick([.25,.5,.75,.95,.95])),v[3]]),nm=navn();
+  if(L===1)return NUM(`${nm} køber ${its[0][0]} til ${d2(its[0][1])} kr. og ${its[1][0]} til ${d2(its[1][1])} kr. Hvad koster det i alt?`,R2(its[0][1]+its[1][1]),'Læg priserne sammen. Stil kommaerne under hinanden.',{comma:true,suffix:'kr.',paper:true});
+  const n2=L===2?1:rnd(2,4),i0=its[0],tot=R2(i0[1]*n2+its[1][1]+its[2][1]),pay=tot<50?50:tot<100?100:tot<200?200:500;
+  const liste=`${n2===1?`${i0[0]} til ${d2(i0[1])} kr.`:`${n2} ${i0[2]} til ${d2(i0[1])} kr. stykket`}, ${its[1][0]} til ${d2(its[1][1])} kr. og ${its[2][0]} til ${d2(its[2][1])} kr.`;
+  return NUM(`${nm} har et gavekort på ${pay} kr. til supermarkedet. ${nm} køber ${liste} Hvor mange kr. er der tilbage på gavekortet?`,R2(pay-tot),n2===1?`Find først prisen for de tre varer tilsammen. Træk den så fra ${pay} kr.`:`Find først prisen for ${n2} ${i0[2]}. Læg de andre priser til. Træk så det hele fra ${pay} kr.`,{comma:true,suffix:'kr.',paper:true});
 });
 A.enhedspris=mk('a_enhedspris',L=>{
-  const n=rnd(2,L===1?5:9),p=L===1?rnd(5,40):R2(rnd(500,4900)/100),tot=R2(p*n),[t]=pick([['bøger'],['blyanter'],['hæfter'],['sodavand']]);
-  if(L===3){const n2=rnd(2,5);return NUM(`${n} ens ${t} koster ${d2(tot)} kr. Hvad koster ${n2} stykker?`,R2(p*n2),'Find først prisen for ét stykke. Gang så med antallet.',{comma:true,suffix:'kr.',paper:true})}
-  return NUM(`${n} ens ${t} koster ${L===1?fmt(tot):d2(tot)} kr. Hvad koster ét stykke?`,p,'Del den samlede pris med antallet.',{comma:true,suffix:'kr.',paper:true});
+  /* [flertal, »én bog«, laveste og højeste pris] */
+  const [fl,en,lo,hi]=pick([['bøger','én bog',30,90],['blyanter','én blyant',4,12],['hæfter','ét hæfte',8,30],['flasker sodavand','én flaske',9,25],['billetter','én billet',25,80]]);
+  const n=rnd(2,L===1?5:9),p=L===1?rnd(lo,hi):R2(rnd(lo,hi)+pick([.25,.5,.75,.95])),tot=R2(p*n);
+  if(L===3){let n2;do n2=rnd(2,6);while(n2===n);return NUM(`${n} ens ${fl} koster ${d2(tot)} kr. Hvad koster ${n2} ${fl}?`,R2(p*n2),`Find først prisen for ${en}: del med ${n}. Gang så med ${n2}.`,{comma:true,suffix:'kr.',paper:true})}
+  return NUM(`${n} ens ${fl} koster ${L===1?fmt(tot):d2(tot)} kr. Hvad koster ${en}?`,p,`Del ${L===1?fmt(tot):d2(tot)} kr. med ${n}.`,{comma:true,suffix:'kr.',paper:true});
 });
 A.dHist=mk('a_dHist',L=>{
   const nm=navn(),f=rnd(0,2);
@@ -820,7 +845,7 @@ A.proc=mk('a_proc',L=>{
 });
 A.procBrok=mk('a_procBrok',L=>{
   if(L===1){const P=[[25,brk(1,4)],[50,brk(1,2)],[75,brk(3,4)],[10,brk(1,10)],[20,brk(1,5)]],[p,b]=pick(P);
-    return MC(`Hvilken brøk er det samme som ${p} %?`,b,P.map(x=>x[1]).filter(x=>x!==b),'Procent betyder »ud af 100«. 25 ud af 100 er en fjerdedel.',{art:true})}
+    return MC(`Hvilken brøk er det samme som ${p} %?`,b,P.map(x=>x[1]).filter(x=>x!==b),p===75?'Procent betyder »ud af 100«. Find først, hvilken brøk 25 % er. 75 % er tre gange så meget.':`Procent betyder »ud af 100«. Hvor mange gange går ${p} op i 100?`,{art:true})}
   if(L===2){const [k,n,p]=pick([[1,5,20],[3,10,30],[2,5,40],[3,5,60],[4,5,80],[1,20,5],[7,10,70],[9,10,90]]);
     return NUM('Skriv brøken som procent',p,'Gør nævneren til 100: gang tæller og nævner med det samme tal.',{eq:`${brk(k,n)} = ? %`,noEval:true})}
   const [dc,p]=pick([[.35,35],[.6,60],[.07,7],[.9,90],[.125,12.5],[.45,45],[.08,8]]);
@@ -834,9 +859,9 @@ A.procFig=mk('a_procFig',L=>{
 });
 A.procHist=mk('a_procHist',L=>{
   const nm=navn(),f=rnd(0,2),n=pick([4,5,10,20,25,50]);
-  if(f===0){const k=rnd(1,n-1);return NUM(`${nm} svarer rigtigt på ${k} af ${n} spørgsmål. Hvor mange procent er rigtige?`,k*100/n,`Hvor mange procent er ét spørgsmål værd? Gang med antal rigtige.`,{suffix:'%'})}
-  if(f===1){const k=rnd(1,n-1);return NUM(`I en klasse med ${n} elever er ${k} elever syge. Hvor mange procent er <b>ikke</b> syge?`,(n-k)*100/n,'Find først, hvor mange der er raske. Gør det til procent.',{suffix:'%'})}
-  const m=pick([40,60,80,120,200]),p=pick([25,50,75,10]);return NUM(`${p} % af eleverne på en skole har cykel. Skolen har ${m} elever. Hvor mange har cykel?`,m*p/100,'Find, hvad '+p+' % af '+m+' er.');
+  if(f===0){const k=rnd(1,n-1);return NUM(`${nm} svarer rigtigt på ${k} af ${n} spørgsmål. Hvor mange procent er rigtige?`,k*100/n,`Alle ${n} spørgsmål er 100 %. Hvor mange procent er ét spørgsmål værd? Gang så med ${k}.`,{suffix:'%'})}
+  if(f===1){const e=pick([10,20,25,50]),k=rnd(1,Math.floor(e/5));return NUM(`${e>28?'På en lejrskole':'I en klasse'} med ${e} elever er ${k} ${k===1?'elev syg':'elever syge'}. Hvor mange procent er <b>ikke</b> syge?`,(e-k)*100/e,`Find først, hvor mange af de ${e} elever der er raske. Hvor mange procent er én elev?`,{suffix:'%'})}
+  const m=pick([40,60,80,120,200]),p=pick([25,50,75,10]);return NUM(`${p} % af eleverne på en skole har cykel. Skolen har ${m} elever. Hvor mange har cykel?`,m*p/100,p===50?'50 % er halvdelen.':p===25?'25 % er en fjerdedel. Del med 4.':p===10?'10 % er en tiendedel. Del med 10.':'Find 25 % ved at dele med 4. Tag så tre af dem.');
 });
 /* ================= MÅLING ================= */
 const UN={
@@ -851,7 +876,7 @@ const mkOmr=(name,cat,use)=>mk(name,L=>{
   if(L===2){const n=rnd(2,40);return NUM(`${fmt(n*f)} ${b} er hvor mange ${a}?`,n,`${fmt(f)} ${b} er 1 ${a}. Del med det.`,{suffix:a})}
   const n=rnd(1,9),r=f>=1000?rnd(1,9)*100:rnd(1,f-1);
   if(Math.random()<.5)return NUM(`${n} ${a} og ${r} ${b} er hvor mange ${b} i alt?`,n*f+r,`Gør først ${a} om til ${b}. Læg så resten til.`,{suffix:b});
-  const t=rnd(11,49);return NUM(`${fmt(t/10)} ${a} er hvor mange ${b}?`,t*f/10,`1 ${a} er ${fmt(f)} ${b}. Gang med tallet, også med delen efter kommaet.`,{suffix:b,comma:true});
+  let t;do t=rnd(11,49);while(t%10===0);return NUM(`${fmt(t/10)} ${a} er hvor mange ${b}?`,t*f/10,`1 ${a} er ${fmt(f)} ${b}. Gang ${fmt(t/10)} med ${fmt(f)}. Husk også delen efter kommaet.`,{suffix:b,comma:true});
 });
 B.omrL=mkOmr('b_omrL','laengde',['mm','cm','m','km']);
 B.omrV=mkOmr('b_omrV','vaegt',['g','kg']);
@@ -868,23 +893,25 @@ B.ordnR=mkOrdnEnh('b_ordnR','rum',['ml','dl','l'],'mængde');
 B.malHist=mk('b_malHist',L=>{
   const nm=navn(),f=rnd(0,3);
   if(f===0){const m=rnd(2,6),c=rnd(10,90),k=rnd(20,Math.min(99,m*100+c-10));return NUM(`Et reb er ${m} m og ${c} cm langt. ${nm} klipper ${k} cm af. Hvor mange cm er der tilbage?`,m*100+c-k,'Gør meter om til cm først. Træk så fra.',{suffix:'cm'})}
-  if(f===1){const a=rnd(2,9),b=rnd(150,950);return NUM(`${nm} køber ${a} poser mel. Hver pose vejer ${b} g. Hvor mange kg vejer det tilsammen?`,R3(a*b/1000),'Find først vægten i gram. Gør det så om til kg.',{suffix:'kg',comma:true})}
-  if(f===2){const a=rnd(2,5),b=rnd(2,9)*50;return NUM(`En flaske rummer ${b} ml. ${nm} skænker ${a} flasker i en spand. Hvor mange liter er der i spanden?`,R3(a*b/1000),'Find først antal ml. 1.000 ml er 1 liter.',{suffix:'l',comma:true})}
+  if(f===1){const a=rnd(2,9),b=rnd(15,95)*10;return NUM(`${nm} køber ${a} poser mel. Hver pose vejer ${b} g. Hvor mange kg vejer det tilsammen?`,R3(a*b/1000),'Find først vægten i gram. Gør det så om til kg.',{suffix:'kg',comma:true})}
+  if(f===2){const a=rnd(2,5),b=rnd(2,9)*50;return NUM(`En flaske rummer ${b} ml. ${nm} hælder ${a} fulde flasker vand i en spand. Hvor mange liter er der i spanden?`,R3(a*b/1000),'Find først antal ml. 1.000 ml er 1 liter.',{suffix:'l',comma:true})}
   const a=rnd(2,9),b=rnd(2,9)*100;return NUM(`${nm} går ${a} ture, og hver tur er ${b} m. Hvor mange km er det i alt?`,R3(a*b/1000),'Find først antal meter. 1.000 m er 1 km.',{suffix:'km',comma:true});
 });
 /* ================= TID ================= */
+/* Ledetråd til »hvor mange minutter er der fra … til …« (tider i minutter); samme time, hel time eller forbi en hel time */
+const tilTime=TF.AV3H.tilTime;
 B.ur24=mk('b_ur24',L=>{
   const h=rnd(13,23),m=pick([0,15,30,45,10,20,40,50]);
   if(L===1)return NUM(`Klokken er ${tt(h,m)} på et 24-timers ur. Hvilken time er det på et 12-timers ur? Skriv kun timetallet`,h-12,'Træk 12 fra timerne.');
-  if(L===2){const hh=rnd(1,11);return MC(`Klokken er ${hh}:${String(m).padStart(2,'0')} om eftermiddagen. Hvordan skriver man det på et 24-timers ur?`,tt(hh+12,m),[tt(hh,m),tt(hh+10,m),tt(hh+11,m)],'Om eftermiddagen skal du lægge 12 til timerne.')}
-  const s=rnd(7,16),sm=pick([0,15,30,45]),d=rnd(3,9)*60+pick([0,15,30,45]),e=s*60+sm+d;
+  if(L===2){const hh=rnd(1,11);return MC(`Klokken er ${hh}:${String(m).padStart(2,'0')} om ${hh>=6?'aftenen':'eftermiddagen'}. Hvordan skriver man det på et 24-timers ur?`,tt(hh+12,m),[tt(hh,m),tt(hh+10,m),tt(hh+11,m)],(hh>=6?'Om aftenen':'Om eftermiddagen')+' skal du lægge 12 til timerne.')}
+  let s,sm,d,e;do{s=rnd(7,16);sm=pick([0,15,30,45]);d=rnd(3,9)*60+pick([0,15,30,45]);e=s*60+sm+d}while(e>23*60+59);
   return NUM(`Toget kører klokken ${tt(s,sm)} og er fremme klokken ${tt(Math.floor(e/60),e%60)}. Hvor mange minutter varer turen?`,d,'Regn først op til næste hele time. Tæl så timerne og resten.',{suffix:'min.',paper:true});
 });
 B.varighed4=mk('b_varighed4',L=>{
-  if(L===1){const h=rnd(7,15),a=pick([0,15,30,45]),d=pick([10,15,20,25,35,40,45]),e=h*60+a+d;return NUM(`Fra klokken ${tt(h,a)} til klokken ${tt(Math.floor(e/60),e%60)}. Hvor mange minutter er det?`,d,'Tæl op til næste hele time. Læg så resten til.',{suffix:'min.'})}
-  if(L===2){const h=rnd(7,14),a=rnd(1,11)*5,d=rnd(4,30)*5,e=h*60+a+d;return NUM(`Filmen starter klokken ${tt(h,a)} og slutter klokken ${tt(Math.floor(e/60),e%60)}. Hvor mange minutter varer den?`,d,'Regn op til næste hele time. Læg så resten til.',{suffix:'min.',paper:true})}
+  if(L===1){const h=rnd(7,15),a=pick([0,15,30,45]),d=pick([10,15,20,25,35,40,45]),e=h*60+a+d;return NUM(`Fra klokken ${tt(h,a)} til klokken ${tt(Math.floor(e/60),e%60)}. Hvor mange minutter er det?`,d,tilTime(h*60+a,e),{suffix:'min.'})}
+  if(L===2){const h=rnd(7,14),a=rnd(1,11)*5,d=rnd(4,30)*5,e=h*60+a+d;return NUM(`Filmen starter klokken ${tt(h,a)} og slutter klokken ${tt(Math.floor(e/60),e%60)}. Hvor mange minutter varer den?`,d,tilTime(h*60+a,e),{suffix:'min.',paper:true})}
   const h=rnd(8,16),a=rnd(1,11)*5,hh=rnd(1,4),mm=rnd(1,11)*5,e=h*60+a+hh*60+mm,right=`${hh} t ${mm} min`;
-  return MC(`Du går hjemmefra klokken ${tt(h,a)} og er fremme klokken ${tt(Math.floor(e/60),e%60)}. Hvor lang tid tog det?`,right,[`${hh+1} t ${mm} min`,`${hh} t ${mm+5>59?mm-5:mm+5} min`,`${hh-1>0?hh-1:hh+2} t ${mm} min`],'Tæl timerne og minutterne hver for sig.',{});
+  return MC(`Du går hjemmefra klokken ${tt(h,a)} og er fremme klokken ${tt(Math.floor(e/60),e%60)}. Hvor lang tid tog det?`,right,[`${hh+1} t ${mm} min`,`${hh} t ${mm+5>59?mm-5:mm+5} min`,`${hh-1>0?hh-1:hh+2} t ${mm} min`],`Tæl først de hele timer fra ${tt(h,a)}. Tæl så de minutter, der er tilbage.`,{});
 });
 B.tidEnh=mk('b_tidEnh',L=>{
   if(L===1){const t=rnd(2,6),f=rnd(0,2);return f===0?NUM(`${t} timer er hvor mange minutter?`,t*60,'1 time er 60 minutter.',{suffix:'min.'}):f===1?NUM(`${t} minutter er hvor mange sekunder?`,t*60,'1 minut er 60 sekunder.',{suffix:'sek.'}):NUM(`${t} uger er hvor mange dage?`,t*7,'1 uge er 7 dage.',{suffix:'dage'})}
@@ -902,14 +929,14 @@ B.kalHist=mk('b_kalHist',L=>{
 });
 /* Avanceret: tidsplaner og køreplaner */
 A.tidsplan=mk('a_tidsplan',L=>{
-  const stops=sample(['Aarhus H','Silkeborg','Skanderborg','Horsens','Vejle','Kolding','Odense','Nyborg'],4),dep=rnd(6,10)*60+pick([0,10,20,30,40,50]),d2=rnd(40,75),ex=pick([3,4,5,6]);
-  const gaps=[0,rnd(18,32),rnd(14,28),rnd(20,38)],cum=i=>gaps.slice(0,i+1).reduce((a,b)=>a+b,0);
+  const stops=(()=>{const R=['Aarhus H','Skanderborg','Horsens','Vejle','Fredericia','Kolding'],i0=rnd(0,2),s=R.slice(i0,i0+4);return Math.random()<.5?s:s.reverse()})(),dep=rnd(6,10)*60+pick([0,10,20,30,40,50]),d2=rnd(40,75),ex=pick([3,4,5,6]);
+  const gaps=[0,rnd(12,19),rnd(13,21),rnd(12,24)],cum=i=>gaps.slice(0,i+1).reduce((a,b)=>a+b,0);
   const t1=i=>dep+cum(i),t2=i=>dep+d2+cum(i)+(i>=2?ex:0),f=t=>tt(Math.floor(t/60),t%60);
   const tab=`<table class="tbl"><tr><th>Station</th><th>Tog 1</th><th>Tog 2</th></tr>${stops.map((s,i)=>`<tr><th>${s}</th><td>${f(t1(i))}</td><td>${f(t2(i))}</td></tr>`).join('')}</table>`;
   const i=rnd(0,1),k=rnd(i+2,3);
   if(L===1)return NUM(`Hvor mange minutter tager Tog 1 fra ${stops[i]} til ${stops[k]}?`,t1(k)-t1(i),'Find de to tider for Tog 1, og regn, hvor lang tid der går mellem dem.',{visual:tab,suffix:'min.',paper:true});
   if(L===2)return NUM(`Hvor mange minutter tager Tog 2 fra ${stops[i]} til ${stops[k]}?`,t2(k)-t2(i),'Find Tog 2 i begge byer, og regn forskellen i minutter.',{visual:tab,suffix:'min.',paper:true});
-  return NUM(`Du kommer til ${stops[k]} med Tog 1 og skal videre med Tog 2 fra samme station. Hvor mange minutter skal du vente?`,t2(k)-t1(k),'Find Tog 1 og Tog 2 ved samme station. Regn forskellen.',{visual:tab,suffix:'min.',paper:true});
+  return NUM(`Tog 1 og Tog 2 kører den samme tur. Hvor mange minutter efter Tog 1 kommer Tog 2 til ${stops[k]}?`,t2(k)-t1(k),'Find Tog 1 og Tog 2 ved samme station. Regn forskellen.',{visual:tab,suffix:'min.',paper:true});
 });
 A.varighed=mk('a_varighed',L=>{
   if(L===1){const h=rnd(7,15),a=rnd(1,11)*5,hh=rnd(1,3),mm=rnd(1,11)*5,e=h*60+a+hh*60+mm;
@@ -929,24 +956,24 @@ const lsvg=(W,Hh,cw,ch,lab)=>{
   const s=Math.min(190/W,120/Hh),ox=40,oy=28,P=[[0,0],[W-cw,0],[W-cw,ch],[W,ch],[W,Hh],[0,Hh]];
   const T=(x,y,t,a,dx,dy)=>t==null?'':`<text x="${(ox+x*s+dx).toFixed(1)}" y="${(oy+y*s+dy).toFixed(1)}" text-anchor="${a}" font-size="15" font-weight="700" fill="#22402a">${t}</text>`;
   const body=`<polygon points="${P.map(p=>`${(ox+p[0]*s).toFixed(1)},${(oy+p[1]*s).toFixed(1)}`).join(' ')}" fill="#ffe28a" stroke="#22402a" stroke-width="4"/>`+
-    T((W-cw)/2,0,lab[0],'middle',0,-8)+T(W-cw,ch/2,lab[1],'start',8,5)+T(W-cw/2,ch,lab[2],'middle',0,-8)+T(W,(ch+Hh)/2,lab[3],'start',8,5)+T(W/2,Hh,lab[4],'middle',0,20)+T(0,Hh/2,lab[5],'end',-8,5);
+    T((W-cw)/2,0,lab[0],'middle',0,-8)+T(W-cw,ch/2,lab[1],'end',-8,5)+T(W-cw/2,ch,lab[2],'middle',0,-8)+T(W,(ch+Hh)/2,lab[3],'start',8,5)+T(W/2,Hh,lab[4],'middle',0,20)+T(0,Hh/2,lab[5],'end',-8,5);
   return svg(Math.round(ox+W*s+70),Math.round(oy+Hh*s+34),body,'lform');
 };
 const lForm=(L)=>{const W=rnd(8,16),Hh=rnd(7,14),cw=rnd(2,Math.floor(W/2)),ch=rnd(2,Math.floor(Hh/2));return {W,Hh,cw,ch}};
 B.omkr=mk('b_omkr',L=>{
-  if(L===1){const w=rnd(3,14),h=rnd(2,w);return NUM('Hvad er omkredsen af rektanglet?',2*(w+h),'Omkredsen er alle siderne lagt sammen. Et rektangel har to lange og to korte sider.',{visual:art.rect(w,h,w,h,'cm'),suffix:'cm'})}
+  if(L===1){const w=rnd(3,14),h=rnd(2,w-1);return NUM('Hvad er omkredsen af rektanglet?',2*(w+h),'Omkredsen er alle siderne lagt sammen. Et rektangel har to lange og to korte sider.',{visual:art.rect(w,h,w,h,'cm'),suffix:'cm'})}
   if(L===2){const f=rnd(0,2);
     if(f===0){const s=rnd(3,20);return NUM(`Et kvadrat har siden ${s} cm. Hvad er omkredsen?`,4*s,'Et kvadrat har fire lige lange sider.',{suffix:'cm'})}
-    if(f===1){const a=rnd(5,14),b=rnd(5,14),c=rnd(5,14);return NUM(`En trekant har siderne ${a} cm, ${b} cm og ${c} cm. Hvad er omkredsen?`,a+b+c,'Læg de tre sider sammen.',{suffix:'cm'})}
+    if(f===1){const a=rnd(5,14),b=rnd(5,14),c=rnd(Math.max(5,Math.abs(a-b)+1),Math.min(14,a+b-1));return NUM(`En trekant har siderne ${a} cm, ${b} cm og ${c} cm. Hvad er omkredsen?`,a+b+c,'Læg de tre sider sammen.',{suffix:'cm'})}
     const n=pick([5,6,8]),s=rnd(3,12);return NUM(`En regulær ${n===5?'femkant':n===6?'sekskant':'ottekant'} har ${n} lige lange sider på ${s} cm. Hvad er omkredsen?`,n*s,'Alle sider er lige lange. Så kan du gange.',{suffix:'cm'})}
-  const {W,Hh,cw,ch}=lForm();return NUM('Figuren er et rektangel, hvor et hjørne er skåret væk. Hvad er omkredsen?',2*(W+Hh),'Læg alle seks sider sammen. Eller se, at kanterne tilsammen er lige så lange som kanterne om et helt rektangel.',{visual:lsvg(W,Hh,cw,ch,[W-cw,ch,cw,Hh-ch,W,Hh]),suffix:'cm',paper:true});
+  const {W,Hh,cw,ch}=lForm();return NUM('Figuren er et rektangel, hvor et hjørne er skåret væk. Målene er i cm. Hvad er omkredsen?',2*(W+Hh),'Læg alle seks sider sammen. Eller se, at kanterne tilsammen er lige så lange som kanterne om et helt rektangel.',{visual:lsvg(W,Hh,cw,ch,[W-cw,ch,cw,Hh-ch,W,Hh]),suffix:'cm',paper:true});
 });
 B.areal=mk('b_areal',L=>{
   if(L===1){const w=rnd(2,8),h=rnd(2,6);return NUM('Hvert felt er 1 cm². Hvor stort er arealet?',w*h,'Gang antal felter i en række med antal rækker.',{visual:art.grid(w,h),suffix:'cm²'})}
   if(L===2){const w=rnd(3,15),h=rnd(2,12);return NUM('Hvad er arealet af rektanglet?',w*h,'Areal er længde gange bredde.',{visual:art.rect(w,h,w,h,'cm'),suffix:'cm²',paper:true})}
-  const w=rnd(3,12),h=rnd(3,9),f=rnd(0,1);
+  const w=rnd(4,12),h=rnd(3,Math.min(9,w-1)),f=rnd(0,1);
   if(f===0)return NUM(`Et gulv er ${w} m langt og ${h} m bredt. Hvor mange m² gulvtæppe skal der bruges?`,w*h,'Areal er længde gange bredde.',{suffix:'m²'});
-  return NUM(`Et rektangel har arealet ${w*h} cm². Længden er ${w} cm. Hvor bred er rektanglet?`,h,'Hvilket tal ganget med længden giver arealet?',{suffix:'cm'});
+  return NUM(`Et rektangel har arealet ${w*h} cm². Længden er ${w} cm. Hvor bredt er rektanglet?`,h,`Hvilket tal skal du gange med ${w} for at få ${w*h}?`,{suffix:'cm'});
 });
 B.arealUnit=mk('b_arealUnit',L=>{
   const [t,u,wr]=pick([['en fodboldbanes areal','m²',['cm²','mm²','km²']],['et frimærkes areal','cm²',['m²','km²','l']],['et klasselokales gulv','m²',['mm²','km²','cm³']],['et spillekorts areal','cm²',['m²','km²','kg']],['Danmarks areal','km²',['mm²','cm²','l']]]);
@@ -984,7 +1011,7 @@ const coordSvg=(size,pts,o={})=>{
   if(o.poly)b+=`<polygon points="${o.poly.map(p=>`${m+p[0]*s},${8+(size-p[1])*s}`).join(' ')}" fill="#ffe28a66" stroke="#22402a" stroke-width="2.5"/>`;
   if(o.mirrorX!=null)b+=`<line x1="${m+o.mirrorX*s}" y1="8" x2="${m+o.mirrorX*s}" y2="${H}" stroke="#d6402b" stroke-width="3.5" stroke-dasharray="7 5"/>`;
   if(o.mirrorY!=null)b+=`<line x1="${m}" y1="${8+(size-o.mirrorY)*s}" x2="${m+size*s}" y2="${8+(size-o.mirrorY)*s}" stroke="#d6402b" stroke-width="3.5" stroke-dasharray="7 5"/>`;
-  pts.forEach(p=>{b+=`<circle cx="${m+p.x*s}" cy="${8+(size-p.y)*s}" r="6.5" fill="${p.c||'#3f6fe0'}" stroke="#22402a" stroke-width="2"/>`;if(p.l)b+=`<text x="${m+p.x*s+9}" y="${8+(size-p.y)*s-8}" font-size="16" font-weight="800" fill="#22402a">${p.l}</text>`});
+  pts.forEach(p=>{b+=`<circle cx="${m+p.x*s}" cy="${8+(size-p.y)*s}" r="6.5" fill="${p.c||'#3f6fe0'}" stroke="#22402a" stroke-width="2"/>`;if(p.l)b+=`<text x="${m+p.x*s+9}" y="${Math.max(14,8+(size-p.y)*s-8)}" font-size="16" font-weight="800" fill="#22402a">${p.l}</text>`});
   return svg(m+size*s+20,H+30,b,'coord');
 };
 const cs=(x,y)=>`(${x}, ${y})`;
@@ -1020,25 +1047,27 @@ B.fig3d=mk('b_fig3d',L=>{
   const NM={kasse:'kasse',kube:'terning',cylinder:'cylinder',kegle:'kegle',pyramide:'pyramide',kugle:'kugle'},keys=Object.keys(NM);
   if(L===1){const k=pick(keys);return MC('Hvad hedder figuren?',cap(NM[k]),sample(keys.filter(x=>x!==k),3).map(x=>cap(NM[x])),'Se på siderne: er der firkanter, en spids eller en rund side?',{visual:art.shape(k)})}
   if(L===2){const k=pick(['kasse','terning','pyramide']),w=pick([['flader','f'],['kanter','k'],['hjørner','h']]),F=F3[k];
-    return NUM(`Hvor mange <b>${w[0]}</b> har en ${F.nm}?`,F[w[1]],w[0]==='flader'?'Husk også de flader, du ikke kan se. Tæl bund, top og siderne.':w[0]==='kanter'?'En kant er der, hvor to flader mødes. Tæl bund, top og sider.':'Et hjørne er der, hvor kanterne mødes.',{visual:art.shape(F.svg)})}
-  const B3=[['Hvilken figur har 6 flader, der alle er kvadrater?','Terning',['Kasse','Cylinder','Kegle']],['Hvilken figur har kun ét hjørne?','Kegle',['Terning','Cylinder','Kasse']],['Hvilken figur har ingen hjørner og ingen kanter?','Kugle',['Kegle','Pyramide','Kasse']],['Hvilken figur har to flade cirkler og én krum flade?','Cylinder',['Kegle','Kugle','Pyramide']],['Hvilken figur har fire trekantede flader og en firkantet bund?','Pyramide',['Kasse','Kegle','Terning']],['Hvilken figur har 8 hjørner?','Kasse',['Pyramide','Kegle','Cylinder']]];
-  const [t,a,w]=pick(B3);return MC(t,a,w,'Tænk på figurernes former. Hvilken har præcis de egenskaber?');
+    return NUM(`Hvor mange <b>${w[0]}</b> har en ${F.nm}?`,F[w[1]],k==='pyramide'?(w[0]==='flader'?'Tæl bunden og de skrå sider. Husk også dem, du ikke kan se.':w[0]==='kanter'?'En kant er der, hvor to flader mødes. Tæl kanterne rundt om bunden og dem, der går op til spidsen.':'Tæl hjørnerne i bunden, og husk spidsen.')
+      :w[0]==='flader'?'Husk også de flader, du ikke kan se. Tæl bund, top og siderne.':w[0]==='kanter'?'En kant er der, hvor to flader mødes. Tæl dem foroven, dem forneden og de lodrette.':'Et hjørne er der, hvor kanterne mødes. Tæl dem foroven og dem forneden.',{visual:art.shape(F.svg)})}
+  const B3=[['Hvilken figur har 6 flader, der alle er kvadrater?','Terning',['Kasse','Cylinder','Kegle'],'Den ser ens ud, uanset hvilken flade den står på.'],['Hvilken figur har én spids og en rund bund?','Kegle',['Terning','Cylinder','Kasse'],'Tænk på formen på en festhat.'],['Hvilken figur har ingen hjørner og ingen kanter?','Kugle',['Kegle','Pyramide','Kasse'],'Den kan trille i alle retninger.'],['Hvilken figur har to flade cirkler og én krum flade?','Cylinder',['Kegle','Kugle','Pyramide'],'Tænk på formen på en konservesdåse.'],['Hvilken figur har fire trekantede flader og en firkantet bund?','Pyramide',['Kasse','Kegle','Terning'],'De fire trekanter mødes i én spids.'],['Hvilken figur har 8 hjørner?','Kasse',['Pyramide','Kegle','Cylinder'],'Tæl hjørnerne foroven og forneden på hver figur.']];
+  const [t,a,w,h]=pick(B3);return MC(t,a,w,h);
 });
 /* ================= STATISTIK, CHANCE OG MØNSTRE ================= */
 const COL=['#f2543d','#3f6fe0','#2ea56a'];
 const barsSvg=(labels,series,yMax,step,names)=>{
-  const W=340,base=165,top=14,sc=(base-top)/yMax,gw=(W-60)/labels.length,k=series.length;let b='';
+  const W=340,base=165,top=14,sc=(base-top)/yMax,gw=(W-60)/labels.length,k=series.length,to=!names&&labels.some((l,i)=>i&&(String(l).length+String(labels[i-1]).length)*3.9>gw-4);let b='';
   for(let v=0;v<=yMax;v+=step){const y=base-v*sc;b+=`<line x1="44" y1="${y}" x2="${W-6}" y2="${y}" stroke="#22402a33"/><text x="38" y="${y+5}" text-anchor="end" font-size="13" fill="#22402a">${fmt(v)}</text>`}
-  labels.forEach((l,i)=>{const x0=48+i*gw;series.forEach((sr,j)=>{const bw=gw*.7/k,x=x0+gw*.15+j*bw,h=sr[i]*sc;b+=`<rect x="${x.toFixed(1)}" y="${(base-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${COL[j]}"/>`});b+=`<text x="${(x0+gw/2).toFixed(1)}" y="${base+17}" text-anchor="middle" font-size="12" font-weight="700" fill="#22402a">${l}</text>`});
+  labels.forEach((l,i)=>{const x0=48+i*gw;series.forEach((sr,j)=>{const bw=gw*.7/k,x=x0+gw*.15+j*bw,h=sr[i]*sc;b+=`<rect x="${x.toFixed(1)}" y="${(base-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${COL[j]}"/>`});b+=`<text x="${(x0+gw/2).toFixed(1)}" y="${base+17+(to&&i%2?16:0)}" text-anchor="middle" font-size="12" font-weight="700" fill="#22402a">${l}</text>`});
   if(names)names.forEach((n,j)=>{b+=`<rect x="${60+j*110}" y="186" width="12" height="12" fill="${COL[j]}"/><text x="${77+j*110}" y="197" font-size="13" fill="#22402a">${n}</text>`});
-  return svg(W,names?206:190,b,'bars');
+  return svg(W,names||to?206:190,b,'bars');
 };
-const lineSvg=(labels,vals,yMin,yMax,step)=>{
-  const W=340,base=160,top=14,sc=(base-top)/(yMax-yMin),dx=(W-70)/(labels.length-1);let b='';
-  for(let v=yMin;v<=yMax;v+=step){const y=base-(v-yMin)*sc;b+=`<line x1="44" y1="${y}" x2="${W-10}" y2="${y}" stroke="#22402a33"/><text x="38" y="${y+5}" text-anchor="end" font-size="13" fill="#22402a">${v}</text>`}
-  const pts=vals.map((v,i)=>[56+i*dx,base-(v-yMin)*sc]);
-  b+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#3f6fe0" stroke-width="3"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#d6402b"/>`).join('')+labels.map((l,i)=>`<text x="${56+i*dx}" y="${base+18}" text-anchor="middle" font-size="12" font-weight="700" fill="#22402a">${l}</text>`).join('');
-  return svg(W,190,b,'bars');
+/* Temperaturkurve fra 0: tynd streg pr. grad, tykkere streg og tal pr. 5 grader */
+const lineSvg=(labels,vals,yMax)=>{
+  const W=340,base=14+Math.max(150,yMax*9),sc=(base-14)/yMax,dx=(W-70)/(labels.length-1);let b='';
+  for(let v=0;v<=yMax;v++){const y=(base-v*sc).toFixed(1),st=v%5===0;b+=`<line x1="44" y1="${y}" x2="${W-10}" y2="${y}" stroke="${st?'#22402a99':'#22402a2e'}" stroke-width="${st?1.6:1}"/>`+(st?`<text x="38" y="${(base-v*sc+5).toFixed(1)}" text-anchor="end" font-size="13" font-weight="700" fill="#22402a">${v}</text>`:'')}
+  const pts=vals.map((v,i)=>[+(56+i*dx).toFixed(1),+(base-v*sc).toFixed(1)]);
+  b+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#3f6fe0" stroke-width="3"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#d6402b"/>`).join('')+labels.map((l,i)=>`<text x="${(56+i*dx).toFixed(1)}" y="${base+18}" text-anchor="middle" font-size="12" font-weight="700" fill="#22402a">${l}</text>`).join('');
+  return svg(W,base+30,b,'bars');
 };
 const SETS=[['Fodbold','Håndbold','Svømning','Gymnastik','Badminton'],['Pizza','Pasta','Burger','Sushi','Pandekager'],['Hund','Kat','Kanin','Fisk','Hamster'],['Rød','Blå','Grøn','Gul','Lilla'],['Bogstaver','Tal','Billeder','Musik','Leg']];
 const dataSet=(k)=>sample(pick(SETS),k);
@@ -1046,10 +1075,10 @@ B.sojle=mk('b_sojle',L=>{
   const k=L===1?4:5,lab=dataSet(k),step=L===1?pick([1,2,5]):pick([5,10]),mx=rnd(5,8),vals=lab.map(()=>rnd(1,mx)*step/(L===3&&step%2===0&&Math.random()<.5?2:1));
   const yMax=Math.ceil(Math.max(...vals)/step)*step,vis=barsSvg(lab,[vals],yMax,step),i=rnd(0,k-1),f=rnd(0,3),h='Følg toppen af søjlen vandret ind til tallene til venstre.';
   const uniqMax=vals.filter(v=>v===Math.max(...vals)).length===1;
-  const ctx='Diagrammet viser, hvad børnene i en klasse har valgt.';
+  const ctx=`Diagrammet viser, hvad børnene ${sum(vals)>28?'på en skole':'i en klasse'} har valgt.`;
   if(f===0||L===1&&f===3)return NUM(`${ctx} Hvor mange har valgt <b>${lab[i]}</b>?`,vals[i],h,{visual:vis});
   if(f===1)return NUM(`${ctx} Hvor mange børn er der i alt?`,sum(vals),'Aflæs hver søjle, og læg dem sammen.',{visual:vis,paper:true});
-  if(f===2&&uniqMax){const w=vals.indexOf(Math.max(...vals));return MC(`${ctx} Hvilken er den mest valgte?`,lab[w],lab.filter((_,j)=>j!==w).slice(0,3),h,{visual:vis})}
+  if(f===2&&uniqMax){const w=vals.indexOf(Math.max(...vals));return MC(`${ctx} Hvilken er den mest valgte?`,lab[w],lab.filter((_,j)=>j!==w).slice(0,3),'Find den højeste søjle, og læs navnet under den.',{visual:vis})}
   const j=(i+1)%k,[bg,sm]=vals[i]>=vals[j]?[i,j]:[j,i];
   if(vals[bg]===vals[sm])return NUM(`${ctx} Hvor mange har valgt <b>${lab[i]}</b>?`,vals[i],h,{visual:vis});
   return NUM(`${ctx} Hvor mange flere har valgt <b>${lab[bg]}</b> end <b>${lab[sm]}</b>?`,vals[bg]-vals[sm],'Aflæs begge søjler, og træk det mindste fra det største.',{visual:vis});
@@ -1066,14 +1095,14 @@ B.tabLaes=mk('b_tabLaes',L=>{
   const lab=dataSet(4),a=lab.map(()=>rnd(L===1?3:12,L===1?25:80)),i=rnd(0,3),j=(i+1+rnd(0,2))%4,f=rnd(0,2);
   const tab=`<table class="tbl"><tr><th>Valg</th><th>Antal børn</th></tr>${lab.map((x,n)=>`<tr><th>${x}</th><td>${a[n]}</td></tr>`).join('')}</table>`;
   if(f===0)return NUM(`Hvor mange børn har valgt <b>${lab[i]}</b> og <b>${lab[j]}</b> tilsammen?`,a[i]+a[j],'Find de to rækker i tabellen, og læg tallene sammen.',{visual:tab,paper:L>1});
-  if(f===1&&a[i]!==a[j]){const [b,s]=a[i]>a[j]?[i,j]:[j,i];return NUM(`Hvor mange flere har valgt <b>${lab[b]}</b> end <b>${lab[s]}</b>?`,a[b]-a[s],'Træk det mindste tal fra det største.',{visual:tab})}
+  if(f===1&&a[i]!==a[j]){const [b,s]=a[i]>a[j]?[i,j]:[j,i];return NUM(`Hvor mange flere har valgt <b>${lab[b]}</b> end <b>${lab[s]}</b>?`,a[b]-a[s],`Find ${lab[b]} og ${lab[s]} i tabellen. Træk det mindste af de to tal fra det største.`,{visual:tab})}
   return NUM('Hvor mange børn har svaret i alt?',sum(a),'Læg alle tallene i tabellen sammen.',{visual:tab,paper:true});
 });
 B.typetal=mk('b_typetal',L=>{
   for(let g=0;g<60;g++){
-    const base=L===1?rnd(3,7):L===2?rnd(34,38):rnd(10,30),span=L===1?4:L===2?5:6,n=L===1?9:L===2?12:15,vals=Array.from({length:n},()=>base+rnd(0,span-1)),c={};vals.forEach(v=>c[v]=(c[v]||0)+1);
+    const base=L===1?0:L===2?rnd(34,38):rnd(10,30),span=L===3?6:5,n=L===1?9:L===2?12:15,vals=Array.from({length:n},()=>base+rnd(0,span-1)),c={};vals.forEach(v=>c[v]=(c[v]||0)+1);
     const mx=Math.max(...Object.values(c));if(Object.values(c).filter(x=>x===mx).length!==1)continue;
-    const mode=+Object.keys(c).find(k=>c[k]===mx),what=L===2?'Skostørrelser i en klasse':L===1?'Antal søskende i en klasse':'Antal point i en spillerunde';
+    const mode=+Object.keys(c).find(k=>c[k]===mx),what=L===2?'Skostørrelser i en klasse':L===1?'Ni børn har talt deres søskende':'Antal point i en spillerunde';
     const w=uniq(vals.filter(v=>v!==mode)).slice(0,3);if(w.length<3)continue;
     return MC(`${what}: ${vals.join(', ')}. Hvilket tal er <b>typetallet</b>?`,String(mode),w.map(String),'Typetallet er det tal, der står flest gange. Tæl, hvor mange gange hvert tal er med.');
   }
@@ -1086,8 +1115,9 @@ B.chance5=mk('b_chance5',L=>{
     return MC(`${t}. Hvor sandsynligt er det?`,a,CH5.filter(x=>x!==a),'Tænk på, hvor mange udfald der er i alt, og hvor mange der passer.')}
   const tot=pick([4,5,8,10,12]),opts=[];
   for(let f=0;f<=tot;f++){const p=f/tot;let w=null;if(f===0)w='umulig';else if(f===tot)w='sikker';else if(f*2===tot)w='lige stor chance';else if(p<=.25)w='usandsynlig';else if(p>=.75)w='sandsynlig';if(w)opts.push([f,w])}
-  const [f,a]=pick(opts),col=pick(['rød','blå','grøn']);
-  return MC(`En pose har ${tot} kugler. ${f} af dem er ${col}, og resten er hvide. Du trækker en kugle uden at kigge. Hvor sandsynligt er det, at den er ${col}?`,a,CH5.filter(x=>x!==a),'Sammenlign antal gunstige kugler med det samlede antal kugler.');
+  const [f,a]=pick(opts),col=pick(['rød','blå','grøn']),fl=FARV_FL[col];
+  const pose=f===0?`En pose har ${tot} kugler, og de er alle hvide.`:f===tot?`En pose har ${tot} kugler, og de er alle ${fl}.`:`En pose har ${tot} kugler. ${f} af dem er ${f===1?col:fl}, og resten er hvide.`;
+  return MC(`${pose} Du trækker en kugle uden at kigge. Hvor sandsynligt er det, at den er ${col}?`,a,CH5.filter(x=>x!==a),f===0||f===tot?`Er der ${fl} kugler i posen? Er der kugler med andre farver?`:`Er ${f} under halvdelen, lige halvdelen eller over halvdelen af ${tot} kugler?`,{visual:ballS(tot,f,COLS[col])});
 });
 B.talfoelge=mk('b_talfoelge',L=>{
   if(L===1){const st=pick([5,10,25,50,100,250]),a=rnd(2,40)*5,seq=[0,1,2,3].map(i=>a+i*st);return NUM('Hvilket tal kommer nu?',a+4*st,'Se, hvor meget tallene stiger hver gang.',{eq:`${seq.map(v=>fmt(v)).join(', ')}, ?`,noEval:true})}
@@ -1101,13 +1131,13 @@ B.talfoelge=mk('b_talfoelge',L=>{
 B.taendstik=mk('b_taendstik',L=>{
   const per=rnd(2,5),st=rnd(1,4),n1=per+st,k=L===1?4:L===2?7:10;
   const rows=[1,2,3].map(i=>[`Figur ${i}`,per*i+st]);
-  return NUM(`En række figurer er bygget af tændstikker. Hvor mange tændstikker skal der til i figur ${k}?`,per*k+st,`Se, hvor mange tændstikker der kommer til for hver ny figur. Gang det med figurens nummer, og læg resten til.`,{visual:tbl(['Figur','Tændstikker'],[[1,per+st],[2,2*per+st],[3,3*per+st]])});
+  return NUM(`En række figurer er bygget af tændstikker. Hvor mange tændstikker skal der til i figur ${k}?`,per*k+st,`Se, hvor mange tændstikker der kommer til for hver ny figur. Fra figur 1 til figur ${k} kommer der ${k-1} nye figurer.`,{visual:tbl(['Figur','Tændstikker'],[[1,per+st],[2,2*per+st],[3,3*per+st]])});
 });
 B.ligBasis=mk('b_ligBasis',L=>{
   const x=rnd(L===1?5:12,L===1?50:120),a=rnd(L===1?10:25,L===1?60:150),f=rnd(0,2),n=navn();
   if(f===0)return NUM(`${n} tænker på et tal. ${n} lægger ${a} til og får ${x+a}. Hvilket tal tænker ${n} på?`,x,'Gå baglæns: Hvad skal du trække fra?');
   if(f===1)return NUM(`${n} tænker på et tal. ${n} trækker ${a} fra og får ${x}. Hvilket tal tænker ${n} på?`,x+a,'Gå baglæns: Hvad skal du lægge til?');
-  const m=rnd(2,9);return NUM(`${n} tænker på et tal. ${n} ganger det med ${m} og får ${x*m}. Hvilket tal tænker ${n} på?`,x,'Gå baglæns: Hvad skal du dele med?');
+  const m=rnd(2,9);return NUM(`${n} tænker på et tal. ${n} ganger det med ${m} og får ${fmt(x*m)}. Hvilket tal tænker ${n} på?`,x,'Gå baglæns: Hvad skal du dele med?');
 });
 B.vaegtLig=mk('b_vaegtLig',L=>{
   const x=rnd(2,L===1?9:20),a=rnd(1,L===1?9:15);
@@ -1117,14 +1147,14 @@ B.vaegtLig=mk('b_vaegtLig',L=>{
 A.omkr=mk('a_omkr',L=>{
   if(L===1){const n=pick([5,6,8]),s=rnd(4,15),nm=n===5?'femkant':n===6?'sekskant':'ottekant';
     return Math.random()<.5?NUM(`Omkredsen af en regulær ${nm} er ${n*s} cm. Hvor lang er hver side?`,s,`En regulær ${nm} har ${n} lige lange sider.`,{suffix:'cm'}):NUM(`En regulær ${nm} har siden ${s} cm. Hvad er omkredsen?`,n*s,`Gang antal sider med længden af én side.`,{suffix:'cm'})}
-  if(L===2){const w=rnd(8,40),h=rnd(4,w-1),P=2*(w+h),f=rnd(0,1);
-    return f?NUM(`Omkredsen af et rektangel er ${P} cm. Den ene side er ${w} cm. Hvor lang er den korte side?`,h,'Træk de to lange sider fra omkredsen. Del resten med 2.',{suffix:'cm',paper:true}):NUM(`Omkredsen af et rektangel er ${P} cm. Den korte side er ${h} cm. Hvor lang er den lange side?`,w,'Træk de to korte sider fra omkredsen. Del resten med 2.',{suffix:'cm',paper:true})}
+  if(L===2){const w=rnd(8,40),h=rnd(Math.max(4,Math.ceil(w/4)),w-1),P=2*(w+h),f=rnd(0,1);
+    return f?NUM(`Omkredsen af et rektangel er ${P} cm. Den lange side er ${w} cm. Hvor lang er den korte side?`,h,'Træk de to lange sider fra omkredsen. Del resten med 2.',{suffix:'cm',paper:true}):NUM(`Omkredsen af et rektangel er ${P} cm. Den korte side er ${h} cm. Hvor lang er den lange side?`,w,'Træk de to korte sider fra omkredsen. Del resten med 2.',{suffix:'cm',paper:true})}
   const {W,Hh,cw,ch}=lForm();return NUM('Figuren er et rektangel, hvor et hjørne er skåret væk. Nogle sider er ikke målt. Hvad er omkredsen?',2*(W+Hh),'Flyt de to indre sider ud til kanten i tankerne. De har samme samlede længde som siderne, der mangler på et helt rektangel.',{visual:lsvg(W,Hh,cw,ch,[null,null,null,null,W,Hh]),suffix:'cm',paper:true});
 });
 A.areal=mk('a_areal',L=>{
   if(L===1){const w=rnd(12,60),h=rnd(8,40);return NUM('Hvad er arealet af rektanglet?',w*h,'Areal er længde gange bredde.',{visual:art.rect(w,h,w,h,'m'),suffix:'m²',paper:true})}
-  if(L===2){const w=rnd(8,30),h=rnd(5,25),f=rnd(0,1);
-    return f?NUM(`Et rektangel har arealet ${fmt(w*h)} cm². Længden er ${w} cm. Hvor bred er rektanglet?`,h,'Hvilket tal ganget med længden giver arealet? Del arealet med længden.',{suffix:'cm',paper:true}):NUM(`Et rektangel har arealet ${fmt(w*h)} m². Bredden er ${h} m. Hvor lang er rektanglet?`,w,'Del arealet med bredden.',{suffix:'m',paper:true})}
+  if(L===2){const w=rnd(8,30),h=rnd(Math.max(4,Math.ceil(w/4)),Math.min(25,w-1)),f=rnd(0,1);
+    return f?NUM(`Et rektangel har arealet ${fmt(w*h)} cm². Længden er ${w} cm. Hvor bredt er rektanglet?`,h,'Hvilket tal ganget med længden giver arealet? Del arealet med længden.',{suffix:'cm',paper:true}):NUM(`Et rektangel har arealet ${fmt(w*h)} m². Bredden er ${h} m. Hvor langt er rektanglet?`,w,'Del arealet med bredden.',{suffix:'m',paper:true})}
   const {W,Hh,cw,ch}=lForm();return NUM('Figuren er et rektangel, hvor et hjørne er skåret væk. Hvad er arealet?',W*Hh-cw*ch,'Regn arealet af hele rektanglet. Træk så arealet af det stykke, der er skåret væk. Eller del figuren i to rektangler.',{visual:lsvg(W,Hh,cw,ch,[W-cw,ch,cw,Hh-ch,W,Hh]),suffix:'cm²',paper:true});
 });
 A.omkAreal=mk('a_omkAreal',L=>{
@@ -1141,7 +1171,7 @@ A.arealEnh=mk('a_arealEnh',L=>{
 A.vinkelGr=mk('a_vinkelGr',L=>{
   if(L===1){const T={spids:[25,40,55,70,85],ret:[90],stump:[95,110,125,140,165],overstump:[190,220,250,300,340]},ty=pick(['spids','ret','stump','overstump']),d=pick(T[ty]),nm={spids:'spids',ret:'ret',stump:'stump',overstump:'overstump'};
     return MC(`En vinkel er ${d}°. Hvad kalder man den?`,cap(nm[ty]),['Spids','Ret','Stump','Overstump'].filter(x=>x!==cap(nm[ty])),'Sammenlign med 90°, som er hjørnet på et stykke papir, og med 180°, som er en lige linje.')}
-  if(L===2){const d=pick([30,60,90,120,150]),opts=[30,60,90,120,150].filter(x=>x!==d);return MC('Hvor stor er vinklen cirka?',d+'°',sample(opts,3).map(x=>x+'°'),'Sammenlign med en ret vinkel, 90°. Er den halvt så stor, ca. 45°? Er den dobbelt så stor som 60°?',{visual:G.vinkelSvg(d)})}
+  if(L===2){const d=pick([30,60,90,120,150]),opts=[30,60,90,120,150].filter(x=>x!==d);return MC('Hvor stor er vinklen cirka?',d+'°',sample(opts,3).map(x=>x+'°'),'Sammenlign med hjørnet på et stykke papir, som er 90°. Er vinklen mindre eller større? Ligger den tæt på en ret vinkel eller langt fra?',{visual:G.vinkelSvg(d)})}
   const h=rnd(1,5);return NUM(`Hvor stor er vinklen mellem urets visere klokken ${h}:00? (Hele uret er 360°, og der er 12 timer)`,h*30,'Hvor mange grader er der pr. time på uret? Gang med antal timer fra 12.',{suffix:'°'});
 });
 A.vinkelSum=mk('a_vinkelSum',L=>{
@@ -1156,25 +1186,25 @@ A.koord=mk('a_koord',L=>{
     return MC(`Hvad er koordinatsættet til punktet ${p.l}?`,cs(p.x,p.y),uniq([cs(p.y,p.x),cs(p.x+1,p.y),cs(p.x,p.y-1<0?p.y+2:p.y-1),cs(p.x-1<0?p.x+2:p.x-1,p.y+1)]).filter(x=>x!==cs(p.x,p.y)),'Koordinatsættet skrives (x, y): først vandret, så lodret.',{visual:coordSvg(size,pts)})}
   const x1=rnd(1,5),y1=rnd(1,4),x2=x1+rnd(2,5),y2=y1+rnd(2,5),A_={x:x1,y:y1,l:'A'},B_={x:x2,y:y1,l:'B'},C_={x:x2,y:y2,l:'C'};
   if(L===2)return MC('A, B og C er tre hjørner i et rektangel ABCD. Hvad er koordinatsættet til det fjerde hjørne D?',cs(x1,y2),uniq([cs(x2,y1),cs(y2,x1),cs(x2,y2),cs(x1,y1)]).filter(x=>x!==cs(x1,y2)),'D står lige over A og lige ved siden af C. Hvilke koordinater deler D med dem?',{visual:coordSvg(size,[A_,B_,C_],{poly:[[x1,y1],[x2,y1],[x2,y2]]})});
-  const f=rnd(0,1);return NUM(`Rektanglet ABCD har hjørnerne A${cs(x1,y1)} og C${cs(x2,y2)}, og siderne følger gitteret. Hvad er ${f?'arealet':'omkredsen'} i enheder? (Én enhed er afstanden mellem to gitterlinjer)`,f?(x2-x1)*(y2-y1):2*((x2-x1)+(y2-y1)),'Find længden og bredden ved at tage forskellen mellem x-koordinaterne og forskellen mellem y-koordinaterne.',{visual:coordSvg(size,[A_,C_])});
+  const f=rnd(0,1);return NUM(`Rektanglet ABCD har hjørnerne A${cs(x1,y1)} og C${cs(x2,y2)}, og siderne følger gitteret. Hvert tern er 1 cm × 1 cm. Hvad er rektanglets ${f?'areal':'omkreds'}?`,f?(x2-x1)*(y2-y1):2*((x2-x1)+(y2-y1)),`Find længden som forskellen mellem ${x1} og ${x2} og bredden som forskellen mellem ${y1} og ${y2}. ${f?'Gang dem.':'Læg så alle fire sider sammen.'}`,{visual:coordSvg(size,[A_,C_]),suffix:f?'cm²':'cm'});
 });
 A.transf=mk('a_transf',L=>{
   const size=10;
   if(L===1){const x=rnd(1,6),y=rnd(1,6),dx=rnd(1,4),dy=rnd(1,4),P={x,y,l:'P'};
     return MC(`Punktet P${cs(x,y)} forskydes ${dx} til højre og ${dy} op. Hvad er koordinatsættet for det nye punkt?`,cs(x+dx,y+dy),uniq([cs(x+dy,y+dx),cs(x+dx,y),cs(x,y+dy),cs(x-dx<0?x+dx+1:x-dx,y+dy)]).filter(v=>v!==cs(x+dx,y+dy)),'Til højre ændrer x-koordinaten sig. Op ændrer y-koordinaten sig.',{visual:coordSvg(size,[P])})}
   if(L===2){if(Math.random()<.5){const k=rnd(3,7),x=rnd(Math.max(1,2*k-size),k-1),y=rnd(1,9),P={x,y,l:'P'};
-      return MC(`Punktet P${cs(x,y)} spejles i den røde lodrette linje. Hvad er koordinatsættet for spejlbilledet?`,cs(2*k-x,y),uniq([cs(x,2*k-y>size?y+1:2*k-y),cs(k-x<0?k+1:k-x,y),cs(y,2*k-x),cs(2*k-x,y+1)]).filter(v=>v!==cs(2*k-x,y)),'Spejlbilledet ligger lige langt fra linjen, men på den anden side. Kun x-koordinaten ændrer sig.',{visual:coordSvg(size,[P],{mirrorX:k})})}
+      return MC(`Punktet P${cs(x,y)} spejles i den røde lodrette linje. Hvad er koordinatsættet for spejlbilledet?`,cs(2*k-x,y),uniq([cs(x,2*k-y>size||2*k-y<0?y+1:2*k-y),cs(k-x<0?k+1:k-x,y),cs(y,2*k-x),cs(2*k-x,y+1)]).filter(v=>v!==cs(2*k-x,y)),'Spejlbilledet ligger lige langt fra linjen, men på den anden side. Kun x-koordinaten ændrer sig.',{visual:coordSvg(size,[P],{mirrorX:k})})}
     const k=rnd(3,7),y=rnd(Math.max(1,2*k-size),k-1),x=rnd(1,9),P={x,y,l:'P'};
     return MC(`Punktet P${cs(x,y)} spejles i den røde vandrette linje. Hvad er koordinatsættet for spejlbilledet?`,cs(x,2*k-y),uniq([cs(2*k-x<=size&&2*k-x>=0?2*k-x:x+1,y),cs(x,k-y<0?k+1:k-y),cs(y,2*k-y),cs(x+1,2*k-y)]).filter(v=>v!==cs(x,2*k-y)),'Spejlbilledet ligger lige langt fra linjen, men på den anden side. Kun y-koordinaten ændrer sig.',{visual:coordSvg(size,[P],{mirrorY:k})})}
   const c=rnd(3,7),a=rnd(1,3),b=rnd(1,3),turn=pick([['90° med uret',[c+b,c-a]],['90° mod uret',[c-b,c+a]],['180°',[c-a,c-b]]]),P={x:c+a,y:c+b,l:'P'},C={x:c,y:c,l:'C',c:'#2ea56a'};
   const right=cs(turn[1][0],turn[1][1]),w=uniq([cs(c+b,c-a),cs(c-b,c+a),cs(c-a,c-b),cs(c-a,c+b),cs(c+b,c+a)]).filter(v=>v!==right);
-  return MC(`Punktet P${cs(P.x,P.y)} drejes ${turn[0]} om punktet C${cs(c,c)}. Hvad er koordinatsættet for det nye punkt?`,right,w,'Tegn en lodret og en vandret linje gennem C. Hvor kommer P hen, når den drejes ét fjerdedel omgang?',{visual:coordSvg(size,[P,C])});
+  return MC(`Punktet P${cs(P.x,P.y)} drejes ${turn[0]} om punktet C${cs(c,c)}. Hvad er koordinatsættet for det nye punkt?`,right,w,'Tegn en lodret og en vandret linje gennem C. '+(turn[0]==='180°'?'180° er en halv omgang. P kommer lige så langt fra C på den modsatte side.':'90° er en fjerdedel omgang. Hvor kommer P hen, når det drejes '+(turn[0]==='90° med uret'?'samme vej som':'modsat')+' urets visere?'),{visual:coordSvg(size,[P,C])});
 });
 A.skala=mk('a_skala',L=>{
   if(L===1){const u=pick([2,5,10,20,50]),c=rnd(2,12);return NUM(`På et kort svarer 1 cm til ${u} km i virkeligheden. To byer er ${c} cm fra hinanden på kortet. Hvor langt er der i virkeligheden?`,u*c,'Hver cm på kortet er det samme antal km. Gang antal cm med det.',{suffix:'km'})}
   if(L===2){const u=pick([2,5,10,25]),c=rnd(2,12);return NUM(`På et kort svarer 1 cm til ${u} km. Der er ${u*c} km mellem to byer. Hvor mange cm er der mellem byerne på kortet?`,c,'Hvor mange gange går afstanden til 1 cm op i den rigtige afstand?',{suffix:'cm'})}
-  const [sk,m]=pick([[100,1],[500,5],[1000,10],[10000,100]]),c=rnd(2,15);
-  return NUM(`En tegning har skalaen 1 : ${fmt(sk)}. Det vil sige, at 1 cm på tegningen er ${m} m i virkeligheden. En mur er ${c} cm på tegningen. Hvor lang er muren i virkeligheden?`,c*m,'Gang antal cm på tegningen med det antal meter, 1 cm svarer til.',{suffix:'m'});
+  const [sk,m,en,den]=pick([[100,1,'En mur','muren'],[500,5,'En bygning','bygningen'],[1000,10,'En vej','vejen'],[10000,100,'En sti','stien']]),c=rnd(2,15);
+  return NUM(`En tegning har skalaen 1 : ${fmt(sk)}. Det vil sige, at 1 cm på tegningen er ${m} m i virkeligheden. ${en} er ${c} cm på tegningen. Hvor lang er ${den} i virkeligheden?`,c*m,'Gang antal cm på tegningen med det antal meter, 1 cm svarer til.',{suffix:'m'});
 });
 const kasseSvg=(l,b,h)=>svg(250,190,`<polygon points="50,60 150,60 150,150 50,150" fill="#8fd0f2" stroke="#22402a" stroke-width="3"/><polygon points="50,60 80,35 180,35 150,60" fill="#b8e2f7" stroke="#22402a" stroke-width="3"/><polygon points="150,60 180,35 180,125 150,150" fill="#6bb8e0" stroke="#22402a" stroke-width="3"/><text x="100" y="172" text-anchor="middle" font-size="16" font-weight="700" fill="#22402a">${l} cm</text><text x="203" y="82" font-size="16" font-weight="700" fill="#22402a">${b} cm</text><text x="44" y="108" text-anchor="end" font-size="16" font-weight="700" fill="#22402a">${h} cm</text>`,'kasse');
 A.rumfang=mk('a_rumfang',L=>{
@@ -1188,7 +1218,7 @@ A.rumfang=mk('a_rumfang',L=>{
 /* ================= FLERE OPGAVETYPER ================= */
 const mkLinje=(name,cfg)=>mk(name,L=>{
   const [min,max,step]=pick(cfg[L-1]),n=Math.round((max-min)/step),v=min+rnd(1,n-1)*step;
-  return NUM('Hvilket tal peger pilen på?',v,`Tæl stregerne fra ${fmt(min)}. Hver streg er ${fmt(step)} mere.`,{visual:art.numberline(min,max,step,v)});
+  return NUM('Hvilket tal peger pilen på?',v,`Tæl stregerne fra ${fmt(min)}. Hver streg er ${fmt(step)} mere.`,{visual:art.numberline(min,max,step,v).replace(/>(\d{4,})<\/text>/g,(m,d)=>`>${fmt(+d)}</text>`)});
 });
 B.talLinje=mkLinje('b_talLinje',[[[0,100000,10000],[0,10000,1000]],[[20000,30000,1000],[0,50000,5000],[10000,20000,1000]],[[45000,46000,100],[12500,13000,50],[0,1000,100]]]);
 A.talLinje=mkLinje('a_talLinje',[[[0,1000000,100000],[0,100000,10000]],[[250000,300000,5000],[600000,700000,10000],[0,500000,50000]],[[999000,1000000,100],[450000,455000,500],[120000,121000,100]]]);
@@ -1210,7 +1240,7 @@ A.foelge=mk('a_foelge',L=>{
 A.funk=mk('a_funk',L=>{
   const xs=sample([2,3,4,5,6,7,8,9,10,12],4);
   if(L===1){const k=pick([3,4,5,6,7,8]),c=pick([0,2,3,5,10]),f=x=>k*x+c,rule=c?`Ud = Ind × ${k} + ${c}`:`Ud = Ind × ${k}`,rows=xs.slice(0,3).map(x=>[x,f(x)]),y=xs[3];
-    return NUM(`Reglen er: <b>${rule}</b>. Hvad bliver Ud, når Ind er ${y}?`,f(y),'Sæt tallet ind i reglen. Gang først, læg så til.',{visual:`<table class="tb"><tr><td>Ind</td><td>Ud</td></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`})}
+    return NUM(`Reglen er: <b>${rule}</b>. Hvad bliver Ud, når Ind er ${y}?`,f(y),`Sæt ${y} ind på Inds plads. Gang med ${k}${c?`, og læg så ${c} til`:''}.`,{visual:`<table class="tb"><tr><td>Ind</td><td>Ud</td></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`})}
   if(L===2){const k=rnd(2,9),c=rnd(2,15),f=x=>k*x+c,rows=xs.slice(0,3).map(x=>[x,f(x)]),y=xs[3],ans=f(y);
     return NUM('Find reglen i tabellen. Hvad skal der stå på spørgsmålstegnets plads?',ans,'Find først, hvor meget Ud vokser, når Ind vokser med 1. Det er tallet, du skal gange med. Se så, hvad der er tilbage.',{visual:`<table class="tb"><tr><td>Ind</td><td>Ud</td></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}<tr><td>${y}</td><td>?</td></tr></table>`})}
   const k=rnd(2,9),c=rnd(1,12),f=x=>k*x+c,rows=xs.slice(0,3).map(x=>[x,f(x)]),right=`Gang med ${k}, og læg ${c} til`;
@@ -1221,7 +1251,7 @@ A.histKomp=mk('a_histKomp',L=>{
   const a=rnd(1200,9800),b=rnd(1200,9800),c=rnd(1200,9800),f=rnd(0,2),nm=navn();
   if(new Set([a,b,c]).size<3)return A.histKomp(L);
   const mx=Math.max(a,b,c),mn=Math.min(a,b,c),by=pick(['Odense','Aalborg','Esbjerg']);
-  if(f===0)return NUM(`En kiosk sælger ${fmt(a)} is i juni, ${fmt(b)} i juli og ${fmt(c)} i august. Hvor mange flere is sælger den i den bedste måned end i den dårligste?`,mx-mn,'Find den største og den mindste måned. Træk så fra hinanden.',{paper:true});
+  if(f===0)return NUM(`En kiosk sælger ${fmt(a)} is i juni, ${fmt(b)} i juli og ${fmt(c)} i august. Hvor mange flere is sælger den i den bedste måned end i den dårligste?`,mx-mn,'Find det største og det mindste salg. Træk det mindste tal fra det største.',{paper:true});
   if(f===1)return NUM(`Til tre fodboldkampe kommer der ${fmt(a)}, ${fmt(b)} og ${fmt(c)} tilskuere. Hvor mange tilskuere er der i alt?`,a+b+c,'Læg de tre tal sammen. Stil dem op under hinanden.',{paper:true});
   return NUM(`${nm} tæller ${fmt(a)} skridt om mandagen og ${fmt(b)} om tirsdagen. Målet for de to dage er ${fmt(a+b+c)} skridt. Hvor mange skridt mangler endnu?`,c,'Læg de to dage sammen. Træk så fra målet.',{paper:true});
 });
@@ -1233,8 +1263,8 @@ A.g3=mk('a_g3',L=>{
 const PAIRSA={laengde:[['m','cm',100],['km','m',1000],['cm','mm',10],['m','mm',1000]],vaegt:[['kg','g',1000],['ton','kg',1000]],rum:[['l','ml',1000],['l','dl',10],['l','cl',100],['dl','ml',100]]};
 const mkOmrA=(name,cat)=>mk(name,L=>{
   const [a,b,f]=pick(PAIRSA[cat]),dd=Math.round(Math.log10(f));
-  if(L===1){const d=Math.min(2,dd),N=rnd(11,999),v=N/10**d;return NUM(`${fmt(v)} ${a} er hvor mange ${b}?`,N*f/10**d,`1 ${a} er ${fmt(f)} ${b}. Gang med ${fmt(f)}, så rykker kommaet.`,{suffix:b})}
-  if(L===2){const N=rnd(110,9999);return NUM(`${fmt(N)} ${b} er hvor mange ${a}? (Skriv med komma)`,R3(N/f),`${fmt(f)} ${b} er 1 ${a}. Del med ${fmt(f)}, så rykker kommaet.`,{suffix:a,comma:true})}
+  if(L===1){const d=Math.min(2,dd);let N;do N=rnd(11,999);while(N%10**d===0);const v=N/10**d;return NUM(`${fmt(v)} ${a} er hvor mange ${b}?`,N*f/10**d,`1 ${a} er ${fmt(f)} ${b}. Gang med ${fmt(f)}, så rykker kommaet.`,{suffix:b})}
+  if(L===2){let N;do N=rnd(110,9999);while(N%f===0);return NUM(`${fmt(N)} ${b} er hvor mange ${a}? (Skriv med komma)`,R3(N/f),`${fmt(f)} ${b} er 1 ${a}. Del med ${fmt(f)}, så rykker kommaet.`,{suffix:a,comma:true})}
   const n=rnd(1,9),r=rnd(1,f-1);
   return NUM(`${n} ${a} og ${r} ${b} er hvor mange ${a}? (Skriv med komma)`,R3(n+r/f),`Gør først resten om til ${a}: ${r} ${b} er ${r} delt med ${fmt(f)}. Læg de hele ${a} til.`,{suffix:a,comma:true});
 });
@@ -1243,9 +1273,9 @@ A.omrV=mkOmrA('a_omrV','vaegt');
 A.omrR=mkOmrA('a_omrR','rum');
 A.maalHist=mk('a_maalHist',L=>{
   const nm=navn(),f=rnd(0,3);
-  if(f===0){const a=rnd(2,9)+rnd(1,9)/10,k=rnd(3,6),c=rnd(15,60);return NUM(`${nm} skal bruge ${k} stykker ledning, hver på ${c} cm. Ledningen købes i meter. Hvor mange meter skal ${nm} mindst bruge i alt?`,R3(k*c/100),'Find først det samlede antal cm. Gør så om til meter.',{suffix:'m',comma:true,paper:true})}
+  if(f===0){const k=rnd(3,6),c=rnd(15,60);return NUM(`${nm} skal bruge ${k} stykker ledning på ${c} cm hver. Hvor mange meter ledning er det i alt?`,R3(k*c/100),'Find først det samlede antal cm. Gør så om til meter.',{suffix:'m',comma:true,paper:true})}
   if(f===1){const p=rnd(2,6),g=rnd(125,475);return NUM(`${nm} køber ${p} pakker smør. Hver pakke vejer ${g} g. Hvor mange kg smør er det i alt?`,R3(p*g/1000),'Find først vægten i g. Gør så om til kg.',{suffix:'kg',comma:true,paper:true})}
-  if(f===2){const d=rnd(2,6),l=rnd(15,95)/10;return NUM(`Et glas rummer ${fmt(R3(l/10))} liter. ${nm} fylder ${d} glas. Hvor mange ml er det i alt?`,R3(d*l*100),'Gør først liter om til ml. Gang så med antal glas.',{suffix:'ml',paper:true})}
+  if(f===2){const d=rnd(2,6),l=rnd(15,50)/10;return NUM(`Et glas rummer ${fmt(R3(l/10))} liter. ${nm} fylder ${d} glas. Hvor mange ml er det i alt?`,R3(d*l*100),'Gør først liter om til ml. Gang så med antal glas.',{suffix:'ml',paper:true})}
   const km=rnd(2,9)+rnd(1,9)/10,m=rnd(2,8)*100;return NUM(`${nm} cykler ${fmt(R1(km))} km til en ven og så ${m} m videre. Hvor mange km er det i alt?`,R3(R1(km)+m/1000),'Gør meter om til km, før du lægger sammen.',{suffix:'km',comma:true,paper:true});
 });
 A.ordnEnh=mk('a_ordnEnh',L=>{
@@ -1258,24 +1288,27 @@ A.ordnEnh=mk('a_ordnEnh',L=>{
   return MC(`Hvilken ${t[3]} er <b>${bigq?'størst':'mindst'}</b>?`,sorted[0].s,sorted.slice(1).map(v=>v.s),'Gør alle til den samme enhed, før du sammenligner.');
 });
 /* Data (Avanceret) */
-const PERS=['Klasse 4.A','Klasse 4.B','Klasse 5.A'],AKT=[['Mand','Tirs','Onsd','Torsd','Fred'],['Jan','Feb','Mar','Apr','Maj'],['Zone 1','Zone 2','Zone 3','Zone 4','Zone 5']];
+/* To grupper i samme diagram: [hvad viser det, gruppenavne, mærker, i teksten, »Hvor mange piger kom der«, i alt, forskel] */
+const DOB=[
+  {hd:'Diagrammet viser, hvor mange børn der kom i svømmehallen på fire dage.',nm:['Piger','Drenge'],lab:['Man.','Tirs.','Ons.','Tors.'],ved:['om mandagen','om tirsdagen','om onsdagen','om torsdagen'],q:g=>`Hvor mange ${g.toLowerCase()} kom der`,alt:'Hvor mange børn kom der i alt',dif:'Hvor stor er forskellen mellem antallet af piger og antallet af drenge'},
+  {hd:'Diagrammet viser, hvor mange bøger to klasser læste i fire måneder.',nm:['4.A','4.B'],lab:['Jan.','Feb.','Mar.','Apr.'],ved:['i januar','i februar','i marts','i april'],q:g=>`Hvor mange bøger læste ${g}`,alt:'Hvor mange bøger læste de to klasser tilsammen',dif:'Hvor stor er forskellen mellem antallet af bøger i 4.A og 4.B'},
+  {hd:'Diagrammet viser, hvor mange gæster et lille museum havde i fire måneder.',nm:['Voksne','Børn'],lab:['Maj','Juni','Juli','Aug.'],ved:['i maj','i juni','i juli','i august'],q:g=>`Hvor mange ${g.toLowerCase()} kom der`,alt:'Hvor mange gæster kom der i alt',dif:'Hvor stor er forskellen mellem antallet af voksne og antallet af børn'}];
 A.dobbelt=mk('a_dobbelt',L=>{
-  const k=4,lab=pick(AKT).slice(0,k),step=pick([5,10,20]),n=2,s1=lab.map(()=>rnd(2,8)*step/(Math.random()<.4?2:1)),s2=lab.map(()=>rnd(2,8)*step/(Math.random()<.4?2:1)),nm=pick([['4.A','4.B'],['Piger','Drenge'],['2025','2026']]);
-  const yMax=Math.ceil(Math.max(...s1,...s2)/step)*step,vis=barsSvg(lab,[s1,s2],yMax,step,nm),i=rnd(0,k-1),f=L===1?rnd(0,1):rnd(0,3);
-  if(f===0)return NUM(`Diagrammet sammenligner to grupper. Hvor mange er der i gruppen ${nm[0]} ved ${lab[i]}?`,s1[i],`Find den røde søjle (${nm[0]}) ved ${lab[i]}. Følg toppen ind til tallene til venstre.`,{visual:vis});
-  if(f===1)return NUM(`Hvor mange er der i gruppen ${nm[1]} ved ${lab[i]}?`,s2[i],'Find den blå søjle. Følg toppen ind til tallene.',{visual:vis});
-  if(f===2)return NUM(`Hvor mange er der i alt ved ${lab[i]} (begge grupper)?`,s1[i]+s2[i],'Aflæs begge søjler, og læg dem sammen.',{visual:vis,paper:true});
-  if(s1[i]===s2[i])return NUM(`Hvor mange er der i alt ved ${lab[i]} (begge grupper)?`,s1[i]+s2[i],'Aflæs begge søjler, og læg dem sammen.',{visual:vis,paper:true});
-  return NUM(`Hvor mange flere er der i den ene gruppe end i den anden ved ${lab[i]}?`,Math.abs(s1[i]-s2[i]),'Aflæs begge søjler. Træk den mindste fra den største.',{visual:vis});
+  const D=pick(DOB),k=4,step=pick([5,10,20]),val=()=>rnd(2,8)*step/(L>1&&step>5&&Math.random()<.4?2:1),s1=D.lab.map(val),s2=D.lab.map(val);
+  const yMax=Math.ceil(Math.max(...s1,...s2)/step)*step,vis=barsSvg(D.lab,[s1,s2],yMax,step,D.nm),i=rnd(0,k-1),f=L===1?rnd(0,1):rnd(0,3),ved=D.ved[i];
+  if(f<2)return NUM(`${D.hd} ${D.q(D.nm[f])} ${ved}?`,[s1,s2][f][i],`Find den ${f?'blå':'røde'} søjle (${D.nm[f]}) ved ${D.lab[i]} Følg toppen ind til tallene til venstre.`.replace(/ved (Maj|Juni|Juli) /,'ved $1. '),{visual:vis});
+  if(f===2||s1[i]===s2[i])return NUM(`${D.hd} ${D.alt} ${ved}?`,s1[i]+s2[i],'Aflæs begge søjler, og læg dem sammen.',{visual:vis,paper:true});
+  return NUM(`${D.hd} ${D.dif} ${ved}?`,Math.abs(s1[i]-s2[i]),'Aflæs begge søjler. Træk den mindste fra den største.',{visual:vis});
 });
 A.linje=mk('a_linje',L=>{
-  const lab=['6','9','12','15','18','21'],yMin=pick([0,5]),vals=[];let v=rnd(6,12);
-  for(let i=0;i<6;i++){vals.push(v);v=Math.max(2,v+rnd(-3,5))}
-  const step=2,yMax=Math.ceil((Math.max(...vals)+1)/step)*step,vis=lineSvg(lab,vals,0,yMax,step),i=rnd(0,5),f=L===1?0:rnd(0,2);
+  /* Temperaturen stiger til et højdepunkt og falder så, og den er aldrig ens to gange i træk */
+  const lab=['6','9','12','15','18','21'];let vals=[4,7,9,12,10,6];
+  for(let g=0;g<40;g++){const top=rnd(2,4),a=[rnd(2,9)];for(let i=1;i<6;i++)a.push(a[i-1]+(i<=top?1:-1)*rnd(1,4));if(Math.min(...a)>1){vals=a;break}}
+  const yMax=Math.ceil((Math.max(...vals)+1)/5)*5,vis=lineSvg(lab,vals,yMax),i=rnd(0,5),f=L===1?0:rnd(0,2);
   const hdr='Kurven viser temperaturen i grader (°C) gennem en dag. Tallene under er klokkeslæt.';
-  if(f===0)return NUM(`${hdr} Hvilken temperatur er der klokken ${lab[i]}?`,vals[i],'Find klokkeslættet nederst. Gå op til prikken, og aflæs tallet til venstre.',{visual:vis,suffix:'°C'});
-  if(f===1){const mx=Math.max(...vals);if(vals.filter(x=>x===mx).length>1)return A.linje(L);return MC(`${hdr} Hvornår er det varmest?`,`Klokken ${lab[vals.indexOf(mx)]}`,lab.filter((_,j)=>j!==vals.indexOf(mx)).slice(0,3).map(x=>`Klokken ${x}`),'Find den højeste prik på kurven.',{visual:vis})}
-  const j=rnd(0,4);return NUM(`${hdr} Hvor mange grader steg eller faldt temperaturen fra klokken ${lab[j]} til klokken ${lab[j+1]}?`,Math.abs(vals[j+1]-vals[j]),'Aflæs begge prikker, og find forskellen. Træk den mindste fra den største.',{visual:vis,suffix:'°C'});
+  if(f===0)return NUM(`${hdr} Hvilken temperatur er der klokken ${lab[i]}?`,vals[i],'Find klokkeslættet nederst. Gå op til prikken, og aflæs tallet til venstre. Hver tynd streg er 1 grad.',{visual:vis,suffix:'°C'});
+  if(f===1){const mx=vals.indexOf(Math.max(...vals));return MC(`${hdr} Hvornår er det varmest?`,`Klokken ${lab[mx]}`,sample(lab.filter((_,j)=>j!==mx),3).map(x=>`Klokken ${x}`),'Find den højeste prik på kurven.',{visual:vis})}
+  const j=rnd(0,4);return NUM(`${hdr} Hvor mange grader ændrede temperaturen sig fra klokken ${lab[j]} til klokken ${lab[j+1]}?`,Math.abs(vals[j+1]-vals[j]),'Aflæs begge prikker, og find forskellen. Træk den mindste fra den største. Hver tynd streg er 1 grad.',{visual:vis,suffix:'°C'});
 });
 A.dataTab=mk('a_dataTab',L=>{
   const tot=pick([20,25,40,50]),lab=sample(['Pizza','Pasta','Burger','Salat','Pandekager'],4);let c;
@@ -1311,40 +1344,61 @@ A.sandsyn2=mk('a_sandsyn2',L=>{
 const vz=(o,k,fn)=>{const f=o[k];if(!f)throw new Error('vz mangler '+k);o[k]=mk(f.name,(L,t,s)=>{const x=f(L,t,s);try{if(typeof x.prompt==='string'){x.prompt=x.prompt.replace('kr..','kr.').replace(/\b1 stykker\b/,'1 stykke')}
   if(!x.visual){const v=fn(x,L,String(x.prompt).replace(/<[^>]+>/g,'')+' '+String(x.eq||'').replace(/<[^>]+>/g,''));if(v)x.visual=v}}catch(e){}return x})};
 const EMO=(s,sz)=>`<div style="font-size:${sz||2.4}em;line-height:1.3;text-align:center">${s}</div>`;
-const KEYW=[[/lastbil/i,'🚚'],[/\bbus/i,'🚌'],[/\btog\b|toget/i,'🚆'],[/fly\b|flyver/i,'✈️'],[/cykel/i,'🚲'],[/\bbil(er)?\b/i,'🚗'],[/bøger|bibliotek|\bbog\b/i,'📚'],[/biograf|billet|tilskuere|hallen|\bhal\b/i,'🎟️'],[/pizza/i,'🍕'],[/tærte|kage/i,'🥧'],[/boller|brød|bager/i,'🥐'],[/æble/i,'🍎'],[/perle|snore/i,'📿'],[/blyant/i,'✏️'],[/hæfte/i,'📓'],[/kasser/i,'📦'],[/mælk/i,'🥛'],[/sodavand|flaske/i,'🥤'],[/\bis\b|kiosk/i,'🍦'],[/dåse|fabrik/i,'🥫'],[/sten/i,'🪨'],[/mel\b|poser|pose\b/i,'🛍️'],[/bånd/i,'🎀'],[/akvarium/i,'🐠'],[/flise|gulv|væg|maling/i,'🧱'],[/skridt|løb|løber|går\b/i,'👟'],[/film|minutter|timer|klokken|varer/i,'⏱️'],[/kort\b|skala/i,'🗺️'],[/spar|konto|kr\.|kroner|penge/i,'💰'],[/elever|klasse|skole|børn/i,'🏫'],[/tænker/i,'💭']];
+const KEYW=[[/(^|\s)æg([\s.,?]|$)/i,'🥚'],[/klistermærke/i,'⭐'],[/\breb\b/i,'📏'],[/lastbil/i,'🚚'],[/\bbus/i,'🚌'],[/\btog\b|toget/i,'🚆'],[/fly\b|flyver/i,'✈️'],[/cykel|cykl/i,'🚲'],[/\bbil(er)?\b/i,'🚗'],[/bøger|bibliotek|\bbog\b/i,'📚'],[/biograf|billet|tilskuere|hallen|\bhal\b/i,'🎟️'],[/pizza/i,'🍕'],[/tærte|kage/i,'🥧'],[/boller|brød|bager/i,'🥐'],[/æble/i,'🍎'],[/perle|snore/i,'📿'],[/blyant/i,'✏️'],[/hæfte/i,'📓'],[/kasse|terninger/i,'📦'],[/mælk/i,'🥛'],[/sodavand|flaske/i,'🥤'],[/\bis\b|kiosk/i,'🍦'],[/dåse|fabrik/i,'🥫'],[/sten/i,'🪨'],[/mel\b|poser|pose\b/i,'🛍️'],[/bånd/i,'🎀'],[/akvarium/i,'🐠'],[/flise|gulv|væg|maling/i,'🧱'],[/bor der/i,'🏘️'],[/skridt|\bløb(er)?\b|\bgår\b/i,'👟'],[/film|minutter|timer|klokken|varer/i,'⏱️'],[/(^|\s)kort(et)?\b|skala/i,'🗺️'],[/spar|konto|kr\.|kroner|penge/i,'💰'],[/elever|klasse|skole|børn/i,'🏫'],[/tænker/i,'💭']];
 const scene=(t,def)=>{const a=[];for(const [r,e] of KEYW){if(r.test(t)&&!a.includes(e)){a.push(e);if(a.length>=2)break}}if(!a.length&&def)a.push(def);return a.length?EMO(a.join(' ')):null};
 const sc=def=>(x,L,t)=>scene(t,def);
-const pvTab=(k)=>{const C=k==='k5'?[['Ti-tusinder','10.000'],['Tusinder','1.000'],['Hundreder','100'],['Tiere','10'],['Enere','1']]:k==='k6'?[['Hundrede-tusinder','100.000'],['Ti-tusinder','10.000'],['Tusinder','1.000'],['Hundreder','100'],['Tiere','10'],['Enere','1']]:k==='d2'?[['Enere','1'],['Tiendedele','0,1'],['Hundrededele','0,01']]:[['Enere','1'],['Tiendedele','0,1'],['Hundrededele','0,01'],['Tusindedele','0,001']];
-  const w=k==='k6'?72:k==='k5'?72:84,W=C.length*w+10;let b='';C.forEach((c,i)=>{const x=5+i*w;b+=`<rect x="${x}" y="4" width="${w}" height="46" fill="${i%2?'#fff6d6':'#e8f1ff'}" stroke="#22402a" stroke-width="2"/><text x="${x+w/2}" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#22402a">${c[0]}</text><text x="${x+w/2}" y="42" text-anchor="middle" font-size="14" font-weight="800" fill="#3f4f9a">${c[1]}</text>`});return svg(W,56,b,'pvtab')};
-const hop=n=>{n=Math.min(Math.max(n,2),8);const w=40*n+30;let b=`<line x1="10" y1="60" x2="${w-10}" y2="60" stroke="#22402a" stroke-width="3"/>`;for(let i=0;i<=n;i++){const x=20+i*40;b+=`<line x1="${x}" y1="52" x2="${x}" y2="68" stroke="#22402a" stroke-width="3"/>`;if(i<n)b+=`<path d="M${x} 50 Q${x+20} 8 ${x+40} 50" fill="none" stroke="#d6402b" stroke-width="3"/><path d="M${x+40} 50 l-7 -9 m7 9 l-10 -4" stroke="#d6402b" stroke-width="2.5" fill="none"/>`}return svg(w,76,b,'hop')};
+/* Positionstabel; »|« deler overskriften i to linjer. k7 bruges, når opgaven når en million */
+const PVT={mil:['Millioner','1.000.000'],ht:['Hundrede-|tusinder','100.000'],tt:['Ti-|tusinder','10.000'],t:['Tusinder','1.000'],h:['Hundreder','100'],ti:['Tiere','10'],e:['Enere','1'],d:['Tiendedele','0,1'],hd:['Hundrede-|dele','0,01'],td:['Tusinde-|dele','0,001']};
+const pvTab=k=>{const C={k5:['tt','t','h','ti','e'],k6:['ht','tt','t','h','ti','e'],k7:['mil','ht','tt','t','h','ti','e'],d2:['e','d','hd'],d3:['e','d','hd','td']}[k].map(n=>PVT[n]),w=k==='k5'?72:k==='d2'||k==='d3'?84:66,W=C.length*w+10;let b='';
+  C.forEach((c,i)=>{const x=5+i*w,L=c[0].split('|'),T=(y,s,fs,f)=>`<text x="${x+w/2}" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${f}">${s}</text>`;b+=`<rect x="${x}" y="4" width="${w}" height="54" fill="${i%2?'#fff6d6':'#e8f1ff'}" stroke="#22402a" stroke-width="2"/>`+(L[1]?T(18,L[0],11,'#22402a')+T(30,L[1],11,'#22402a'):T(24,L[0],11,'#22402a'))+T(50,c[1],c[1].length>8?11.5:c[1].length>6?13:14,'#3f4f9a')});return svg(W,62,b,'pvtab')};
+const pvTal=x=>/\d\.\d{3}\.\d{3}|million/i.test(JSON.stringify([x.prompt,x.options,x.eq]))?'k7':'k6';
+/* n spring på en tallinje; bag=true: pilene peger tilbage (mod venstre) */
+const hop=(n,bag)=>{n=Math.min(Math.max(n,1),8);const s=n===1?90:40,w=s*n+40;let b=`<line x1="8" y1="60" x2="${w-8}" y2="60" stroke="#22402a" stroke-width="3"/>`;
+  for(let i=0;i<=n;i++){const x=20+i*s;b+=`<line x1="${x}" y1="52" x2="${x}" y2="68" stroke="#22402a" stroke-width="3"/>`;
+    if(i<n){const a=x+3,c=x+s-3,e=bag?a:c,d=bag?1:-1;b+=`<path d="M${a} 48 Q${x+s/2} 6 ${c} 48" fill="none" stroke="#d6402b" stroke-width="3"/><path d="M${e} 49 l${d*1} -11 M${e} 49 l${d*10} -6" stroke="#d6402b" stroke-width="3" stroke-linecap="round" fill="none"/>`}}
+  return svg(w,76,b,'hop')};
+const hopT=t=>{const m=t.match(/(\d+) spring/);return hop(m?+m[1]:1,/mindre end|tilbage/.test(t))};
 const UNR={'tier':10,'hundrede':100,'tusinde':1000,'titusinde':10000,'hundredetusinde':100000,'hele tal':1,'hele krone':1,'tiendedel':.1,'hundrededel':.01,'10':10,'10 kr':10,'hele kr':1};
 const afrSvg=t=>{const m=t.match(/Rund ([\d.,]+)(?: kr\.)? af til nærmeste ([a-zæøå0-9 ]+?)(?: kr)?(?:\.|\?|$|\s{2})/i);if(!m)return null;const x=+m[1].replace(/\./g,'').replace(',','.');let key=m[2].trim().replace(/ kr$/,'');let u=UNR[key];if(!u&&/^10 kr/.test(m[2]))u=10;if(!u)return null;const lo=R3(Math.floor(x/u+1e-9)*u),hi=R3(lo+u),mid=R3(lo+u/2),d=u<1?(u===.1?1:2):0,dd=u<1?d+1:0;
   const mm=mid===Math.floor(mid)?0:(u<1?d+1:1);
   const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="800" fill="#22402a">${s}</text>`;
   const ff=(v,dc)=>fmt(v,dc);
-  return svg(330,84,`<line x1="30" y1="40" x2="300" y2="40" stroke="#22402a" stroke-width="3"/>`+[30,165,300].map((px,i)=>`<line x1="${px}" y1="28" x2="${px}" y2="52" stroke="#22402a" stroke-width="3"/>`).join('')+T(30,72,ff(lo,d))+T(300,72,ff(hi,d))+T(165,72,ff(mid,mm))+`<text x="165" y="20" text-anchor="middle" font-size="12" fill="#6b5a2b">midten</text>`,'afr')};
-const parseBrok=t=>{for(const n of [2,3,4,5,6,8,10,12]){let m=t.match(new RegExp('\\b('+TALW.slice(2).join('|')+') '+FLR[n]+'\\b','i'));if(m)return [n,TALW.indexOf(m[1].toLowerCase())];m=t.match(new RegExp('\\ben '+(n===2?'halv':ENT[n])+'\\b','i'));if(m)return [n,1]}return null};
+  return svg(330,84,`<line x1="44" y1="40" x2="286" y2="40" stroke="#22402a" stroke-width="3"/>`+[44,165,286].map((px,i)=>`<line x1="${px}" y1="28" x2="${px}" y2="52" stroke="#22402a" stroke-width="3"/>`).join('')+T(44,72,ff(lo,d))+T(286,72,ff(hi,d))+T(165,72,ff(mid,mm))+`<text x="165" y="20" text-anchor="middle" font-size="12" fill="#6b5a2b">midten</text>`,'afr')};
+const parseBrok=t=>{if(/halvdelen af/i.test(t))return [2,1];for(const n of [2,3,4,5,6,8,10,12]){let m=t.match(new RegExp('\\b('+TALW.slice(2).join('|')+') '+FLR[n]+'\\b','i'));if(m)return [n,TALW.indexOf(m[1].toLowerCase())];m=t.match(new RegExp('\\ben '+(n===2?'halv':ENT[n])+'\\b','i'));if(m)return [n,1]}return null};
 const fracs=s=>{const r=[],re=/<span class="brk"><i>(\d+)<\/i><i>(\d+)<\/i><\/span>/g;let m;while((m=re.exec(s)))r.push([+m[1],+m[2]]);return r};
-const angS=(d,lab=true)=>{const r=Math.PI*d/180,ox=110,oy=88,x2=ox+95*Math.cos(r),y2=oy-95*Math.sin(r),a=26,ax=ox+a*Math.cos(r),ay=oy-a*Math.sin(r);
+const angS=(d,lab=true)=>{const r=Math.PI*d/180,ox=110,oy=88,x2=ox+84*Math.cos(r),y2=oy-84*Math.sin(r),a=26,ax=ox+a*Math.cos(r),ay=oy-a*Math.sin(r);
   let b=`<line x1="${ox}" y1="${oy}" x2="${ox+95}" y2="${oy}" stroke="#22402a" stroke-width="4"/><line x1="${ox}" y1="${oy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#22402a" stroke-width="4"/>`;
-  b+=d===90?`<path d="M${ox+18} ${oy} v-18 h-18" fill="none" stroke="#d6402b" stroke-width="3"/>`:`<path d="M${ox+a} ${oy} A${a} ${a} 0 0 0 ${ax.toFixed(1)} ${ay.toFixed(1)}" fill="none" stroke="#d6402b" stroke-width="3"/>`;
-  return svg(220,100,b,'ang')};
-const rectS=(w,h,a,b2)=>{const W=Math.max(w,1),H=Math.max(h,1);const pw=150,ph=Math.round(Math.min(90,Math.max(40,pw*h/w)));return svg(240,ph+44,`<rect x="40" y="10" width="${pw}" height="${ph}" fill="#ffe28a66" stroke="#22402a" stroke-width="3"/><text x="${40+pw/2}" y="${ph+34}" text-anchor="middle" font-size="16" font-weight="800" fill="#22402a">${a}</text><text x="${40+pw+8}" y="${10+ph/2+5}" font-size="16" font-weight="800" fill="#22402a">${b2}</text>`,'rect')};
-const ladder=(u,f)=>{let b='';u.forEach((x,i)=>{const px=10+i*(f.length>2?78:110);b+=`<rect x="${px}" y="10" width="56" height="34" rx="6" fill="#e8f1ff" stroke="#22402a" stroke-width="2"/><text x="${px+28}" y="33" text-anchor="middle" font-size="17" font-weight="800" fill="#22402a">${x}</text>`;if(i<f.length){const sp=f.length>2?78:110;b+=`<line x1="${px+58}" y1="27" x2="${px+sp-2}" y2="27" stroke="#d6402b" stroke-width="2.5"/><text x="${px+58+(sp-60)/2}" y="21" text-anchor="middle" font-size="12" font-weight="800" fill="#d6402b">× ${f[i]}</text>`}});return svg(10+u.length*(f.length>2?78:110),54,b,'ladder')};
-const LAD={L:()=>ladder(['km','m','cm','mm'],['1.000','100','10']),V:()=>ladder(['kg','g'],['1.000']),R:()=>ladder(['l','dl','cl','ml'],['10','10','10'])};
+  b+=d===90?`<path d="M${ox+18} ${oy} v-18 h-18" fill="none" stroke="#d6402b" stroke-width="3"/>`:`<path d="M${ox+a} ${oy} A${a} ${a} 0 ${d>180?1:0} 0 ${ax.toFixed(1)} ${ay.toFixed(1)}" fill="none" stroke="#d6402b" stroke-width="3"/>`;
+  return svg(220,d>180?Math.round(Math.max(oy+a,y2)+10):100,b,'ang')};
+/* Rektangel i rigtigt forhold; a står under den vandrette side, b2 til højre */
+const rectS=(w,h,a,b2)=>{const s=Math.min(170/w,110/h),pw=Math.round(w*s),ph=Math.round(h*s),x=Math.round((250-pw)/2)-10;return svg(250,ph+44,`<rect x="${x}" y="10" width="${pw}" height="${ph}" fill="#ffe28a66" stroke="#22402a" stroke-width="3"/><text x="${x+pw/2}" y="${ph+34}" text-anchor="middle" font-size="16" font-weight="800" fill="#22402a">${a}</text><text x="${x+pw+8}" y="${10+ph/2+5}" font-size="16" font-weight="800" fill="#22402a">${b2}</text>`,'rect')};
+/* Den ukendte side regnes ud af arealet eller omkredsen, så tegningen passer til målene */
+const rectA=t=>{const m=t.match(/arealet ([\d.]+) c?m²\. (Længden|Bredden) er (\d+) (c?m)\b/);if(!m)return null;const v=+m[3],u=P(m[1])/v;return m[2]==='Længden'?rectS(v,u,`${v} ${m[4]}`,'?'):rectS(u,v,'?',`${v} ${m[4]}`)};
+const rectO=t=>{const m=t.match(/rektangel er (\d+) cm\. Den (lange|korte) side er (\d+) cm/);if(!m)return null;const v=+m[3],u=+m[1]/2-v;return m[2]==='lange'?rectS(v,u,v+' cm','?'):rectS(u,v,'?',v+' cm')};
+/* Enhedstrappe: gangetallet står over en bue mellem kasserne, så intet dækkes */
+const ladder=(u,f)=>{const s=u.length>3?84:104;let b='';u.forEach((x,i)=>{const px=10+i*s,c=px+29;b+=`<rect x="${px}" y="46" width="58" height="34" rx="6" fill="#e8f1ff" stroke="#22402a" stroke-width="2"/><text x="${c}" y="69" text-anchor="middle" font-size="17" font-weight="800" fill="#22402a">${x}</text>`;
+  if(i<f.length)b+=`<path d="M${c+6} 43 Q${c+s/2} 8 ${c+s-6} 41" fill="none" stroke="#d6402b" stroke-width="2.5"/><path d="M${c+s-6} 42 l-1 -10 M${c+s-6} 42 l-10 -3" fill="none" stroke="#d6402b" stroke-width="2.5" stroke-linecap="round"/><text x="${c+s/2}" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="#d6402b">× ${f[i]}</text>`});return svg(10+(u.length-1)*s+58+10,86,b,'ladder')};
+const LAD={L:()=>ladder(['km','m','cm','mm'],['1.000','100','10']),V:()=>ladder(['kg','g'],['1.000']),VT:()=>ladder(['ton','kg','g'],['1.000','1.000']),R:()=>ladder(['l','dl','cl','ml'],['10','10','10'])};
 const ur24S=()=>{let b='<rect x="10" y="8" width="150" height="26" fill="#fff6d6" stroke="#22402a" stroke-width="2"/><rect x="160" y="8" width="150" height="26" fill="#d9e3ff" stroke="#22402a" stroke-width="2"/>';[0,6,12,18,24].forEach((h,i)=>{b+=`<text x="${10+i*75}" y="54" text-anchor="middle" font-size="14" font-weight="800" fill="#22402a">${h}</text>`});b+='<text x="85" y="26" text-anchor="middle" font-size="12" fill="#22402a">før middag</text><text x="235" y="26" text-anchor="middle" font-size="12" fill="#22402a">efter middag</text>';return svg(320,62,b,'ur24')};
 const arealRef=()=>svg(300,90,`<rect x="14" y="52" width="14" height="14" fill="#9ec5ff" stroke="#22402a" stroke-width="2"/><text x="21" y="82" text-anchor="middle" font-size="12" font-weight="800">1 cm²</text><rect x="100" y="30" width="36" height="36" fill="#9ec5ff" stroke="#22402a" stroke-width="2"/><text x="118" y="82" text-anchor="middle" font-size="12" font-weight="800">1 m²</text><rect x="190" y="6" width="60" height="60" fill="#9ec5ff" stroke="#22402a" stroke-width="2" stroke-dasharray="5 3"/><text x="220" y="82" text-anchor="middle" font-size="12" font-weight="800">1 km² (kæmpestort)</text>`,'aref');
 const balance=(a,b2)=>svg(300,110,`<line x1="150" y1="30" x2="150" y2="100" stroke="#22402a" stroke-width="5"/><line x1="40" y1="30" x2="260" y2="30" stroke="#22402a" stroke-width="5"/><rect x="20" y="58" width="100" height="6" fill="#22402a"/><rect x="180" y="58" width="100" height="6" fill="#22402a"/><line x1="40" y1="30" x2="40" y2="58" stroke="#22402a"/><line x1="260" y1="30" x2="260" y2="58" stroke="#22402a"/><rect x="30" y="30" width="34" height="28" fill="#ffd36b" stroke="#22402a" stroke-width="2"/><text x="47" y="51" text-anchor="middle" font-size="18" font-weight="800">?</text><rect x="68" y="38" width="46" height="20" fill="#c9d8ff" stroke="#22402a" stroke-width="2"/><text x="91" y="53" text-anchor="middle" font-size="12" font-weight="800">${a} kg</text><rect x="204" y="34" width="50" height="24" fill="#c9d8ff" stroke="#22402a" stroke-width="2"/><text x="229" y="51" text-anchor="middle" font-size="12" font-weight="800">${b2} kg</text><rect x="125" y="96" width="50" height="8" fill="#22402a"/>`,'bal');
 const ballS=(n,k,col)=>{let b='';const per=Math.min(n,10);for(let i=0;i<n;i++){const x=20+(i%per)*28,y=20+Math.floor(i/per)*28;b+=`<circle cx="${x}" cy="${y}" r="11" fill="${i<k?col:'#fff'}" stroke="#22402a" stroke-width="2"/>`}return svg(20+per*28,Math.ceil(n/per)*28+10,b,'balls')};
 const COLS={'rød':'#d6402b','røde':'#d6402b','blå':'#3f6fe0','blåt':'#3f6fe0','grøn':'#3a9d4a','grønne':'#3a9d4a','gul':'#f0c020','gule':'#f0c020'};
-const triS=(a,b2)=>svg(240,110,`<polygon points="30,95 210,95 120,12" fill="#ffe28a66" stroke="#22402a" stroke-width="3"/><text x="52" y="88" font-size="14" font-weight="800" fill="#d6402b">${a}°</text><text x="165" y="88" font-size="14" font-weight="800" fill="#d6402b">${b2}°</text><text x="112" y="40" font-size="16" font-weight="800" fill="#d6402b">?</text>`,'tri');
-const lineAng=a=>{const r=Math.PI*a/180,ox=120,oy=84,x2=ox+80*Math.cos(Math.PI-r),y2=oy-80*Math.sin(r);return svg(240,100,`<line x1="20" y1="${oy}" x2="220" y2="${oy}" stroke="#22402a" stroke-width="4"/><line x1="${ox}" y1="${oy}" x2="${(ox-80*Math.cos(r)).toFixed(1)}" y2="${(oy-80*Math.sin(r)).toFixed(1)}" stroke="#22402a" stroke-width="4"/><text x="${ox+34}" y="${oy-12}" font-size="16" font-weight="800" fill="#d6402b">?</text><text x="${ox-60}" y="${oy-8}" font-size="15" font-weight="800" fill="#d6402b">${a}°</text>`,'lin')};
+/* Trekant med de rigtige vinkler; tallene står uden for hjørnerne */
+const triS=(b1,c1)=>{const B0=b1*Math.PI/180,C0=c1*Math.PI/180,k=1/Math.sin(B0+C0),ax=Math.cos(B0)*Math.sin(C0)*k,ay=Math.sin(B0)*Math.sin(C0)*k,x0=Math.min(0,ax),x1=Math.max(1,ax),s=Math.min(200/(x1-x0),120/ay),ox=44-x0*s,oy=30+ay*s;
+  const V=[[ox,oy],[ox+s,oy],[ox+ax*s,30]],m=[(V[0][0]+V[1][0]+V[2][0])/3,(V[0][1]+V[1][1]+V[2][1])/3];
+  const T=(v,t)=>{const dx=v[0]-m[0],dy=v[1]-m[1],l=Math.hypot(dx,dy)||1;return `<text x="${(v[0]+dx/l*22).toFixed(1)}" y="${(v[1]+dy/l*16+5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="800" fill="#d6402b">${t}</text>`};
+  return svg(Math.round((x1-x0)*s+88),Math.round(oy+30),`<polygon points="${V.map(v=>v.map(z=>z.toFixed(1)).join(',')).join(' ')}" fill="#ffe28a66" stroke="#22402a" stroke-width="3"/>`+T(V[0],b1+'°')+T(V[1],c1+'°')+T(V[2],'?'),'tri')};
+/* To vinkler på en ret linje: tallene rykkes ud ad midterlinjen, til de går fri af benene */
+const lineAng=a=>{const r=Math.PI*a/180,ox=150,oy=100,R=118,d=(v,h)=>Math.max(30,h+10/Math.tan(v/2)),q1=Math.PI-r/2,q2=(Math.PI-r)/2,d1=d(r,17),d2=d(Math.PI-r,6);
+  const T=(q,l,s)=>`<text x="${(ox+l*Math.cos(q)).toFixed(1)}" y="${(oy-l*Math.sin(q)+5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="800" fill="#d6402b">${s}</text>`;
+  return svg(300,112,`<line x1="16" y1="${oy}" x2="284" y2="${oy}" stroke="#22402a" stroke-width="4"/><line x1="${ox}" y1="${oy}" x2="${(ox-R*.8*Math.cos(r)).toFixed(1)}" y2="${(oy-R*.8*Math.sin(r)).toFixed(1)}" stroke="#22402a" stroke-width="4"/>`+T(q1,d1,a+'°')+T(q2,d2,'?'),'lin')};
 const P=s=>+s.replace(/\./g,'').replace(',','.');
 /* --- Basis --- */
 ['pv5','ord5','ordn5'].forEach(k=>vz(B,k,()=>pvTab('k5')));vz(B,'sml5',(x,L)=>L<3?pvTab('k5'):null);
-vz(B,'spring5',(x,L,t)=>{const m=t.match(/(\d+) spring/);return m?hop(+m[1]):hop(4)});
+vz(B,'spring5',(x,L,t)=>hopT(t));
 vz(B,'afr5',(x,L,t)=>afrSvg(t));
-['histA','histB','gHist','divHist','malHist'].forEach(k=>vz(B,k,sc('💰')));
+['histA','histB','gHist','divHist','malHist'].forEach(k=>vz(B,k,sc('🧮')));
 vz(B,'dHist',sc('💰'));vz(B,'kalHist',(x,L,t)=>EMO('📅'));vz(B,'tidEnh',()=>EMO('⏱️'));vz(B,'varighed4',()=>EMO('⏱️ 🕒'));vz(B,'ur24',(x,L,t)=>L<3?ur24S():EMO('🚆 🕒'));
 vz(B,'omrL',()=>LAD.L());vz(B,'omrV',()=>LAD.V());vz(B,'omrR',()=>LAD.R());
 vz(B,'ordnL',()=>EMO('📏'));vz(B,'ordnV',()=>EMO('⚖️'));vz(B,'ordnR',()=>EMO('🥛 🧪'));
@@ -1358,17 +1412,17 @@ vz(B,'ligBasis',()=>EMO('💭 ❓'));
 vz(B,'brokAf',(x,L,t)=>{const p=parseBrok(t);return p?strip(p[0],p[1]):null});
 vz(B,'brokHist',(x,L,t)=>{const m=t.match(/delt i (\d+) lige store/);return m?EMO(/pizza/.test(t)?'🍕':'🥧',1.6)+strip(+m[1],0):null});
 vz(B,'brokHel',(x,L,t)=>{const p=parseBrok(t);return p&&L<3?strip(p[0],0):null});
-vz(B,'chance5',(x,L,t)=>{if(/terning/.test(t))return EMO('🎲');const m=t.match(/(\d+) kugler\. (\d+) af dem er (\w+)/);return m&&COLS[m[3]]?ballS(+m[1],+m[2],COLS[m[3]]):null});
+vz(B,'chance5',(x,L,t)=>{return /terning/.test(t)?EMO('🎲'):null});
 vz(B,'typetal',()=>EMO('📋'));
-vz(B,'areal',(x,L,t)=>{let m=t.match(/er (\d+) m langt og (\d+) m bredt/);if(m)return rectS(+m[1],+m[2],m[1]+' m',m[2]+' m');m=t.match(/Længden er (\d+) cm/);return m?rectS(+m[1],Math.max(+m[1]*.5,1),m[1]+' cm','?'):null});
+vz(B,'areal',(x,L,t)=>{let m=t.match(/er (\d+) m langt og (\d+) m bredt/);if(m)return rectS(+m[1],+m[2],m[1]+' m',m[2]+' m');return rectA(t)});
 vz(B,'forskyd',(x,L,t)=>{if(L===1){const m=t.match(/\((\d+), (\d+)\)/);return m?coordSvg(10,[{x:+m[1],y:+m[2],l:'P'}]):null}if(L===3){const r=[...t.matchAll(/\((\d+), (\d+)\)/g)].slice(0,3).map(a=>[+a[1],+a[2]]);return r.length===3?coordSvg(12,r.map(p=>({x:p[0],y:p[1]})),{poly:r}):null}});
 /* --- Avanceret --- */
-['pv6','ord6','sml6','ordn6','cifre6'].forEach(k=>vz(A,k,(x,L,t)=>/tegn|række|tal|cifre|Hvordan|Skriv|værdien|hele/.test(t)?pvTab('k6'):null));
-vz(A,'spring6',(x,L,t)=>{const m=t.match(/(\d+) spring/);return m?hop(+m[1]):/hver måned|efter (\d+) måneder/.test(t)?EMO('🐷 💰'):null});
+['pv6','ord6','sml6','ordn6','cifre6'].forEach(k=>vz(A,k,(x,L,t)=>/tegn|række|tal|cifre|Hvordan|Skriv|værdien|hele/.test(t)?pvTab(pvTal(x)):null));
+vz(A,'spring6',(x,L,t)=>/hver måned/.test(t)?EMO('🐷 💰'):hopT(t));
 vz(A,'afr6',(x,L,t)=>afrSvg(t));vz(A,'dAfr',(x,L,t)=>afrSvg(t));
-['hist','histKomp','gHist','restHist','bud','enhedspris','dHist','procHist','maalHist','taenk','rumfang','arealEnh'].forEach(k=>vz(A,k,sc('💰')));
+['bud','enhedspris'].forEach(k=>vz(A,k,sc('💰')));['hist','histKomp','gHist','restHist','dHist','procHist','maalHist','arealEnh'].forEach(k=>vz(A,k,sc('🧮')));vz(A,'rumfang',sc('📦'));vz(A,'taenk',sc('💭'));
 vz(A,'varighed',()=>EMO('⏱️ 🕒'));vz(A,'tidszone',()=>EMO('🌍 🕒'));vz(A,'skala',()=>EMO('🗺️ 📏'));
-vz(A,'omrL',()=>LAD.L());vz(A,'omrV',()=>LAD.V());vz(A,'omrR',()=>LAD.R());vz(A,'ordnEnh',()=>EMO('📏 ⚖️'));
+vz(A,'omrL',()=>LAD.L());vz(A,'omrV',()=>LAD.VT());vz(A,'omrR',()=>LAD.R());vz(A,'ordnEnh',()=>EMO('📏 ⚖️'));
 vz(A,'brokAf',(x,L,t)=>{const p=parseBrok(t);return p?strip(p[0],p[1]):null});
 vz(A,'ekv',(x,L)=>{const f=fracs(x.eq||'');return f.length?strip(f[0][1],f[0][0])+(f[1]&&f[1][1]?strip(f[1][1],0):''):null});
 vz(A,'forkort',(x,L)=>{const f=fracs(x.prompt+' '+(x.eq||''));return f.length&&f[0][1]<=12?strip(f[0][1],f[0][0]):null});
@@ -1379,9 +1433,9 @@ vz(A,'procHist',(x,L,t)=>{const m=t.match(/(\d+) %/);return m?hund(+m[1]):null})
 vz(A,'procBrok',(x,L,t)=>{const m=t.match(/(\d+) %/);return m&&L===1?hund(+m[1]):null});
 vz(A,'dPV',()=>pvTab('d3'));vz(A,'dSml',(x,L)=>L<3?pvTab('d3'):null);
 vz(A,'vinkelGr',(x,L,t)=>{const m=t.match(/er (\d+)°\. Hvad kalder/);return m?angS(+m[1]):L===3?EMO('🕒'):null});
-vz(A,'vinkelSum',(x,L,t)=>{let m=t.match(/ret linje\. Den ene er (\d+)°/);if(m)return lineAng(+m[1]);m=/I en trekant/.test(t)&&t.match(/er (\d+)° og (\d+)°/);return m?triS(m[1],m[2]):null});
-vz(A,'areal',(x,L,t)=>{const m=t.match(/Længden er (\d+) cm/);return m?rectS(+m[1],Math.max(Math.round(+m[1]*.6),1),m[1]+' cm','?'):null});
-vz(A,'omkr',(x,L,t)=>{const m=t.match(/ene side er (\d+) cm/);return m?rectS(3,2,m[1]+' cm','?'):null});
+vz(A,'vinkelSum',(x,L,t)=>{let m=t.match(/ret linje\. Den ene er (\d+)°/);if(m)return lineAng(+m[1]);m=/I en trekant/.test(t)&&t.match(/(\d+)° og (\d+)°/);return m?triS(+m[1],+m[2]):null});
+vz(A,'areal',(x,L,t)=>rectA(t));
+vz(A,'omkr',(x,L,t)=>rectO(t));
 vz(A,'omkAreal',()=>EMO('📐'));
 
 const poseS=t=>{const m=t.match(/(\d+) (røde|blå|grønne|gule), (\d+) (røde|blå|grønne|gule) og (\d+) (røde|blå|grønne|gule)/);if(!m)return null;const arr=[];[[1,2],[3,4],[5,6]].forEach(([a,b])=>{for(let i=0;i<+m[a];i++)arr.push(COLS[m[b]])});const per=10;let b='';arr.forEach((c,i)=>{b+=`<circle cx="${20+(i%per)*28}" cy="${20+Math.floor(i/per)*28}" r="11" fill="${c}" stroke="#22402a" stroke-width="2"/>`});return svg(20+Math.min(arr.length,per)*28,Math.ceil(arr.length/per)*28+10,b,'balls')};
@@ -1390,7 +1444,7 @@ vz(A,'dMidt',(x,L,t)=>{const m=t.match(/mellem ([\d,]+) og ([\d,]+)/);if(!m)retu
 vz(A,'vinkelSum',(x,L)=>L===2?EMO('🥧'):null);
 const EM2=(o,list)=>Object.keys(list).forEach(k=>vz(o,k,()=>EMO(list[k])));
 EM2(B,{ovs5:'🎯',rimeligt:'🎯',gOvs:'🎯',g10:'🔟 ✖️',halvDobb:'✂️ ½',div1:'➗ 🍪',divRest:'➗ 🍪',divMgl:'➗ ❓',tabHurtig:'✖️ ❓',fakta:'🔗',reg:'🧮',hrPM:'🧠 ➕',kompens:'🧠 ✨',ukendt:'🕵️ ❓',ligeUlige5:'🧦',brokTegn:'⚖️ 🍕',brokHel:'🍕',talfoelge:'🔢 ➡️',vinkel2:'📐',chance5:'🎲'});
-EM2(A,{ovs:'🎯',rimelig:'🎯',faktor:'🔢 ✖️',multi:'🔢',prim:'🔍',kvad:'🟦',delel:'➗ ✅',smart:'🧠 ✨',ukendt:'🕵️ ❓',reg:'🧮',parentes:'( )',g10:'🔟 ✖️',delprod:'✂️ ✖️',faktorPar:'🤔 ✖️ ➕',div:'➗ 🍪',divKontrol:'✅ ➗',div2:'➗ 🍪',blandet:'🍕',forkort:'✂️ 🍕',brokForsk:'⚖️ 🍕',brokOrd:'⚖️ 🍕',brokDec:'🍕 🔢',dPM:'💰',dG10:'🔟 💰',dGange:'💰 ✖️',dDiv:'💰 ➗',procBrok:'％',omkr:'📐',foelge:'🔢 ➡️',sandsyn:'🎲',sandsyn2:'🎲'});
+EM2(A,{ovs:'🎯',rimelig:'🎯',faktor:'🔢 ✖️',multi:'🔢',prim:'🔍',kvad:'🟦',delel:'➗ ✅',smart:'🧠 ✨',ukendt:'🕵️ ❓',reg:'🧮',parentes:'( )',g10:'🔟 ✖️',delprod:'✂️ ✖️',faktorPar:'🤔 ✖️ ➕',div:'➗ 🍪',divKontrol:'✅ ➗',div2:'➗ 🍪',blandet:'🍕',forkort:'✂️ 🍕',brokForsk:'⚖️ 🍕',brokOrd:'⚖️ 🍕',brokDec:'🍕 🔢',dPM:'🔢',dG10:'🔟 🔢',dGange:'🔢 ✖️',dDiv:'🔢 ➗',procBrok:'％',omkr:'📐',foelge:'🔢 ➡️',sandsyn:'🎲',sandsyn2:'🎲'});
 
 /* 3 decimaler i svaret: valideringens tusindtals-tolkning misforstår dem, så regnestykket tjekkes ikke automatisk */
 [B,A].forEach(o=>Object.keys(o).forEach(k=>{const f=o[k];if(typeof f!=='function')return;o[k]=mk(f.name,(L,t,s)=>{const x=f(L,t,s);if(x&&x.eq&&typeof x.answer==='number'&&/\.\d{3}/.test(String(x.answer)))x.noEval=true;return x})}));

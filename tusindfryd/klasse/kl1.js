@@ -504,7 +504,7 @@ const lighedMinus=nm('lighedMinus',(L)=>{
 /* Regnefamilier */
 const famNum=(name,mxs)=>nm(name,(L)=>{
   const mx=mxs[L-1],a=rnd(1,mx-2),b=rnd(1,mx-a),s=a+b,f=rnd(0,1);
-  return q.num(`Du ved, at ${a} + ${b} = ${s}. Hvad er ${s} − ${f?b:a}?`,f?a:b,{eq:`${s} − ${f?b:a} = ?`,skill:'minus',hint:'Plus og minus hører sammen. Hvad skal du lægge til, for at nå det store tal?'});
+  return q.num(`Du ved, at ${a} + ${b} = ${s}. Hvad er ${s} − ${f?b:a}?`,f?a:b,{eq:`${s} − ${f?b:a} = ?`,skill:'minus',hint:'Plus og minus hører sammen. Hvad skal du lægge til for at nå det store tal?'});
 });
 const famMC=(name,mxs)=>nm(name,(L)=>{
   const mx=mxs[L-1],a=rnd(1,mx-2),b=rnd(1,mx-a),s=a+b,f=rnd(0,1),ok=f?`${s} − ${b} = ${a}`:`${s} − ${a} = ${b}`;
@@ -554,8 +554,8 @@ const valgStykke=nm('valgStykke',(L)=>{
   else if(k===1){const a=rnd(4,mx),b=rnd(1,a-1);x=q.mc(`${n1} har ${a} ${pl}. ${n1} giver ${b} væk. Hvilket regnestykke passer?`,`${a} − ${b}`,[`${a} + ${b}`,`${a} − ${b+1}`,`${a-1} − ${b}`].filter(v=>!/− 0$/.test(v)),{skill:'minus',hint:'Der bliver færre. Hvilket tegn bruger du, når der bliver færre?'})}
   else if(k===2){const a=rnd(3,mx-2),b=rnd(1,mx-a);x=q.mc(`${n1} har ${a} ${pl}, og ${n2} har ${b} ${pl}. Hvor mange er der til sammen? Hvilket regnestykke passer?`,`${a} + ${b}`,[`${a} − ${b}`,`${a} + ${b+1}`,`${a+1} + ${b+1}`].filter(v=>!(v.includes('−')&&a<=b)),{skill:'plus',hint:'Til sammen betyder, at du lægger de to mængder sammen.'})}
   else if(k===3){const b=rnd(1,Math.floor(mx/2)),a=rnd(b+1,mx);x=q.mc(`${n1} har ${a} ${pl}, og ${n2} har ${b} ${pl}. Hvor mange flere har ${n1}? Hvilket regnestykke passer?`,`${a} − ${b}`,[`${a} + ${b}`,`${b} + ${b}`,`${a} − ${a}`],{skill:'minus',hint:'Forskellen mellem to mængder finder du ved at trække fra.'})}
-  else if(k===4||k===5){const g=rnd(2,4),p=rnd(2,5);x=q.mc(`${n1} har ${g} poser med ${p} ${pl} i hver. Hvilket regnestykke passer?`,`${g} × ${p}`,[`${g} + ${p}`,`${p} − ${g}`,`${g*p} : ${p}`].filter(v=>!v.includes('−')||p>g),{skill:'gd',hint:'Lige mange i hver pose: det er gange.'})}
-  else{const g=rnd(2,4),p=rnd(2,5);x=q.mc(`${g*p} ${pl} deles lige mellem ${g} børn. Hvilket regnestykke passer?`,`${g*p} : ${g}`,[`${g*p} × ${g}`,`${g*p} − ${g}`,`${g*p} + ${g}`],{skill:'gd',hint:'Deles lige betyder, at hver får lige mange. Det er division.'})}
+  else if(k===4||k===5){const g=rnd(2,4),p=rnd(g===2?3:2,5);x=q.mc(`${n1} har ${g} poser med ${p} ${pl} i hver. Hvilket regnestykke passer?`,`${g} × ${p}`,[`${g} + ${p}`,`${p} − ${g}`,`${g*p} : ${p}`].filter(v=>!v.includes('−')||p>g),{skill:'gd',hint:'Der er lige mange i hver pose. Hvordan finder du ud af, hvor mange der er i alt?'})}
+  else{const g=rnd(2,4),p=rnd(g===2?3:2,5);x=q.mc(`${g*p} ${pl} deles lige mellem ${g} børn. Hvilket regnestykke passer?`,`${g*p} : ${g}`,[`${g*p} × ${g}`,`${g*p} − ${g}`,`${g*p} + ${g}`],{skill:'gd',hint:'Deles lige betyder, at hver får lige mange. Det er division.'})}
   return x;
 });
 const famNumB=famNum('famNumB',[6,8,10]),famNumA=famNum('famNumA',[12,16,20]);
@@ -877,7 +877,7 @@ const taelFelterB=nm('taelFelterB',(L)=>G.arealFig(1));
 const arealStr=nm('arealStr',(L)=>G.arealFig(Math.min(3,L+1)));
 const felterRekt=nm('felterRekt',(L)=>{
   const w=rnd(2,L===1?4:6),h=rnd(2,L===1?3:5);
-  return q.num(`Rektanglet er ${w} felter bredt og ${h} felter højt. Hvor mange felter dækker det?`,w*h,{visual:art.grid(w,h),skill:'form',hint:`Tæl felterne i den første række. Gange med antallet af rækker.`});
+  return q.num(`Rektanglet er ${w} felter bredt og ${h} felter højt. Hvor mange felter dækker det?`,w*h,{visual:art.grid(w,h),skill:'form',hint:`Tæl felterne i den første række. Gang med antallet af rækker.`});
 });
 const raekkeFelter=nm('raekkeFelter',(L)=>{
   const w=rnd(2,5),h=rnd(2,4);

@@ -76,7 +76,9 @@ const rt=(a,b,l)=>{const u=Math.min(170/a,130/b),w=Math.max(90,a*u),h=Math.max(6
   const ang=Math.atan2(h,w);
   if(l.v){s+=`<path d="M${x0+w-30} ${y0} A30 30 0 0 1 ${(x0+w-30*Math.cos(ang)).toFixed(1)} ${(y0-30*Math.sin(ang)).toFixed(1)}" fill="none" stroke="${BLU}" stroke-width="2.5"/>`+T(x0+w+8,y0+2,l.v,{c:BLU,a:'start'})}
   if(l.w){s+=`<path d="M${x0} ${y0-h+28} A28 28 0 0 0 ${(x0+28*Math.cos(ang)).toFixed(1)} ${(y0-h+28*Math.sin(ang)).toFixed(1)}" fill="none" stroke="${BLU}" stroke-width="2.5"/>`+T(x0+12,y0-h-6,l.w,{c:BLU,a:'start'})}
-  return svg(x0+w+55,y0+28,s,'poly')};
+  /* meget spidse trekanter kan ikke tegnes i mål: skriv det på tegningen */
+  const skaev=Math.abs(ang-Math.atan2(b,a))>.045;if(skaev)s+=T(x0+w/2,y0+38,'Tegningen er ikke målfast.',{s:12,w:400});
+  return svg(Math.max(x0+w+55,skaev?x0+w/2+90:0),y0+(skaev?46:28),s,'poly')};
 /* Vilkårlig trekant ud fra vinklen A, siderne c (grundlinje AB) og b (AC). l={a,b,c,A,B,C} */
 const tri=(Adeg,b,c,l)=>{const r=Adeg*Math.PI/180,xs=[0,c,b*Math.cos(r)],ys=[0,0,b*Math.sin(r)],mnx=Math.min(...xs),u=Math.min(200/(Math.max(...xs)-mnx),140/ys[2]),h=ys[2]*u;
   const p=xs.map((x,i)=>[40+(x-mnx)*u,20+h-ys[i]*u]),[PAa,PBb,PCc]=p,g=[(PAa[0]+PBb[0]+PCc[0])/3,(PAa[1]+PBb[1]+PCc[1])/3];let s=POL(p);
@@ -112,7 +114,7 @@ B.hoved=mk('b_hoved',L=>{
   if(L===1){const a=rnd(13,39),b=rnd(6,9);return NUM(`Hovedregning: ${a} · ${b}`,a*b,h)}
   if(L===2){if(rnd(0,1)){const b=pick([6,7,8,9,12]),r=rnd(24,95);return NUM(`Hovedregning: ${n_(b*r)} : ${b}`,r,'Find en stor del, der er nem at dele, og del så resten.')}
     const a=rnd(12,29),b=rnd(11,19);return NUM(`Hovedregning: ${a} · ${b}`,a*b,h)}
-  const [a,k]=pick([[25,4],[50,2],[125,8],[75,4]]),m=rnd(12,48);return rnd(0,1)?NUM(`Hovedregning: ${a} · ${m*k}`,a*m*k,`Udnyt, at ${a} · ${k} giver et rundt tal.`):NUM(`Hovedregning: ${n_(a*m*k)} : ${a}`,m*k,`Hvor mange gange går ${a} op i 100 eller 1.000?`);
+  const [a,k]=pick([[25,4],[50,2],[125,8],[75,4]]),m=rnd(12,48);return rnd(0,1)?NUM(`Hovedregning: ${a} · ${m*k}`,a*m*k,`Udnyt, at ${a} · ${k} giver et rundt tal.`):NUM(`Hovedregning: ${n_(a*m*k)} : ${a}`,m*k,`${a} går ${k} gange op i ${n_(a*k)}. Del først med ${n_(a*k)}, og gang så med ${k}.`);
 });
 B.negPM=mk('b_negPM',L=>{
   const h='Tænk på en tallinje: plus går mod højre, minus mod venstre. To minusser ved siden af hinanden bliver til plus.';
@@ -134,7 +136,7 @@ B.hier=mk('b_hier',L=>{
 });
 B.potrod=mk('b_potrod',L=>{
   if(L===1){if(rnd(0,1)){const a=rnd(11,20);return NUM(`Hvad er ${a}²?`,a*a,'Et tal i anden er tallet ganget med sig selv.')}const a=rnd(6,20);return NUM(`Hvad er √${a*a}?`,a,'Hvilket tal ganget med sig selv giver tallet under rodtegnet?')}
-  if(L===2){if(rnd(0,1)){const [a,n]=pick([[2,5],[2,6],[2,7],[3,3],[3,4],[4,3],[5,3],[10,4]]);return NUM(`Regn ud: ${a}<sup>${n}</sup>`,a**n,'Eksponenten fortæller, hvor mange gange grundtallet skal ganges med sig selv.')}
+  if(L===2){if(rnd(0,1)){const [a,n]=pick([[2,5],[2,6],[2,7],[3,3],[3,4],[4,3],[5,3],[10,4]]);return NUM(`Regn ud: ${a}<sup>${n}</sup>`,a**n,'Eksponenten fortæller, hvor mange gange grundtallet står som faktor. 2³ er for eksempel 2 · 2 · 2.')}
     const a=rnd(3,12),b=rnd(2,9);return NUM(`Regn ud: √${a*a} + ${b}²`,a+b*b,'Tag kvadratroden og potensen hver for sig, og læg så sammen.')}
   const a=pick([12,25,32,47,56,68,75]),n=rnd(3,6);return NUM(`Skriv tallet almindeligt: ${n_(a/10)} · 10<sup>${n}</sup>`,a*10**(n-1),'Eksponenten fortæller, hvor mange pladser kommaet skal flyttes mod højre.');
 });
@@ -148,7 +150,7 @@ B.overslag=mk('b_overslag',L=>{
   if(L===1){const a=rnd(2,9)*100+pick([-3,-2,2,3]),b=rnd(2,9)*10+pick([-1,1]),r=Math.round(a/100)*100*Math.round(b/10)*10;return MC(`Hvad er det bedste overslag over ${a} · ${b}?`,n_(r),[n_(r/10),n_(r*10),n_(r/2)],h)}
   if(L===2){const d=rnd(2,9)*10,r=rnd(2,9)*10,a=d*r+pick([-4,-2,3,5]);return MC(`Hvad er det bedste overslag over ${n_(a)} : ${d+pick([-1,1])}?`,n_(r),[n_(r*10),n_(r/10),n_(r*2)],h)}
   const t=sample([19.95,49.5,99.75,29.9,9.95,39.75,79.5],3),k=rnd(2,4),r=Math.round(t[0])*k+Math.round(t[1])+Math.round(t[2]);
-  return MC(`${navn()} køber ${k} varer til ${fmt(t[0],2)} kr. og to varer til ${fmt(t[1],2)} kr. og ${fmt(t[2],2)} kr. Hvad er det bedste overslag over prisen?`,`ca. ${r} kr.`,[`ca. ${r-30} kr.`,`ca. ${r+40} kr.`,`ca. ${r*2} kr.`],h,{visual:EMO('🛒',2)});
+  return MC(`${navn()} køber ${['','','to','tre','fire'][k]} ens varer til ${fmt(t[0],2)} kr. stykket, én vare til ${fmt(t[1],2)} kr. og én vare til ${fmt(t[2],2)} kr. Hvad er det bedste overslag over prisen?`,`ca. ${r} kr.`,[`ca. ${r-30} kr.`,`ca. ${r+40} kr.`,`ca. ${r*2} kr.`],h,{visual:EMO('🛒',2)});
 });
 
 A.udv2=mk('a_udv2',L=>{
@@ -185,9 +187,9 @@ A.lfak=mk('a_lfak',L=>{
 });
 A.forkort=mk('a_forkort',L=>{
   const a=rnd(2,12),b=rnd(2,12);if(a===b)return A.forkort(L);const h='Faktorisér tæller og nævner, og forkort den fælles parentes væk.';
-  if(L===1)return MC(`Forkort brøken (x² − ${a*a}) : (x − ${a})`,`x + ${a}`,[`x − ${a}`,`x² + ${a}`,`x − ${a*a}`],h);
-  if(L===2)return MC(`Forkort brøken (x² + ${a+b}x + ${a*b}) : (x + ${a})`,`x + ${b}`,[`x + ${a+b}`,`x + ${a*b}`,`x − ${b}`],h);
-  return MC(`Forkort brøken (x² − ${a*a}) : (x² + ${a+b}x + ${a*b})`,`(x − ${a}) : (x + ${b})`,[`(x + ${a}) : (x + ${b})`,`(x − ${a}) : (x − ${b})`,`(x − ${b}) : (x + ${a})`],h);
+  if(L===1)return MC(`Forkort ${brk(`x² − ${a*a}`,`x − ${a}`)}`,`x + ${a}`,[`x − ${a}`,`x² + ${a}`,`x − ${a*a}`],h);
+  if(L===2)return MC(`Forkort ${brk(`x² + ${a+b}x + ${a*b}`,`x + ${a}`)}`,`x + ${b}`,[`x + ${a+b}`,`x + ${a*b}`,`x − ${b}`],h);
+  return MC(`Forkort ${brk(`x² − ${a*a}`,`x² + ${a+b}x + ${a*b}`)}`,brk(`x − ${a}`,`x + ${b}`),[brk(`x + ${a}`,`x + ${b}`),brk(`x − ${a}`,`x − ${b}`),brk(`x − ${b}`,`x + ${a}`)],h);
 });
 DEL('a',['Hovedregning: gange og division','Negative tal: plus og minus','Negative tal: gange og division','Regnehierarkiet','Potenser og kvadratrødder','Gange og dividere decimaltal','Overslag'],
  ['Gang to parenteser ud','Kvadratsætningerne baglæns','Faktorisering med tal foran x²','Nulreglen','Andengradsligninger uden alle led','Løs ved at faktorisere','Forkort algebraiske brøker'],'tal',
@@ -195,18 +197,19 @@ DEL('a',['Hovedregning: gange og division','Negative tal: plus og minus','Negati
 /* ================= DEL 2: BRØKER OG DECIMALTAL (Basis) / LØSNINGSFORMLEN (Avanceret) ================= */
 const prop=(lo,hi)=>{let k,n;do{n=rnd(lo,hi);k=rnd(1,n-1)}while(gcd(k,n)>1);return [k,n]};
 const bk=([k,n])=>brk(k,n);
+const bl=(h,[k,n])=>`<span class="brkm"><b>${h}</b>${brk(k,n)}</span>`;
 const strim=(k,n)=>{let s='';for(let i=0;i<n;i++)s+=`<rect x="${10+i*260/n}" y="10" width="${260/n}" height="30" fill="${i<k?'#3f6fe0':'#fff'}" stroke="${INK}" stroke-width="2"/>`;return svg(280,50,s,'line')};
 B.brPM=mk('b_brPM',L=>{
   const [a,b]=prop(2,L===1?6:9),[c,d]=prop(2,L===1?6:9);if(b===d||(L===1&&b%d&&d%b))return B.brPM(L);
   const minus=L>1&&rnd(0,1),m=L===3?rnd(1,2):0,k=(a+m*b)*d+(minus?-1:1)*c*b,n=b*d;
-  if(k===0)return B.brPM(L);const left=m?`${m}${bk([a,b])}`:bk([a,b]);
-  return fMC(`Regn ud: ${left} ${minus?'−':'+'} ${bk([c,d])}`,k,n,[[a+(minus?-c:c),b+d],[a+(minus?-c:c),n],[k+n,n],[k,b+d]],'Find en fælles nævner, forlæng begge brøker, og regn kun med tællerne.');
+  if(k===0)return B.brPM(L);const left=m?bl(m,[a,b]):bk([a,b]);
+  return fMC(`Regn ud: ${left} ${minus?'−':'+'} ${bk([c,d])}`,k,n,[[a+(minus?-c:c),b+d],[a+(minus?-c:c),n],[k+n,n],[k,b+d]],(m?'Lav først det blandede tal om til en uægte brøk. ':'')+'Find en fælles nævner, forlæng begge brøker, og regn kun med tællerne.');
 });
 B.brG=mk('b_brG',L=>{
   const [a,b]=prop(2,8),[c,d]=prop(2,9);const h='Gang tæller med tæller og nævner med nævner. Forkort til sidst.';
   if(L===1){const t=rnd(2,7);return fMC(`Regn ud: ${t} · ${bk([a,b])}`,t*a,b,[[a,t*b],[t*a,t*b],[t+a,b]],'Gang kun tælleren med det hele tal, og forkort til sidst.')}
   if(L===2)return fMC(`Regn ud: ${bk([a,b])} · ${bk([c,d])}`,a*c,b*d,[[a*d,b*c],[a+c,b+d],[a*c,b+d]],h);
-  const e=rnd(2,4);return fMC(`Regn ud: ${e-1}${bk([a,b])} · ${bk([c,d])}`,((e-1)*b+a)*c,b*d,[[(e-1)*a*c,b*d],[((e-1)+a)*c,b*d],[((e-1)*b+a)*d,b*c],[a*c,b*d]],'Lav først det blandede tal om til en uægte brøk, og gang så.');
+  const e=rnd(2,4);return fMC(`Regn ud: ${bl(e-1,[a,b])} · ${bk([c,d])}`,((e-1)*b+a)*c,b*d,[[(e-1)*a*c,b*d],[((e-1)+a)*c,b*d],[((e-1)*b+a)*d,b*c],[a*c,b*d]],'Lav først det blandede tal om til en uægte brøk, og gang så.');
 });
 B.brD=mk('b_brD',L=>{
   const [a,b]=prop(2,8),[c,d]=prop(2,7);const h='At dividere med en brøk er det samme som at gange med den omvendte brøk.';
@@ -232,11 +235,11 @@ B.brSt=mk('b_brSt',L=>{
   return q.mc(`Hvilket tal er ${big?'størst':'mindst'}?`,bk(a),s.filter(x=>x!==a).map(bk),{hint:'Find en fælles nævner, eller lav brøkerne om til decimaltal.',count:s.length});
 });
 B.brBl=mk('b_brBl',L=>{
-  const [a,b]=prop(2,6),h='Lav blandede tal om til uægte brøker, og brug regnehierarkiet: gange før plus og minus.';
+  const [a,b]=prop(2,6);
   if(L===1){const m=rnd(1,6);return fMC(`Regn ud: ${m} − ${bk([a,b])}`,m*b-a,b,[[m-a,b],[m*b+a,b],[a,b]],'Skriv det hele tal som en brøk med samme nævner.')}
   const [c,d]=prop(2,5);
-  if(L===2){const x=rnd(2,5);return fMC(`Regn ud: ${bk([a,b])} + ${x} · ${bk([c,d])}`,a*d+x*c*b,b*d,[[(a+x*c)*1,b*d],[(a+x)*c,b*d],[a+x*c,b+d]],h)}
-  return fMC(`Regn ud: (${bk([a,b])} + ${bk([c,d])}) : 2`,a*d+c*b,2*b*d,[[a*d+c*b,b*d],[a+c,2*(b+d)],[2*(a*d+c*b),b*d]],h);
+  if(L===2){const x=rnd(2,5);return fMC(`Regn ud: ${bk([a,b])} + ${x} · ${bk([c,d])}`,a*d+x*c*b,b*d,[[(a+x*c)*1,b*d],[(a+x)*c,b*d],[a+x*c,b+d]],'Gang først, og læg så sammen. Find en fælles nævner, før du lægger til.')}
+  return fMC(`Regn ud: (${bk([a,b])} + ${bk([c,d])}) : 2`,a*d+c*b,2*b*d,[[a*d+c*b,b*d],[a+c,2*(b+d)],[2*(a*d+c*b),b*d]],'Regn parentesen først: find en fælles nævner, og læg sammen. Del så med 2 ved at gange nævneren med 2.');
 });
 
 const DQ=(a,b,c)=>b*b-4*a*c;
@@ -262,12 +265,12 @@ A.formelDec=mk('a_formelDec',L=>{
 });
 A.omskriv=mk('a_omskriv',L=>{
   let r,s;do{r=nz(-6,6);s=nz(-6,6)}while(r===s||r===-s);const B_=-(r+s),C=r*s,m=nz(-5,5),big=rnd(0,1);
-  const lig=L===1?`x² ${sgn(B_).trim()===''?'':''}${B_<0?'− '+(-B_):'+ '+B_}x = ${n_(-C)}`:L===2?`x² = ${E([-B_,'x'],[-C,''])}`:`x² ${B_+m<0?'− '+n_(-(B_+m)):'+ '+n_(B_+m)}x ${sgn(C+2*m).trim()} = ${E([m,'x'],[2*m,''])}`;
   if(L===3&&(B_+m===0||C+2*m===0))return A.omskriv(L);
+  const lig=L===1?`${P2(1,B_,0)} = ${n_(-C)}`:L===2?`x² = ${E([-B_,'x'],[-C,''])}`:`${P2(1,B_+m,C+2*m)} = ${E([m,'x'],[2*m,''])}`;
   return NUM(`Løs ligningen ${lig}. Hvad er den ${big?'største':'mindste'} løsning?`,big?Math.max(r,s):Math.min(r,s),'Flyt alle led over på samme side, så der står 0 på den anden. Brug derefter formlen eller faktorisering.',{paper:true});
 });
 A.kompl=mk('a_kompl',L=>{
-  const p=nz(-9,9),qq=nz(-20,20),b=2*p,c=p*p-qq;if(c===0)return A.kompl(L);const h='Halvdelen af tallet foran x giver p. Træk derefter p² fra, så regnestykket passer.';
+  const p=nz(-9,9),qq=rnd(1,20),b=2*p,c=p*p-qq;if(c===0)return A.kompl(L);const h='Halvdelen af tallet foran x giver p. Træk derefter p² fra, så regnestykket passer.';
   const vis=`x² ${b<0?'− '+(-b):'+ '+b}x ${c<0?'− '+(-c):'+ '+c}`;
   if(L===1)return NUM(`${vis} kan skrives som (x + p)² − q. Hvad er p?`,p,h);
   if(L===2)return NUM(`${vis} kan skrives som (x + p)² − q. Hvad er q?`,qq,h);
@@ -283,7 +286,7 @@ DEL('b',['Læg brøker sammen og træk dem fra','Gange med brøker','Division me
  ['Diskriminanten','Hvor mange løsninger?','Løsningsformlen','Løsninger med decimaler','Omskriv før du løser','Kvadratkomplettering','Andengradsligninger og areal'],'tal',
  [B.brPM,B.brG,B.brD,B.brDec,B.brAf,B.brSt,B.brBl],[A.disk,A.antal,A.formel,A.formelDec,A.omskriv,A.kompl,A.areal2],'brøker','løsningsformlen');
 /* ================= DEL 3: PROCENT (Basis) / PARABLER (Avanceret) ================= */
-const VARE=[['en jakke','🧥'],['en cykel','🚲'],['et par sko','👟'],['en tablet','📱'],['en rygsæk','🎒'],['et skateboard','🛹'],['en sofa','🛋️'],['et fjernsyn','📺']];
+const VARE=[['en jakke','🧥',3,15],['en cykel','🚲',15,60],['et par sko','👟',3,12],['en tablet','📱',10,40],['en rygsæk','🎒',2,9],['et skateboard','🛹',2,9],['en sofa','🛋️',20,90],['et fjernsyn','📺',15,80]];
 B.pctAf=mk('b_pctAf',L=>{
   const p=L===1?pick([10,20,25,30,40,75]):L===2?pick([5,12,15,35,45,65]):pick([2.5,7.5,17.5,120,135,0.5]);
   const t=L===1?rnd(2,30)*20:L===2?rnd(3,45)*40:rnd(2,40)*400,v=RR(p*t/100);
@@ -295,7 +298,7 @@ B.pctHv=mk('b_pctHv',L=>{
   return NUM(pick([`${n_(d)} ud af ${tot} elever cykler i skole. Hvor mange procent er det?`,`Et hold har vundet ${n_(d)} af ${tot} kampe. Hvor mange procent af kampene har holdet vundet?`,`${n_(d)} af ${tot} billetter er solgt. Hvor mange procent er solgt?`]),p,'Skriv delen over det hele som en brøk, og lav den om til hundrededele.',{suffix:'%'});
 });
 B.pctOp=mk('b_pctOp',L=>{
-  const [v,em]=pick(VARE),p=pick(L===1?[10,20,25,50]:[5,15,30,35,40]),t=rnd(3,40)*20,op=rnd(0,1),ny=RR(t*(100+(op?p:-p))/100),o={visual:EMO(em,2.2),suffix:L===3?'%':'kr.'};
+  const [v,em,lo,hi]=pick(VARE),p=pick(L===1?[10,20,25,50]:[5,15,30,35,40]),t=rnd(lo,hi)*100,op=rnd(0,1),ny=RR(t*(100+(op?p:-p))/100),o={visual:EMO(em,2.2),suffix:L===3?'%':'kr.'};
   if(L<3)return NUM(`Prisen på ${v} er ${n_(t)} kr. Prisen ${op?'stiger':'falder'} med ${p} %. Hvad koster varen nu?`,ny,'Find procentdelen af den gamle pris, og læg den til eller træk den fra.',o);
   return NUM(`Prisen på ${v} ${op?'stiger':'falder'} fra ${n_(t)} kr. til ${n_(ny)} kr. Hvor mange procent ${op?'er prisen steget':'er prisen faldet'}?`,p,'Find ændringen i kroner, og sammenlign den med den oprindelige pris.',o);
 });
@@ -311,7 +314,7 @@ B.moms=mk('b_moms',L=>{
   return NUM(`På en regning står der ${n_(m)} kr. inklusive moms. Hvor stor er momsen i kroner?`,u*.25,'Momsen udgør en femtedel af prisen med moms.',{suffix:'kr.',visual:EMO('🧾',2)});
 });
 B.rabat=mk('b_rabat',L=>{
-  const p=pick([20,25,30,40,50,60]),o=rnd(3,40)*20,n=RR(o*(100-p)/100),[v,em]=pick(VARE);
+  const p=pick([20,25,30,40,50,60]),[v,em,lo,hi]=pick(VARE),o=rnd(lo,hi)*100,n=RR(o*(100-p)/100);
   if(L===1)return NUM(`Der er ${p} % rabat på ${v}. Førprisen er ${n_(o)} kr. Hvor mange kroner sparer du?`,o-n,'Find procentdelen af førprisen.',{suffix:'kr.',visual:EMO(em,2.2)});
   if(L===2)return NUM(`Efter ${p} % rabat koster ${v} ${n_(n)} kr. Hvad var førprisen?`,o,'Den nye pris er 100 % minus rabatten. Find først 1 % eller 10 %.',{suffix:'kr.',visual:EMO(em,2.2)});
   const k=rnd(2,3),a=rnd(4,12)*25,rb=pick([20,30,40]),tilb=a*k,pct=RR(a*(k+1)*(100-rb)/100);
@@ -319,7 +322,7 @@ B.rabat=mk('b_rabat',L=>{
   return MC(`${k+1} ens trøjer koster normalt ${a} kr. stykket. Butik A giver »tag ${k+1}, betal for ${k}«. Butik B giver ${rb} % rabat på alle ${k+1}. Hvor er det billigst?`,pct<tilb?'Butik B':'Butik A',[pct<tilb?'Butik A':'Butik B','De er lige dyre'],'Regn den samlede pris i begge butikker, og sammenlign.',{count:3,visual:EMO('👕👕👕',2)});
 });
 B.pp=mk('b_pp',L=>{
-  const a=rnd(8,40),d=rnd(2,15),b=a+d,emne=pick(['et parti','tilslutningen til en fritidsklub','andelen af elever, der spiser frugt','valgdeltagelsen i en klub']);
+  const a=rnd(8,40),d=rnd(2,15),b=a+d,emne=pick(['tilslutningen til et parti','tilslutningen til en fritidsklub','andelen af elever, der spiser frugt','valgdeltagelsen i en klub']);
   const t=tbl(['År','Andel'],[['2025',a+' %'],['2026',b+' %']]);
   if(L===1)return NUM(`Tabellen viser ${emne}. Hvor mange procentpoint er andelen steget?`,d,'Procentpoint er forskellen mellem de to procenttal.',{suffix:'procentpoint',visual:t});
   const a2=pick([10,20,25,40,50]),d2=pick([5,10,15,20,30]),b2=a2+d2,pc=RR(d2/a2*100);if(!Number.isInteger(pc))return B.pp(L);
@@ -343,7 +346,7 @@ A.tpGraf=mk('a_tpGraf',L=>{
   return MC('Hvad er parablens toppunkt? Aflæs på grafen.',p(e.h,e.k),[p(-e.h,e.k),p(e.h,-e.k),p(e.k,e.h),p(e.h+1,e.k),p(e.h,e.k+(e.k>0?-1:1))],'Toppunktet er det laveste eller højeste punkt på kurven. Læs x først og derefter y.',{visual:PLOTP(e)});
 });
 A.nulGraf=mk('a_nulGraf',L=>{
-  let r,s;do{r=rnd(-6,5);s=rnd(r+2,6)}while((s-r)**2/4>(L===1?9:16)||r+s===0&&L===2);
+  let r,s;do{r=rnd(-6,4);s=rnd(r+2,6)}while((s-r)**2/4>(L===1?9:16)||r+s===0&&L===2);
   const a=L===3?pick([-1,-.5]):1,f=x=>a*(x-r)*(x-s),big=rnd(0,1),vis=plot(-7,7,-10,10,{fs:[f],tx:2,ty:2,gx:1,gy:1});
   if(L<3)return NUM(`Grafen viser en parabel. Hvad er det ${big?'største':'mindste'} nulpunkt?`,big?s:r,'Nulpunkterne er de x-værdier, hvor kurven skærer x-aksen.',{visual:vis});
   return NUM('Grafen viser en parabel. Hvad er afstanden mellem de to nulpunkter?',s-r,'Aflæs begge skæringspunkter med x-aksen, og regn forskellen.',{visual:vis});
@@ -370,24 +373,24 @@ DEL('c',['Procent af et tal','Hvor mange procent?','Stigning og fald','Procent i
  [B.pctAf,B.pctHv,B.pctOp,B.pct2,B.moms,B.rabat,B.pp],[A.tpX,A.tpY,A.tpGraf,A.nulGraf,A.symm,A.abc,A.topForm],'procent','parabler');
 /* ================= DEL 4: ENHEDER OG HVERDAGSREGNING (Basis) / POTENSER OG RØDDER (Avanceret) ================= */
 const conv=(sets,L,h,em)=>{const [fra,til,f]=pick(sets[L-1]),x=f<.005?(L===1?rnd(2,95):rnd(12,950)):L===1?rnd(2,95):L===2?rnd(12,950)/10:rnd(3,980)/100;
-  const val=f>=1?RR(x*f):RR(x/Math.round(1/f));return NUM(`Omregn: ${n_(x)} ${fra} = ? ${til}`,val,h,{suffix:til,visual:EMO(em,2)})};
-B.enhL=mk('b_enhL',L=>conv([[['m','cm',100],['km','m',1000],['cm','mm',10]],[['cm','m',.01],['m','km',.001],['mm','cm',.1],['m','mm',1000]],[['mm','m',.001],['km','cm',100000],['cm','km',1e-5],['dm','m',.1]]],L,'Tænk over, om den nye enhed er større eller mindre. Ved længde er der 10, 100 eller 1.000 imellem.','📏'));
+  const val=f>=1?RR(x*f):RR(x/Math.round(1/f));if(typeof h==='function')h=h(fra,til);return NUM(`Omregn: ${n_(x)} ${fra} = ? ${til}`,val,h,{suffix:til,visual:EMO(em,2)})};
+B.enhL=mk('b_enhL',L=>conv([[['m','cm',100],['km','m',1000],['cm','mm',10]],[['cm','m',.01],['m','km',.001],['mm','cm',.1],['m','mm',1000]],[['mm','m',.001],['km','cm',100000],['cm','km',1e-5],['dm','m',.1]]],L,(a,b)=>a+b==='cmkm'||a+b==='kmcm'?'Gå via meter: 100 cm er 1 m, og 1.000 m er 1 km.':'Tænk over, om den nye enhed er større eller mindre. Ved længde er der 10, 100 eller 1.000 imellem.','📏'));
 B.enhA=mk('b_enhA',L=>{
   const sets=[[['m²','dm²',100],['cm²','mm²',100],['dm²','cm²',100]],[['m²','cm²',10000],['cm²','dm²',.01],['ha','m²',10000]],[['cm²','m²',.0001],['km²','ha',100],['m²','ha',.0001],['mm²','cm²',.01]]];
-  return conv(sets,L,'Ved areal ganger eller dividerer du med 100 for hvert trin: længdefaktoren gange sig selv. 1 ha er 10.000 m².','🟩');
+  return conv(sets,L,(a,b)=>a==='km²'?'1 km² er 1.000.000 m², og 1 ha er 10.000 m². Hvor mange gange går det op?':a==='ha'||b==='ha'?'1 ha er 10.000 m².':'Ved areal ganger eller dividerer du med 100 for hvert trin: længdefaktoren gange sig selv.','🟩');
 });
-B.enhR=mk('b_enhR',L=>conv([[['liter','dl',10],['liter','ml',1000],['dl','cl',10]],[['ml','liter',.001],['m³','liter',1000],['cm³','ml',1]],[['dm³','cm³',1000],['cm³','liter',.001],['m³','cm³',1e6],['liter','m³',.001]]],L,'Husk: 1 liter = 1 dm³ = 1.000 cm³, og 1 m³ = 1.000 liter.','🧪'));
+B.enhR=mk('b_enhR',L=>conv([[['liter','dl',10],['liter','ml',1000],['dl','cl',10]],[['ml','liter',.001],['m³','liter',1000],['cm³','ml',1]],[['dm³','cm³',1000],['cm³','liter',.001],['m³','cm³',1e6],['liter','m³',.001]]],L,(a,b)=>{const x=a+' '+b;return /m³/.test(x.replace(/[dc]m³/g,''))?(/cm³/.test(x)?'1 m³ er 1.000 dm³, og 1 dm³ er 1.000 cm³.':'1 m³ er 1.000 liter.'):/[dc]l/.test(x)?'1 liter er 10 dl, og 1 dl er 10 cl.':/ml/.test(x)&&/liter/.test(x)?'1 liter er 1.000 ml.':/ml/.test(x)?'1 cm³ er det samme som 1 ml.':'1 liter er 1 dm³, og 1 dm³ er 1.000 cm³.'},'🧪'));
 B.tid=mk('b_tid',L=>{
   if(L===1){const t=rnd(2,9),m=pick([15,30,45]);return NUM(`Hvor mange minutter er ${t} timer og ${m} minutter?`,t*60+m,'En time er 60 minutter.',{suffix:'min',visual:EMO('⏱️',2)})}
-  if(L===2){const d=pick([.25,.5,.75,.2,.4,.1,.3,1.5,2.25,1.2]),h=rnd(1,4),x=h+(d<1?d:0);return NUM(`Hvor mange minutter er ${n_(x)} timer?`,x*60,'Gang antallet af timer med 60. Kommatallet er ikke minutter.',{suffix:'min',visual:EMO('⏱️',2)})}
+  if(L===2){const d=pick([.25,.5,.75,.2,.4,.1,.3,1.5,2.25,1.2]),h=rnd(1,4),x=h+(d<1?d:.5);return NUM(`Hvor mange minutter er ${n_(x)} timer?`,x*60,'Gang antallet af timer med 60. Kommatallet er ikke minutter.',{suffix:'min',visual:EMO('⏱️',2)})}
   const a=rnd(6,14),am=pick([5,15,25,35,45,55]),d=rnd(95,400),end=a*60+am+d,fm=(t)=>`${Math.floor(t/60)%24}.${String(t%60).padStart(2,'0')}`;
   return q.time(`Et tog kører kl. ${fm(a*60+am)} og er ${d} minutter undervejs. Hvornår er det fremme?`,Math.floor(end/60)%24,end%60,{hint:'Læg de hele timer til først, og derefter de resterende minutter.',visual:EMO('🚆',2)});
 });
 B.fart=mk('b_fart',L=>{
-  const v=pick([12,15,18,45,60,80,90,110,120]),t=pick(L===1?[2,3,4]:[1.5,2.5,.5,.75,3.5]),s=RR(v*t);
+  const v=pick(L===2?[12,14,15,16,18,20]:[50,60,70,80,90,110]),t=pick(L===1?[2,3,4]:[1.5,2.5,.5,.75,3.5]),s=RR(v*t);
   if(L===1)return rnd(0,1)?NUM(`En bil kører ${v} km/t i ${t} timer. Hvor langt når den?`,s,'Strækning = hastighed gange tid.',{suffix:'km',visual:EMO('🚗',2)}):NUM(`En bil kører ${n_(s)} km på ${t} timer. Hvad er gennemsnitsfarten?`,v,'Hastighed = strækning divideret med tid.',{suffix:'km/t',visual:EMO('🚗',2)});
-  if(L===2)return NUM(`${navn()} kører ${n_(s)} km med ${v} km/t. Hvor mange timer tager turen?`,t,'Tid = strækning divideret med hastighed.',{suffix:'timer',visual:EMO('🚴',2)});
-  const m=pick([10,15,20,40,45]),d=RR(v*m/60);return NUM(`Et tog eller en bil kører ${n_(d)} km på ${m} minutter. Hvad er farten i km/t?`,v,'Find ud af, hvor mange gange tiden går op i en time, eller lav minutterne om til timer.',{suffix:'km/t',visual:EMO('🚆',2)});
+  if(L===2)return NUM(`${navn()} kører ${n_(s)} km med ${v} km/t. Hvor mange timer tager turen på cykel?`,t,'Tid = strækning divideret med hastighed.',{suffix:'timer',visual:EMO('🚴',2)});
+  const m=pick([10,15,20,40,45]),vt=pick([60,80,90,100,120,150,160,180]),d=vt*m/60;if(!Number.isInteger(d))return B.fart(L);return NUM(`Et tog kører ${n_(d)} km på ${m} minutter. Hvad er farten i km/t?`,vt,'Find ud af, hvor mange gange tiden går op i en time, eller lav minutterne om til timer.',{suffix:'km/t',visual:EMO('🚆',2)});
 });
 B.kmh=mk('b_kmh',L=>{
   const m=rnd(3,40),k=RR(m*3.6);
@@ -396,7 +399,7 @@ B.kmh=mk('b_kmh',L=>{
   const t=rnd(4,25);return NUM(`En bil kører ${n_(k)} km/t. Hvor mange meter når den på ${t} sekunder?`,m*t,'Lav farten om til meter pr. sekund først.',{suffix:'m',visual:EMO('🚙',2)});
 });
 B.abon=mk('b_abon',L=>{
-  if(L===1){const p=pick([99,129,149,179]),n=rnd(6,24);return NUM(`Et mobilabonnement koster ${p} kr. om måneden ${p>130?'uden oprettelsesgebyr':'og 49 kr. i oprettelse'}. Hvad koster det i alt i ${n} måneder?`,p*n+(p>130?0:49),'Gang månedsprisen med antallet af måneder, og læg oprettelsen til.',{suffix:'kr.',visual:EMO('📱',2.2)})}
+  if(L===1){const p=pick([99,129,149,179]),n=rnd(6,24);return NUM(`Et mobilabonnement koster ${p} kr. om måneden ${p>130?'uden oprettelsesgebyr':'og 49 kr. i oprettelse'}. Hvad koster det i alt i ${n} måneder?`,p*n+(p>130?0:49),p>130?'Gang månedsprisen med antallet af måneder.':'Gang månedsprisen med antallet af måneder, og læg oprettelsen til.',{suffix:'kr.',visual:EMO('📱',2.2)})}
   if(L===2){const g=rnd(2,8),p=rnd(12,30),f=pick([79,99,119]),brug=g+rnd(2,6);return NUM(`Et abonnement koster ${f} kr. om måneden med ${g} GB inkluderet. Hver ekstra GB koster ${p} kr. ${navn()} bruger ${brug} GB. Hvad er regningen?`,f+(brug-g)*p,'Find først, hvor mange GB der er over det inkluderede.',{suffix:'kr.',visual:EMO('📶',2.2)})}
   const [c1,n1]=pick([[30,6],[36,8],[48,12],[60,10]]),pr=rnd(3,9)*c1/n1*2,u=rnd(3,9),a=rnd(14,29),b=a+pick([-1,1])*rnd(2,6),sa=pick([3,4,5,6]),sb=pick([8,10,12]);
   const p1=a*sa,p2=b*sb,u1=a/sa,u2=b/sb;if(Math.abs(u1-u2)<.1)return B.abon(L);
@@ -431,7 +434,7 @@ A.rodRed=mk('a_rodRed',L=>{
   const k=rnd(2,L+4),r=pick(ROOTS),n=k*k*r;const sq=(x,y)=>`${x}√${y}`;
   if(L<3)return MC(`Reducér √${n}`,sq(k,r),[sq(r,k*k),sq(k*r,r),sq(k+1,r),sq(k,r*k),sq(k*k,r)],'Find det største kvadrattal, der går op i tallet under rodtegnet.');
   const m=rnd(2,5),j=rnd(2,4),s=pick([1,-1]);const c=k*1,d=j;if(s<0&&k===j)return A.rodRed(L);const res=k+s*j;const show=x=>x===0?'0':x===1?`√${r}`:x===-1?`−√${r}`:fx(String(x))+`√${r}`;
-  return MC(`Reducér √${k*k*r} ${s>0?'+':'−'} √${j*j*r}`,show(res),[`√${(k*k+s*j*j)*r}`,show(k*k+s*j*j),show(res+1),show(k*j),show(res+2)],'Reducér hver rod for sig, så de får samme tal under rodtegnet, og læg derefter sammen.');
+  return MC(`Reducér √${k*k*r} ${s>0?'+':'−'} √${j*j*r}`,show(res),[`√${(k*k+j*j)*r}`,show(k*k+s*j*j),show(res+1),show(k*j),show(res+2)],`Reducér hver rod for sig, så de får samme tal under rodtegnet, og ${s>0?'læg dem så sammen':'træk så den sidste fra den første'}.`);
 });
 A.rodGD=mk('a_rodGD',L=>{
   if(L===1){const [a,b]=pick([[2,8],[2,18],[3,12],[3,27],[5,20],[2,32],[6,24],[7,28],[5,45],[3,48],[2,50]]);return NUM(`Regn ud: √${a} · √${b}`,Math.round(Math.sqrt(a*b)),'Gang tallene under ét rodtegn, før du tager roden.')}
@@ -445,8 +448,8 @@ A.stf=mk('a_stf',L=>{
   const pr=a*b,adj=pr>=10;const c=adj?pr/10:pr,e=m-n+(adj?1:0);return NUM(`Skriv (${a} · 10<sup>${m}</sup>) · (${b} · 10<sup>−${n}</sup>) på standardform a · 10<sup>n</sup> med 1 ≤ a < 10. Hvad er eksponenten n?`,e,'Gang tallene og potenserne hver for sig. Hvis tallet bliver 10 eller større, skal kommaet flyttes.');
 });
 A.potLig=mk('a_potLig',L=>{
-  if(L===1){const [a,n]=pick([[2,5],[2,6],[2,7],[2,8],[2,9],[3,3],[3,4],[3,5],[3,6],[4,3],[4,4],[5,3],[5,4],[6,3],[7,3],[10,4],[10,6],[12,2]]);return NUM(`Løs ligningen ${a}<sup>x</sup> = ${n_(a**n)}.`,n,'Hvor mange gange skal grundtallet ganges med sig selv?')}
-  if(L===2){const x=rnd(2,9),n=pick([3,4]);return NUM(`Find den positive løsning: x<sup>${n}</sup> = ${n_(x**n)}`,x,'Tag den n-te rod på begge sider. Prøv dig frem med små tal.')}
+  if(L===1){const [a,n]=pick([[2,5],[2,6],[2,7],[2,8],[2,9],[3,3],[3,4],[3,5],[3,6],[4,3],[4,4],[5,3],[5,4],[6,3],[7,3],[10,4],[10,6],[12,2]]);return NUM(`Løs ligningen ${a}<sup>x</sup> = ${n_(a**n)}.`,n,`Hvor mange ${a}-taller skal ganges sammen for at give ${n_(a**n)}?`)}
+  if(L===2){const x=rnd(2,9),n=pick([3,4]);return NUM(`Find den positive løsning: x<sup>${n}</sup> = ${n_(x**n)}`,x,`Tag ${n===3?'kubikroden':'den fjerde rod'} på begge sider. Prøv dig frem med små tal.`)}
   const [a,m]=pick([[4,2],[8,3],[9,2],[27,3]]),base=a===4||a===8?2:3,k=rnd(1,5);return NUM(`Løs ligningen ${a}<sup>x</sup> = ${base}<sup>${m*k}</sup>.`,k,'Skriv begge sider med samme grundtal.');
 });
 DEL('d',['Længde','Areal','Rumfang og liter','Tid','Hastighed','Meter pr. sekund og km/t','Abonnementer og priser'],
@@ -455,7 +458,7 @@ DEL('d',['Længde','Areal','Rumfang og liter','Tid','Hastighed','Meter pr. sekun
 /* ================= DEL 5: LIGNINGER OG FORMLER (Basis) / TRIGONOMETRI, SIDER (Avanceret) ================= */
 B.lig1=mk('b_lig1',L=>{
   const x=L===1?rnd(3,15):L===2?nz(-12,12):nz(-20,20),a=L===3?nz(-9,-2):rnd(3,9),b=nz(-30,30);
-  return NUM(`Løs ligningen ${L1(a,b)} = ${n_(a*x+b)}.`,x,'Træk tallet uden x fra på begge sider, og divider derefter med tallet foran x.');
+  return NUM(`Løs ligningen ${L1(a,b)} = ${n_(a*x+b)}.`,x,`${b<0?`Læg ${n_(-b)} til`:`Træk ${n_(b)} fra`} på begge sider, og divider derefter med tallet foran x.`);
 });
 B.lig2=mk('b_lig2',L=>{
   const x=L===1?rnd(2,10):nz(-9,12),c=L===3?nz(-6,-2):rnd(2,5),a=c+rnd(2,6),b=nz(-15,15),d=(a-c)*x+b;if(a===0||d===0)return B.lig2(L);
@@ -464,7 +467,7 @@ B.lig2=mk('b_lig2',L=>{
 B.ligP=mk('b_ligP',L=>{
   const x=nz(-6,12),a=rnd(2,6),b=nz(-9,9);
   if(L===1)return NUM(`Løs ligningen ${a}(x ${sgn(b).trim()}) = ${n_(a*(x+b))}.`,x,'Divider begge sider med tallet foran parentesen, eller gang parentesen ud.');
-  if(L===2){const d=rnd(2,6),m=d*nz(-5,9);return NUM(`Løs ligningen ${brk('x',d)} ${sgn(b).trim()} = ${n_(m/d+b)}.`,m,'Flyt først tallet over, og gang så med nævneren på begge sider.')}
+  if(L===2){const d=rnd(2,6),m=d*nz(-5,9);return NUM(`Løs ligningen ${brk('x',d)} ${sgn(b).trim()} = ${n_(m/d+b)}.`,m,`${b<0?`Læg først ${n_(-b)} til`:`Træk først ${n_(b)} fra`} på begge sider, og gang så med nævneren på begge sider.`)}
   let c,e;do{c=rnd(2,5);e=a*(x+b)-c*x}while(c===a||e===0);return NUM(`Løs ligningen ${a}(x ${sgn(b).trim()}) = ${L1(c,e)}.`,x,'Gang først parentesen ud. Saml derefter x-leddene på én side.');
 });
 B.ulig=mk('b_ulig',L=>{
@@ -503,9 +506,10 @@ A.trigV=mk('a_trigV',L=>{
   if(L<3)return q.mc(`Hvad er ${f} v i trekanten?`,vals[f],uniq([br(b,c),br(a,c),br(b,a),br(c,b),br(a,b),br(c,a)]).filter(x=>x!==vals[f]).slice(0,3),{hint:h,visual:fig});
   return MC(`I trekanten skal du udtrykke siden med længde ${b} ud fra vinklen v og hypotenusen ${c}. Hvilken ligning er rigtig?`,`${b} = ${c} · sin v`,[`${b} = ${c} · cos v`,`${b} = ${c} · tan v`,`${b} = ${c} : sin v`],h,{visual:fig});
 });
-const side_=(ask,known,v,len)=>{const s=Math.sin(rad(v)),c=Math.cos(rad(v)),t=Math.tan(rad(v));
+const r4=v=>Math.round(v*1e4)/1e4,S4=v=>r4(Math.sin(rad(v))),T4=v=>r4(Math.tan(rad(v))),C4=v=>r4(Math.cos(rad(v))),enig=(x,y,d)=>Rn(x,d)===Rn(y,d);
+const side_=(ask,known,v,len,s,c,t)=>{s=s||Math.sin(rad(v));c=c||Math.cos(rad(v));t=t||Math.tan(rad(v));
   const r={hyp:{mod:len*s,hos:len*c},mod:{hyp:len/s,hos:len/t},hos:{hyp:len/c,mod:len*t}};return r[known][ask]};
-const trigOpg=(known,ask,L)=>{let v,len,x;do{v=TV();len=rnd(4,L===1?20:90);x=side_(ask,known,v,len)}while(!safe(x,1));
+const trigOpg=(known,ask,L)=>{let v,len,x;do{v=TV();len=rnd(4,L===1?20:90);x=side_(ask,known,v,len)}while(!safe(x,1)||!enig(x,side_(ask,known,v,len,S4(v),C4(v),T4(v)),1));
   const N={hyp:'hypotenusen',mod:'den modstående katete',hos:'den hosliggende katete'},lab={hyp:'c',mod:'b',hos:'a'};
   const l={};l[lab[known]]=String(len);l[lab[ask]]='x';const fig=trigFig(v,l);
   const tb=`sin ${v}° ≈ ${fmt(Math.sin(rad(v)),4)}, cos ${v}° ≈ ${fmt(Math.cos(rad(v)),4)}, tan ${v}° ≈ ${fmt(Math.tan(rad(v)),4)}`;
@@ -516,13 +520,13 @@ A.tanMod=mk('a_tanMod',L=>trigOpg('hos','mod',L));
 A.hyp=mk('a_hyp',L=>trigOpg(pick(['mod','hos']),'hyp',L));
 A.trigAnv=mk('a_trigAnv',L=>{
   let v,len,x;const t=L===3?2:L-1;
-  do{v=t===0?rnd(60,75):rnd(20,55);len=t===0?rnd(3,8):rnd(12,60);x=t===0?len*Math.sin(rad(v)):len*Math.tan(rad(v))}while(!safe(x,1));
+  do{v=t===0?rnd(60,75):rnd(20,t===1?48:55);len=t===0?rnd(3,8):rnd(12,t===1?25:60);x=t===0?len*Math.sin(rad(v)):len*Math.tan(rad(v))}while(!safe(x,1)||!enig(x,t===0?len*S4(v):len*T4(v),1));
   if(t===0)return NUM(`En stige på ${len} m står op ad en mur og danner vinklen ${v}° med jorden. Hvor højt når den? Afrund til én decimal. (sin ${v}° ≈ ${fmt(Math.sin(rad(v)),4)})`,Rn(x,1),'Stigen er hypotenusen, og højden er den modstående katete.',{suffix:'m',visual:trigFig(v,{c:len+' m',b:'x'}),paper:true});
   if(t===1)return NUM(`${navn()} står ${len} m fra et træ og ser toppen i vinklen ${v}° over vandret. Se bort fra øjenhøjden. Hvor højt er træet? Afrund til én decimal. (tan ${v}° ≈ ${fmt(Math.tan(rad(v)),4)})`,Rn(x,1),'Afstanden er den hosliggende katete, og højden er den modstående.',{suffix:'m',visual:trigFig(v,{a:len+' m',b:'x'}),paper:true});
-  const e=pick([1.5,1.6,1.7]);const y=x+e;if(!safe(y,1))return A.trigAnv(L);return NUM(`En landmåler har øjet ${n_(e)} m over jorden, står ${len} m fra et tårn og ser toppen i vinklen ${v}° over vandret. Hvor højt er tårnet? Afrund til én decimal. (tan ${v}° ≈ ${fmt(Math.tan(rad(v)),4)})`,Rn(y,1),'Regn højden over øjet ud med tangens, og læg øjenhøjden til.',{suffix:'m',visual:trigFig(v,{a:len+' m'}),paper:true});
+  const e=pick([1.5,1.6,1.7]);const y=x+e;if(!safe(y,1)||!enig(y,len*T4(v)+e,1))return A.trigAnv(L);return NUM(`En landmåler har øjet ${n_(e)} m over jorden, står ${len} m fra et tårn og ser toppen i vinklen ${v}° over vandret. Hvor højt er tårnet? Afrund til én decimal. (tan ${v}° ≈ ${fmt(Math.tan(rad(v)),4)})`,Rn(y,1),'Regn højden over øjet ud med tangens, og læg øjenhøjden til.',{suffix:'m',visual:trigFig(v,{a:len+' m'}),paper:true});
 });
 A.trigPy=mk('a_trigPy',L=>{
-  let v,c,a,b;do{v=TV();c=rnd(8,L===1?20:50);a=c*Math.cos(rad(v));b=c*Math.sin(rad(v))}while(!safe(a+b+c,1)||!safe(a*b/2,1));
+  let v,c,a,b;do{v=TV();c=rnd(8,L===1?20:50);a=c*Math.cos(rad(v));b=c*Math.sin(rad(v))}while(!safe(a+b+c,1)||!safe(a*b/2,1)||!enig(a+b+c,c*(C4(v)+S4(v)+1),1)||!enig(a*b/2,c*c*C4(v)*S4(v)/2,1));
   const tb=`(sin ${v}° ≈ ${fmt(Math.sin(rad(v)),4)}, cos ${v}° ≈ ${fmt(Math.cos(rad(v)),4)})`;
   if(L===1){const [k,l,h]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25]]),m=rnd(2,5);return NUM(`I en retvinklet trekant er hypotenusen ${h*m} og den ene katete ${k*m}. Hvad er længden af den anden katete?`,l*m,'Brug Pythagoras, og træk det kendte kvadrat fra.',{visual:rt(k,l,{a:String(k*m),b:'x',c:String(h*m)})})}
   if(L===2)return NUM(`I trekanten er hypotenusen ${c} og vinklen v = ${v}°. Find omkredsen. Afrund til én decimal. ${tb}`,Rn(a+b+c,1),'Find begge kateter med sin og cos, og læg alle tre sider sammen. Afrund til sidst.',{visual:trigFig(v,{c:String(c)}),paper:true});
@@ -573,33 +577,34 @@ B.skaer=mk('b_skaer',L=>{
 B.to=mk('b_to',L=>{
   const a=rnd(3,L===1?9:20),b=rnd(2,L===1?9:20),p=rnd(3,6)*10,qq=p-10*rnd(1,2);
   if(L===1){const s=a+b,d=a-b;return NUM(`x + y = ${s} og x − y = ${n_(d)}. Hvad er x?`,a,'Læg de to ligninger sammen, så y går ud.')}
-  if(L===2)return NUM(`Der sælges ${a+b} billetter for i alt ${a*p+b*qq} kr. En voksenbillet koster ${p} kr. og en børnebillet ${qq} kr. Hvor mange voksenbilletter er solgt?`,a,'Kald antallet af voksne x og børn (i alt − x). Opstil en ligning for pengene.',{visual:EMO('🎟️',2.2)});
+  if(L===2)return NUM(`Der sælges ${a+b} billetter for i alt ${n_(a*p+b*qq)} kr. En voksenbillet koster ${p} kr. og en børnebillet ${qq} kr. Hvor mange voksenbilletter er solgt?`,a,'Kald antallet af voksne x og børn (i alt − x). Opstil en ligning for pengene.',{visual:EMO('🎟️',2.2)});
   const u=rnd(2,4),v=rnd(2,4);return NUM(`${u}x + y = ${u*a+b} og x + ${v}y = ${a+v*b}. Hvad er y?`,b,'Isolér den ene ubekendte i en ligning, og sæt udtrykket ind i den anden.');
 });
 
 A.vTan=mk('a_vTan',L=>{
-  let a,b,v;do{a=rnd(3,L===1?12:30);b=rnd(3,L===1?12:30);v=Math.atan(b/a)*180/Math.PI}while(!safe(v,1));
+  let a,b,v;do{a=rnd(3,L===1?12:30);b=rnd(3,L===1?12:30);v=Math.atan(b/a)*180/Math.PI}while(!safe(v,1)||v<24||v>58);
   return NUM(`I den retvinklede trekant er den hosliggende katete ${a} og den modstående ${b}. Bestem vinklen v. Afrund til én decimal. (Brug tan⁻¹ på lommeregneren.)`,Rn(v,1),'tan v er modstående divideret med hosliggende. Brug den omvendte funktion.',{suffix:'°',visual:rt(a,b,{a:String(a),b:String(b),v:'v'}),calc:true,paper:true});
 });
 A.vSin=mk('a_vSin',L=>{
-  let c,k,v;const s=rnd(0,1);do{c=rnd(8,30);k=rnd(3,c-2);v=(s?Math.asin(k/c):Math.acos(k/c))*180/Math.PI}while(!safe(v,1));
+  let c,k,v;const s=rnd(0,1);do{c=rnd(8,30);k=rnd(3,c-2);v=(s?Math.asin(k/c):Math.acos(k/c))*180/Math.PI}while(!safe(v,1)||v<24||v>58);
   const ang=Math.atan2(s?k:Math.sqrt(c*c-k*k),s?Math.sqrt(c*c-k*k):k),a=c*Math.cos(ang),b=c*Math.sin(ang);
   return NUM(`I trekanten er hypotenusen ${c} og den ${s?'modstående':'hosliggende'} katete til v er ${k}. Bestem vinklen v. Afrund til én decimal.`,Rn(v,1),s?'Brug den omvendte sinus: modstående divideret med hypotenusen.':'Brug den omvendte cosinus: hosliggende divideret med hypotenusen.',{suffix:'°',visual:rt(a,b,s?{c:String(c),b:String(k),v:'v'}:{c:String(c),a:String(k),v:'v'}),paper:true});
 });
 A.vAnv=mk('a_vAnv',L=>{
-  let h,d,v;do{h=rnd(2,L===1?12:40);d=rnd(Math.ceil(h*(L===1?1:1.5)),80);v=Math.atan(h/d)*180/Math.PI}while(!safe(v,1));
+  let h,d,v;do{h=rnd(L===1?4:2,L===1?18:20);d=rnd(4,60);v=Math.atan(h/d)*180/Math.PI}while(!safe(v,1)||v<(L===1?24:3)||v>(L===1?55:12));
   if(L===1)return NUM(`Et træ på ${h} m kaster en skygge på ${d} m. Hvor stor er solens højdevinkel? Afrund til én decimal.`,Rn(v,1),'Højden og skyggen er de to kateter. Brug den omvendte tangens.',{suffix:'°',visual:rt(d,h,{a:'skygge',b:h+' m',v:'v'}),paper:true});
   if(L===2)return NUM(`En rampe stiger ${h} dm over en vandret afstand på ${d} dm. Hvor stor er rampens vinkel med vandret? Afrund til én decimal.`,Rn(v,1),'Stigningen er den modstående katete, og den vandrette afstand er den hosliggende.',{suffix:'°',visual:rt(d,h,{a:d+' dm',b:h+' dm',v:'v'}),paper:true});
   const p=rnd(4,20),w=Math.atan(p/100)*180/Math.PI;if(!safe(w,1))return A.vAnv(L);return NUM(`Et vejskilt viser en stigning på ${p} %. Det betyder ${p} m op for hver 100 m vandret. Hvor stor er vejens vinkel? Afrund til én decimal.`,Rn(w,1),'Stigningsprocenten divideret med 100 er tangens til vinklen.',{suffix:'°',visual:EMO('🚵',2.4),paper:true});
 });
+/* værdierne med 4 decimaler, som opgaven oplyser; enig: samme afrundede svar, om eleven bruger dem eller lommeregnerens fulde værdi */
 const sinT=v=>`sin ${v}° ≈ ${fmt(Math.sin(rad(v)),4)}`;
 A.areal=mk('a_areal',L=>{
-  let a,b,C,x;do{a=rnd(5,L===1?12:25);b=rnd(5,L===1?12:25);C=L===3?rnd(95,135):rnd(35,85);x=a*b*Math.sin(rad(C))/2}while(!safe(x,1)||Math.max(a,b)>2.2*Math.min(a,b));
+  let a,b,C,x;do{a=rnd(5,L===1?12:25);b=rnd(5,L===1?12:25);C=L===3?rnd(95,135):rnd(35,85);x=a*b*Math.sin(rad(C))/2}while(!safe(x,1)||!enig(x,a*b*S4(C)/2,1)||Math.max(a,b)>2.2*Math.min(a,b));
   /* vinklen C tegnes ved hjørnet A, så de to kendte sider mødes dér */
   const fig=tri(C,a,b,{b:String(a),c:String(b),A:C+'°'}).replace(/>([ABC])<\/text>/g,'></text>');
   return NUM(`To sider i en trekant er ${a} og ${b}, og vinklen mellem dem er ${C}°. Find arealet. Afrund til én decimal. (${sinT(C)})`,Rn(x,1),'Brug arealformlen: en halv gange de to sider gange sinus til vinklen mellem dem.',{visual:fig,paper:true});
 });
-const sinTri=()=>{let A_,B_,a,b,C;do{A_=rnd(35,80);B_=rnd(30,75);C=180-A_-B_;a=rnd(6,25);b=a*Math.sin(rad(B_))/Math.sin(rad(A_))}while(C<30||C>100||!safe(b,1)||A_===B_);return {A_,B_,C,a,b}};
+const sinTri=()=>{let A_,B_,a,b,C;do{A_=rnd(35,80);B_=rnd(30,75);C=180-A_-B_;a=rnd(6,25);b=a*Math.sin(rad(B_))/Math.sin(rad(A_))}while(C<30||C>100||!safe(b,1)||!enig(b,a*S4(B_)/S4(A_),1)||A_===B_);return {A_,B_,C,a,b}};
 const triAng=(t,l)=>{const c=t.a*Math.sin(rad(t.C))/Math.sin(rad(t.A_));return tri(t.A_,t.b,c,l)};
 A.sinSide=mk('a_sinSide',L=>{
   const t=sinTri();
@@ -607,14 +612,14 @@ A.sinSide=mk('a_sinSide',L=>{
   return NUM(`I trekant ABC er vinkel A = ${t.A_}°, vinkel B = ${t.B_}° og siden a = ${t.a}. Find siden b. Afrund til én decimal. (${sinT(t.A_)}, ${sinT(t.B_)})`,Rn(t.b,1),'Sinusrelationen: a divideret med sin A er lig med b divideret med sin B. Isolér b.',{visual:triAng(t,{a:'a = '+t.a,b:'b',A:t.A_+'°',B:t.B_+'°'}),paper:true});
 });
 A.sinVink=mk('a_sinVink',L=>{
-  let A_,a,b,x;do{A_=rnd(40,80);a=rnd(10,25);b=rnd(5,a-1);x=Math.asin(b*Math.sin(rad(A_))/a)*180/Math.PI}while(!safe(x,1));
+  let A_,a,b,x;do{A_=rnd(40,80);a=rnd(10,25);b=rnd(Math.ceil(a*.55),a-1);x=Math.asin(b*Math.sin(rad(A_))/a)*180/Math.PI}while(!safe(x,1)||!enig(b*Math.sin(rad(A_))/a,b*S4(A_)/a,3));
   const c=a*Math.sin(rad(180-A_-x))/Math.sin(rad(A_)),fig=tri(A_,b,c,{a:'a = '+a,b:'b = '+b,A:A_+'°'});
   if(L===1){const s=b*Math.sin(rad(A_))/a;return NUM(`Vinkel A = ${A_}°, a = ${a} og b = ${b}. Beregn sin B med sinusrelationen. Afrund til tre decimaler. (${sinT(A_)})`,Rn(s,3),'sin B er b gange sin A divideret med a.',{visual:fig,paper:true,comma:true})}
   if(L===2)return NUM(`I trekant ABC er vinkel A = ${A_}°, a = ${a} og b = ${b}. Bestem vinkel B. Afrund til én decimal.`,Rn(x,1),'Find sin B med sinusrelationen, og brug derefter den omvendte sinus.',{suffix:'°',visual:fig,paper:true});
   const C=180-A_-x;if(!safe(C,0))return A.sinVink(L);return NUM(`I trekant ABC er vinkel A = ${A_}°, a = ${a} og b = ${b}. Bestem vinkel C. Afrund til hele grader.`,Math.round(C),'Find B med sinusrelationen, og brug så vinkelsummen.',{suffix:'°',visual:fig,paper:true});
 });
 A.depr=mk('a_depr',L=>{
-  let h,v,x;do{h=rnd(15,90);v=rnd(10,45);x=L===3?h/Math.sin(rad(v)):h/Math.tan(rad(v))}while(!safe(x,1));
+  let h,v,x;do{h=rnd(15,90);v=rnd(10,45);x=L===3?h/Math.sin(rad(v)):h/Math.tan(rad(v))}while(!safe(x,1)||!enig(x,h/(L===3?S4(v):T4(v)),1));
   const fig=rt(10*1/Math.tan(rad(v)),10,{b:h+' m',v:v+'°'});
   if(L===1){const v2=rnd(10,40),r=90-v2;return NUM(`Fra toppen af et fyrtårn ses en båd under en sigtevinkel på ${v2}° under vandret. Hvor stor er vinklen mellem tårnet og sigtelinjen?`,r,'Vandret og lodret står vinkelret på hinanden.',{suffix:'°',visual:EMO('🗼⛵',2.4)})}
   if(L===2)return NUM(`Fra toppen af en klint, ${h} m over havet, ses en båd ${v}° under vandret. Hvor langt er båden fra klintens fod? Afrund til én decimal. (tan ${v}° ≈ ${fmt(Math.tan(rad(v)),4)})`,Rn(x,1),'Sigtevinklen under vandret er lig vinklen ved båden. Brug tangens.',{suffix:'m',visual:fig,paper:true});
@@ -630,16 +635,16 @@ B.faktor=mk('b_faktor',L=>{
   return NUM(`Fremskrivningsfaktoren er ${n_(f)}. Hvor mange procent ${op?'vokser':'aftager'} størrelsen hver gang?`,p,'Sammenlign faktoren med 1, og gang forskellen med 100.',{suffix:'%',comma:true});
 });
 B.fremskriv=mk('b_fremskriv',L=>{
-  const [p,n]=L===1?[pick([10,20,50]),2]:L===2?[pick([10,20]),3]:[pick([10,20,25,30]),2],K=rnd(2,20)*(n===3?1000:L===3?400:100),ned=L===3&&rnd(0,1),f=(ned?100-p:100+p)/100,v=RR(K*f**n);
+  const [p,n]=L===1?[pick([10,20,50]),2]:L===2?[pick([10,20]),3]:[pick([10,20,25,30]),2],ned=L===3&&rnd(0,1),K=rnd(2,20)*(n===3?1000:ned?10000:L===3?400:100),f=(ned?100-p:100+p)/100,v=RR(K*f**n);
   if(Math.abs(v*100-Math.round(v*100))>1e-6)return B.fremskriv(L);
-  const [hvad,en,em]=pick(ned?[['En bil til','kr. værd','🚗'],['En maskine til','kr. værd','🏭']]:[['En opsparing på','kr.','🐷'],['En bakteriekultur med','bakterier','🦠'],['En by med','indbyggere','🏘️']]);
-  return NUM(`${hvad} ${n_(K)} ${ned?'kr. ':''}${ned?'taber':'vokser med'} ${p} % ${ned?'af sin værdi ':''}om året. ${ned?'Hvad er den værd':'Hvor stor er den'} efter ${n} år?`,v,'Gang med fremskrivningsfaktoren én gang for hvert år.',{visual:EMO(em,2.2),paper:true});
+  const [hvad,en,em]=pick(ned?[['En bil til','kr. værd','🚗'],['En maskine til','kr. værd','🏭']]:[['En investering på','kr.','📈'],['En bakteriekultur med','bakterier','🦠'],['En app med','brugere','📱']]);
+  return NUM(`${hvad} ${n_(K)} ${ned?'kr.':en} ${ned?'taber':'vokser med'} ${p} % ${ned?'af sin værdi ':''}${en==='bakterier'?'i timen':'om året'}. ${ned?'Hvad er den værd':'Hvor stor er den'} efter ${n} ${en==='bakterier'?'timer':'år'}?`,v,`Gang med fremskrivningsfaktoren én gang for ${en==='bakterier'?'hver time':'hvert år'}.`,{suffix:ned?'kr.':en,visual:EMO(em,2.2),paper:true});
 });
 B.dobbelt=mk('b_dobbelt',L=>{
   const T_=pick([2,3,4,5,10]),k=L===1?rnd(1,3):rnd(2,5),S=rnd(2,9)*(L===3?50:10);
   if(L===1)return NUM(`En bakteriekultur fordobles hver ${T_}. time. Der er ${S} bakterier fra start. Hvor mange er der efter ${T_*k} timer?`,S*2**k,'Find ud af, hvor mange fordoblinger der når at ske, og fordobl en ad gangen.',{visual:EMO('🦠',2.2)});
   if(L===2)return NUM(`Antallet fordobles hver ${T_}. time. Efter hvor mange timer er ${S} blevet til ${n_(S*2**k)}?`,T_*k,'Tæl, hvor mange gange du skal fordoble, og gang med fordoblingstiden.',{suffix:'timer',visual:EMO('⏳',2.2)});
-  return NUM(`Et stof halveres hver ${T_}. døgn. Der er ${n_(S*2**k)} gram fra start. Hvor mange gram er der tilbage efter ${T_*k} døgn?`,S,'Halvér mængden én gang for hver halveringstid.',{suffix:'g',visual:EMO('🧪',2.2)});
+  return NUM(`Et stof halveres hvert ${T_}. døgn. Der er ${n_(S*2**k)} gram fra start. Hvor mange gram er der tilbage efter ${T_*k} døgn?`,S,'Halvér mængden én gang for hver halveringstid.',{suffix:'g',visual:EMO('🧪',2.2)});
 });
 B.expTab=mk('b_expTab',L=>{
   const b=rnd(2,L===1?9:20)*(L===3?100:10),a=L===1?pick([2,3]):L===2?pick([2,3,4]):pick([1.5,1.2,.5]);
@@ -657,7 +662,7 @@ B.parTop=mk('b_parTop',L=>{
   return NUM(`Aflæs på grafen: Hvad er ${L===2?'x':'y'}-koordinaten til parablens toppunkt?`,L===2?e.h:e.k,'Toppunktet er der, hvor parablen vender.',{visual:PLOTP(e)});
 });
 B.parNul=mk('b_parNul',L=>{
-  let r,s;do{r=rnd(-6,5);s=rnd(r+2,6)}while((s-r)**2/4>(L===1?6:9));
+  let r,s;do{r=rnd(-6,4);s=rnd(r+2,6)}while((s-r)**2/4>(L===1?6:9)||L===3&&(Math.abs(r*s)>9||r*s===0));
   const f=x=>(x-r)*(x-s),vis=plot(-7,7,-10,10,{fs:[f],tx:2,ty:2,gx:1,gy:1}),p=(u,v)=>`x = ${n_(u)} og x = ${n_(v)}`;
   if(L<3)return MC('Hvor skærer parablen x-aksen?',p(r,s),[p(-s,-r),p(r+1,s+1),p(r,s+1),p(r-1,s)],'Nulpunkterne er de steder, hvor y er 0.',{visual:vis});
   return NUM('Aflæs på grafen: Hvor skærer parablen y-aksen (y-værdien)?',r*s,'Skæringen med y-aksen er der, hvor x er 0.',{visual:plot(-7,7,-10,10,{fs:[f],tx:2,ty:2,gx:1,gy:1})});
@@ -667,7 +672,7 @@ const eksF=(b,a)=>`f(x) = ${n_(b)} · ${n_(a)}<sup>x</sup>`;
 A.eAflaes=mk('a_eAflaes',L=>{
   const p=rnd(2,L===1?40:80),ned=L>1&&rnd(0,1),a=RR(ned?1-p/100:1+p/100),b=rnd(2,90)*10;
   if(L===1)return NUM(`${eksF(b,a)} beskriver en udvikling. Hvor mange procent vokser f, hver gang x bliver 1 større?`,p,'Træk 1 fra grundtallet, og gang med 100.',{suffix:'%'});
-  const w=ned?'aftager':'vokser';return MC(`${eksF(b,a)}. Hvilken beskrivelse passer?`,`Startværdien er ${n_(b)}, og f ${w} med ${p} % pr. trin`,[`Startværdien er ${n_(b)}, og f ${ned?'vokser':'aftager'} med ${p} % pr. trin`,`Startværdien er ${n_(b)}, og f ${w} med ${n_(RR(a*100))} % pr. trin`,`Startværdien er ${p}, og f ${w} med ${n_(b)} % pr. trin`],'b er værdien ved x = 0. Sammenlign grundtallet med 1.');
+  const w=ned?'aftager':'vokser';return MC(`${eksF(b,a)}. Hvilken beskrivelse passer?`,`Startværdien er ${n_(b)}, og f ${w} med ${p} % pr. trin`,[`Startværdien er ${n_(b)}, og f ${ned?'vokser':'aftager'} med ${p} % pr. trin`,`Startværdien er ${n_(b)}, og f ${w} med ${n_(RR(a*100))} % pr. trin`,`Startværdien er ${p}, og f ${w} med ${n_(b)} % pr. trin`],'Startværdien er værdien ved x = 0, altså tallet foran. Sammenlign grundtallet med 1.');
 });
 A.eBeregn=mk('a_eBeregn',L=>{
   const a=L===1?pick([2,3]):pick([1.1,1.2,1.05,.8,.9,1.5]),b=rnd(2,20)*(L===1?5:100),x=L===1?rnd(2,4):L===2?rnd(2,4):rnd(5,9),v=b*a**x,d=L===3?1:2;
@@ -694,9 +699,9 @@ A.eEfter=mk('a_eEfter',L=>{
   return NUM(`En værdi vokser med ${p} % om året. Efter hvor mange hele år er den første gang blevet mindst ${n_(m)} gange så stor?`,n,'Gang fremskrivningsfaktoren med sig selv, indtil du når over grænsen.',{suffix:'år',paper:true,visual:EMO('📈',2.2)});
 });
 A.eGns=mk('a_eGns',L=>{
-  if(L===1){const a=pick([10,20,30,50]),b=pick([10,20,30,40]),v=RR((1+a/100)*(1+b/100)*100-100);return NUM(`En pris stiger ${a} % det ene år og ${b} % det næste. Hvor mange procent er den samlede stigning?`,v,'Gang de to fremskrivningsfaktorer, og træk 1 fra.',{suffix:'%',comma:true})}
+  if(L===1){const a=pick([10,20,30,50]),b=pick([10,20,30,40]),v=RR((1+a/100)*(1+b/100)*100-100);return NUM(`En pris stiger ${a} % det ene år og ${b} % det næste. Hvor mange procent er den samlede stigning?`,v,'Gang de to fremskrivningsfaktorer. Træk 1 fra, og gang med 100, så du får procent.',{suffix:'%',comma:true})}
   const r=pick([3,4,5,6,8,10,12]),n=L===2?2:pick([3,4]),tot=(1+r/100)**n,K=rnd(2,9)*10000,S=Rn(K*tot,0);
-  return NUM(`En værdi vokser fra ${n_(K)} kr. til ${n_(S)} kr. på ${n} år. Hvad er den gennemsnitlige årlige vækst i procent? Afrund til hele procent.`,r,'Find den samlede fremskrivningsfaktor, og tag den n-te rod. Træk 1 fra.',{suffix:'%',paper:true,calc:true});
+  return NUM(`En værdi vokser fra ${n_(K)} kr. til ${n_(S)} kr. på ${n} år. Hvad er den gennemsnitlige årlige vækst i procent? Afrund til hele procent.`,r,`Find den samlede fremskrivningsfaktor, og tag ${n===2?'kvadratroden':n===3?'kubikroden':'den fjerde rod'}. Træk 1 fra, og gang med 100.`,{suffix:'%',paper:true,calc:true});
 });
 DEL('g',['Fremskrivningsfaktoren','Fremskrivning','Fordobling og halvering','Eksponentielle tabeller','Andengradsfunktionen','Parablens toppunkt','Parablens skæringer'],
  ['Aflæs forskriften','Beregn funktionsværdier','Bestem a ud fra to punkter','Bestem b','Halveringstid','Hvornår nås grænsen?','Samlet og gennemsnitlig vækst'],'tal',
@@ -707,10 +712,10 @@ B.pyth=mk('b_pyth',L=>{
   const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[20,21,29],[9,40,41],[12,35,37]]),m=L===1?rnd(2,5):rnd(1,3),h='Brug a² + b² = c², hvor c er den længste side.';
   if(L===1)return NUM(`I en retvinklet trekant er kateterne ${a*m} og ${b*m}. Hvor lang er hypotenusen x?`,c*m,h,{visual:rt(a,b,{a:String(a*m),b:String(b*m),c:'x'})});
   if(L===2)return NUM(`I en retvinklet trekant er hypotenusen ${c*m} og den ene katete ${a*m}. Hvor lang er den anden katete x?`,b*m,h,{visual:rt(a,b,{a:String(a*m),b:'x',c:String(c*m)})});
-  return NUM(`Et rektangulært bord er ${a*m*10} cm langt og ${b*m*10} cm bredt. Hvor lang er diagonalen?`,c*m*10,'Diagonalen er hypotenusen i en retvinklet trekant.',{suffix:'cm',visual:rekt(a,b,a*m*10+' cm',b*m*10+' cm','d'),paper:true});
+  return NUM(`En rektangulær ${m*b>40?'mark':'legeplads'} er ${b*m} m lang og ${a*m} m bred. Hvor lang er diagonalen?`,c*m,'Diagonalen er hypotenusen i en retvinklet trekant.',{suffix:'m',visual:rekt(b,a,b*m+' m',a*m+' m','d'),paper:true});
 });
 B.skala=mk('b_skala',L=>{
-  const S=pick(L===1?[100,200,500]:[1000,25000,50000,100000]),cm=rnd(2,15),h='Målestok 1 : n betyder, at 1 cm på tegningen er n cm i virkeligheden.';
+  const S=pick(L===1?[100,200,500]:[1000,25000,50000,100000]),cm=L===1&&S>100?rnd(2,S===500?4:9):rnd(2,15),h=`Målestok 1 : ${n_(S)} betyder, at 1 cm på tegningen er ${n_(S)} cm i virkeligheden.`;
   const fig=svg(240,70,`<rect x="10" y="10" width="220" height="40" fill="#cfe3ff" stroke="${INK}" stroke-width="2.5"/>`+T(120,36,'Målestok 1 : '+n_(S)),'poly');
   if(L===1)return NUM(`På en plantegning i målestok 1 : ${n_(S)} er en væg ${cm} cm. Hvor lang er væggen i virkeligheden i meter?`,cm*S/100,h,{suffix:'m',visual:fig});
   if(L===2){const km=RR(cm*S/100000);return NUM(`På et kort i målestok 1 : ${n_(S)} er afstanden ${cm} cm. Hvor mange kilometer er det i virkeligheden?`,km,h,{suffix:'km',visual:fig,comma:true})}
@@ -742,8 +747,8 @@ B.overfl=mk('b_overfl',L=>{
 });
 B.ligedan=mk('b_ligedan',L=>{
   const k=L===1?rnd(2,4):L===2?pick([1.5,2.5,3]):pick([1.5,2,3,4]),a=rnd(2,6)*2,b=rnd(3,8)*2;
-  /* lille trekant tegnet efter de rigtige forhold; den store lidt større */
-  const trs=(la,lb,lc,ld)=>{const u=Math.min(70/a,60/b),w=a*u,h=b*u,W=w*1.5,Hh=h*1.5,y=115,x2=70+w+60;return svg(x2+W+20,140,POL([[40,y],[40+w,y],[40,y-h]])+POL([[x2,y],[x2+W,y],[x2,y-Hh]],'#cfe3ff')+T(40+w/2,y+18,la,{c:RED})+T(34,y-h/2+5,lb,{c:RED,a:'end'})+T(x2+W/2,y+18,lc,{c:RED})+T(x2-6,y-Hh/2+5,ld,{c:RED,a:'end'}),'poly')};
+  /* begge trekanter tegnes i det rigtige forhold */
+  const trs=(la,lb,lc,ld)=>{const u=Math.min(130/(a*k),95/(b*k)),w=a*u,h=b*u,W=w*k,Hh=h*k,y=115,x2=70+w+60;return svg(x2+W+20,140,POL([[40,y],[40+w,y],[40,y-h]])+POL([[x2,y],[x2+W,y],[x2,y-Hh]],'#cfe3ff')+T(40+w/2,y+18,la,{c:RED})+T(34,y-h/2+5,lb,{c:RED,a:'end'})+T(x2+W/2,y+18,lc,{c:RED})+T(x2-6,y-Hh/2+5,ld,{c:RED,a:'end'}),'poly')};
   if(L<3)return NUM(`De to trekanter er ligedannede. Hvor lang er x?`,b*k,'Find skalafaktoren ud fra de to sider, du kender, og gang den på den anden side.',{visual:trs(String(a),String(b),String(a*k),'x')});
   return NUM(`To ligedannede figurer har skalafaktoren ${n_(k)}. Den lilles areal er ${a*b} cm². Hvor stort er den stores areal?`,a*b*k*k,'Areal vokser med skalafaktoren i anden.',{suffix:'cm²',visual:EMO('🔺🔺',2),comma:true});
 });
@@ -778,7 +783,7 @@ A.uligNeg=mk('a_uligNeg',L=>{
 A.dobbeltU=mk('a_dobbeltU',L=>{
   const a=L===1?1:rnd(2,4),b=nz(-9,9),lo=rnd(-7,2),n=rnd(3,9),hi=lo+n,l=a*lo+b,u=a*hi+b,o1=L===3?'<':'≤';
   const cnt=o1==='<'?n:n+1;
-  return NUM(`Hvor mange hele tal x opfylder ${n_(l)} ${UT[o1]} ${L1(a,b)} ≤ ${n_(u)}?`,cnt,'Træk tallet fra alle tre dele, og divider derefter. Tæl så de hele tal, og pas på endepunkterne.');
+  return NUM(`Hvor mange hele tal x opfylder ${n_(l)} ${UT[o1]} ${L1(a,b)} ≤ ${n_(u)}?`,cnt,`${b>0?`Træk ${b} fra`:`Læg ${-b} til`} alle tre dele${a>1?`, og divider derefter med ${a}`:''}. Tæl så de hele tal, og pas på endepunkterne.`);
 });
 A.vaerdim=mk('a_vaerdim',L=>{
   const a=L===1?1:pick([1,-1,2,-2]),h=L===1?0:nz(-5,5),k=nz(-9,9);
@@ -803,30 +808,30 @@ B.gns=mk('b_gns',L=>{
 B.med=mk('b_med',L=>{
   const n=L===1?7:L===2?8:pick([9,10]),d=data(n,1,L===1?20:80);
   if(L===3&&rnd(0,1))return NUM('Hvad er variationsbredden for tallene?',Math.max(...d)-Math.min(...d),'Variationsbredden er største tal minus mindste tal.',{visual:box_(d)});
-  return NUM('Hvad er medianen af tallene?',median(d),'Stil først tallene i rækkefølge. Medianen er det midterste.',{visual:box_(d),comma:true});
+  return NUM('Hvad er medianen af tallene?',median(d),n%2?'Stil først tallene i rækkefølge. Medianen er det midterste.':'Stil først tallene i rækkefølge. Der er to midterste tal; medianen er gennemsnittet af dem.',{visual:box_(d),comma:true});
 });
 B.kvart=mk('b_kvart',L=>{
   const n=L===1?7:L===2?11:8,d=data(n,1,40),s=asc(d),h=Math.floor(n/2),lowH=s.slice(0,h),upH=s.slice(n-h),ov=rnd(0,1),v=median(ov?upH:lowH);
-  return NUM(`Hvad er ${ov?'øvre':'nedre'} kvartil for tallene?`,v,'Sortér tallene. Kvartilen er medianen i den nederste eller øverste halvdel.',{visual:box_(d),comma:true});
+  return NUM(`Hvad er ${ov?'øvre':'nedre'} kvartil for tallene?`,v,`Sortér tallene. ${ov?'Øvre':'Nedre'} kvartil er medianen i den ${ov?'øverste':'nederste'} halvdel.${n%2?' Tag ikke selve medianen med i halvdelene.':''}`,{visual:box_(d),comma:true});
 });
 B.frek=mk('b_frek',L=>{
-  const tot=pick([20,25,40,50]),k=['0','1','2','3'];let f;do{const a=rnd(2,tot/2),b=rnd(2,tot/2),c=rnd(2,tot/3|0);f=[a,b,c,tot-a-b-c]}while(f[3]<1);
+  const tot=pick([20,25,40,50]),k=['0','1','2','3'];let f;do{const a=rnd(2,tot/2),b=rnd(2,tot/2),c=rnd(2,tot/3|0);f=[a,b,c,tot-a-b-c]}while(f[3]<1||f[3]>tot*.2);
   const t=tbl(['Søskende',...k],[['Antal elever',...f.map(String)]]),i=rnd(0,3),h='Frekvensen er antallet divideret med det samlede antal.';
-  if(L===1)return NUM(`Tabellen viser antal søskende i en klasse. Hvor mange procent har ${i} søskende?`,RR(f[i]/tot*100),h,{suffix:'%',visual:t,comma:true});
+  if(L===1)return NUM(`Tabellen viser antal søskende ${tot>25?'på en årgang':'i en klasse'}. Hvor mange procent har ${i} søskende?`,RR(f[i]/tot*100),h,{suffix:'%',visual:t,comma:true});
   if(L===2){const j=rnd(1,2),kum=sum(f.slice(0,j+1));return NUM(`Hvor mange procent har højst ${j} søskende?`,RR(kum/tot*100),'Læg hyppighederne sammen op til og med det tal, og del med alle.',{suffix:'%',visual:t,comma:true})}
   const s=sum(f.map((x,i)=>x*i));return NUM('Hvad er det gennemsnitlige antal søskende?',RR(s/tot),'Gang hvert antal søskende med hyppigheden, læg sammen og divider med antal elever.',{visual:t,comma:true});
 });
 B.bars=mk('b_bars',L=>{
   const lab=['Man','Tir','Ons','Tor','Fre'],v=lab.map(()=>rnd(1,9)*5),vis=barsSvg(lab,v,50,10,'Solgte boller');
-  if(L===1){const i=rnd(0,4),j=(i+rnd(1,4))%5;return NUM(`Hvor mange flere boller blev der solgt ${['mandag','tirsdag','onsdag','torsdag','fredag'][i]} end ${['mandag','tirsdag','onsdag','torsdag','fredag'][j]}? Skriv et negativt tal, hvis der blev solgt færre.`,v[i]-v[j],'Aflæs begge søjler, og find forskellen.',{visual:vis,neg:true})}
+  if(L===1){let i=rnd(0,4),j=(i+rnd(1,4))%5;if(v[i]===v[j])return B.bars(L);if(v[i]<v[j])[i,j]=[j,i];return NUM(`Hvor mange flere boller blev der solgt ${['mandag','tirsdag','onsdag','torsdag','fredag'][i]} end ${['mandag','tirsdag','onsdag','torsdag','fredag'][j]}?`,v[i]-v[j],'Aflæs begge søjler, og find forskellen.',{visual:vis})}
   if(L===2)return NUM('Hvor mange boller blev der i gennemsnit solgt pr. dag i ugen?',sum(v)/5,'Aflæs alle fem søjler, læg sammen, og divider med 5.',{visual:vis});
   const i=rnd(0,4),pc=v[i]/sum(v)*100;if(!safe(pc,0))return B.bars(L);return NUM(`Hvor mange procent af ugens salg blev solgt ${['mandag','tirsdag','onsdag','torsdag','fredag'][i]}? Afrund til hele procent.`,Math.round(pc),'Del dagens salg med ugens samlede salg.',{suffix:'%',visual:vis});
 });
 B.cirkel=mk('b_cirkel',L=>{
   const tot=pick([40,60,80,120,200]),lab=['Bus','Cykel','Gang','Bil'];let p;do{p=[rnd(2,8)*5,rnd(2,8)*5,rnd(2,6)*5];p.push(100-sum(p))}while(p[3]<5||p[3]>50||p.some(x=>x*tot/100%1));
   const vis=pie(p,lab.map((l,i)=>`${l}: ${L===3&&i===3?'?':p[i]+' %'}`)),i=rnd(0,2);
-  if(L===1)return NUM(`Diagrammet viser, hvordan ${tot} elever kommer i skole. Hvor mange bruger ${lab[i].toLowerCase()}?`,p[i]*tot/100,'Find procentdelen af det samlede antal.',{visual:vis});
-  if(L===2){const gr=p[i]*3.6;return NUM(`Hvor mange grader fylder udsnittet for ${lab[i].toLowerCase()} i cirkeldiagrammet?`,RR(gr),'Hele cirklen er 360 grader, og 100 %.',{suffix:'°',visual:vis,comma:true})}
+  if(L===1)return NUM(`Diagrammet viser, hvordan ${tot} elever kommer i skole. Hvor mange ${['tager bussen','cykler','går'][i]}?`,p[i]*tot/100,'Find procentdelen af det samlede antal.',{visual:vis});
+  if(L===2){const gr=p[i]*3.6;return NUM(`Hvor mange grader fylder udsnittet »${lab[i]}« i cirkeldiagrammet?`,RR(gr),'Hele cirklen er 360 grader, og 100 %.',{suffix:'°',visual:vis,comma:true})}
   return NUM(`Diagrammet viser, hvordan ${tot} elever kommer i skole. Hvor mange bliver kørt i bil?`,p[3]*tot/100,'Find først den manglende procent. Alle udsnit giver 100 % tilsammen.',{visual:vis});
 });
 B.boks=mk('b_boks',L=>{
@@ -854,14 +859,15 @@ A.grup=mk('a_grup',L=>{
 });
 A.punkt=mk('a_punkt',L=>{
   const typ=pick([0,1,2,3]),names=['Stærk positiv korrelation','Stærk negativ korrelation','Ingen tydelig korrelation','Svag positiv korrelation'];
-  let ry;if(typ===2){let r;do{ry=Array.from({length:14},()=>1+Math.random()*8);const mx=6.5,my=sum(ry)/14;r=sum(ry.map((v,i)=>(i-mx)*(v-my)))/Math.sqrt(sum(ry.map((v,i)=>(i-mx)**2))*sum(ry.map(v=>(v-my)**2)))}while(Math.abs(r)>.12)}
-  const pts=[];for(let i=0;i<14;i++){const x=1+i*.65+Math.random()*.2;let y;if(typ===0)y=1+x*.8+(Math.random()-.5)*.7;else if(typ===1)y=9-x*.8+(Math.random()-.5)*.7;else if(typ===2)y=ry[i];else y=2.5+x*.5+((i*5)%7-3)*.6;pts.push({x,y:Math.max(.3,Math.min(9.7,y)),r:4})}
+  /* svag korrelation: nye tilfældige punkter, til r ligger mellem 0,42 og 0,56 */
+  let ry,ws;if(typ===3){let r;do{ws=Array.from({length:14},(_,i)=>Math.max(.4,Math.min(9.6,2.8+(1+i*.65)*.45+(Math.random()-.5)*7)));const mx=6.5,my=sum(ws)/14;r=sum(ws.map((v,i)=>(i-mx)*(v-my)))/Math.sqrt(sum(ws.map((v,i)=>(i-mx)**2))*sum(ws.map(v=>(v-my)**2)))}while(r<.42||r>.56)}if(typ===2){let r;do{ry=Array.from({length:14},()=>1+Math.random()*8);const mx=6.5,my=sum(ry)/14;r=sum(ry.map((v,i)=>(i-mx)*(v-my)))/Math.sqrt(sum(ry.map((v,i)=>(i-mx)**2))*sum(ry.map(v=>(v-my)**2)))}while(Math.abs(r)>.12)}
+  const pts=[];for(let i=0;i<14;i++){const x=1+i*.65+Math.random()*.2;let y;if(typ===0)y=1+x*.8+(Math.random()-.5)*.7;else if(typ===1)y=9-x*.8+(Math.random()-.5)*.7;else if(typ===2)y=ry[i];else y=ws[i];pts.push({x,y:Math.max(.3,Math.min(9.7,y)),r:4})}
   const vis=plot(0,10,0,10,{tx:2,ty:2,gx:1,gy:1,pts});
   if(L<3)return q.mc('Hvad viser punktdiagrammet?',names[typ],names.filter((_,i)=>i!==typ),{hint:'Se, om punkterne går opad eller nedad, og hvor tæt de ligger omkring en ret linje.',visual:vis});
-  return MC('Hvilken korrelationskoefficient r passer bedst til punktdiagrammet?',['0,97','−0,97','0,05','0,65'][typ],['0,97','−0,97','0,05','0,65'],'r ligger mellem −1 og 1. Tæt på 1 eller −1 betyder næsten en ret linje.',{visual:vis});
+  return MC('Hvilken korrelationskoefficient r passer bedst til punktdiagrammet?',['0,97','−0,97','0,05','0,5'][typ],['0,97','−0,97','0,05','0,5'],'r ligger mellem −1 og 1. Tæt på 1 eller −1 betyder næsten en ret linje.',{visual:vis});
 });
 A.tendens=mk('a_tendens',L=>{
-  const a=pick([2,3,4,5,6,8]),b=rnd(5,40),x=rnd(3,L===1?10:20),h='Sæt x ind i tendenslinjens ligning, og regn ud.',emne=pick([['timer læst','point i en prøve'],['ugers træning','antal armbøjninger'],['år i gang','løn i 1.000 kr.']]);
+  const a=pick([2,3,4,5,6,8]),b=rnd(5,40),x=rnd(3,L===1?10:20),h='Sæt x ind i tendenslinjens ligning, og regn ud.',emne=pick([['timer læst','point i en prøve'],['ugers træning','antal armbøjninger'],['år i jobbet','løn i 1.000 kr.']]);
   const t=`En tendenslinje for sammenhængen mellem x (${emne[0]}) og y (${emne[1]}) har ligningen y = ${a}x + ${b}.`;
   if(L===1)return NUM(`${t} Hvad forudsiger linjen for x = ${x}?`,a*x+b,h,{visual:EMO('📊',2)});
   if(L===2)return NUM(`${t} For hvilken værdi af x forudsiger linjen y = ${a*x+b}?`,x,'Sæt y lig med tallet, og løs ligningen.',{visual:EMO('📈',2)});
@@ -871,12 +877,12 @@ A.kum=mk('a_kum',L=>{
   const iv=[10,20,30,40,50],f=[];for(let i=0;i<4;i++)f.push(rnd(2,8)*2);const N=sum(f),cum=f.map((_,i)=>sum(f.slice(0,i+1)));
   const t=tbl(['Højst',...iv.slice(1).map(v=>v+' min')],[['Summeret antal',...cum.map(String)]]);
   if(L===1){const i=rnd(1,3);return NUM(`Tabellen viser summeret hyppighed for elevers transporttid. Hvor mange bruger mellem ${iv[i]} og ${iv[i+1]} minutter?`,f[i],'Træk de to summerede antal fra hinanden.',{visual:t})}
-  if(L===2){const i=rnd(0,2),pc=cum[i]/N*100;if(!safe(pc,0))return A.kum(L);return NUM(`Hvor mange procent bruger højst ${iv[i+1]} minutter? Afrund til hele procent.`,Math.round(pc),'Del det summerede antal med det samlede antal.',{suffix:'%',visual:t,paper:true})}
-  const i=rnd(0,2),pc=(N-cum[i])/N*100;if(!safe(pc,0))return A.kum(L);return NUM(`Hvor mange procent bruger mere end ${iv[i+1]} minutter? Afrund til hele procent.`,Math.round(pc),'Find antallet over grænsen ud fra det samlede antal, og del med alle.',{suffix:'%',visual:t,paper:true});
+  if(L===2){const i=rnd(0,2),pc=cum[i]/N*100;if(!safe(pc,0))return A.kum(L);return NUM(`Tabellen viser summeret hyppighed for elevers transporttid. Hvor mange procent af eleverne bruger højst ${iv[i+1]} minutter? Afrund til hele procent.`,Math.round(pc),'Del det summerede antal med det samlede antal.',{suffix:'%',visual:t,paper:true})}
+  const i=rnd(0,2),pc=(N-cum[i])/N*100;if(!safe(pc,0))return A.kum(L);return NUM(`Tabellen viser summeret hyppighed for elevers transporttid. Hvor mange procent af eleverne bruger mere end ${iv[i+1]} minutter? Afrund til hele procent.`,Math.round(pc),'Find antallet over grænsen ud fra det samlede antal, og del med alle.',{suffix:'%',visual:t,paper:true});
 });
 A.vaegt=mk('a_vaegt',L=>{
   if(L===1){const n1=rnd(2,4)*5,n2=rnd(2,4)*5,g1=rnd(4,9),g2=g1+rnd(1,4),g=(n1*g1+n2*g2)/(n1+n2);if(!Number.isInteger(g*10))return A.vaegt(L);return NUM(`En gruppe på ${n1} har gennemsnittet ${g1}, og en gruppe på ${n2} har gennemsnittet ${g2}. Hvad er det samlede gennemsnit?`,g,'Find den samlede sum i hver gruppe, læg sammen, og divider med alle.',{comma:true,visual:EMO('👥👥',2)})}
-  if(L===2){const k=rnd(1,4)*20,p1=rnd(2,7),p2=rnd(5,12),v=(p1*40+p2*60)/100;if(!Number.isInteger(v*10))return A.vaegt(L);return NUM(`En karakter vejer 40 % skriftligt og 60 % mundtligt. ${navn()} får ${p1} skriftligt og ${p2} mundtligt. Hvad er det vægtede gennemsnit?`,v,'Gang hver karakter med sin vægt som decimaltal, og læg sammen.',{comma:true,visual:EMO('📝',2)})}
+  if(L===2){const k=rnd(1,4)*20,p1=pick([2,4,7,10,12]),p2=pick([2,4,7,10,12]),v=(p1*40+p2*60)/100;if(p1===p2||!Number.isInteger(Math.round(v*1e6)/1e5))return A.vaegt(L);return NUM(`En karakter vejer 40 % skriftligt og 60 % mundtligt. ${navn()} får ${p1} skriftligt og ${p2} mundtligt. Hvad er det vægtede gennemsnit?`,v,'Gang hver karakter med sin vægt som decimaltal, og læg sammen.',{comma:true,visual:EMO('📝',2)})}
   const n=rnd(4,9),g=rnd(10,20),d=rnd(1,3),x=g+d*(n+1);return NUM(`Gennemsnittet af ${n} tal er ${g}. Der tilføjes ét tal, og gennemsnittet bliver ${g+d}. Hvad er det nye tal?`,x,'Find summen før og efter, og træk dem fra hinanden.');
 });
 A.udlig=mk('a_udlig',L=>{
@@ -901,15 +907,15 @@ B.terning=mk('b_terning',L=>{
   const all=[];for(let i=1;i<=6;i++)for(let j=1;j<=6;j++)all.push([i,j]);
   if(L===1){const s=rnd(3,11),c=all.filter(([i,j])=>i+j===s).length;return fMC(`Der kastes to terninger. Hvad er sandsynligheden for, at summen er ${s}?`,c,36,[[c,12],[1,s],[c+1,36],[c,11]],'Tæl felterne med den sum, og del med antallet af felter i tabellen.',{visual:tb})}
   if(L===2){const s=rnd(5,9),o=rnd(0,1),c=all.filter(([i,j])=>o?i+j>s:i+j<s).length;return fMC(`Der kastes to terninger. Hvad er sandsynligheden for en sum ${o?'større':'mindre'} end ${s}?`,c,36,[[36-c,36],[c,30],[c+2,36],[s,36]],'Tæl alle felter, der opfylder kravet.',{visual:tb})}
-  const t=pick([['to ens terninger',6],['mindst én sekser',11],['produkt over 20',all.filter(([i,j])=>i*j>20).length],['to ulige tal',9],['mindst én etter',11],['en sum, der går op i 3',12],['en sum, der går op i 5',7],['forskellen 1 mellem de to tal',10],['at begge viser højst 2',4],['at den første viser mere end den anden',15]]);return fMC(`Der kastes to terninger. Hvad er sandsynligheden for ${t[0]}?`,t[1],36,[[t[1]+1,36],[t[1],12],[36-t[1],36],[2,6]],'Forestil dig alle 36 udfald, og tæl dem, der passer.',{visual:EMO('🎲🎲',2.4)});
+  const t=pick([['to ens terninger',6],['mindst én sekser',11],[', at produktet er over 20',all.filter(([i,j])=>i*j>20).length],['to ulige tal',9],['mindst én etter',11],['en sum, som 3 går op i',12],['en sum, som 5 går op i',7],[', at forskellen mellem de to tal er 1',10],[', at begge viser højst 2',4],[', at den første viser mere end den anden',15]]);return fMC(`Der kastes to terninger. Hvad er sandsynligheden for${t[0][0]===','?'':' '}${t[0]}?`,t[1],36,[[t[1]+1,36],[t[1],12],[36-t[1],36],[2,6]],'Forestil dig alle 36 udfald, og tæl dem, der passer.',{visual:EMO('🎲🎲',2.4)});
 });
 B.mult=mk('b_mult',L=>{
   if(L===1){const a=rnd(2,6),b=rnd(2,6),c=rnd(2,5);return NUM(`En café har ${a} slags brød, ${b} slags pålæg og ${c} slags drikke. Hvor mange forskellige menuer med ét af hver er der?`,a*b*c,'Gang antallet af valgmuligheder med hinanden.',{visual:EMO('🥪🧃',2.4)})}
-  if(L===2){const n=rnd(3,7),hv=pick(['elever stille sig i en kø','bøger stilles i række på en hylde','løbere komme i mål (uden at nogen står lige)','billeder hænges op på række']);let p=1;for(let i=2;i<=n;i++)p*=i;return NUM(`På hvor mange forskellige måder kan ${n} ${hv}?`,p,'Der er n muligheder for den første plads, én færre for den næste og så videre.',{visual:EMO('🧍🧍🧍',2.2)})}
-  const n=rnd(5,12);return NUM(`Alle ${n} spillere giver hinanden hånden én gang. Hvor mange håndtryk er der i alt?`,n*(n-1)/2,'Hver spiller trykker med alle andre, men hvert håndtryk tælles kun én gang.',{visual:EMO('🤝',2.4)});
+  if(L===2){const n=rnd(3,7),[hv,em]=pick([['elever stille sig i en kø','🧍🧍🧍'],['bøger stilles i række på en hylde','📕📗📘'],['løbere komme i mål (uden at nogen står lige)','🏃🏃🏃'],['billeder hænges op på række','🖼️🖼️🖼️']]);let p=1;for(let i=2;i<=n;i++)p*=i;return NUM(`På hvor mange forskellige måder kan ${n} ${hv}?`,p,`Der er ${n} muligheder for den første plads, ${n-1} for den næste og så videre. Gang dem.`,{visual:EMO(em,2.2)})}
+  const n=rnd(5,12);return NUM(`Alle ${n} spillere giver hinanden hånden én gang. Hvor mange håndtryk er der i alt?`,n*(n-1)/2,'Hver spiller giver hånd til alle de andre, men hvert håndtryk må kun tælles én gang.',{visual:EMO('🤝',2.4)});
 });
 B.toTrin=mk('b_toTrin',L=>{
-  if(L===1){const [t,a,b]=pick([['Du kaster en mønt to gange. Hvad er sandsynligheden for plat begge gange?',1,4],['Du kaster en mønt tre gange. Hvad er sandsynligheden for krone alle tre gange?',1,8],['Du kaster en mønt og en terning. Hvad er sandsynligheden for krone og en sekser?',1,12],['Du kaster en mønt og en terning. Hvad er sandsynligheden for plat og et lige tal?',1,4],['Du kaster en mønt og en terning. Hvad er sandsynligheden for krone og mindst en femmer?',1,6],['Du kaster to terninger. Hvad er sandsynligheden for, at begge viser et lige tal?',1,4],['Du kaster en mønt to gange. Hvad er sandsynligheden for først plat og så krone?',1,4],['Du kaster en terning to gange. Hvad er sandsynligheden for først en etter og så en sekser?',1,36]]);return fMC(t,a,b,[[1,2],[2,b],[1,b/2],[1,6]],'Gang sandsynlighederne for de enkelte kast.',{visual:EMO('🪙',2.4)})}
+  if(L===1){const [t,a,b]=pick([['Du kaster en mønt to gange. Hvad er sandsynligheden for plat begge gange?',1,4],['Du kaster en mønt tre gange. Hvad er sandsynligheden for krone alle tre gange?',1,8],['Du kaster en mønt og en terning. Hvad er sandsynligheden for krone og en sekser?',1,12],['Du kaster en mønt og en terning. Hvad er sandsynligheden for plat og et lige tal?',1,4],['Du kaster en mønt og en terning. Hvad er sandsynligheden for krone og mindst en femmer?',1,6],['Du kaster to terninger. Hvad er sandsynligheden for, at begge viser et lige tal?',1,4],['Du kaster en mønt to gange. Hvad er sandsynligheden for først plat og så krone?',1,4],['Du kaster en terning to gange. Hvad er sandsynligheden for først en etter og så en sekser?',1,36]]);return fMC(t,a,b,[[1,2],[2,b],[1,b/2],[1,6]],'Gang sandsynlighederne for de enkelte kast.',{visual:EMO((/mønt/.test(t)?'🪙':'')+(/to terninger/.test(t)?'🎲🎲':/terning/.test(t)?'🎲':''),2.4)})}
   const r=rnd(2,5),b=rnd(2,5),n=r+b,h='Gang sandsynligheden for første træk med sandsynligheden for andet træk.';
   if(L===2)return fMC(`En pose har ${r} røde og ${b} blå kugler. Du trækker en kugle, lægger den tilbage og trækker igen. Hvad er sandsynligheden for to røde?`,r*r,n*n,[[r*(r-1),n*(n-1)],[r,n],[2*r,n],[r*b,n*n]],h,{visual:kugler(r,b,0)});
   return fMC(`En pose har ${r} røde og ${b} blå kugler. Du trækker to kugler efter hinanden uden tilbagelægning. Hvad er sandsynligheden for to røde?`,r*(r-1),n*(n-1),[[r*r,n*n],[r*(r-1),n*n],[r-1,n-1],[r*b,n*(n-1)]],h,{visual:kugler(r,b,0)});
@@ -972,7 +978,7 @@ A.legOver=mk('a_legOver',L=>{
   const r=pick([2,3,4,5,10]),h=rnd(4,20);
   if(L===1)return NUM(`En cylinder har radius ${r} cm og højden ${h} cm. Hvad er det krumme overfladeareal? Brug π ≈ 3,14.`,RR(2*3.14*r*h),'Den krumme side kan foldes ud til et rektangel: omkreds gange højde.',{suffix:'cm²',visual:cylS(r,h),comma:true});
   if(L===2)return NUM(`En cylinder uden låg har radius ${r} cm og højden ${h} cm. Hvor stort er overfladearealet (bund og side)? Brug π ≈ 3,14.`,RR(3.14*r*r+2*3.14*r*h),'Læg bundens cirkelareal sammen med det krumme areal.',{suffix:'cm²',visual:cylS(r,h),comma:true,paper:true});
-  return NUM(`En silo er en cylinder med en halvkugle ovenpå. Radius er ${r} m og cylinderens højde ${h} m. Hvor stort er arealet af siderne og taget (ikke bunden)? Brug π ≈ 3,14.`,RR(2*3.14*r*h+2*3.14*r*r),'Halvkuglens overflade er halvdelen af kuglens, som er 4 gange π gange r i anden.',{suffix:'m²',visual:cylS(r,h,'halvkugle'),comma:true,paper:true});
+  return NUM(`En silo er en cylinder med en halvkugle ovenpå. Radius er ${r} m og cylinderens højde ${h} m. Hvor stort er arealet af siderne og taget (ikke bunden)? Brug π ≈ 3,14.`,RR(2*3.14*r*h+2*3.14*r*r),'Halvkuglens overflade er halvdelen af kuglens, som er 4 gange π gange r i anden. Læg cylinderens krumme side til.',{suffix:'m²',visual:cylS(r,h,'halvkugle'),comma:true,paper:true});
 });
 DEL('j',['Sandsynlighed med kugler','To terninger','Tæl mulighederne','Sandsynlighed i to trin','Prøvetræning: indkøb','Prøvetræning: opskrifter','Prøvetræning: rejser'],
  ['Venn-diagrammer','Krydstabeller','Betinget sandsynlighed','Træk uden tilbagelægning','Cylinder og halvkugle','Cylinder og kegle','Overflade af sammensatte legemer'],'data',

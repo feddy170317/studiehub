@@ -111,6 +111,8 @@ h1,h2,h3{font-family:var(--disp);font-weight:800;margin:0;line-height:1.15;text-
 .eq{font-family:var(--disp);font-weight:800;font-size:46px;letter-spacing:1px;font-variant-numeric:tabular-nums}
 .vis{align-self:flex-start;background:#ffffffdd;border-radius:14px;padding:8px;max-width:100%}
 .vis.none{display:none}
+/* Brede tabeller kan rulles sidelæns på en telefon */
+.vis.rul{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .vis .clock{width:220px}.vis .frac{width:220px}.vis .frac.round{width:180px}.vis .shape{width:150px}.vis .bars{width:320px}.vis .rect{width:300px}.vis .coord{width:280px}.vis .line{width:320px}.vis .base10{width:auto;height:100px}.vis .grid{width:230px}
 .emo{font-size:90px;line-height:1.1}
 .foto{display:block;max-width:100%;max-height:250px;border-radius:10px}
@@ -1468,8 +1470,8 @@ const brokFigur=L=>{
 /* Brøkdel af et antal */
 const brokAfAntal=L=>{
   const [n,k,m]=L===1?[2,1,2*rnd(2,10)]:L===2?pick([[4,1,4*rnd(2,10)],[2,1,2*rnd(11,50)],[4,3,4*rnd(2,6)]]):pick([[3,1,3*rnd(2,10)],[5,1,5*rnd(2,10)],[10,1,10*rnd(2,12)],[3,2,3*rnd(2,8)],[5,2,5*rnd(2,6)]]);
-  const v=m/n*k,hint=`Del ${m} i ${n} lige store bunker. Hver bunke er ${ENT[n]==='halv'?'en halvdel':'en '+ENT[n]}.`;
-  return q.num(`Hvad er <b>${ord(k,n)}</b> af ${m}?`,v,{visual:m<=20?`<div class="dots"><span>${'<i class="dot d1"></i>'.repeat(m)}</span></div>`:'',skill:'tal',hint,explain:`${m} delt i ${n} er ${m/n}.${k>1?` Og ${k} gange ${m/n} er ${v}.`:''}`});
+  const v=m/n*k,hint=`Del ${m} i ${n} lige store bunker. Hver bunke er ${n===2?'halvdelen':'en '+ENT[n]}.${k>1?` Tag så ${k} af bunkerne.`:''}`;
+  return q.num(`Hvad er <b>${n===2?'halvdelen':ord(k,n)}</b> af ${m}?`,v,{visual:m<=20?`<div class="dots"><span>${'<i class="dot d1"></i>'.repeat(m)}</span></div>`:'',skill:'tal',hint,explain:`${m} delt i ${n} er ${m/n}.${k>1?` Og ${k} gange ${m/n} er ${v}.`:''}`});
 };
 
 /* Brøker på tallinjen (Year 4) */
@@ -1500,7 +1502,7 @@ const brokLige=L=>{
     const vis=svg(248,92,strip(n,first(k))+strip(m,new Set(),240,40,48),'strip2');
     return q.num(`Den øverste strimmel viser ${brk(k,n)}. Hvor mange <b>${FL[m]}</b> er lige så meget?`,v,{visual:vis,skill:'tal',hint:'Se, hvor langt den farvede del når. Tæl de små felter nedenunder, der når lige så langt.'});
   }
-  if(Math.random()<.35){const k=rnd(1,9);return q.num(`Skriv ${brk(k,10)} som decimaltal.`,k/10,{skill:'tal',hint:'En tiendedel skrives 0,1.'})}
+  if(Math.random()<.35){const k=rnd(1,9);return q.num(`Skriv ${brk(k,10)} som decimaltal.`,k/10,{skill:'tal',hint:'Tiendedele står på den første plads efter kommaet. Hvor mange tiendedele er der?'})}
   const [n,k]=pick([[2,1],[3,1],[3,2],[4,1],[4,3],[5,2],[5,3]]),f=rnd(2,4),ans=brk(k*f,n*f);
   const w=uniq([brk(k+f,n+f),brk(k*f,n),brk(k,n*f),brk(k*f+1,n*f)]).filter(x=>x!==ans);
   return q.mc(`Hvilken brøk er lige så stor som ${brk(k,n)}?`,ans,sample(w,3),{art:true,skill:'tal',hint:'Gang både tallet over og under stregen med det samme tal.'});
@@ -1509,16 +1511,16 @@ const brokLige=L=>{
 /* Decimaltal: tiendedele og hundrededele (Year 4) */
 const hgrid=m=>{let b='';for(let i=0;i<100;i++){const r=Math.floor(i/10),c=i%10;b+=`<rect x="${4+c*17}" y="${4+r*17}" width="17" height="17" fill="${i<m?BL:BG}" stroke="${LN}" stroke-width="1"/>`}return svg(178,178,b,'hgrid')};
 const decimal=L=>{
-  if(L===1){const k=rnd(1,9);return Math.random()<.6
+  if(L===1){const k=rnd(2,9);return Math.random()<.6
     ?q.num('Hele strimlen er 1. Skriv den farvede del som decimaltal.',k/10,{visual:stripSvg(10,first(k)),skill:'tal',hint:'Strimlen er delt i 10. Hver del er 0,1.'})
-    :q.num(`Hvor mange tiendedele er ${fmt(k/10)}?`,k,{skill:'tal',hint:'0,1 er en tiendedel.'})}
+    :q.num(`Hvor mange tiendedele er ${fmt(k/10)}?`,k,{skill:'tal',hint:'Tiendedelene står lige efter kommaet.'})}
   if(L===2){
     if(Math.random()<.5){const m=rnd(11,99);return q.num('Hele firkanten er 1. Skriv den farvede del som decimaltal.',m/100,{visual:hgrid(m),skill:'tal',hint:'Firkanten har 100 små felter. Hvert felt er 0,01. En hel række er 0,1.'})}
     const base=rnd(1,8),hs=uniq([base*10,base*10+rnd(1,8),rnd(1,9),base*10+9]),mx=Math.max(...hs);
     return q.mc('Hvilket tal er størst?',fmt(mx/100),hs.filter(v=>v!==mx).map(v=>fmt(v/100)),{count:hs.length,skill:'tal',hint:'Se først på tiendedelene, altså cifferet lige efter kommaet.'});
   }
   const f=rnd(0,2);
-  if(f===0){const m=rnd(1,4),c=rnd(5,95);return q.num(`${m} m og ${c} cm er hvor mange meter?`,m+c/100,{suffix:'m',skill:'tal',hint:'100 cm er 1 m, så 1 cm er 0,01 m.'})}
+  if(f===0){const m=rnd(1,4),c=rnd(5,95);return q.num(`${m} m og ${c} cm er hvor mange meter?`,(m*100+c)/100,{suffix:'m',skill:'tal',hint:'100 cm er 1 m, så 1 cm er 0,01 m.'})}
   if(f===1){const k=rnd(1,49),o=pick([25,50,75]);return q.num(`${k} kr. og ${o} øre er hvor mange kroner?`,k+o/100,{suffix:'kr.',comma:true,skill:'penge',hint:'100 øre er 1 krone. 50 øre er 0,50 kr.'})}
   const h=rnd(1,9),t=rnd(1,9),d=rnd(1,9),n=h+t/10+d/100,w=pick([['tiendedelenes',t],['hundrededelenes',d],['enernes',h]]);
   return q.num(`I tallet ${fmt(n)}: hvilket ciffer står på <b>${w[0]}</b> plads?`,w[1],{skill:'tal',hint:'Første ciffer efter kommaet er tiendedele, det næste er hundrededele.'});
@@ -1874,7 +1876,7 @@ KL.alle=()=>Promise.all(Object.keys(KL.V).map(KL.hent));
 TF.KL=KL;
 })();
 
-TF.KL.V={"0": "klasse/kl0.js?v=84051a5632", "1": "klasse/kl1.js?v=a7de72422b", "2": "klasse/kl2.js?v=5c9a9b937c", "3": "klasse/kl3.js?v=3b0c7264cd", "4": "klasse/kl4.js?v=ee29533249", "5": "klasse/kl5.js?v=6b3cd31efc", "6": "klasse/kl6.js?v=fd9f0cec61", "7": "klasse/kl7.js?v=d114109412", "8": "klasse/kl8.js?v=95e44ce9aa", "9": "klasse/kl9.js?v=1e732a5aa3"};
+TF.KL.V={"0": "klasse/kl0.js?v=84051a5632", "1": "klasse/kl1.js?v=8670644b05", "2": "klasse/kl2.js?v=aed0acbf02", "3": "klasse/kl3.js?v=3b0c7264cd", "4": "klasse/kl4.js?v=09ee17c52c", "5": "klasse/kl5.js?v=46e917a3cf", "6": "klasse/kl6.js?v=52c72227c9", "7": "klasse/kl7.js?v=1b4cd99ffd", "8": "klasse/kl8.js?v=42e8e85281", "9": "klasse/kl9.js?v=ab67cb252f"};
 TF.ORDALLE="a aalborg aarhus aarhuus aben aber aberne accent accepterer ad adam adressen advarer af affald affaldet affyringsrampen afgangsfest afholder afholdes afhængigt afhøring afledning aflåst afløste afrejsen afsender afsked afslappet afslutning afslutningen afslører afsløret afsnit afsnittene afsnittet afspejler afstand afstemning aftale aften aftenen aftensmad agnes ahmed aisha akkord akrobater aksel aktive aktuelle alarmen alder aldrig alene alfabetet ali alle allerede alligevel alma almindelig alt altid aluminiumsrør alvorligt amalie amerika amina amir amira anbefaler and anden anderledes anders andet andre anerkendende angreb ankommer ankomsthallen anmeldelse anmeldelsen ansigt ansigterne ansigtet ansvar ansvaret ansøgning anton appelsinbåde arbejde arbejdede arbejder arbejderne arbejdet arbejdspladsen argumenter argumenterne arkivaren arkivet arkæologen arkæologer arm arme armen armene armlænene arrangørerne artikel artiklen asfalten aske asken askeskyen asta astrid astronaut astronauter at atten august aulaen automatisk avis avisen aya ayaan b badebukser badedragt bader bag bage bagefter bager bageren bageriet bagerste bagest baggrunden bagsædet bagt bagværket bakke bakken bakker bakkerne ballade balloner balsameringen bambus bamse bamsen banan bananen bananer band bandet bandt bane banen banens bange banke banker bar bare barken barnebarns bas basislejren bassen bassin bassinet batteriet bed bede beder bedre bedste bedstefar bedstefars bedsteforældre bedstemor begejstrede begejstret begge begynd begynde begyndelse begyndelsen begyndelsesbogstav begynder begyndte behøver bekymringer beløbet bemærker ben benene benjamin bens benzin berlin bernauer bertram beskadiget beskrive beskytte beskyttede beslutninger beslutter besluttet beslægtet bestemme bestemmer bestige bestille bestillingen bestyrelse bestyrelsen består besvare besvær besætningen besøg besøge besøger besøget besøgt betale betaler betjener beton betonen betragter betyder bevilger beviser bevægelse bevægelser bevæger bi bibliotek bibliotekaren biblioteket bibliotekets bid bider bier bifald bifaldet bil bilal bilen biler bilerne billede billeder billedet billetter billetterne billig billigere billigt bilruden bind binde binder birthe bisonokser bjarke bjerg bjerge bjergene bjerget bjergtoppen bjørn blad blade bladene bladrer blander blandet blanding blandt blanke bleg blegt blendes blev bleven blevet blid blidt bliv blive bliver blod blodet blokerer blokkene blomst blomster blomsterne blot bluser blyanter blå blåt blæk blæksprutte blæksprutten blænder blændet blæser blød bløde blødt bo bob boderne bodil boede boet bog bogdepotet bogen bogstaver bogstaverne bold boldbanen bolde bolden boldene bolle bollen boller bollerne bomuldshandsker bonde bor bord bordene bordet borg borgen borgere borgermøde borggården borgmesteren bornholm bouillon brag brandfolk brasilien bred brede breder bremser brev breve brevene brevet brikker brikkerne bringe bringes bronze bror brug bruge bruger bruges brugt brugte bruller brummer brun brune bruser bryde bryder bryllup brystkassen brækket brænde brændende brænder brætspil brættet brød brødet brøl brøleabe brøleaberne budgettet bue buer buket bukker bukser bukserne buldrer bund bundet bunke burde bus busforbindelserne busk buskadset buskene bussen butikken by byder byen byens byer bygge byggede bygger byggeriet bygget bygninger byrådet bytte byttet både bådebygger båden bål bålet bånd bænken bær bærer bærrene bøger bøgerne bøjer bølge bølgen bølgerne bør børge børn børnene børster c camilla campingvogne canada carlos cecilie center centret chance chancen chaufføren chicago chips chipsposer chokerende cirkus cirkuslivet clara computer computeren computerspil creme cremen cremet cykel cykeldele cykle cyklen cykler cykling d da dadler dag dagbog dagbogen dage dagen dagens dagligt dagmar dame damen damens damer damp dampen danner danser dansk danske danskere danskerne datter de debat debatdag debatindlæg debattør december dejen dejlig dejligt dele deler delt deltage deltager deltagere delte dem demokrati demokratiet den dens der derefter deres derfor derhjemme dernæst det detalje detektiv detektivbureau detektiven detektiverne diagrammer diamanter dig diget digte din dinosaur dinosaurerne diplomet direktøren dirrer diskussion diskuterer dobbeltvokal dog dollars dolma domme dommeren dommerne dorte doven drage dragt dreje drejer dreng drenge drengen drengene drevet drik drikker drikkevand driller drive driver drivvåde drone droneklubben dronen dronningen dronninger droppe druknende dryppe dryppede dråberne drømme drømmen drømmene drømmer drømt drømte du duerne duften dufter duge dugen dukke dukkehus dukkehuset dukker dukkerne dumt dundrer dyb dybde dybden dybe dybere dybeste dybhavet dybhavsfisken dybt dygtigste dygtigt dykker dykkerne dyner dypper dyr dyrearter dyreklinik dyreliv dyrene dyrepasseren dyret dyrlægen dyrlæger dårlig dårlige dårligere dårligt dække dækker dækket dø døde døden døgnet dømmer døren e ebba ebbe effekten efter efterhånden efterklang efterlade eftermiddag eftermiddagen efteråret egen egern egernet eget egetræ egne egnen egypten egypterne ejeren eksempel eksemplar eksemplarer eksemplet ekspedienten eksploderer ekstra elastisk elastiske elefant elefanten elegant elev elever eleverne elevrådet elias ella ellen eller ellers elleve elnettet elsker emil emilie emily emma emne emner emre en end endelig ender endnu energi eneste engagere engelsk enig enige enkel enkelt enlig enorm enorme ensom er erfaren erfaring erfaringer erfarne erhvervspraktik erklærer esbjerg espeløv esra esther et evaluere f faaborg faget fagudtryk faklerne falde falder faldet faldt falmede falske familie familien familiens familier fandt fanger fans fantastisk far farah faraoerne fare farfar farlige farligt farmen farmor fars fart farve farvede farvel farven farver farverige farvestrålende fascinerende fascineret fast fastspændt fat fatima fattigdommen fedt fejl fejlen fejlene fejlslutning felter felterne feltet fem femogtyve femten femtende ferien fest festen festivalen festivalens festivaler fibrene figurer fik film filme filmen fin finalen find finde finder fingeraftryk fingrene fint fire firs fisk fisken fiskene fisker fiskerbådene fjenden fjendtlige fjernbetjeningen fjernes fjernsynet fjerpen fjorden flad flagstangen flaske flasken flasker flere flertal flertallet fleste flint flinten flise flod flodbredden floden floder flok flokke flot flugt flutes flydende flyet flygte flytte flytter flyve flyvende flyver flyvetur flækker flækkes flæskesteg fløj fløjter fodbold fodbolden fodboldholdet foden fodgængere fodre fodrer fodring fodspor folk folkene folket fond fonden for foran forandret forbedre forberedt forbi forbinder forbløffende forbløffet forbud fordeler fordeles fordi foredrag foregår foreninger foreslår forestiller forestillet forestillingen forestillingerne forfattere forfatteren forhastet forhøjes forklare forklarer forklædet forkortelser forladt forlanger forløbet formand formanden formel formelt formen formene former formiddag fornærmet forreste forsamlingen forsiden forsigtig forsigtigt forsinket forskel forskellen forskellige forsker forskere forskeren forskerens forskerne forskning forskrækket forskydes forslag forslaget forstyrrer forstå forstår forsvinde forsvinder forsvundet forsyner forsøg forsøger forsøget forsøgte fortalte fortiden fortsætte fortsætter fortæl fortælle fortæller forurene forventet forventninger foråret forældre forældrene fossil fotoalbum fotografen fotografere fotografi fotografier fra frakke fransk fredag fredagen freja frem fremad fremkalder fremmed fremmede fremmedord fremtiden freya frida frihed friheden frikvarter frikvartererne frikvarteret frisk friskbagt friske frispark frit fritidsjob frivillig frivillige frivilligt frokost frugt frugtbar frugten frustrerede frygtede frygteligt frygter frygtet fryser frø frøerne frøs fugerne fugl fugle fuglene fuglenes fugtig fugtigt fuld fuldføre fundamentet fundet fylder fyldt fyn fyrpasseren fyrtårn fyrtårnet fysiklæreren få fået får fælden fælles fællesskabet færdig færdige færdigt færre fødder fødderne føler føles følge følger før fører først første førsteklassinger gadelygter gaden galer galt gamle gammel gammeldags gammelt gang gange gangen garage garagen gasbrænder gave gaven gaver gemmer gemmes genbrug genbrugsbutikken genbrugt generalprøven generationer genert gengæld gennem genopbygget geolog geologen geologerne gerda gerne gestussen gider gik giraf giraffen giv give giver givet giza gjorde gjort glad glade glasmontren glasur glat glemme glemmer glemt glide glider glimrer glæde glæden glæder glødende gnisterne god goddag gode godt grader graffiti gratis grav graven gravene graver gravkammeret grebet grejet grene grenene griber grill grillfest grin griner grise grisene grosserer grove grund grunde grunden grundig grundigt gruppe gruppen gryden grå gråhvid gråt græde græder grænsemur grænsen græs græsset grøn grønne grønnere grønt grøntsagerne gudhjem guide guiden gul guld guldfisken gule gulerod gulerødder gulnede gult gulv gulvet gummistøvlerne gunnar gunstig gustav gylden gyldent gyldne gymnasiet gymnastiksalen gynge gyngen gynger gyserfilm gå gået går gård gården gær gæst gæstebogen gæsten gæsterne gø gør gøre haft hakke hale halen halfpipe hallen hals halsen halv halvanden halvdele halvdelen halvfjerds halvmaratonet halvt halvtreds ham hamid hamza han handle handler handsker hanen hanne hannen hans har harald hassan hat hatten havbunden havde have haven havene haver havet havnehallen havnen havnens havørnen hawa hed hedda hedder hegnet hej hel heldige heldigvis hele hellere hellig hellige helt helte heltinde hemmeligheder hen hende hendes henning henover henrik hensigter henter henviser her herfra herinde herrer hest heste hestene hieroglyffer hieroglyfferne high-five himlen himlens himmel hinanden historie historien historier historierne hiver hjalp hjelm hjelme hjem hjemløse hjemme hjemmelavet hjemmeside hjemmesiden hjemmesyede hjemturen hjemve hjemvejen hjernen hjerner hjerter hjertet hjul hjulene hjulet hjulpet hjælp hjælpe hjælper hjørne hjørner hjørnet hold holde holdene holder holdet holdninger holdt holstebro hopper horisonten horn hos hostel hostellet hotellet hovederne hovedet hovedrollen hovedtelefoner hue hugger hul hule hulen hulevæggen huller hullet hun hund hunden hundens hundrede hundredvis hunnen hunnens hurtig hurtige hurtigere hurtigste hurtigt hus husene husk huske husker hvad hvalen hvalp hvalpen hvalpene hvem hver hverdag hverdage hverdagen hvert hvid hvide hvidløg hvidt hvile hviler hvilke hvilken hvinede hviner hvirvler hvis hvisken hvisker hvor hvordan hvorfor hvornår hylde hylder hyle håb håbe håber hånd hånden håndflader håndklæder håndskriften håndtaget håndværk håndværkere hårde hårdt håret hæfte hækken hælder hænder hænderne hængende hænger hængt hæs hæse hæver hø høflig høfligt høj højden høje højere højlydt højlydte højt højtstående høns hønsene høre hører høres høretelefonerne høstak høsten i ida ideen idris idrætsdag idrætshal idé idéen igen igennem ikke ild ilden imod improvisere improviserer ind indbakken inde indeholde indeholder indeni indgangen indkalder indlæg indlægget indpakket indrettet indrømme indrømmer indslag indtil indvender indviklet indånding ingeborg ingen ingeniører ingredienserne ingrid insekterne instruktør instruktøren instrumenter instrumenterne interviewer interviewet is isa isen iskold island islandsk især ja jager jaguar jakke jakken jakob jasmin jeg jens jer jeres jern job johanne jokes jonas jonglere jord jordbær jorden jordens josefine journalist journalistens jubel jubler jul juleafslutningen juleballet julegave julemanden juli julie junglen juni juno justerer jysk jytte jægere jævnt kabel kabinen kablet kaffe kage kagen kager kahytter kairo kajen kakao kalder kaldes kaldt kalvene kamelerne kamera kameraet kampen kan kandidat kandidaten kandidaterne kanel kanelsnegle kanin kano kanoen kanten kantine kantinelederen kantinen kapslen karavane karavanen karavaner karim karin karl karla karsten kartofler kasket kasper kasse kassen kasser kasserer kasseret kast kastede kaster kastrup kat katrine katte katten ked kemikalier kende kender kendte kenneth kernen khufu kigge kigger kiks kilde kilden kilder kiler kilo kilometer kinder kirke kiste kisten kjole kjolen klager klang klappe klappede klapper klapsalven klar klare klarer klarere klart klasse klassekammerat klassekammerater klassekammeraterne klasselokale klassen klasserne klasseværelset klassisk klatrer klatret klemme klimaet klimaforandringer klimaplanen klinikken klippe klippen klipper klirrer klistrer klitterne klods klodser klodserne klog kloge klokken klokkerne klokkeslættet klovn klovne klovnen klubben klubbens klud klump kluntet klædt kløve kløvede knap knappen knapperne knitrede knitrer knive kniven knoglerne knuser knust knæ knækkede knækker ko koden kogebog kogle koglen kok kokkene kold kolde koldt kolleger kom komedie komfuret komiske kommaer kommandør komme kommer kommet kommunalvalget kommunen kompas kompromis kompromiset koncentrationen koncert koncerten konfirmation kongen konger konklusionen konkurrence konkurrencen konstaterer kontor kontrollerer kontrolrummet kontroversielt konturerne kopi kopier kopperne korn kornet kornlagrene kort korte kortere kortet kortlagt koste koster kostumer kostumerne krabbe krabben krabber krabbeskaller kraftig kraftige kraftigt kram kraner kraterne kravler kredser kribler kridt kridtbakkerne krig kringler kristoffer kritik kritikken kritiserer krogen krone kroner kronik kronikken kroppen kroppene krukker krummen krummer kryber kryds krydser kræfterne krævende kræver kuffert kufferter kugle kuglen kul kulden kuldioxid kulissen kulisserne kun kunde kunne kunst kunsten kunstnere kunstneren kurv kurven kvalitet kvalmende kvinde kvinden kvitteringen kysser kysten kåres kælderen kælk kæmpe kæmper kæmpestor kæmpestort kære kø købe københavn køber kød køer køkken køkkenbordet køkkenet køl køler kølerummet kølig køre kører laboratorium labyrint lad lade laden lader lag lagde lagkage lagner lagt lampen land landbruget lande landene lander landet landing landsby landsbyen landsbyerne landsfinalens landskabet landsmesterskabet lang lange langs langskib langsom langsommere langsomt langt lanterner lapning lappede lappegrejet lappen larmen larmer lars lastbiler latin latter laura lav lava lavaen lave lavede lavendel laver lavere lavet lavt lavtliggende layla le lea leder lederen lege legepladsen leger legetøj legoklodser leif lejre lejren lejrskole lejrskolen lektierne lektion leonora ler let lette letter lettet leve levede levende lever leverer leyla lide lidt lige ligesom ligeud liggende ligger ligner lille lillebror lillesøster limfjorden linedanserinde linen linje linjer linket linned lise liste liv liva live livet loddekolben lodden lodret loft loftet logbog logbogen logrer lokal lokalavisen lokale lokalet lokker lommelygte lommelygterne lommen lommer lone loppemarked lov lover lovet luften luftfotos lugte lugter lukas lukkede lukker lukket lukketid lukketiden lun lune lunefuldt lunger lunt lup lyd lyde lyden lydene lyder lydmanden lygte lygter lykke lykkedes lykkelig lykkes lys lyseblå lysende lysene lyser lyset lyssætningen lyst lyt lyttede lytter lyttere lytterne lå lågen låne låneord låner lånt lårene låst læ læder læg læge lægger lægges lænestol længde længe længere lære lærer lærere læreren lærerne lærlinge lært læse læser læserne læsser læst løb løbe løbende løber løbere løberen løberne løbet lød løfte løfter løftet løg løgene løgstør løjer lønnede lørdag lørdagen løs løse løsning løsningen løst løve løven løver maatte mad madaffaldet maden madkonkurrence mads madspild magnus maj maja male malede maler maleriet malet malik malingen malthe man mand mandag mandagen mandaterne manden mandskabet mandskabets mandskabsrummet manegen mange mangler manke manuskript manuskriptet mappe marie marius mark markedspladsen marken marker markere markerne marwa maskine maskinen masten matematiktimen materialet mathias mathilde maven maver max med medalje medaljen medaljer medelever medicin medlem medlemmer meget mekanisk mel melder meldt mellem mellemtiden melodien men mener meninger menneske mennesker mens mere mest mester mesterskab metal meter meters metode metoden metoder mia middag middagspause middagstid midnat midt midterspillet mig mikkel mikrofon mikrofonen mille millioner min minder mindestedet mindre mindste mine miner mineraler minut minutter mira missede miste mistet misundelige mjav mjød mobiler mobilerne mobilfri mod model moderne modig modigere modstander modstandere modstanderen modstanderne modtageren modtaget modtale mohammed molly montren mor moren morfar morgen morgenen morgenmad mormor mors morsom mosset motionerer motiv motivet motoren motorer motorerne mudder mug mumie mumien mumier mumler mund munden mur muren murens mus museer museet musen musene museum musik musikfestival musikken muslinger muslingeskal muslingeskaller myndighederne myrerne mysterier må måde måger mål måler målet målingen målinger målingerne målmanden målporten målt målte måne måneder månedsvis månen måneskinnet mælk mælkevejen mænd mændene mængden mærke mærkelig mærkeligt mærker mærket mæt møde mødelokale møder mødes mødet mølle møllen møller møllerne mønter mørk mørke mørkekammer mørkere mørket mørkhåret mørkt nabobordet naboen naboerne nadia naja nakken nanna napper narre nat nattehimlen natten nattens natur naturen naturligt navigatørerne navn navne navneord navnet ned nede nedenunder nederlag nedtællingen neg neglene nej nemlig nemt nepal nerverne nervøs nervøse nervøsitet nervøsiteten nervøst netop nettet niende nik nikker nikolaj nikoline nisser nitte nitterne noah nogen nogensinde noget nogle nok nomaderne noor nora nordsøen normalt noterer noteret notesbog notesbogen novelle novellen novembernat nu nummer nummeret nutidens ny nybegyndere nyde nye nyeste nyheder nyhedsudsendelse nysgerrig nysgerrige nyt nå nåle når nær næring nærme nærmer nærmest næse næsen næste næsten nætterne nævne nøglen nøjagtig nøjagtigt odense officielle ofrer ofte og også oker oldefar oldefars oldnordisk ole olie oliver om omar omgange omhyggelige omkring omkvædet omridset område omslaget omslutter omvej ondt onkel onsdag op opdager opdaget operation operationen operationsstuen opereres opfanger opfindelse opfinder opføre opførelse opgaven opgaverne opgiver opmuntrende opmærksomhed oppe oprette opsendelse opskriften opstigningen opstillet opstod opstår optage optagelsen optagelser optager optages optællingen orange ord ordbog ordene ordet ordne ordre ordsprog organerne original orkester os oskar ost osten otte ottende otto over overalt overbevise overbevist overbeviste overfladen overfyldt overlap overraskende overrasker overset overskrift overskriften overskrifter oversvømmede oversætte overveje ovnen ovnene ovnhandsker pak pakke pakken pakker pakket pandekager panden pap papegøjen papegøjer papen papir papirer papiret par paraply parken parlør partierne partiernes partiet pas pasang passagererne passe passer pause pausen pauser pauserne pauserummet peber pedellen peger pelle pelse penge pengene pensel perfekt pergament pernille personalet personer peter pia piber pige pigens pigerne pigtråd pigtråden pil pilespidser piloten pind pindene pindsvin pingvin pingvinerne pinlig pip pirat pisker pizza placerer plads pladsen pladserne plakat plakaten plakater planen planet planke planken planker planlagt planlægge planter planteæderne plastikposer platform plattysk plejehjemmet plejer pludselig plyndre podcast podcasten podiet point pointen pointerne pokal pokalen pokaler politiet politik politiker populær populært port portion pose poser positionen postkort poter praktik praktikken praktiske premieredagen premieren presser prinsesse pris prisen priserne prisoverrækkelsen problem problemer problemet procent producere producerer professoren programmer programmere programmerer programmet projekt projektet projektørerne propeller propellerne proppet protokol præcis præcist præsenteret præster prøve prøven prøveperiode prøver prøvet psykolog psykologi puberteten publikum pude puder pudse puls pumper punkter punkterer pus pynte pyramiden pyramiderne pyrit på påpeger pæn pærerne pølser radioen rails raket raketten rammer rampe ramper ramt randers rapport rapporten rar raser rasmus rasmus' rav reaktionen rebene rebet reciterede redaktionen redaktør redaktøren redaktørerne redde reddet redning redninger redningsbåden redningsholdet redningsstationen redt reformer regler reglerne regn regnbue regnearket regnen regner regnestykket regnfrakke regningen regnorm regnskabshæfte regnskoven rejse rejsen rejser rejst rejste rektor rektoren remse ren rengøring renser reoler reparerer replik replikkerne reportage restaurant resten resterne resultaterne resultatet ret retfærdig retningen retninger retorisk retskrivningen retskrivningsordbog rette retten retter retterne reykjavik ridder ridse rigtig rigtige rikke ring ringe ringer risikere ro robot robotten rodet rolig rolige roligt rollen roman ronja rosa roser rosettastenen roskilde rotter rovdyrene ruden ruderne rugbrød rugbrødet ruller rum rummer rummet rumstationen rumvæsner runde rundetårn rundkreds rundstykker rundt rustne rusty ruten rutsje rutsjebanen rydder rygcrawl ryggen rygsæk rygsække rykker rynker rystende ryster rystet råb råber råd råder rådet rådhus rådighed råvarer række rækker rækværket rælingen ræv rød rødder rødderne røde rødkål rødkålen rødligt rødmer rødt røg røge røgen røgeri røget rømmer rønne røre rører rørt sad saft sag sagde sagen sager saglig sahara sal salen salget salt samarbejde samir samle samlede samler samlere samles samlet samme sammen sammenrullet samtalen samtaler sand sanddynerne sandet sandkassen sandslot sandsække sandt sandwich sang sangen sangene sangerinden sanne sara save saves savet savner scene scenen score scorer se sedlen seere sejl sejlbåd sejlbåde sejlbåden sejle sejlede sejler sejlet sejlets sejre sejt seks sekund sekunder seler selin selma selv selvkørende selvom selvtillid semifinalen sen sende sender sendt senere seng sengen sensoren sensorerne sent ser serverer ses set show sidder side siden sider siderne sidst sidste sig sige siger signalet signe sigrid sigrids sigte sikker sikkerhed silas sild silkeborg simpel simre sin sine sirlig sit sjov sjovt sjældent sjælen skaane skabe skaber skabet skabsdør skade skader skaftet skagen skak skal skar skarabæ skarp skarpe skarpt skater skaterpark skaterparken skatten skatteøen skelet skeptiske sker ski skib skibe skibene skibenes skibet skibets skibsbygger skibssiden skifte skifter skiftet skilt skiltene skindet skinnende skinner skitsebog skitsebøger skitser skiver skjaldene skjuler skjult sko skole skoleavisen skoledage skolegården skoleleder skolelederen skolemad skolen skolens skoler skoleteatret skoletiden skorpen skorstene skorstenen skov skoven skraldespande skraldespandene skraldet skrev skrevet skridt skrift skriften skriger skriv skrive skrivebordet skriver skriveren skrivning skruer skruerne skruet skrå skråningen skræller skræmmende skrøbelig skubber skud skuespillerne skuffe skuffen skuffet skulder skulderen skuldre skuldrene skulle skulptur skumplader skyde skyer skyerne skyfri skygge skyggen skygger skyldig skål skæg skændes skærer skærm skærme skærmen skærmtid skævt skønne skøre slag slanger slaver slidte slik slikker slipper slot slottet sluge sluger slugt sluk slukke slukker slukkes slut slutning slutningen slutter slå slår slægtning slægtningen slør smag smage smagen smager smagt smal smalle smed smelter smerten smider smil smile smilende smiler smuk smukke smule smykker små småkager småt smør smører snapper snart sne sneboldene sneen sneget snemand snemanden snorene snurre snurrer snuser snyde snævert snørklet sodavand sodavandsdåser sofa sofabordet sofia sofie sofus sok sokken sokker sol solcreme soldat solen solgt solnedgangen solopgang som sommer sommeren sommerens sommerferien sommerfugle sommerfuglen sommerfuglene sort sort-hvide sorte sortere sorterer sove sovepladsen sovepladserne sovepose soveposen soveposer sover spand spande spandene spandt sparet sparker speakeren speciel spejlet spekulerer spidse spil spild spilde spille spillene spiller spillere spilleren spillerne spillet spilletiden spise spiselig spiser spisetelet spiste spor sporene sporet sporvognen spreder spredes spredt springer springeren springet sprit sprog sprogbrugere sprogene sproget sprogforskere sproglag sprække sprækkerne sprød sprøjter spy spånerne spændende spænding spændingen spændt spændte spøgelser spøgelserne spørg spørger spørgerunden spørgeskemaer spørgsmål spørgsmålene spørgsmålet stabel stablede stabler stadig stadion stadsarkivet stagen stakke stamme stammen stammer stammerne standses stangen start starte starter startet startlinjen startnummer startskuddet startstregen station stationen stationslederen stativet statue stavblender stavemåden staveprøven stavet stavningen sted steder stedet stejl stejle stejleste stemme stemmen stemmer stemmerne stemt sten stenalderbrød stenalderlandsby stenene stenovn stier stige stigen stiger stikket stil stilen stilhed stilheden stille stiller stillingen stime stirrer stjerne stjerner stjernerne stjæler stod stof stoffet stol stolen stolpen stolt stolthed stoltheden stop stoppe stopper stopuret stor store storesøster storm stormen stort straks stram stramt strand stranden strandture strasse stregen streger streng strenge striber struben strukturen stryger strålende strækker strøm strømmen strømmer strømper strømperne studerer studie studier studiet stue stuen stumme stykke stykket styrepinde styrer styring styringen stå stået stålet står stængerne stærk stærke stærkere stærkt stævnen støder støjer større størrelse største støtte støv støvede støvet støvlerne succeserne suger sukker sult sulten summende summer sund sunde sundhed sundhedsstyrelsen supermarkedet suppe suppen sur suser svag svage svagt svamp svampe svampen svampesuppe svar svare svarene svarer svaret sved sveden svedige svedperlerne svendborg sving svinger svitses svovlkilder svær sværdet svære sværeste sværhedsgrad sværm svært svæver svømmer sweater sydafrika syg syge sygt symaskine synes syng synge synger syntes systematisk sytten syv syvende så sålerne sårbar sædet sække sælen sælge sælger sælgerne sælges sælunge sænker sænkes sænket særlig særlige sæt sætninger sætter sø sød søde sødt søen søge søger søgte søkort sølv sølvben sømand sømanden søndag søndagen søskende søster søsteren søsætningen søvn søvne søvnrytmen taber tabt tag tage tager taget tak takker takt tal tale talemåder talen talent taler talere tallene tallerken talt talte tandhjul tangklump tankefuldt tanker tankerne tante tariq tarmen taske tasken tasker tavlen tavs tavshed te teater tegn tegne tegnene tegner tegning tegningen tegninger teknik teknikeren tekst teksten teksterne telefon telefonen telefonerne telt teltdugen teltene teltet teltpælene temperaturen tempoet teste tester thomas thor thyborøn ti tid tiden tider tidevandet tidlig tidligt tidskrævende tidspunktet tie tiende til tilbage tilberede tilbringe tilbud tilde tildes tilfreds tilfredse tilfredshed tilføjer tilgiver tilhører tilhørerne tillade tilmelde tilskuere tilskuerne tilsæt tilsættes time timer timeren timerne tinderne ting tirsdag titler tjekker tjenerne tjenestepige tjære to tobias tog toget tolv tom tomat tomme tomt tonen tonerne tons toppe toppen torben tordenen tordner torsdag torvet tosset total totter tove traditionel trafikken trak trange trappen trapperne travl travlt tre tredive tredje tredjepladsen triceratops trick tricket triller tro troede troet trolde tromme trommer trommerne tror trukket trup tryk trykke trykker trykt tryllekunstner træ træder træerne træet træk trække trækker træner træneren trænet træningen træt træthed trætoppene trætte trøje tuder tukaner tung tunge tungere tungt turdet turen turist turister turneringen tusind tusinder tusindvis tvinge tvivler tværs tyde tydelig tydeligt tygger tyk tykke tynd tynde tyngdekraften tysk tyske tyv tyve tyven tågen tåle tålmodighed tålmodigheden tålmodigt tåre tårer tårn tårnet tæer tæerne tæller tænde tænder tænderne tændes tændstikker tænk tænke tænker tænkte tæppe tæpper tæppet tærte tæt tætnet tætte tættere tøj tømt tør tørdragten tørklæde tørklædet tørre tørrer tørstige tørt tøvende tøver ualmindeligt uanset ubehageligt ubåd ubåden ud udbrud udbryder udbuddet uddannelse ude uden udenad udenfor udgangen udkommer udmagret udsatte udsendelsen udsigten udskrevet udsolgt udstillet udstilling udsætningen udtalelse udtalen udtaler udtryk udtrykket udvalget udvalgte udvandrede udvekslingseleven udvikler udviklet uendeligt uenig uformelt uforsigtighed uge ugen ugens ugentlige uger ugerne ugle uglen uheld uhyggelig uhyggeligt ujævne ukendt ukendte uklare uld ulla ulæselige umulig umulige umuligt under underlig underlige undersiden underskrevet undersøge undersøgelse undersøgelser undersøgelserne undersøger undertiden undrer ung ungdom ungdomsarbejdsløshed ungdomsroman ungdomssprog unge ungen ungeråd unges ungt universitetet uofficielle ur urealistisk uret urnen uroligt usikre uskadt uskarpe uskarpt usunde usundt utallige utrolig utryg utålmodigt uudholdelig uventet vagt vagten vagter vagterne valdemar valg valgdagen valget valgkort valgstedet valgt vand vandet vandfaldet vandflaske vandpyt vandstanden vandstråle vandt vandtæt vanedannende vaner vanskelig vanskelige vanter var varehus varer varerne varm varme varmen varmt vask vaske vasker vat ved vedtaget vegne vej vejen vejer vejle vejret velkommen vellønnet velskrevet vemod ven vender vendsyssel veninde venlig venlige venlighed venligt venner vennerne venstre vente venter venteværelset vera verden verdens vers veste vesterhavet veterinærmedicin vi victor vide viden video videre viggo vigtige vigtigere vigtigt vikinger vikingerne vikingeskib vikingeskibsmuseet vikingetiden viktor vil vilde vildt vildtkonsulenten villads ville vinde vinden vinder vinderne vindhastigheden vindmøllepark vindue vinduerne vinduet vingerne vinker vinkler vinteren vippe virkeligheden virker vise viser visitkort vogn vognen vokse voksen vokser vokset voksne volder voldgrav voldsom voldsomt vores vov vraget vred vulkanen vulkaner vundet vurderer våd våde vådt vågen vågner væg vægge væggen væggene vægtløshed væk vækket vækst vælge vælger vælgermøde vælter vær værd være værelse værelset været værft værftet værk værker værksted værkstedet værktøj værktøjet værst værste vært værten værter værtsfamilien væske væsken væver vævet weekend weekenden wienerbrød yasmin yndefuldt yusuf zainab zeynep zoo zoomer åben åbent åbne åbner åbnes åen åh ånder år årets årgangen æblebåd æbler æblet æbletræ æder æg æggebakker æggene ældre ældreplejen ældste ælter ændre ændrer ændret ændring ærlig ærlige ærme ært ærterne én ét ø øde ødelægge ødelægger øen øje øjeblik øjeblikket øjenbrynene øjet øjne øjnene økonomi økse øksen økser øl ømme ønskede ønsker øredøvende ører ørerne øret ørkenen østers øve øvelse øvelsen øver øvet øvrige";
 /* Matematik: alle opgaver genereres, så der aldrig kommer til at mangle nogen */
 (function(){
@@ -1944,7 +1946,7 @@ const raekker=(L)=>{
   const s=up?step*rnd(0,8)+(L===3?0:rnd(0,1)*(step===1?rnd(1,9):0)):step*rnd(6,14);
   const seq=Array.from({length:4},(_,i)=>up?s+i*step:s-i*step);
   const a=up?s+4*step:s-4*step;
-  return q.num('Hvilket tal kommer nu?',a,{eq:`${seq.join(', ')}, ?`,hint:`Hvor meget ${up?'stiger':'falder'} tallene hver gang?`,noEval:true});
+  return q.num('Hvilket tal kommer nu?',a,{eq:`${seq.map(v=>fmt(v)).join(', ')}, ?`,hint:`Hvor meget ${up?'stiger':'falder'} tallene hver gang?`,noEval:true});
 };
 const stoerst=(L)=>{
   const hi=L===1?99:L===2?999:9999;
@@ -2024,7 +2026,7 @@ const tekst3=(L)=>{
 /* ---------- Område 5: Gange ---------- */
 const EMO=['🍎','⭐','🌸','🐞','🍓','🐝'];
 const grupper=(L)=>{
-  const g=rnd(2,L===1?4:5),p=rnd(2,L===1?4:5),e=pick(EMO);
+  const g=rnd(2,L===1?4:5),p=rnd(L===2&&g===2?3:2,L===1?4:5),e=pick(EMO); /* 2 × 2 = 2 + 2 har to rigtige svar på niveau 2 */
   if(L===1)return q.num(`${g} grupper med ${p} i hver. Hvor mange i alt?`,g*p,{visual:art.things(g,p,e)});
   if(L===2)return q.mc('Hvilket regnestykke passer til billedet?',`${g} × ${p}`,[`${g} + ${p}`,`${g+1} × ${p}`,`${g} × ${p+1}`],{visual:art.things(g,p,e)});
   const add=Array(g).fill(p).join(' + ');return q.num('Skriv svaret på gange-stykket',g*p,{eq:`${add} = ${g} × ${p} = ?`,noEval:true});
@@ -2043,10 +2045,10 @@ const gange2c=(L)=>{
 };
 const tekst5=(L)=>{
   const a=rnd(2,L===1?5:9),b=rnd(2,L===1?5:L===2?9:12),f=rnd(0,3);
-  if(f===0)return q.num(`Der er ${a} borde med ${b} børn ved hvert bord. Hvor mange børn er der i alt?`,a*b);
-  if(f===1)return q.num(`${pick(NAVNE)} køber ${a} poser med ${b} bolsjer i hver. Hvor mange bolsjer er det?`,a*b);
-  if(f===2)return q.num(`Et æble koster ${b} kr. Hvad koster ${a} æbler?`,a*b,{suffix:'kr.'});
-  return q.num(`En uge har 7 dage. Hvor mange dage er der på ${a} uger?`,a*7);
+  if(f===0)return q.num(`Der er ${a} borde med ${b} børn ved hvert bord. Hvor mange børn er der i alt?`,a*b,{hint:'Der er lige mange børn ved hvert bord. Gang antal borde med antal børn.'});
+  if(f===1)return q.num(`${pick(NAVNE)} køber ${a} poser med ${b} bolsjer i hver. Hvor mange bolsjer er det?`,a*b,{hint:'Der er lige mange bolsjer i hver pose. Gang antal poser med antal bolsjer.'});
+  if(f===2)return q.num(`Et æble koster ${b} kr. Hvad koster ${a} æbler?`,a*b,{suffix:'kr.',hint:'Gang prisen for ét æble med antal æbler.'});
+  return q.num(`En uge har 7 dage. Hvor mange dage er der på ${a} uger?`,a*7,{hint:'Tæl i 7-hop, ét hop for hver uge.'});
 };
 
 /* ---------- Område 6: Division ---------- */
@@ -2068,10 +2070,10 @@ const rest=(L)=>{
 };
 const tekst6=(L)=>{
   const d=rnd(2,L===1?5:9),a=rnd(2,L===1?6:10),n=d*a,f=rnd(0,2);
-  if(f===0)return q.num(`${n} børn skal deles i hold på ${d}. Hvor mange hold bliver der?`,a);
-  if(f===1)return q.num(`${pick(NAVNE)} deler ${n} kr. lige mellem ${d} venner. Hvor mange kroner får hver?`,a,{suffix:'kr.'});
+  if(f===0)return q.num(`${n} børn skal deles i hold på ${d}. Hvor mange hold bliver der?`,a,{hint:`Hvor mange gange går ${d} op i ${n}?`});
+  if(f===1)return q.num(`${pick(NAVNE)} deler ${n} kr. lige mellem ${d} venner. Hvor mange kroner får hver?`,a,{suffix:'kr.',hint:`Del ${n} i ${d} lige store dele.`});
   const r=L===3?rnd(1,d-1):0;
-  return q.num(r?`${n+r} bolsjer skal i poser med ${d} i hver. Hvor mange fyldte poser bliver der?`:`${n} bolsjer skal i poser med ${d} i hver. Hvor mange poser bliver der?`,a);
+  return q.num(r?`${n+r} bolsjer skal i poser med ${d} i hver. Hvor mange fyldte poser bliver der?`:`${n} bolsjer skal i poser med ${d} i hver. Hvor mange poser bliver der?`,a,{hint:`Hvor mange gange går ${d} op i ${n+r}?${r?' Tæl kun de poser, der bliver helt fyldt.':''}`});
 };
 
 /* ---------- Område 7: Klokken ---------- */
@@ -2115,7 +2117,8 @@ const anyMin=(L)=>{
 };
 const digital=(L)=>{
   const h=rnd(1,11),m=pick(L===1?[0,30]:[0,15,30,45]),hh=h+12,mm=String(m).padStart(2,'0');
-  if(L===3)return q.time(`Om eftermiddagen er klokken <b>${ord(h,m)}</b>. Skriv det på 24-timers ur.`,hh,m,{accept:[`${hh}:${mm}`],hint:'Læg 12 til timerne om eftermiddagen.'});
+  const tid=h<6?'eftermiddagen':'aftenen'; /* fra kl. 18 hedder det aften */
+  if(L===3)return q.time(`Om ${tid} er klokken <b>${ord(h,m)}</b>. Skriv det på 24-timers ur.`,hh,m,{accept:[`${hh}:${mm}`],hint:`Læg 12 til timerne om ${tid}.`});
   const wrong=[ord(h,(m+30)%60),ord(nx(h),m),ord(h>1?h-1:12,m)];
   return q.mc(`Hvordan siger man <b>${hh}:${mm}</b>?`,ord(h,m),wrong,{hint:'Træk 12 fra timerne.'});
 };
@@ -2123,7 +2126,7 @@ const varighed=(L)=>{
   if(L===1){const h=rnd(1,9),d=rnd(1,3);return q.num(`Filmen starter klokken ${h}:00 og slutter klokken ${h+d}:00. Hvor mange timer varer den?`,d,{suffix:'timer'})}
   if(L===2){const h=rnd(8,14),a=pick([0,15,30]),d=pick([15,30,45,60]);const e=h*60+a+d;return q.num(`Timen starter ${h}:${String(a).padStart(2,'0')} og slutter ${Math.floor(e/60)}:${String(e%60).padStart(2,'0')}. Hvor mange minutter varer den?`,d,{suffix:'min.'})}
   const h=rnd(7,15),a=rnd(1,11)*5,d=rnd(4,20)*5,e=h*60+a+d;
-  return q.num(`Turen starter ${h}:${String(a).padStart(2,'0')} og slutter ${Math.floor(e/60)}:${String(e%60).padStart(2,'0')}. Hvor mange minutter varer turen?`,d,{suffix:'min.',paper:true,hint:'Regn først op til næste hele time.'});
+  return q.num(`Turen starter ${h}:${String(a).padStart(2,'0')} og slutter ${Math.floor(e/60)}:${String(e%60).padStart(2,'0')}. Hvor mange minutter varer turen?`,d,{suffix:'min.',paper:true,hint:TF.AV3H?TF.AV3H.tilTime(h*60+a,e):'Regn først op til næste hele time.'});
 };
 const MDR=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
 const DAGE=['mandag','tirsdag','onsdag','torsdag','fredag','lørdag','søndag'];
@@ -2151,9 +2154,9 @@ const taelPenge=(L)=>{
   return q.num('Hvor mange kroner er der i alt?',sum(l),{visual:art.money(l),suffix:'kr.',hint:'Start med de største og læg de små til bagefter.'});
 };
 const oere=(L)=>{
-  if(L===1){const a=rnd(1,9);return q.num(`Hvor mange øre er ${a} kroner?`,a*100,{suffix:'øre',explain:'1 krone er 100 øre.'})}
-  if(L===2){const l=[...pose([1,2,5],rnd(1,3)),...pose([0.5],rnd(1,3))];return q.num('Hvor mange kroner er der i alt? Skriv med komma.',sum(l),{visual:art.money(l),suffix:'kr.',comma:true,explain:'To 50-ører er 1 krone.'})}
-  const a=rnd(2,20),o=pick([25,50,75]);return q.num(`Skriv ${a} kroner og ${o} øre med komma`,a+o/100,{suffix:'kr.',comma:true});
+  if(L===1){const a=rnd(2,9);return q.num(`Hvor mange øre er ${a} kroner?`,a*100,{suffix:'øre',hint:`1 krone er 100 øre. Gang med ${a}.`,explain:'1 krone er 100 øre.'})}
+  if(L===2){const l=[...pose([1,2,5],rnd(1,3)),...pose([0.5],pick([1,3]))];return q.num('Hvor mange kroner er der i alt? Skriv med komma.',sum(l),{visual:art.money(l),suffix:'kr.',comma:true,hint:'Læg kronerne sammen først. To 50-ører er 1 krone, og én 50-øre er 0,50 kr.',explain:'To 50-ører er 1 krone.'})}
+  const a=rnd(2,20),o=pick([25,50,75]);return q.num(`Skriv ${a} kroner og ${o} øre med komma`,a+o/100,{suffix:'kr.',comma:true,hint:'Kronerne står før kommaet. Ørerne står efter kommaet.'});
 };
 const VARER=[['en is',12],['et blad',25],['en bold',49],['en bog',75],['en pose slik',20],['en kage',15],['et penalhus',38],['en juice',9],['en vandpistol',35],['et puslespil',60],['en sandwich',28],['et æble',4]];
 const tilsammen=(L)=>{
@@ -2163,15 +2166,15 @@ const tilsammen=(L)=>{
   return q.num(`Du køber ${a[0]} til ${a[1]} kr., ${b[0]} til ${b[1]} kr. og ${c[0]} til ${c[1]} kr. Hvad skal du betale?`,a[1]+b[1]+c[1],{suffix:'kr.',paper:true});
 };
 const byttepenge=(L)=>{
-  if(L===1){const p=rnd(2,9);return q.num(`Du betaler med en 10-krone. Varen koster ${p} kr. Hvor mange penge får du tilbage?`,10-p,{suffix:'kr.'})}
-  if(L===2){const b=pick([20,50]),p=rnd(5,b-2);return q.num(`Du betaler med ${b} kr. Varen koster ${p} kr. Hvor meget får du tilbage?`,b-p,{suffix:'kr.'})}
+  if(L===1){const p=rnd(2,9);return q.num(`Du betaler med en 10-krone. Varen koster ${p} kr. Hvor mange penge får du tilbage?`,10-p,{suffix:'kr.',hint:`Tæl op fra ${p} til 10.`})}
+  if(L===2){const b=pick([20,50]),p=rnd(5,b-2);return q.num(`Du betaler med ${b} kr. Varen koster ${p} kr. Hvor meget får du tilbage?`,b-p,{suffix:'kr.',hint:`Tæl op fra ${p} til ${b}.`})}
   const b=pick([100,200,500]),p=rnd(23,b-11);return q.num(`Du betaler med ${b} kr. Varerne koster ${p} kr. Hvor meget får du tilbage?`,b-p,{suffix:'kr.',paper:true,hint:'Regn op fra prisen til den seddel, du betaler med.'});
 };
 const raad=(L)=>{
   const [a,b]=sample(VARER,2);
-  const total=a[1]+(L>1?b[1]:0),have=total+pick([-7,-3,-1,0,2,5,12]);
+  const total=a[1]+(L>1?b[1]:0),have=total+pick([-7,-3,-1,0,2,5,12].filter(d=>total+d>0));
   const yes=have>=total;
-  return q.mc(L>1?`Du har ${have} kr. Kan du købe ${a[0]} til ${a[1]} kr. og ${b[0]} til ${b[1]} kr.?`:`Du har ${have} kr. Kan du købe ${a[0]} til ${a[1]} kr.?`,yes?'Ja':'Nej',[yes?'Nej':'Ja'],{count:2,explain:`Det koster ${total} kr. i alt, og du har ${have} kr.`});
+  return q.mc(L>1?`Du har ${have} kr. Kan du købe ${a[0]} til ${a[1]} kr. og ${b[0]} til ${b[1]} kr.?`:`Du har ${have} kr. Kan du købe ${a[0]} til ${a[1]} kr.?`,yes?'Ja':'Nej',[yes?'Nej':'Ja'],{count:2,hint:L>1?undefined:'Er prisen højere end de penge, du har?',explain:`Det koster ${total} kr. i alt, og du har ${have} kr.`});
 };
 const styk=(L)=>{
   const n=rnd(2,L===1?4:8),p=rnd(2,L===1?5:L===2?9:15);
@@ -2194,16 +2197,16 @@ const delKende=(L)=>{
 };
 const brokAfTal=(L)=>{
   if(L===1){const d=pick([2,4]),a=rnd(2,10);return q.num(`Hvad er ${art.fracText(1,d)} af ${d*a}?`,a,{hint:`Del ${d*a} i ${d} lige store dele.`})}
-  if(L===2){const d=rnd(3,10),a=rnd(2,10);return q.num(`Hvad er ${art.fracText(1,d)} af ${d*a}?`,a)}
+  if(L===2){const d=rnd(3,10),a=rnd(2,10);return q.num(`Hvad er ${art.fracText(1,d)} af ${d*a}?`,a,{hint:`Del ${d*a} i ${d} lige store dele.`})}
   const d=pick([3,4,5,8,10]),a=rnd(2,10),k=rnd(2,d-1);return q.num(`Hvad er ${art.fracText(k,d)} af ${d*a}?`,k*a,{paper:true,hint:`Find først ${art.fracText(1,d)}. Gang så med ${k}.`});
 };
 const brokStorst=(L)=>{
   if(L===1){const a=pick([2,3,4]),b=pick([5,6,8,10]);const big=a<b;const left=art.fracText(1,a),right=art.fracText(1,b);return q.mc('Hvilken brøk er størst?',big?left:right,[big?right:left],{count:2,art:true,hint:'Jo flere stykker kagen deles i, jo mindre er hvert stykke.'})}
-  if(L===2){const n=pick([5,6,8,10]);const a=rnd(1,n-2),b=rnd(a+1,n-1);return q.mc('Hvilken brøk er størst?',art.fracText(b,n),[art.fracText(a,n)],{count:2,art:true})}
+  if(L===2){const n=pick([5,6,8,10]);const a=rnd(1,n-2),b=rnd(a+1,n-1);return q.mc('Hvilken brøk er størst?',art.fracText(b,n),[art.fracText(a,n)],{count:2,art:true,hint:'Stykkerne er lige store i de to brøker. Hvilken brøk har flest stykker?'})}
   const pairs=[[[1,2],[3,6]],[[2,4],[1,2]],[[1,3],[2,6]],[[1,2],[5,10]],[[3,4],[6,8]],[[2,3],[4,6]]];
   const p=pick(pairs),o=[[1,3],[1,4],[3,10],[1,5],[3,5],[1,8]].filter(x=>x[0]/x[1]!==p[0][0]/p[0][1]);
   const w=sample(o,3).map(x=>art.fracText(x[0],x[1]));
-  return q.mc(`Hvilken brøk er lige så stor som ${art.fracText(p[0][0],p[0][1])}?`,art.fracText(p[1][0],p[1][1]),w,{art:true});
+  return q.mc(`Hvilken brøk er lige så stor som ${art.fracText(p[0][0],p[0][1])}?`,art.fracText(p[1][0],p[1][1]),w,{art:true,hint:'Gang eller del tæller og nævner med det samme tal. Så er brøken lige så stor.'});
 };
 const decimal=(L)=>{
   if(L===1){const a=rnd(1,9);return q.num(`Skriv ${art.fracText(a,10)} som decimaltal`,a/10,{comma:true,hint:'Tiendedele står lige efter kommaet.'})}
@@ -2218,7 +2221,7 @@ const laengde=(L)=>{
   const a=rnd(1,9),b=rnd(1,99);return Math.random()<.5?q.num(`Hvor mange cm er ${a} m og ${b} cm?`,a*100+b,{suffix:'cm'}):q.num(`Hvor mange meter er ${a} km?`,a*1000,{suffix:'m'});
 };
 const vaegt=(L)=>{
-  if(L===1){const a=rnd(1,9);return q.num(`Hvor mange gram er ${a} kg?`,a*1000,{suffix:'g',explain:'1 kilo er 1000 gram.'})}
+  if(L===1){const a=rnd(1,9);return q.num(`Hvor mange gram er ${a} kg?`,a*1000,{suffix:'g',explain:'1 kilo er 1.000 gram.'})}
   if(L===2){const a=rnd(1,9);return Math.random()<.5?q.num(`Hvor mange dl er ${a} liter?`,a*10,{suffix:'dl'}):q.num(`Hvor mange liter er ${a*10} dl?`,a,{suffix:'l'})}
   const a=rnd(1,5),b=pick([100,250,500,750]);return q.num(`Hvor mange gram er ${a} kg og ${b} g?`,a*1000+b,{suffix:'g'});
 };
@@ -2228,17 +2231,17 @@ const omkreds=(L)=>{
 };
 const areal=(L)=>{
   const w=rnd(2,L===1?5:7),h=rnd(2,L===1?4:5);
-  if(L===1)return q.num('Hvor mange felter dækker figuren?',w*h,{visual:art.grid(w,h),suffix:'felter'});
-  if(L===2)return q.num('Hvad er arealet, når hvert felt er 1 cm²?',w*h,{visual:art.grid(w,h),suffix:'cm²'});
-  const W=rnd(5,15),H=rnd(4,12);return q.num('Hvad er arealet af rektanglet?',W*H,{visual:art.rect(W,H,W,H,'cm'),suffix:'cm²',explain:'Areal = længde gange bredde.',paper:true});
+  if(L===1)return q.num('Hvor mange felter dækker figuren?',w*h,{visual:art.grid(w,h),suffix:'felter',hint:'Tæl felterne i én række, og gang med antal rækker.'});
+  if(L===2)return q.num('Hvad er arealet, når hvert felt er 1 cm²?',w*h,{visual:art.grid(w,h),suffix:'cm²',hint:'Tæl felterne i én række, og gang med antal rækker.'});
+  const W=rnd(5,15),H=rnd(4,12);return q.num('Hvad er arealet af rektanglet?',W*H,{visual:art.rect(W,H,W,H,'cm'),suffix:'cm²',hint:'Areal er længde gange bredde.',explain:'Areal = længde gange bredde.',paper:true});
 };
 const FLADER={trekant:3,kvadrat:4,rektangel:4,femkant:5,sekskant:6,ottekant:8};
 const figurer=(L)=>{
-  if(L===3){const k=pick(['kube','kugle','cylinder','kegle','pyramide']);return q.mc('Hvad hedder figuren?',k,sample(['kube','kugle','cylinder','kegle','pyramide'].filter(x=>x!==k),3),{visual:art.shape(k)})}
+  if(L===3){const k=pick(['terning','kugle','cylinder','kegle','pyramide']);return q.mc('Hvad hedder figuren?',k,sample(['terning','kugle','cylinder','kegle','pyramide'].filter(x=>x!==k),3),{visual:art.shape(k==='terning'?'kube':k),hint:'Se på formen. Har den kanter, en spids eller en rund side?'})}
   const names=Object.keys(FLADER).concat('cirkel'),n=pick(names);
-  if(L===1)return q.mc('Hvad hedder figuren?',n,sample(names.filter(x=>x!==n),3),{visual:art.shape(n)});
+  if(L===1)return q.mc('Hvad hedder figuren?',n,sample(names.filter(x=>x!==n),3),{visual:art.shape(n),hint:'Tæl siderne og hjørnerne. Er siderne lige lange?'});
   const f=pick(Object.keys(FLADER));
-  return q.num(`Hvor mange hjørner har ${/kvadrat|rektangel/.test(f)?'et':'en'} ${f}?`,FLADER[f],{visual:art.shape(f)});
+  return q.num(`Hvor mange hjørner har ${/kvadrat|rektangel/.test(f)?'et':'en'} ${f}?`,FLADER[f],{visual:art.shape(f),hint:'Et hjørne er der, hvor to sider mødes.'});
 };
 const diagram=(L)=>{
   const labels=sample(['Ræv','Hare','Egern','Mus','Ugle','Bi'],L===1?3:4);
@@ -2255,7 +2258,7 @@ const diagram=(L)=>{
 const koord=(L)=>{
   const size=L===1?4:6,x=rnd(0,size),y=rnd(1,size);
   if(L===3){return q.mc('Hvilket koordinatsæt passer til prikken?',`(${x},${y})`,TF.uniq([`(${y},${x})`,`(${x+1},${y})`,`(${x},${y+1})`,`(${Math.max(0,x-1)},${y+1})`]).filter(s=>s!==`(${x},${y})`).slice(0,3),{visual:art.coord(x,y,size),hint:'Først hen ad x-aksen, så op ad y-aksen.'})}
-  return L===1?q.num('Hvor langt <b>hen ad</b> er prikken? (x)',x,{visual:art.coord(x,y,size)}):q.num('Hvor langt <b>op</b> er prikken? (y)',y,{visual:art.coord(x,y,size)});
+  return L===1?q.num('Hvor langt <b>hen ad</b> er prikken? (x)',x,{visual:art.coord(x,y,size),hint:'Gå lige ned fra prikken, og aflæs tallet på den vandrette akse.'}):q.num('Hvor langt <b>op</b> er prikken? (y)',y,{visual:art.coord(x,y,size),hint:'Gå vandret ind fra prikken, og aflæs tallet på den lodrette akse.'});
 };
 
 /* ---------- Nye opgavetyper til 0.–3. klasse ---------- */
@@ -2327,7 +2330,7 @@ const dobbeltHalv=(L)=>{
     return q.num(`Hvad er <b>halvdelen</b> af ${2*a}?`,a,{skill:'gd',hint:'Del lige over i to bunker.'});
   }
   const a=L===1?rnd(1,5):L===2?rnd(2,10):rnd(11,50);
-  return q.num(`Hvad er <b>dobbelt</b> af ${a}?`,2*a,{eq:`${a} + ${a} = ?`,visual:L===1?art.dots(a,a,'+'):'',hint:'Dobbelt betyder det samme tal to gange.'});
+  return q.num(`Hvad er det <b>dobbelte</b> af ${a}?`,2*a,{eq:`${a} + ${a} = ?`,visual:L===1?art.dots(a,a,'+'):'',hint:'Det dobbelte er det samme tal to gange.'});
 };
 const tal20=(L)=>{
   const o=rnd(0,9),n=10+o;
@@ -2384,7 +2387,7 @@ const bag=l=>`<div class="bag">${shuffleArr(l).join('')}</div>`;
 const shuffleArr=TF.shuffle;
 const chance=(L)=>{
   const cs=sample(FARVE,3),f=rnd(0,L===1?1:2);
-  const hint='Du kigger ikke, så alle kugler har samme chance.';
+  const hint='Er der kugler med den farve i posen? Er alle kuglerne den farve?';
   if(f===0){
     const a=rnd(L===1?6:5,9),b=rnd(1,L===1?2:a-3),c=L===1?0:rnd(1,a-3),l=[...Array(a).fill(cs[0][0]),...Array(b).fill(cs[1][0]),...Array(c).fill(cs[2][0])];
     return q.mc('Du trækker én kugle uden at kigge. Hvilken farve er det <b>mest sandsynligt</b>, at du får?',cap(cs[0][1]),(L===1?[cs[1]]:[cs[1],cs[2]]).map(x=>cap(x[1])),{visual:bag(l),count:L===1?2:3,hint:'Hvilken farve er der flest af?'});
@@ -2456,7 +2459,7 @@ const placering=(L)=>{
       const r=rnd(0,R-1),c=rnd(0,C-1),[w,dr,dc]=pick(dirs);if(!ok(r+dr,c+dc))continue;
       const ans=at(r+dr,c+dc),near=DIRS.map(([,a,b])=>ok(r+a,c+b)?at(r+a,c+b):null).filter(x=>x&&x!==ans);
       const wr=TF.uniq(near.concat(TF.shuffle(g.filter(x=>x!==ans&&x!==at(r,c))))).slice(0,L===1?2:3);
-      return q.mc(`Hvad er <b>${w}</b> ${at(r,c)}?`,pe(ans),wr.map(pe),{art:true,count:L===1?3:4,visual:gridHtml(g,C),hint:L===1?'Over er oppe. Under er nede.':'Venstre er den side, hvor du begynder at læse.'});
+      return q.mc(`Hvad er <b>${w}</b> ${at(r,c)}?`,pe(ans),wr.map(pe),{art:true,count:L===1?3:4,visual:gridHtml(g,C),hint:dr?'Over er oppe. Under er nede.':'Venstre er den side, hvor du begynder at læse.'});
     }
   }
   for(;;){
@@ -2503,11 +2506,11 @@ const RUM={kugle:['⚽','🌍','🍊'],terning:['🎲','🧊'],cylinder:['🥫',
 const RUMFIG={kugle:'kugle',terning:'kube',cylinder:'cylinder',kegle:'kegle',kasse:'kasse',pyramide:'pyramide'};
 const former3d=(L)=>{
   if(L===1){
-    const n=pick(Object.keys(RUM)),w=sample(Object.keys(RUM).filter(x=>x!==n),2).map(x=>pick(RUM[x]));
+    const n=pick(Object.keys(RUM)),w=sample(Object.keys(RUM).filter(x=>x!==n&&!(['kasse','terning'].includes(x)&&['kasse','terning'].includes(n))),2).map(x=>pick(RUM[x])); /* en gave ligner også en terning */
     return q.mc(`Hvilken ting har form som en <b>${n}</b>?`,pe(pick(RUM[n])),w.map(pe),{art:true,count:3,visual:art.shape(RUMFIG[n]),hint:'Se på figuren. Hvilken ting ligner den mest?'});
   }
   const names=Object.keys(RUMFIG);
-  if(L===2){const n=pick(names);return q.mc('Hvad hedder figuren?',cap(n),sample(names.filter(x=>x!==n),3).map(cap),{visual:art.shape(RUMFIG[n]),hint:'En terning har firkanter overalt. En cylinder er rund som en dåse.'})}
+  if(L===2){const n=pick(names);return q.mc('Hvad hedder figuren?',cap(n),sample(names.filter(x=>x!==n&&!(n==='terning'&&x==='kasse')),3).map(cap),{visual:art.shape(RUMFIG[n]),hint:{kugle:'Den kan trille i alle retninger.',terning:'Alle seks sider er lige store kvadrater.',cylinder:'Den har en cirkel i hver ende.',kegle:'Den har én spids og en rund bund.',kasse:'Den har seks firkantede sider, men de er ikke alle lige store.',pyramide:'De skrå sider mødes i én spids, og bunden har fire hjørner.'}[n]})}
   if(Math.random()<.25){const r=pick(['kugle','cylinder','kegle']);return q.mc('Hvilken figur kan <b>trille</b>?',cap(r),['Terning','Kasse','Pyramide'],{hint:'Figurer med en rund side kan trille.'})}
   const [w,n,v]=pick([['flader','terning',6],['flader','kasse',6],['flader','pyramide',5],['hjørner','terning',8],['hjørner','kasse',8],['hjørner','pyramide',5],['kanter','terning',12],['kanter','pyramide',8]]);
   return q.num(`Hvor mange <b>${w}</b> har en ${n}?`,v,{visual:art.shape(RUMFIG[n]),hint:w==='flader'?'Husk også de flader, du ikke kan se på tegningen.':w==='hjørner'?'Et hjørne er der, hvor kanterne mødes.':'En kant er der, hvor to flader mødes.'});
@@ -2533,7 +2536,7 @@ const taellestreger=(L)=>{
   if(L===1){const n=rnd(2,12);return q.num('Hvor mange streger er der?',n,{visual:tallySvg(n),hint:'Et bundt med en streg på tværs er 5. Tæl bundterne først.'})}
   const k=L===2?3:4,fr=sample(FRUGT,k),vals=fr.map(()=>rnd(2,L===2?12:19)),i=rnd(0,k-1);
   const o={visual:tbl(fr.map((f,j)=>[`${f[0]} ${f[1]}`,tallySvg(vals[j])])),hint:'Tæl bundterne med fem først, og læg så de enkelte streger til.'};
-  const intro='Klassen har stemt om deres yndlingsfrugt.';
+  const intro=sum(vals)>28?'Skolens elever har stemt om deres yndlingsfrugt.':'Klassen har stemt om deres yndlingsfrugt.';
   if(L===2||Math.random()<.35)return q.num(`${intro} Hvor mange stemte på <b>${fr[i][1]}</b>?`,vals[i],o);
   const j=(i+1)%k;
   if(vals[i]===vals[j]||Math.random()<.4)return q.num(`${intro} Hvor mange stemte i alt?`,sum(vals),Object.assign({paper:true},o));
@@ -2594,14 +2597,14 @@ const aarstid=(L)=>{
 const SKOEN=[
   ['En dør er ca. … høj.','2 m',['20 cm','20 m','2 cm']],['En blyant er ca. … lang.','15 cm',['15 m','1 cm','150 cm']],
   ['En fodboldbane er ca. … lang.','100 m',['100 cm','10 cm','10 km']],['Et æble vejer ca. …','150 g',['150 kg','15 kg','1 g']],
-  ['En hund kan veje ca. …','20 kg',['20 g','2000 kg','2 g']],['En mælkekarton rummer …','1 liter',['1 dl','10 liter','100 liter']],
+  ['En hund kan veje ca. …','20 kg',['20 g','2.000 kg','2 g']],['En mælkekarton rummer …','1 liter',['1 dl','10 liter','100 liter']],
   ['Et glas rummer ca. …','2 dl',['2 liter','20 liter','20 dl']],['Det tager ca. … at børste tænder.','2 minutter',['2 timer','2 sekunder','2 dage']],
   ['En skoledag varer ca. …','6 timer',['6 minutter','60 timer','6 dage']],['En bil er ca. … lang.','4 m',['4 cm','40 m','400 m']],
-  ['Et barn i 3. klasse er ca. … høj.','130 cm',['13 cm','13 m','1300 cm']],['Et badekar rummer ca. …','150 liter',['15 dl','1 liter','1500 liter']],
+  ['Et barn i 3. klasse er ca. … høj.','130 cm',['13 cm','13 m','1.300 cm']],['Et badekar rummer ca. …','150 liter',['15 dl','1 liter','1.500 liter']],
   ['En tyk bog vejer ca. …','1 kg',['1 g','10 kg','100 kg']],['En sommerferie varer ca. …','6 uger',['6 dage','6 timer','6 måneder']],
-  ['En elefant vejer ca. …','4000 kg',['40 kg','4 kg','400 g']],['Et viskelæder vejer ca. …','10 g',['10 kg','1 kg','100 kg']],
+  ['En elefant vejer ca. …','4.000 kg',['40 kg','4 kg','400 g']],['Et viskelæder vejer ca. …','10 g',['10 kg','1 kg','100 kg']],
 ];
-const skoen=(L)=>{const [s,c,w]=pick(L===1?SKOEN.slice(0,10):SKOEN);return q.mc(`Hvad passer bedst? ${s}`,c,w,{hint:'Sammenlign med noget, du kender. En voksen er ca. 2 m høj, og en liter mælk vejer 1 kg.'})};
+const skoen=(L)=>{const [s,c,w]=pick(L===1?SKOEN.slice(0,10):SKOEN);return q.mc(`Hvad passer bedst? ${s}`,c,w,{hint:/minut|time|uge/.test(c)?'Et minut er kort. Du sover ca. 10 timer om natten, og en uge er 7 dage.':/liter|dl/.test(c)?'Der går ca. fem glas vand på en liter.':/g$/.test(c)?'Et gram er som en papirclips. Et kilo er som en liter mælk.':'En finger er ca. 1 cm bred. En voksen er lidt over halvanden meter høj.'})};
 const termo=v=>{
   const y0=228,dy=5;let b=`<rect x="40" y="14" width="26" height="${y0-14+8}" rx="13" fill="#fffdf4" stroke="#22402a" stroke-width="3"/><rect x="47" y="${y0-v*dy}" width="12" height="${v*dy+16}" fill="#d6402b"/><circle cx="53" cy="${y0+22}" r="18" fill="#d6402b" stroke="#22402a" stroke-width="3"/>`;
   for(let i=0;i<=40;i++){const y=y0-i*dy,big=i%5===0;b+=`<line x1="66" y1="${y}" x2="${i%10===0?88:big?82:74}" y2="${y}" stroke="#22402a" stroke-width="${big?2.5:1.2}"/>`;if(i%10===0)b+=`<text x="94" y="${y+5}" font-size="15" font-weight="700" fill="#22402a">${i} °C</text>`}
@@ -2638,14 +2641,18 @@ const regnestykkeValg=(L)=>{
   const a=rnd(L===1?6:12,L===1?12:30),b=rnd(2,L===1?5:9),ask=' Hvilket regnestykke passer?';
   if(f===0)return q.mc(`${n} har ${a} ${t} og får ${b} mere.${ask}`,`${a} + ${b}`,[`${a} − ${b}`,`${a} + ${a}`,`${a} × ${b}`],{count:cnt,skill:'plus',hint:'Får man mere, bliver der flere.'});
   if(f===1)return q.mc(`${n} har ${a} ${t} og giver ${b} væk.${ask}`,`${a} − ${b}`,[`${a} + ${b}`,`${b} − ${a}`,`${a} × ${b}`],{count:cnt,skill:'minus',hint:'Giver man noget væk, bliver der færre.'});
-  const g=rnd(2,6),p=rnd(2,6);
-  if(f===2)return q.mc(`${n} har ${g} poser med ${p} ${t} i hver.${ask}`,`${g} × ${p}`,[`${g} + ${p}`,g===p?`${g} + ${g} + ${g}`:`${Math.max(g,p)} − ${Math.min(g,p)}`,`${g*p} : ${g}`],{count:cnt,skill:'gd',hint:'Lige mange i hver pose: det er gange.'});
-  return q.mc(`${n} deler ${g*p} ${t} ligeligt mellem ${g} børn.${ask}`,`${g*p} : ${g}`,[`${g*p} − ${g}`,`${g*p} × ${g}`,`${g} : ${g*p}`],{count:cnt,skill:'gd',hint:'At dele lige over er division.'});
+  const g=rnd(2,6);let p=rnd(2,5);if(p>=g)p++; /* p og g er forskellige: 2 × 2 = 2 + 2 og 4 : 2 = 4 − 2 ville give to rigtige svar */
+  if(f===2)return q.mc(`${n} har ${g} poser med ${p} ${t} i hver.${ask}`,`${g} × ${p}`,[`${g} + ${p}`,`${Math.max(g,p)} − ${Math.min(g,p)}`,`${g*p} : ${g}`],{count:cnt,skill:'gd',hint:'Der er lige mange i hver pose. Hvordan finder du ud af, hvor mange der er i alt?'});
+  return q.mc(`${n} deler ${g*p} ${t} ligeligt mellem ${g} børn.${ask}`,`${g*p} : ${g}`,[`${g*p} − ${g}`,`${g*p} × ${g}`,`${g} : ${g*p}`],{count:cnt,skill:'gd',hint:'De skal have lige mange hver. Hvilket regnetegn bruger man, når man deler ud?'});
 };
-const triSvg=(a,b,c)=>svg(260,172,`<polygon points="30,150 230,150 110,22" fill="#ffe28a" stroke="#22402a" stroke-width="4"/><text x="130" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#22402a">${a} cm</text><text x="62" y="82" text-anchor="end" font-size="16" font-weight="700" fill="#22402a">${b} cm</text><text x="178" y="82" font-size="16" font-weight="700" fill="#22402a">${c} cm</text>`,'rect');
+/* Trekant tegnet efter sidelængderne: a er grundlinjen, b venstre side og c højre side */
+const triSvg=(a,b,c)=>{
+  const px=(a*a+b*b-c*c)/(2*a),py=Math.sqrt(b*b-px*px),x0=Math.min(0,px),x1=Math.max(a,px),s=Math.min(180/(x1-x0),112/py),ox=(260-(x1-x0)*s)/2-x0*s,by=22+py*s,V=[[ox,by],[ox+a*s,by],[ox+px*s,22]],F=v=>v.toFixed(1);
+  const T=(p,r2,t)=>{const mx=(p[0]+r2[0])/2,my=(p[1]+r2[1])/2,nx=p[1]-r2[1],ny=r2[0]-p[0],l=Math.hypot(nx,ny),dx=-nx/l,dy=-ny/l;return `<text x="${F(mx+dx*10)}" y="${F(my+dy*10+(dy>.9?10:4))}" text-anchor="${dx>.35?'start':dx<-.35?'end':'middle'}" font-size="16" font-weight="700" fill="#22402a">${t} cm</text>`};
+  return svg(260,Math.round(by+28),`<polygon points="${V.map(v=>v.map(F).join(',')).join(' ')}" fill="#ffe28a" stroke="#22402a" stroke-width="4"/>${T(V[1],V[0],a)}${T(V[0],V[2],b)}${T(V[2],V[1],c)}`,'rect')};
 const omkreds2=(L)=>{
   if(L===1){const w=rnd(2,5),h=rnd(1,4);return q.num('Hvert felt er 1 cm langt. Hvor lang er kanten hele vejen rundt om figuren?',2*(w+h),{visual:art.grid(w,h),suffix:'cm',hint:'Tæl langs kanten: øverst, i højre side, nederst og i venstre side.'})}
-  if(L===2){if(Math.random()<.5)return omkreds(2);const a=rnd(6,14),b=rnd(4,10),c=rnd(4,10);return q.num('Hvad er omkredsen af trekanten?',a+b+c,{visual:triSvg(a,b,c),suffix:'cm',hint:'Omkreds er alle siderne lagt sammen.'})}
+  if(L===2){if(Math.random()<.5)return omkreds(2);const b=rnd(4,10),c=rnd(4,10),a=rnd(Math.max(6,Math.abs(b-c)+2),Math.min(14,b+c-2));return q.num('Hvad er omkredsen af trekanten?',a+b+c,{visual:triSvg(a,b,c),suffix:'cm',hint:'Omkreds er alle siderne lagt sammen.'})}
   const w=rnd(6,15),h=rnd(2,w-1),P=2*(w+h);
   return q.num(`Omkredsen af rektanglet er ${P} cm. Den lange side er ${w} cm. Hvor lang er den korte side?`,h,{visual:art.rect(w,h,w,'?','cm'),suffix:'cm',paper:true,hint:'Træk de to lange sider fra omkredsen. Det, der er tilbage, er de to korte sider tilsammen.'});
 };
@@ -2680,8 +2687,8 @@ const vaegtSkaal=(L)=>{
     return q.mc('Hvad er <b>tungest</b>?',pe(TUNGT[hv][0]),[pe(TUNGT[lt][0])],{art:true,count:2,visual:skaal(emo(TUNGT[A][0]),emo(TUNGT[B][0]),leftHeavy?1:-1),hint:'Den tunge side af vægten går ned.'})}
   const [e,nm,fl]=pick([['🎃','græskarret','græskar'],['🍉','melonen','meloner'],['🎒','skoletasken','skoletasker'],['🐈','katten','katte'],['🪨','stenen','sten']]);
   if(L===2){const n=rnd(2,8);return q.num(`Vægten er i balance. Hver klods vejer 1 kg. Hvor mange kg vejer ${nm}?`,n,{visual:skaal(emo(e),klodser(n),0),suffix:'kg',hint:'I balance betyder, at begge sider vejer lige meget.'})}
-  if(Math.random()<.5){const m=rnd(2,5);return q.num(`Vægten er i balance. Hver klods vejer 1 kg. De to ${fl} vejer lige meget. Hvor mange kg vejer den ene?`,m,{visual:skaal(emo(e+e,30),klodser(2*m),0),suffix:'kg',hint:'Del klodserne i to lige store bunker.'})}
-  const x=rnd(2,6),k=rnd(1,3);return q.num(`Vægten er i balance. Hver klods vejer 1 kg. Hvor mange kg vejer ${nm}?`,x,{visual:skaal(`${emo(e,30)}<g transform="translate(0 30)">${klodser(k)}</g>`,klodser(x+k),0),suffix:'kg',hint:'Tag lige mange klodser væk fra begge sider.'});
+  if(Math.random()<.5){const m=rnd(2,5);return q.num(`Vægten er i balance. Hver klods vejer 1 kg. De to ${fl} vejer lige meget. Hvor mange kg vejer ${fl==='græskar'?'det':'den'} ene?`,m,{visual:skaal(emo(e+e,30),klodser(2*m),0),suffix:'kg',hint:'Del klodserne i to lige store bunker.'})}
+  const x=rnd(2,6),k=rnd(1,3);return q.num(`Vægten er i balance. Hver klods vejer 1 kg. Hvor mange kg vejer ${nm}?`,x,{visual:skaal(`<g transform="translate(-22 0)">${emo(e,30)}</g><g transform="translate(22 0) scale(.8)">${klodser(k)}</g>`,klodser(x+k),0),suffix:'kg',hint:'Tag lige mange klodser væk fra begge sider.'});
 };
 const kal=(st,days,mark)=>`<div class="kal">${['Ma','Ti','On','To','Fr','Lø','Sø'].map(d=>`<b>${d}</b>`).join('')}${'<i></i>'.repeat(st)}${Array.from({length:days},(_,i)=>`<span${i+1===mark?' class="mk"':''}>${i+1}</span>`).join('')}</div>`;
 const DAGE_I=[31,28,31,30,31,30,31,31,30,31,30,31];
@@ -2911,10 +2918,12 @@ const X={};
 /* Forkerte rækkefølger til »hvilken række står rigtigt?«: blandinger, indtil der er n forskellige */
 const forkerte=(arr,right,txt,n=3)=>{const out=new Set();for(let k=0;k<60&&out.size<n;k++){const t=txt(k===0?arr.slice().reverse():shuffle(arr));if(t!==right)out.add(t)}return [...out]};
 TF.AV3forkerte=forkerte;
+/* Ledetråd til »hvor mange minutter fra … til …« (begge i minutter efter midnat) */
+const tilTime=(a,b)=>Math.floor(a/60)===Math.floor(b/60)?'Begge tider er i samme time. Træk minutterne fra hinanden.':a%60===0?'Tæl de hele timer først, og læg så minutterne til.':b%60===0&&b-a<60?'Tæl op til den næste hele time.':'Regn først op til næste hele time, og læg så resten til.';
 
 /* ---------- Tal til 9999 ---------- */
 const kuglerammeSvg=digits=>{
-  const cols=digits.length,lab=['Th','H','T','E'].slice(4-cols),w=cols*44+16;
+  const cols=digits.length,lab=['Tu','H','T','E'].slice(4-cols),w=cols*44+16;
   let s='';
   digits.forEach((d,i)=>{const x=20+i*44;s+=`<line x1="${x}" y1="14" x2="${x}" y2="118" stroke="#6b4e00" stroke-width="3"/>`;
     for(let k=0;k<d;k++)s+=`<ellipse cx="${x}" cy="${110-k*10}" rx="15" ry="5" fill="${['#e4492f','#2f8ee0','#3aa655','#f2c230'][i%4]}" stroke="#333" stroke-width="1"/>`;
@@ -2924,7 +2933,7 @@ const kuglerammeSvg=digits=>{
 X.kugleramme=L=>{
   const n=L===1?rnd(102,989):rnd(1012,9989),ds=String(n).split('').map(Number);
   if(L===3&&Math.random()<.5){const m=n+pick([10,100,1000].filter(v=>n+v<10000));return q.num(`Kuglerammen viser et tal. Hvad bliver tallet, hvis du lægger ${fmt(m-n)} til?`,m,{visual:kuglerammeSvg(ds),hint:'Læs tallet først. Læg så en kugle på den rigtige pind.'})}
-  return q.num('Hvilket tal viser kuglerammen?',n,{visual:kuglerammeSvg(ds),hint:'Tæl kuglerne på hver pind. Th er tusinder, H hundreder, T tiere og E enere.'});
+  return q.num('Hvilket tal viser kuglerammen?',n,{visual:kuglerammeSvg(ds),hint:'Tæl kuglerne på hver pind. Tu er tusinder, H hundreder, T tiere og E enere.'});
 };
 X.vaerdi=L=>{
   const n=L===1?rnd(111,999):rnd(1111,9999),s=String(n);let i;do{i=rnd(0,s.length-1)}while(s[i]==='0');
@@ -2991,20 +3000,26 @@ X.overslag=L=>{
   else if(L===2){op=pick(['+','−']);a=op==='−'?rnd(560,880):rnd(110,880);b=op==='−'?rnd(110,a-300):rnd(110,880);est=op==='+'?Math.round(a/100)*100+Math.round(b/100)*100:Math.round(a/100)*100-Math.round(b/100)*100;eq=`${a} ${op} ${b}`}
   else{a=rnd(3,9);b=rnd(21,98);est=a*Math.round(b/10)*10;eq=`${a} × ${b}`}
   const step=L===2?100:10,w=uniq([est+step,est-step,est*10,est+2*step].filter(v=>v>0&&v!==est)).slice(0,3).map(v=>fmt(v));
-  return q.mc(`Hvad er det bedste <b>overslag</b> over ${eq}?`,fmt(est),w,{hint:`Rund hvert tal af til nærmeste ${L===2?'hundrede':'tier'}, og regn så med de runde tal.`});
+  /* Spørgsmålet siger, hvordan der skal rundes, så kun ét svar er rigtigt */
+  if(L===3)return q.mc(`Rund ${b} af til nærmeste <b>tier</b>. Hvilket <b>overslag</b> får du så over ${eq}?`,fmt(est),w,{hint:`Rund kun ${b} af. Er enerne 5 eller mere, runder du op. Gang så det runde tal med ${a}.`});
+  return q.mc(`Rund begge tal af til nærmeste <b>${L===2?'hundrede':'tier'}</b>. Hvilket <b>overslag</b> får du så over ${eq}?`,fmt(est),w,{hint:`Se på ${L===2?'tierne':'enerne'} i hvert tal. Er de 5 eller mere, runder du op. ${op==='+'?'Læg så de runde tal sammen.':'Træk så de runde tal fra hinanden.'}`});
 };
 
 /* ---------- Plus og minus ---------- */
 const LOSHU=[[2,7,6],[9,5,1],[4,3,8]];
+/* Kan ? findes: mindst én hel række, søjle eller diagonal, og derfra én tom plads ad gangen */
+const MLIN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const magiskOk=(hide,ask)=>{const h=new Set(hide);if(!MLIN.some(l=>l.every(i=>!h.has(i))))return false;for(let k=0;k<9;k++)for(const l of MLIN){const u=l.filter(i=>h.has(i));if(u.length===1)h.delete(u[0])}return !h.has(ask)};
 const rot=m=>m[0].map((_,i)=>m.map(r=>r[i]).reverse());
 X.magisk=L=>{
   let m=LOSHU;for(let i=rnd(0,3);i>0;i--)m=rot(m);if(Math.random()<.5)m=m.map(r=>r.slice().reverse());
   const add=L===1?0:L===2?rnd(1,10):rnd(10,40);m=m.map(r=>r.map(v=>v+add));
-  const sumM=15+3*add,hide=sample([0,1,2,3,4,5,6,7,8],L===1?1:L===2?2:3),ask=hide[0];
+  const sumM=15+3*add,nh=L===1?1:L===2?2:3;let hide=[0,4,5].slice(0,nh);for(let g=0;g<60;g++){const h=sample([0,1,2,3,4,5,6,7,8],nh);if(magiskOk(h,h[0])){hide=h;break}}
+  const ask=hide[0];
   const cell=(v,i)=>`<td class="${i===ask?'ask':''}">${hide.includes(i)?(i===ask?'?':''):v}</td>`;
   const tab=`<table class="tbl mag"><tr>${m[0].map((v,i)=>cell(v,i)).join('')}</tr><tr>${m[1].map((v,i)=>cell(v,i+3)).join('')}</tr><tr>${m[2].map((v,i)=>cell(v,i+6)).join('')}</tr></table>`;
-  if(L===3&&Math.random()<.4)return q.num('I et magisk kvadrat giver hver række, søjle og diagonal det samme. Hvad er det magiske tal?',sumM,{visual:tab.replace(/class="ask">\?/,`class="">${m[Math.floor(ask/3)][ask%3]}`),hint:'Find en hel række uden tomme felter, og læg den sammen.'});
-  return q.num('I et magisk kvadrat giver hver række, søjle og diagonal det samme. Hvilket tal skal stå på spørgsmålstegnets plads?',m[Math.floor(ask/3)][ask%3],{visual:tab,hint:'Find først det magiske tal med en hel række. Brug det så i rækken med spørgsmålstegnet.'});
+  if(L===3&&Math.random()<.4)return q.num('I et magisk kvadrat giver hver række, søjle og diagonal det samme. Hvad er det magiske tal?',sumM,{visual:tab.replace(/class="ask">\?/,`class="">${m[Math.floor(ask/3)][ask%3]}`),hint:'Find en række, søjle eller diagonal uden tomme felter, og læg de tre tal sammen.'});
+  return q.num('I et magisk kvadrat giver hver række, søjle og diagonal det samme. Hvilket tal skal stå på spørgsmålstegnets plads?',m[Math.floor(ask/3)][ask%3],{visual:tab,hint:'Find først det magiske tal: læg en række, søjle eller diagonal sammen, hvor alle tre tal står. Brug så det tal der, hvor kun ét tal mangler.'});
 };
 X.hjul=L=>{
   const op=L===3?pick(['+','×']):'+',c=op==='×'?rnd(6,9):L===1?rnd(5,9):rnd(11,29),ins=sample(L===1?[3,4,5,6,7,8,9,12]:[16,24,25,36,38,47,49,58],4).map(v=>op==='×'?rnd(4,9):L===3?v+rnd(40,140):v);
@@ -3046,13 +3061,13 @@ X.hovedregning=L=>{
   else if(L===2){a=rnd(11,59)*10;b=rnd(11,39)*10;op=pick(['+','−']);if(op==='−'&&b>a)[a,b]=[b,a]}
   else{a=rnd(12,58)*100;b=rnd(3,19)*100;op=pick(['+','−']);if(op==='−'&&b>a)[a,b]=[b,a]}
   const r=op==='+'?a+b:a-b;
-  return G.ar(L,`${fmt(a)} ${op} ${fmt(b)} = ?`,r,{step:L===1?100:10,hint:'Regn med de små tal først (uden 0-cifrene), og sæt 0-cifrene på bagefter.'});
+  return G.ar(L,`${fmt(a)} ${op} ${fmt(b)} = ?`,r,{step:L===1?100:10,hint:L===2?'Fjern et 0 fra begge tal, regn, og sæt 0’et på igen.':'Fjern to 0’er fra begge tal, regn, og sæt dem på igen.'});
 };
 X.flertrin=L=>{
   const n=pick(NAVNE),m=pick(NAVNE.filter(x=>x!==n)),t=pick(G.TING),f=rnd(0,L===1?1:3);
   if(f===0){const a=rnd(20,60),b=rnd(10,35),c=rnd(5,a);return q.num(`${n} har ${a} ${t}. ${n} får ${b} af ${m} og giver så ${c} til sin bror. Hvor mange ${t} har ${n} nu?`,a+b-c,{paper:true,hint:'Regn ét trin ad gangen: først det, der kommer til, så det, der bliver givet væk.'})}
   if(f===1){const a=rnd(3,6),b=rnd(4,9),c=rnd(2,a*b-1);return q.num(`Der er ${a} poser med ${b} ${t} i hver. ${n} tager ${c} ud. Hvor mange er der tilbage?`,a*b-c,{hint:'Find først, hvor mange der er i alt. Træk så dem fra, der bliver taget.'})}
-  if(f===2){const a=rnd(200,480),b=rnd(30,90),c=rnd(30,90);return q.num(`En bus kører med ${a} passagerer i løbet af dagen. Ved første stop står ${b} af, og ved andet stop står ${c} af. Hvor mange passagerer er der tilbage af de ${a}?`,a-b-c,{paper:true,hint:'Træk de to stop fra ét ad gangen, eller læg dem sammen først.'})}
+  if(f===2){const a=rnd(200,480),b=rnd(30,90),c=rnd(30,90);return q.num(`Et tog kører med ${a} passagerer. Ved første stop står ${b} af, og ved andet stop står ${c} af. Ingen står på. Hvor mange passagerer er der nu i toget?`,a-b-c,{paper:true,hint:'Træk de to stop fra ét ad gangen, eller læg dem sammen først.'})}
   const a=rnd(2,5),b=rnd(6,9),c=rnd(10,40);return q.num(`Hver dag læser ${n} ${b} sider. Efter ${a} dage læser ${n} ${c} sider mere. Hvor mange sider har ${n} læst i alt?`,a*b+c,{hint:'Find først siderne for alle dagene. Læg så de sidste sider til.'});
 };
 X.minusMoenster=L=>{
@@ -3061,9 +3076,9 @@ X.minusMoenster=L=>{
 };
 X.kontrol=L=>{
   const a=rnd(L===1?20:40,L===1?60:99);let b=rnd(11,a-5);if(2*b===a)b++;const r=a-b;
-  if(L===1){const right=`${r} + ${b} = ${a}`;return q.mc(`Hvilket plusstykke kontrollerer ${a} − ${b} = ${r}?`,right,[`${a} + ${b} = ${a+b}`,`${r} − ${b} = ${r-b}`,`${a} + ${r} = ${a+r}`],{noEval:true,hint:'Læg svaret og det tal, du trak fra, sammen. Så skal du ende på starttallet.'})}
-  if(L===2){const shown=r+pick([0,0,1,-1,10,-10]),ok=shown===r;return q.mc(`${pick(NAVNE)} har regnet ${a} − ${b} = ${shown}. Kontrollér med plus. Er det rigtigt?`,ok?'Ja':'Nej',[ok?'Nej':'Ja'],{count:2,hint:`Regn ${shown} + ${b}. Giver det ${a}?`})}
-  return q.num(`Kontrollér ${a} − ${b} med plus. Hvad skal ${b} + ? give, og hvad er spørgsmålstegnet?`,r,{eq:`${b} + ? = ${a}`});
+  if(L===1){const right=`${r} + ${b} = ${a}`;return q.mc(`Hvilket plusstykke kontrollerer ${a} − ${b} = ${r}?`,right,[`${a} + ${b} = ${a+b}`,`${Math.max(r,b)} − ${Math.min(r,b)} = ${Math.abs(r-b)}`,`${a} + ${r} = ${a+r}`],{noEval:true,hint:'Læg svaret og det tal, du trak fra, sammen. Så skal du ende på starttallet.'})}
+  if(L===2){const shown=r+pick([0,0,1,-1,10,r>10?-10:10]),ok=shown===r;return q.mc(`${pick(NAVNE)} har regnet ${a} − ${b} = ${shown}. Kontrollér med plus. Er det rigtigt?`,ok?'Ja':'Nej',[ok?'Nej':'Ja'],{count:2,hint:`Regn ${shown} + ${b}. Giver det ${a}?`})}
+  return q.num(`Kontrollér ${a} − ${b} med plus. Hvilket tal mangler?`,r,{eq:`${b} + ? = ${a}`,hint:`Hvor meget skal du lægge til ${b} for at nå ${a}? Regn ${a} − ${b}.`});
 };
 
 /* ---------- Gange og division ---------- */
@@ -3124,7 +3139,7 @@ X.omvendt=L=>{
 X.tegnMangler=L=>{
   const op=pick(L===1?['+','−']:['+','−','×',':']);let a,b,c;
   if(op==='+'){a=rnd(5,40);b=rnd(2,20);c=a+b}else if(op==='−'){a=rnd(15,60);b=rnd(2,a-3);c=a-b}else if(op==='×'){a=rnd(2,9);b=rnd(3,9);c=a*b}else{b=rnd(2,9);c=rnd(2,9);a=b*c}
-  if((op==='+'&&a*b===c)||(op==='×'&&a+b===c))return X.tegnMangler(L);
+  if((op==='+'&&a*b===c)||(op==='×'&&a+b===c)||(op===':'&&a-b===c))return X.tegnMangler(L);
   const opts=L===1?['+','−']:['+','−','×',':'];
   return q.mc('Hvilket regnetegn mangler?',op,opts.filter(x=>x!==op),{count:opts.length,eq:`${a} ? ${b} = ${c}`,noEval:true,hint:'Bliver svaret større eller mindre end det første tal? Prøv tegnene ét ad gangen.'});
 };
@@ -3166,8 +3181,8 @@ X.hundrededele=L=>{
   const k=rnd(L===1?5:11,L===1?60:99);
   if(L===1)return q.num('Hvor mange hundrededele er farvet?',k,{visual:hundredSvg(k),hint:'Hver række er 10. Tæl de hele rækker først.'});
   if(L===2)return q.num('Skriv den farvede del som decimaltal',k/100,{visual:hundredSvg(k),comma:true,hint:'Hele kvadratet er 1. Hvert lille felt er en hundrededel, 0,01.'});
-  const t=Math.floor(k/10),h=k%10,right=`${t} tiendedele og ${h} hundrededele`;
-  return q.mc(`Hvad betyder ${d2(k/100)}?`,right,uniq([`${h} tiendedele og ${t} hundrededele`,`${t} enere og ${h} tiendedele`,`${k} tiendedele`,`${t} tiere og ${h} enere`]).filter(x=>x!==right).slice(0,3),{hint:'Første ciffer efter kommaet er tiendedele, det andet er hundrededele.'});
+  const t=Math.floor(k/10),h=k%10,right=TF.ental(`${t} tiendedele og ${h} hundrededele`);
+  return q.mc(`Hvad betyder ${d2(k/100)}?`,right,uniq([`${h} tiendedele og ${t} hundrededele`,`${t} enere og ${h} tiendedele`,`${k} tiendedele`,`${t} tiere og ${h} enere`].map(TF.ental)).filter(x=>x!==right).slice(0,3),{hint:'Første ciffer efter kommaet er tiendedele, det andet er hundrededele.'});
 };
 X.decTael=L=>{
   const st=L===1?pick([.1,.2]):pick([.2,.3,.5]),up=L===1||Math.random()<.6,s=up?rnd(0,6)/10:Math.round((4*st+rnd(1,12)/10)*10)/10;
@@ -3198,7 +3213,9 @@ X.decRegn=L=>{
 /* ---------- Penge ---------- */
 const kr=n=>Number.isInteger(n)?`${fmt(n)} kr.`:`${fmt(n,2)} kr.`;
 X.bytteKomma=L=>{
-  const b=L===1?pick([20,50]):pick([50,100,200]),p=L===1?rnd(5,b-2)+.5:rnd(Math.floor(b/4),b-1)+pick([.25,.5,.75,.95]);
+  const b=L===1?pick([20,50]):pick([50,100,200]),p=L===1?rnd(5,b-2)+.5:rnd(Math.floor(b/4),b-1)+(L===2?.5:pick([.25,.5,.75,.95]));
+  /* Den mindste mønt er en 50-øre, så skæve ører betales med gavekort */
+  if(L===3)return q.num(`Du har et gavekort på ${b} kr. og køber en vare til ${kr(p)} Hvor meget er der tilbage på gavekortet?`,Math.round((b-p)*100)/100,{suffix:'kr.',comma:true,paper:true,hint:`Tæl op fra prisen: først til næste hele krone, så til ${b} kr.`});
   return q.num(`Du betaler med ${b} kr. Varen koster ${kr(p)} Hvor meget får du tilbage?`,Math.round((b-p)*100)/100,{suffix:'kr.',comma:true,paper:L>1,hint:'Tæl op fra prisen: først til næste hele krone, så til den seddel, du betaler med.'});
 };
 X.pengeGD=L=>{
@@ -3219,7 +3236,7 @@ X.procent=L=>{
   return q.mc('Hvad er størst?',big?`${a} %`:fk(b[0],b[1]),[big?fk(b[0],b[1]):`${a} %`],{count:2,art:true,hint:'Lav brøken om til procent: hvor mange ud af 100 er det?'});
 };
 
-TF.AV3G=X;TF.AV3H={hulKolonne,prikker,hundredSvg,kr};
+TF.AV3G=X;TF.AV3H={hulKolonne,prikker,hundredSvg,kr,tilTime};
 })();
 
 /* Tusindfryd: nye opgavetyper til Avanceret-hæfterne, del 2: geometri, 3D-klodsværkstedet, tid, mål og data. */
@@ -3228,34 +3245,36 @@ const TF=(typeof window!=='undefined'?window:globalThis).TF;
 const {rnd,pick,sample,fmt,art,q,shuffle,uniq}=TF,G=TF.MG,K=TF.K3,X=TF.AV3G;
 const NAVNE=G.NAVNE;
 const svgW=(w,h,body,px)=>`<svg class="art" viewBox="0 0 ${w} ${h}" style="width:${px||w}px">${body}</svg>`;
-const polyPts=(n,r,cx,cy,jit)=>Array.from({length:n},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,rr=r*(jit?(.7+Math.random()*.5):1);return `${(cx+Math.cos(a)*rr).toFixed(1)},${(cy+Math.sin(a)*rr).toFixed(1)}`}).join(' ');
+const polyPts=(n,r,cx,cy)=>Array.from({length:n},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return `${(cx+Math.cos(a)*r).toFixed(1)},${(cy+Math.sin(a)*r).toFixed(1)}`}).join(' ');
 
+/* Tydeligt skæv figur: den regulære figur trykkes flad, så både sider og vinkler bliver forskellige */
+const skaevPts=(n,r,cx,cy)=>{const lod=Math.random()<.5,fx=lod?.5:1,fy=lod?1:.5,a0=n===4?Math.PI/4:-Math.PI/2;return Array.from({length:n},(_,i)=>{const a=a0+i*2*Math.PI/n;return `${(cx+Math.cos(a)*r*fx).toFixed(1)},${(cy+Math.sin(a)*r*fy).toFixed(1)}`}).join(' ')};
 /* ---------- Figurer og linjer ---------- */
 const PNAVN={3:'trekant',4:'firkant',5:'femkant',6:'sekskant',8:'ottekant'};
 X.polygon=L=>{
   const n=pick([3,4,5,6,8]);
   if(L===1){const nm=PNAVN[n];return q.mc('Hvad hedder figuren?',nm,sample(Object.values(PNAVN).filter(x=>x!==nm),3),{visual:svgW(140,140,`<polygon points="${polyPts(n,60,70,72)}" fill="#8fd0f2" stroke="#22402a" stroke-width="3"/>`,130),hint:'Tæl siderne. Navnet fortæller, hvor mange kanter figuren har.'})}
   if(L===2){const f=pick(['sider','vinkler','hjørner']);return q.num(`Hvor mange ${f} har en ${PNAVN[n]}?`,n,{hint:'En figur har lige mange sider, vinkler og hjørner.'})}
-  const reg=Math.random()<.5;return q.mc('Er figuren <b>regulær</b>? (alle sider og vinkler lige store)',reg?'Ja':'Nej',[reg?'Nej':'Ja'],{count:2,visual:svgW(140,140,`<polygon points="${polyPts(n,60,70,72,!reg)}" fill="#8fd0f2" stroke="#22402a" stroke-width="3"/>`,130),hint:'Se på siderne. Er de alle lige lange?'});
+  const reg=Math.random()<.5;return q.mc('Er figuren <b>regulær</b>? (alle sider og vinkler lige store)',reg?'Ja':'Nej',[reg?'Nej':'Ja'],{count:2,visual:svgW(140,140,`<polygon points="${reg?polyPts(n,60,70,72):skaevPts(n,64,70,72)}" fill="#8fd0f2" stroke="#22402a" stroke-width="3"/>`,130),hint:'Se på siderne og hjørnerne. Er alle sider lige lange, og er alle vinkler lige store?'});
 };
-const FIRK={kvadrat:'10,10 90,10 90,90 10,90',rektangel:'5,25 115,25 115,85 5,85',rombe:'60,5 110,55 60,105 10,55',parallelogram:'30,20 120,20 95,90 5,90',trapez:'35,20 95,20 120,90 10,90'};
+const FIRK={kvadrat:'10,10 90,10 90,90 10,90',rektangel:'5,25 115,25 115,85 5,85',rombe:'60,20 115,55 60,90 5,55',parallelogram:'30,20 120,20 95,90 5,90',trapez:'35,20 95,20 120,90 10,90'};
 X.firkant=L=>{
   const nm=pick(Object.keys(FIRK)),vis=svgW(130,110,`<polygon points="${FIRK[nm]}" fill="#ffe08a" stroke="#6b4e00" stroke-width="3"/>`,130);
   if(L===3){const par={kvadrat:2,rektangel:2,rombe:2,parallelogram:2,trapez:1}[nm];return q.num(`Hvor mange par <b>parallelle</b> sider har ${nm==='rombe'?'en':'et'} ${nm}?`,par,{visual:vis,hint:'Parallelle sider går i samme retning og mødes aldrig, selv hvis du forlænger dem.'})}
   return q.mc('Hvad hedder firkanten?',nm,sample(Object.keys(FIRK).filter(x=>x!==nm),3),{visual:vis,hint:'Er alle sider lige lange? Er der rette vinkler? Er siderne parallelle?'});
 };
-const vinkelTegn=(d,lbl)=>{const r=50,x=10,y=60,a=-d*Math.PI/180;return `<g><line x1="${x}" y1="${y}" x2="${x+70}" y2="${y}" stroke="#333" stroke-width="3"/><line x1="${x}" y1="${y}" x2="${(x+Math.cos(a)*r*1.3).toFixed(1)}" y2="${(y+Math.sin(a)*r*1.3).toFixed(1)}" stroke="#333" stroke-width="3"/><path d="M${x+16} ${y} A16 16 0 ${d>180?1:0} 0 ${(x+Math.cos(a)*16).toFixed(1)} ${(y+Math.sin(a)*16).toFixed(1)}" fill="none" stroke="#e4492f" stroke-width="2"/>${lbl?`<text x="${x+40}" y="${y+18}" font-size="14" font-weight="700">${lbl}</text>`:''}</g>`};
+const vinkelTegn=(d,lbl)=>{const r=50,x=d>90?74:10,y=60,a=-d*Math.PI/180;return `<g><line x1="${x}" y1="${y}" x2="${x+70}" y2="${y}" stroke="#333" stroke-width="3"/><line x1="${x}" y1="${y}" x2="${(x+Math.cos(a)*r*1.1).toFixed(1)}" y2="${(y+Math.sin(a)*r*1.1).toFixed(1)}" stroke="#333" stroke-width="3"/><path d="M${x+16} ${y} A16 16 0 ${d>180?1:0} 0 ${(x+Math.cos(a)*16).toFixed(1)} ${(y+Math.sin(a)*16).toFixed(1)}" fill="none" stroke="#e4492f" stroke-width="2"/>${lbl?`<text x="${x+40}" y="${y+18}" font-size="14" font-weight="700">${lbl}</text>`:''}</g>`};
 X.vinkelSml=L=>{
-  if(L===1){const d=pick([30,45,60,75,110,130,150,170]);return q.mc('Er vinklen mindre eller større end en ret vinkel?',d<90?'Mindre':'Større',[d<90?'Større':'Mindre'],{count:2,visual:svgW(100,75,vinkelTegn(d),120),hint:'Hold hjørnet af et papir ind i vinklen. Er åbningen mindre eller større?'})}
+  if(L===1){const d=pick([30,45,60,75,110,130,150,170]);return q.mc('Er vinklen mindre eller større end en ret vinkel?',d<90?'Mindre':'Større',[d<90?'Større':'Mindre'],{count:2,visual:svgW(150,75,vinkelTegn(d),180),hint:'Hold hjørnet af et papir ind i vinklen. Er åbningen mindre eller større?'})}
   const ds=sample([20,40,60,80,100,120,145,165],L===2?2:4),mn=Math.min(...ds),mx=Math.max(...ds),want=L===2?'størst':pick(['mindst','størst']),v=want==='størst'?mx:mn;
-  const opts=ds.map(d=>svgW(100,75,vinkelTegn(d),100));
+  const opts=ds.map(d=>svgW(150,75,vinkelTegn(d),150));
   return q.mc(`Hvilken vinkel er <b>${want}</b>?`,opts[ds.indexOf(v)],opts.filter((_,i)=>ds[i]!==v),{count:ds.length,art:true,hint:'Se på, hvor langt de to ben er åbnet fra hinanden. Længden af benene er ligegyldig.'});
 };
 X.linjer=L=>{
   if(L===3){const [b,n]=pick([['L',1],['T',2],['E',4],['H',4],['F',3]]);return q.num(`Hvor mange <b>rette vinkler</b> har bogstavet <b style="font-family:sans-serif">${b}</b>?`,n,{hint:'Find alle steder, hvor to streger mødes. Hvor mange rette vinkler er der ved hvert sted?'})}
   const typ=pick(['parallelle','vinkelrette','ingen af delene']),a=rnd(0,170);let body;
   const ln=(x,y,ang,len)=>{const r=ang*Math.PI/180,dx=Math.cos(r)*len/2,dy=Math.sin(r)*len/2;return `<line x1="${(x-dx).toFixed(1)}" y1="${(y-dy).toFixed(1)}" x2="${(x+dx).toFixed(1)}" y2="${(y+dy).toFixed(1)}" stroke="#2f8ee0" stroke-width="4" stroke-linecap="round"/>`};
-  if(typ==='parallelle')body=ln(60,45,a,90)+ln(80,85,a,90);
+  if(typ==='parallelle'){const n=(a+90)*Math.PI/180,nx=22*Math.cos(n),ny=22*Math.sin(n);body=ln(70-nx,65-ny,a,90)+ln(70+nx,65+ny,a,90)}
   else if(typ==='vinkelrette')body=ln(70,65,a,100)+ln(70,65,a+90,80);
   else body=ln(60,50,a,100)+ln(75,75,a+pick([25,40,55,130]),90);
   return q.mc('Er linjerne parallelle, vinkelrette eller ingen af delene?',typ,['parallelle','vinkelrette','ingen af delene'].filter(x=>x!==typ),{count:3,visual:svgW(140,130,body,140),hint:'Parallelle linjer mødes aldrig. Vinkelrette linjer mødes i en ret vinkel.'});
@@ -3271,7 +3290,7 @@ const SOLID={
 X.kanterHjoerner=L=>{
   const names=L===1?['kube','kvadratisk pyramide','trekantet pyramide']:L===2?['kube','trekantet prisme','kvadratisk pyramide','trekantet pyramide']:Object.keys(SOLID);
   const nm=pick(names),s=SOLID[nm],[w,v]=pick([['flader','f'],['kanter','k'],['hjørner','h']]);
-  return q.num(`Hvor mange <b>${w}</b> har en ${nm}?`,s[v],{visual:s.svg?svgW(140,110,`<g stroke="#22402a" stroke-width="2.5" stroke-linejoin="round">${s.svg}</g>`,140):'',hint:w==='kanter'?'En kant er der, hvor to flader mødes. Husk dem, du ikke kan se.':w==='hjørner'?'Et hjørne er der, hvor kanterne mødes. Tæl dem bagved også.':'En flade er en flad side. Tæl også bunden og dem bagved.'});
+  return q.num(`Hvor mange <b>${w}</b> har ${/prisme/.test(nm)?'et':'en'} ${nm}?`,s[v],{visual:s.svg?svgW(140,110,`<g stroke="#22402a" stroke-width="2.5" stroke-linejoin="round">${s.svg}</g>`,140):'',hint:w==='kanter'?'En kant er der, hvor to flader mødes. Husk dem, du ikke kan se.':w==='hjørner'?'Et hjørne er der, hvor kanterne mødes. Tæl dem bagved også.':'En flade er en flad side. Tæl også bunden og dem bagved.'});
 };
 
 /* ---------- 3D-klodsværkstedet ---------- */
@@ -3368,7 +3387,7 @@ X.gitterRef=L=>{
 const tt=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
 X.minutterMellem=L=>{
   const h=rnd(7,14),m1=L===1?rnd(0,6)*5:rnd(1,11)*5,d=L===1?rnd(2,6)*5:L===2?rnd(3,9)*5:rnd(7,15)*5,e=h*60+m1+d;
-  return q.num(`Hvor mange minutter er der fra ${tt(h,m1)} til ${tt(Math.floor(e/60),e%60)}?`,d,{suffix:'min.',hint:'Regn først op til næste hele time, og læg så resten til.'});
+  return q.num(`Hvor mange minutter er der fra ${tt(h,m1)} til ${tt(Math.floor(e/60),e%60)}?`,d,{suffix:'min.',hint:TF.AV3H.tilTime(h*60+m1,e)});
 };
 const MDAGE=[31,28,31,30,31,30,31,31,30,31,30,31];
 X.dageMellem=L=>{
@@ -3412,13 +3431,13 @@ const ENH=[['arealet af en fodboldbane','m²',['cm²','m','kg']],['arealet af et
 X.enhedVal=L=>{const [t,a,w]=pick(ENH);return q.mc(`Hvilken enhed bruger du til at måle ${t}?`,a,w,{hint:'Er det noget, der er langt, tungt, et areal eller noget, der kan hældes? Er det stort eller lille?'})};
 X.ordnMasse=L=>{
   let it=L===1?[[500,'500 g'],[1000,'1 kg'],[200,'200 g'],[2000,'2 kg']]:sample([[750,'750 g'],[1000,'1 kg'],[1200,'1.200 g'],[1500,'1,5 kg'],[2000,'2 kg'],[250,'250 g'],[2500,'2,5 kg'],[900,'900 g']],4);
-  if(L<3){const want=pick(['tungest','lettest']),v=want==='tungest'?Math.max(...it.map(x=>x[0])):Math.min(...it.map(x=>x[0])),r=it.find(x=>x[0]===v);return q.mc(`Hvad er <b>${want}</b>?`,r[1],it.filter(x=>x!==r).map(x=>x[1]),{hint:'Lav alle om til gram først: 1 kg er 1000 g.'})}
+  if(L<3){const want=pick(['tungest','lettest']),v=want==='tungest'?Math.max(...it.map(x=>x[0])):Math.min(...it.map(x=>x[0])),r=it.find(x=>x[0]===v);return q.mc(`Hvad er <b>${want}</b>?`,r[1],it.filter(x=>x!==r).map(x=>x[1]),{hint:'Lav alle om til gram først: 1 kg er 1.000 g.'})}
   const s=it.slice().sort((a,b)=>a[0]-b[0]),txt=r=>r.map(x=>x[1]).join(', '),right=txt(s),w=TF.AV3forkerte(s,right,txt);
-  return q.mc('Hvilken række går fra <b>lettest til tungest</b>?',right,w,{hint:'Lav alle om til gram først: 1 kg er 1000 g.'});
+  return q.mc('Hvilken række går fra <b>lettest til tungest</b>?',right,w,{hint:'Lav alle om til gram først: 1 kg er 1.000 g.'});
 };
 X.ml=L=>{
-  if(L===1){const l=rnd(1,5);return q.num(`Hvor mange ml er ${l} liter?`,l*1000,{suffix:'ml',hint:'1 liter er 1000 ml.'})}
-  if(L===2){const a=pick([100,200,250,400,600,750]);return q.num(`En kande har ${a} ml vand. Hvor meget mangler der, før der er 1 liter?`,1000-a,{suffix:'ml',hint:'1 liter er 1000 ml. Hvor langt er der op til 1000?'})}
+  if(L===1){const l=rnd(1,5);return q.num(`Hvor mange ml er ${l} liter?`,l*1000,{suffix:'ml',hint:'1 liter er 1.000 ml.'})}
+  if(L===2){const a=pick([100,200,250,400,600,750]);return q.num(`En kande har ${a} ml vand. Hvor meget mangler der, før der er 1 liter?`,1000-a,{suffix:'ml',hint:'1 liter er 1.000 ml. Hvor langt er der op til 1.000?'})}
   const n=rnd(2,4),a=pick([150,200,250,300]);return q.num(`Du hælder ${n} glas med ${a} ml i en skål. Hvor mange ml er der i skålen?`,n*a,{suffix:'ml',hint:'Lige meget i hvert glas: det er gange.'});
 };
 
@@ -9849,6 +9868,8 @@ function addChunk(list,l,L,used){
   for(let k=0;k<8;k++){const c=l.chunk(L),key=c[0].plain;if(!used.has(key)){used.add(key);c.forEach(x=>{x._src=l.id;list.push(x)});return true}}
   return false;
 }
+/* Spørgsmål til den samme tekst står samlet, så eleven kun skal læse teksten én gang */
+const samlTekst=list=>{const ud=[],sidst=new Map();list.forEach(q=>{const k=q.reading?(q.plain||q.reading):null;if(k!==null&&sidst.has(k)){const n=sidst.get(k);ud.splice(ud.indexOf(n)+1,0,q)}else ud.push(q);if(k!==null)sidst.set(k,q)});return ud};
 function buildBoss(lessons){
   const n=Math.max(20,S.settings.len),list=[],seen=new Set(),used=new Set();let order=[],guard=0;
   while(list.length<n&&guard++<n*4){
@@ -9858,7 +9879,7 @@ function buildBoss(lessons){
     let done=tryAdd(list,seen,l,L,t);
     if(!done)for(const o of lessons){if(!o.chunk&&tryAdd(list,seen,o,L,t)){done=true;break}}
   }
-  return list;
+  return samlTekst(list);
 }
 function mixPulje(){
   const pool=[];
@@ -9882,7 +9903,7 @@ function buildMix(){
     else tryAdd(list,seen,c.l,c.L,Math.random());
     if(list.length>from)groups.push(list.slice(from));
   }
-  return shuffle(groups).flat();
+  return samlTekst(shuffle(groups).flat());
 }
 /* Fortsæt, hvor du slap (Frederik 2026-12-20): en påbegyndt runde gemmes efter hvert svar i S.igang (også online),
    så barnet kan lukke appen midt i 20 opgaver og fortsætte fra samme opgave senere, også på en anden enhed.
@@ -9967,13 +9988,18 @@ function startTest0(b){const sb=b.unit.sb;start({type:'test',block:b,unit:b.unit
 
 /* Svartjek */
 function isRight(q,v){
-  if(q.kind==='num')return Math.abs(parseNum(v)-q.answer)<1e-6;
+  if(q.kind==='num'){const s=Math.abs(q.answer);return Math.abs(parseNum(v)-q.answer)<(s&&s<1e-3?s*1e-3:1e-6)}
   if(q.kind==='time'){const t=String(v).trim().replace('.',':').replace(',',':');return q.accept.includes(t)}
   if(q.kind==='text'){const n=normText(v);return n===normText(q.answer)||(q.accept||[]).some(a=>normText(a)===n)}
   if(q.kind==='widget')return String(v)===q.answer||(q.accept||[]).includes(String(v));
   return v===q.answer;
 }
-const showAnswer=q=>q.kind==='widget'?(q.solution||'vist herunder'):q.kind==='num'?(fmt(q.answer,(!Number.isInteger(q.answer)&&q.comma)?2:undefined)+(q.suffix?' '+q.suffix:'')):q.answer;
+/* Minustasten må ikke røbe, at svaret er negativt: den vises i hele øvelsen, hvis bare ét svar er negativt, og altid i matematik fra 7. klasse */
+const minusTast=q=>{if(q.neg)return true;if(SES&&SES.order&&SES.order.some(x=>x&&x.neg))return true;const m=lidx()[(q.ref&&q.ref.l)||(SES&&SES.lesson&&SES.lesson.id)];return !!m&&m.sid==='mat'&&m.g>=7};
+/* Facit vises med alle sine decimaler (0,0625 må ikke blive til 0,06); kronebeløb har mindst to */
+const svarDec=q=>{if(Number.isInteger(q.answer))return undefined;const d=(Math.abs(q.answer).toFixed(10).split('.')[1]||'').replace(/0+$/,'').length;return /^kr/.test(q.suffix||'')?Math.max(2,d):d};
+const medPunktum=t=>/[.!?…]\s*(<\/[a-z]+>)*$/.test(String(t))?t:t+'.';
+const showAnswer=q=>q.kind==='widget'?(q.solution||'vist herunder'):q.kind==='num'?(fmt(q.answer,svarDec(q))+(q.suffix?' '+q.suffix:'')):q.answer;
 const PRAISE=['Rigtigt!','Flot regnet!','Sådan!','Du har styr på det!','Fint klaret!','Lige i øjet!','Skønt!'];
 const COMBO={5:'Fem rigtige i træk!',10:'Ti i træk!',15:'Femten i træk!'};
 
@@ -10360,7 +10386,7 @@ function askView(){
       if(isTxt)area+=`<div class="letters">${['æ','ø','å'].map(c=>`<button class="key" data-a="ch" data-v="${c}">${c}</button>`).join('')}</div>`;
       else{
         const extra=q.kind==='time'?':':',';
-        area+=`<div class="keys">${[7,8,9,4,5,6,1,2,3].map(k=>`<button class="key" data-a="ch" data-v="${k}">${k}</button>`).join('')}<button class="key" data-a="ch" data-v="${extra}">${extra}</button><button class="key" data-a="ch" data-v="0">0</button><button class="key" data-a="bs" aria-label="Slet">⌫</button>${q.neg?`<button class="key" data-a="ch" data-v="−" aria-label="Minus">−</button>`:''}</div>`;
+        area+=`<div class="keys">${[7,8,9,4,5,6,1,2,3].map(k=>`<button class="key" data-a="ch" data-v="${k}">${k}</button>`).join('')}<button class="key" data-a="ch" data-v="${extra}">${extra}</button><button class="key" data-a="ch" data-v="0">0</button><button class="key" data-a="bs" aria-label="Slet">⌫</button>${minusTast(q)?`<button class="key" data-a="ch" data-v="−" aria-label="Minus">−</button>`:''}</div>`;
       }
       area+=`<button class="big check" data-a="chk">Tjek svar</button>`;
     }
@@ -10369,7 +10395,7 @@ function askView(){
   if(st==='right')fb=`<div class="fb good" role="status">${SES.fbText}</div>`;
   else if(st==='retry')fb=`<div class="fb bad hjf" role="status"><div class="hjt"><b>Ikke helt.</b>${ttsOn()?'<button class="sayq sayfb" data-a="sayfb" aria-label="Læs hjælpen op" title="Læs hjælpen op">🔊</button>':''}</div>${SES.fbWhy?`<span class="ex">${SES.fbWhy}</span>`:''}<span class="ex hj"><span aria-hidden="true">💡</span> ${SES.fbText}</span></div>`;
   else if(st==='wrong'&&q.kind==='def')fb=`<div class="fb ${SES.defG===1?'mid':'bad'}" role="status">${SES.fbText}</div><button class="big check" data-a="next" id="nx">Næste ord</button>`;
-  else if(st==='wrong')fb=`<div class="fb bad" role="status">${q.art&&q.kind==='mc'?'Det rigtige svar er markeret med grønt.':`Det rigtige svar er ${showAnswer(q)}.`}${q.explain?`<span class="ex">${q.explain}</span>`:''}</div><button class="big check" data-a="next" id="nx">Næste opgave</button>`;
+  else if(st==='wrong')fb=`<div class="fb bad" role="status">${q.art&&q.kind==='mc'?'Det rigtige svar er markeret med grønt.':`Det rigtige svar er ${medPunktum(showAnswer(q))}`}${q.explain?`<span class="ex">${q.explain}</span>`:''}</div><button class="big check" data-a="next" id="nx">Næste opgave</button>`;
   const bk=q.billed||'',foto=(q.foto&&TF.FOTO&&TF.FOTO[q.foto])||(bk.startsWith('foto:')&&TF.FOTO&&TF.FOTO[bk.slice(5)])||(bk&&TF.BILLED&&TF.BILLED[bk]&&TF.BILLED[bk].src&&TF.BILLED[bk]);
   const anim=bk&&TF.BILLED&&TF.BILLED[bk]&&TF.BILLED[bk].svg,emo=q.bigEmoji&&!(bk&&q.decoEmoji);
   const hasVis=q.visual||emo||foto||anim;
@@ -10379,7 +10405,7 @@ function askView(){
       ${q.reading?`<div class="read${q.story?' story':''}">${q.reading}</div>`:''}
       <div class="prw">${say?'<button class="sayq" data-a="sayq" aria-label="Læs spørgsmålet op" title="Læs spørgsmålet op">🔊</button>':''}<div class="pr">${q.prompt}</div></div>
       ${q.eq?`<div class="eq">${q.eq}</div>`:''}
-      ${hasVis?`<div class="vis">${emo?`<div class="emo">${q.bigEmoji}</div>`:''}${anim?`<div class="anim" role="img" aria-label="${esc(TF.BILLED[bk].alt||'')}">${anim}</div>`:''}${foto?`<img class="foto" src="${foto.src}" alt="${esc(foto.alt||('Foto af '+(q.foto||bk.replace('foto:',''))))}" loading="lazy" onerror="this.parentNode.style.display='none'"><small class="foto-cap">${foto.tegning?'Tegning':'Foto'}: ${esc(foto.by||'Ukendt')}, ${esc(foto.lic)}, <a href="${esc(foto.url)}" target="_blank" rel="noopener">kilde</a></small>`:''}${q.visual||''}</div>`:''}
+      ${hasVis?`<div class="vis${/class="tbl/.test(q.visual||'')?' rul':''}">${emo?`<div class="emo">${q.bigEmoji}</div>`:''}${anim?`<div class="anim" role="img" aria-label="${esc(TF.BILLED[bk].alt||'')}">${anim}</div>`:''}${foto?`<img class="foto" src="${foto.src}" alt="${esc(foto.alt||('Foto af '+(q.foto||bk.replace('foto:',''))))}" loading="lazy" onerror="this.parentNode.style.display='none'"><small class="foto-cap">${foto.tegning?'Tegning':'Foto'}: ${esc(foto.by||'Ukendt')}, ${esc(foto.lic)}, <a href="${esc(foto.url)}" target="_blank" rel="noopener">kilde</a></small>`:''}${q.visual||''}</div>`:''}
       ${area}${fb}
     </div></div>`;
 }
@@ -10526,6 +10552,16 @@ function parentsView(){
     <button class="big" data-a="tohome">Tilbage</button></div></div>`;
 }
 
+/* Tekst og punkter i en figur må aldrig være skåret af i kanten: måler dem, når figuren er tegnet, og gør udsnittet (viewBox) større, hvis de stikker ud.
+   Tegningen holder samme målestok, så længe der er plads. Alt under 1 enhed er afrunding og røres ikke. */
+TF.fitArt=rod=>{rod.querySelectorAll('svg.art').forEach(s=>{
+  const vb=(s.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number),R=s.getBoundingClientRect();if(vb.length!==4||!R.width||!R.height||s.dataset.fit)return;s.dataset.fit='1';
+  const k=vb[2]/R.width;let x0=vb[0],y0=vb[1],x1=vb[0]+vb[2],y1=vb[1]+vb[3];
+  s.querySelectorAll('text,circle').forEach(t=>{const r=t.getBoundingClientRect();if(!r.width)return;
+    const a=vb[0]+(r.left-R.left)*k,b=vb[0]+(r.right-R.left)*k,c=vb[1]+(r.top-R.top)*k,d=vb[1]+(r.bottom-R.top)*k;
+    if(a<vb[0]-1)x0=Math.min(x0,a-3);if(b>vb[0]+vb[2]+1)x1=Math.max(x1,b+3);if(c<vb[1]-1)y0=Math.min(y0,c-1);if(d>vb[1]+vb[3]+1)y1=Math.max(y1,d+1)});
+  const w=x1-x0,h=y1-y0;if(w===vb[2]&&h===vb[3])return;
+  s.setAttribute('viewBox',[x0,y0,w,h].map(v=>Math.round(v*10)/10).join(' '));s.style.width=Math.round(R.width*w/vb[2])+'px'})};
 function render(){
   const kg=KT.gate();if(kg){app().innerHTML=kg;const f=document.querySelector('.kk input');if(f&&!f.value)f.focus();return}
   let h='';
@@ -10536,6 +10572,7 @@ function render(){
   else if(view==='emb')h=embView();
   if(modal)h+=modal.page?pageModal():modal.test?testModal():modal.boss!=null?bossModal():openModal();
   app().innerHTML=h;
+  if(view==='lesson')try{TF.fitArt(app());if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>TF.fitArt(app()))}catch(e){console.warn(e)}
   const a=$('#ans');
   if(a&&!a.disabled){a.focus();if(a.classList.contains('txt'))a.select()}
   if(view==='map')setTimeout(forHent,50);
