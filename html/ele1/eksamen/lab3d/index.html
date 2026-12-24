@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Strømbordet</title>
+<meta name="claude:search" content="Interaktive 3D-fremlæggelser af elektronik på dansk: Kirchhoffs strømlov og spændingslov, den ideelle kondensator og visere. Man vælger et spørgsmål øverst og går igennem trinene med et kredsløb på et bord, hvor ladninger løber, kondensatorer lades op, og pile drejer. Eksamensspørgsmål 1 til 4, kredsløbssimulator, læringsspil.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="assets/stil.css">
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20H4M20 20V4M20 20H36M20 20V36" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="20" r="8" fill="#ffd21f" stroke="#14233b" stroke-width="3"/></svg>
+  <div class="ti"><h1>Strømbordet</h1><p id="under"></p></div>
+  <div id="spm" role="group" aria-label="Vælg spørgsmål"></div>
+  <div class="hb">
+    <button id="ur" title="Start eller stop uret"><span id="urt">0:00</span><small>af 15 min</small></button>
+    <button id="oeve" aria-pressed="false" title="Vis eller skjul jeres stikord">Øv</button>
+    <button id="fuld" title="Fuld skærm (F)">Fuld skærm</button>
+  </div>
+</header>
+<main>
+  <section id="stage" aria-label="3D-kredsløb">
+    <canvas id="c"></canvas><div id="labels"></div>
+    <div id="info" hidden></div>
+    <div id="tools">
+      <button id="hoejde" aria-pressed="false" title="Vis spænding som højde (H)">Spænding som højde</button>
+      <button id="pause" aria-pressed="false" title="Stop strømmen">Pause</button>
+      <button id="zud" aria-label="Zoom ud">−</button><button id="zin" aria-label="Zoom ind">+</button>
+      <button id="hjem" title="Tilbage til udgangspunktet">Nulstil udsyn</button>
+    </div>
+  </section>
+  <aside id="panel">
+    <div class="tabs" role="tablist"><button role="tab" id="tab0" aria-selected="true">Forsøg</button><button role="tab" id="tab1" aria-selected="false">Diagram</button></div>
+    <div id="body"></div>
+    <div id="tale" hidden></div>
+  </aside>
+</main>
+<nav><div id="trin"></div><button id="forrige" aria-label="Forrige">‹</button><button id="naeste" aria-label="Næste">›</button></nav>
+<script src="assets/three.min.js"></script>
+<script src="assets/motor.js"></script>
+<script src="assets/app.js"></script>
+<script src="spm1.js"></script>
+<script src="spm2.js"></script>
+<script src="spm3.js"></script>
+<script src="spm4.js"></script>
+<script>App.start();</script>
+</body>
+</html>
