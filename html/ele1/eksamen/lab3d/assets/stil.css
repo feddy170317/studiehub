@@ -59,6 +59,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,33vw,520px);mi
 #body p{margin:0 0 10px}
 .rk{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.rk button{flex:1 1 auto}
 button.A.on{background:var(--A);color:#fff}button.B.on{background:var(--B);color:#fff}button.C.on{background:var(--C);color:#fff}button.G.on{background:var(--G);color:#fff}
+button.ind.on{background:var(--ind);color:#fff}button.ud.on{background:var(--ud);color:#fff}
 button.gul{background:var(--gul)}
 .sl{display:grid;grid-template-columns:92px 1fr 84px;gap:10px;align-items:center;min-height:42px}
 .sl output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
@@ -78,9 +79,11 @@ button.tm:hover{border-color:var(--ink)}
 .ln small{font-size:16px;color:var(--svag)}.ln b{font-size:21px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .svar{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px}
 .svar div{border-radius:10px;color:#fff;padding:7px 12px;font-size:17px}.svar b{display:block;font:700 33px/1.05 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.svar.to{grid-template-columns:1fr 1fr}
 .bal{margin:9px 0}.bal>div{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:8px;font-size:16px;margin:3px 0}
 .bal .s{display:flex;height:27px}.bal .s span{color:#fff;font-weight:700;font-size:15px;overflow:hidden;white-space:nowrap;padding:3px 5px;border-right:2px solid #fff;border-radius:5px;transition:width .25s}
 .bal h3{margin:12px 0 2px!important}
+.tb{width:100%;border-collapse:collapse;font-size:18px;font-variant-numeric:tabular-nums;margin:4px 0 10px}.tb th{text-align:left;font-weight:500;color:var(--svag);padding:5px 6px}.tb td{text-align:right;font-weight:700;padding:5px 6px;white-space:nowrap}.tb tr:first-child th:not(:first-child){text-align:right;color:var(--ink);font-weight:700}.tb tr+tr{border-top:1px solid var(--linje)}.tb tr.sum{border-top:2px solid var(--ink)}
 svg.dia{width:100%;height:auto;display:block}
 svg.dia text{font:700 17px Barlow,sans-serif;fill:var(--ink)}
 svg.dia .hit{cursor:pointer}
@@ -99,10 +102,15 @@ nav{display:flex;gap:8px;padding:9px 14px;border-top:3px solid var(--ink);backgr
 @media(max-width:860px){
  main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46%) minmax(0,1fr)}
  #panel{border-left:0;border-top:3px solid var(--ink)}
- header{padding:7px 12px;gap:10px}.logo{width:32px;height:32px}h1,.logo{display:none}.ti{flex:1}.ti p{font-size:13px;margin:0;color:#fff}#spm,.hb,.hb button{flex:none}#spm button{width:34px;min-height:38px}#spm{gap:2px}.hb{gap:4px;margin-left:4px}
+ header{padding:7px 12px;gap:10px}.logo{width:32px;height:32px}h1,.logo{display:none}.ti{flex:1}.ti p{font-size:13px;margin:0;color:#fff}#spm,.hb,.hb button{flex:none}header{flex-wrap:wrap;row-gap:5px}#spm{order:9;width:100%;gap:3px;margin:0}#spm button{flex:1;width:auto;min-height:36px}.hb{gap:4px;margin-left:4px}
  #fuld,#hjem,#zud,#zin,#ur small{display:none}.hb button{padding:6px 10px}
  .lb{font-size:13px;padding:0 5px;border-width:1.5px}.lb small{font-size:13px;margin-left:3px}
  #body{padding:12px 16px}#trin button{flex:0 0 auto}#trin button span{display:none}#trin button.on span{display:block}
  #tools{left:8px;bottom:8px}#info{font-size:14px;width:230px}
 }
 @media(min-width:1700px){body{font-size:20px}.lb{font-size:21px}.lb small{font-size:19px}#body h2{font-size:38px}.ln b,.eq .l{font-size:26px}.tm.on{font-size:26px}.lov{font-size:33px}.sl{grid-template-columns:110px 1fr 100px}}
+@media(max-height:760px) and (min-width:861px){
+ #body{padding:11px 18px 10px}#body h2{font-size:27px;margin-bottom:7px}#body p{margin-bottom:7px;line-height:1.35}.lov{font-size:23px;padding:6px;margin-bottom:8px}
+ #body button{min-height:38px;padding:5px 10px}.rk{margin:6px 0}.ln{padding:4px 0}.ln b{font-size:19px;line-height:1.3}.ln small{font-size:15px;line-height:1.3}.sl{min-height:36px}.svar b{font-size:28px}.svar div{padding:5px 11px}.tb th,.tb td{padding:3px 6px}
+ .eq .l{min-height:46px}
+}

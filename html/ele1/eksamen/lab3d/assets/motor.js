@@ -157,13 +157,14 @@ M.source = function (color, dir) { /* strømforsyning med display på låget; di
   p.rotation.x = -Math.PI / 2; p.position.y = 0.965; g.add(p); g.userData.show = D.d;
   return g;
 };
-M.ac = function (len, color, navn) { /* vekselspændingskilde, minus ved -x og plus ved +x; teksten står rigtigt, når +x peger væk fra kameraet */
+M.ac = function (len, color, navn) { /* vekselspændingskilde, minus ved -x og plus ved +x; teksten står rigtigt, når +x peger væk fra kameraet; navn 'v' = vandret, +x mod højre */
   const b = new T.Group(); b.add(M.mesh(new T.CylinderGeometry(0.88, 0.88, 0.6, 30), color, { at: [0, 0.12, 0], edge: true }));
   const D = tex(256, 256, x => {
     x.strokeStyle = x.fillStyle = '#14233b'; x.lineWidth = 13; x.lineCap = 'round'; x.beginPath(); for (let i = 0; i <= 40; i++) x.lineTo(68 + i * 3, 128 - 30 * Math.sin(i / 40 * 2 * Math.PI)); x.stroke();
     x.lineWidth = 10; x.beginPath(); x.moveTo(128, 26); x.lineTo(128, 62); x.moveTo(110, 44); x.lineTo(146, 44); x.moveTo(110, 212); x.lineTo(146, 212); x.stroke();
   });
-  D.d(); const p = new T.Mesh(new T.PlaneGeometry(1.7, 1.7), new T.MeshBasicMaterial({ map: D.t, transparent: true })); p.rotation.order = 'YXZ'; p.rotation.set(-Math.PI / 2, -Math.PI / 2, 0); p.position.y = 0.43; b.add(p);
+  if (navn === 'v') { const d = tex(256, 256, x => { x.strokeStyle = '#14233b'; x.lineWidth = 13; x.lineCap = 'round'; x.beginPath(); for (let i = 0; i <= 40; i++) x.lineTo(78 + i * 2.5, 128 - 28 * Math.sin(i / 40 * 2 * Math.PI)); x.stroke(); x.lineWidth = 10; x.beginPath(); x.moveTo(196, 128); x.lineTo(232, 128); x.moveTo(214, 110); x.lineTo(214, 146); x.moveTo(42, 110); x.lineTo(42, 146); x.stroke(); }); D.t = d.t; D.d = d.d; }
+  D.d(); const p = new T.Mesh(new T.PlaneGeometry(1.7, 1.7), new T.MeshBasicMaterial({ map: D.t, transparent: true })); p.rotation.order = 'YXZ'; p.rotation.set(-Math.PI / 2, navn === 'v' ? 0 : -Math.PI / 2, 0); p.position.y = 0.43; b.add(p);
   return carrier(len, b);
 };
 M.ring = function (color, rx, rz) { /* maskestrøm: pil hele vejen rundt, mod uret set oppefra */
@@ -221,7 +222,7 @@ function placeLabels() {
   for (const k in labs) {
     const l = labs[k], show = l.on; if (l.vis !== show) { l.e.style.display = show ? '' : 'none'; l.vis = show; } if (!show) continue;
     pv.copy(l.pos()).project(cam);
-    l.e.style.transform = 'translate(' + ((pv.x + 1) / 2 * w).toFixed(1) + 'px,' + ((1 - pv.y) / 2 * h - l.stem).toFixed(1) + 'px) translate(' + (l.side ? (l.side < 0 ? '-100%' : '0') + ',-50%)' : '-50%,-100%)');
+    l.e.style.transform = 'translate(' + ((pv.x + 1) / 2 * w).toFixed(1) + 'px,' + ((1 - pv.y) / 2 * h - l.stem).toFixed(1) + 'px) translate(' + (l.side ? (l.side < 0 ? '-100%' : l.side > 1 ? '-50%' : '0') + ',-50%)' : '-50%,-100%)');
   }
 }
 

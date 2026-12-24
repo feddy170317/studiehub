@@ -92,13 +92,16 @@ A.soejler = (rows, max, d) => rows.map(r => '<div><span>' + r[0] + '</span><div 
 A.trin = (o, max) => Object.assign({ n: 0, next() { if (this.n < max) { this.n++; this.ny && this.ny(); A.draw(); return true; } }, back() { if (this.n) { this.n--; this.ny && this.ny(); A.draw(); return true; } } }, o);
 /* graf: o = {x:[0,max], y:[min,max], xt:[[v,tekst]], yt:[[v,tekst]], xl, lod:[[x,tekst]], c:[[f,farve,til]], p:[[x,y,farve]], h} */
 A.graf = function (o) {
-  const W = 360, H = o.h || 182, X = v => 46 + (v - o.x[0]) / (o.x[1] - o.x[0]) * 298, Y = v => H - 32 - (v - o.y[0]) / (o.y[1] - o.y[0]) * (H - 52);
-  let s = '<svg class="dia" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (o.navn || 'Graf') + '">';
+  const W = 360, H = o.h || 182, B = o.xt || o.xl ? 32 : 12, X = v => 46 + (v - o.x[0]) / (o.x[1] - o.x[0]) * 298, Y = v => H - B - (v - o.y[0]) / (o.y[1] - o.y[0]) * (H - B - 20);
+  let s2 = '', s = '<svg class="dia" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (o.navn || 'Graf') + '">';
   (o.yt || []).forEach(t => { s += '<path d="M46 ' + Y(t[0]) + 'H344" stroke="var(--linje)" stroke-width="1.5"/><text class="a" x="40" y="' + (Y(t[0]) + 5) + '" text-anchor="end">' + t[1] + '</text>'; });
   s += '<path d="M46 14V' + Y(o.y[0]) + 'M46 ' + Y(Math.max(0, o.y[0])) + 'H350" stroke="var(--ink)" stroke-width="2" fill="none"/>';
   (o.xt || []).forEach(t => { s += '<text class="a" x="' + X(t[0]) + '" y="' + (H - 14) + '" text-anchor="' + (t[0] >= o.x[1] ? 'end' : 'middle') + '">' + t[1] + '</text>'; });
   if (o.xl) s += '<text class="a" x="350" y="' + (H - (o.xt ? 0 : 10)) + '" text-anchor="end">' + o.xl + '</text>';
   (o.lod || []).forEach(t => { s += '<path d="M' + X(t[0]) + ' 16V' + Y(o.y[0]) + '" stroke="var(--svag)" stroke-width="1.5" stroke-dasharray="4 4"/>' + (t[1] ? '<text class="a" x="' + (X(t[0]) - 5) + '" y="' + (H * 0.55) + '" text-anchor="end">' + t[1] + '</text>' : ''); });
+  /* fyldt areal: [f, farve over 0, farve under 0] */
+  (o.f || []).forEach(q => [1, -1].forEach(s => { let d = 'M' + X(o.x[0]) + ' ' + Y(0); for (let k = 0; k <= 160; k++) { const x = o.x[0] + (o.x[1] - o.x[0]) * k / 160, y = q[0](x); d += 'L' + X(x).toFixed(1) + ' ' + Y(y * s > 0 ? y : 0).toFixed(1); } s2 += '<path d="' + d + 'L' + X(o.x[1]) + ' ' + Y(0) + 'Z" fill="' + q[s > 0 ? 1 : 2] + '" opacity=".28"/>'; }));
+  s += s2;
   o.c.forEach(c => { const til = c[2] == null ? o.x[1] : c[2]; if (til <= o.x[0]) return; let d = ''; for (let k = 0; k <= 90; k++) { const x = o.x[0] + (til - o.x[0]) * k / 90; d += (k ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(c[0](x)).toFixed(1); } s += '<path d="' + d + '" fill="none" stroke="' + c[1] + '" stroke-width="' + (c[3] || 4) + '" stroke-linejoin="round"/>'; });
   (o.p || []).forEach(p => { s += '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="6" fill="' + p[2] + '" stroke="#fff" stroke-width="1.5"/>'; });
   return s + '</svg>';
