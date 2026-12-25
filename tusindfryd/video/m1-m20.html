@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Minus til 20 · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}@font-face{font-family:'Gloria Hallelujah';src:url(rum/kridt.woff2) format("woff2");font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#1f3a30;--blaek:#e8f3ea}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Minus til 20"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · Lærerfigur: Vincent, Blender Studio (CC BY 4.0)</p></div>
+<script src="rum/klasse/klasse.js?v=e3f3fdbb"></script><script src="rum/tavle.js?v=2ccb11ba"></script><script src="rum/afspiller.js"></script>
+<script>BP.KLASSE='rum/klasse/';</script>
+<script>TFK.video({"header": "Mimbro"}, (K) => {
+  K.titel('Minus til 20', 'hej');
+  K.side('eks');
+  K.skriv('14 − 6 = ?', 200, 180, 90, 'blue', 'eks');
+  const X = K.tallinje(220, 1080, 400, 6, 16, 1, 'ned', { size: 32 });
+  K.prik(X(14), 400, 12, 'red', 'ned');
+  K.hop(X(14), X(10), 400, ['ned', 'fire'], 'red', '−4');
+  K.hop(X(10), X(8), 400, ['rest', 'to', 1], 'green', '−2');
+  K.skriv('14 − 4 − 2 = 8', 200, 600, 72, 'green', ['rest', 'ti']);
+  K.side('proev_q');
+  K.proev(['13 − 5 = ?'], ['8'], 'proev_q', 'proev_a');
+  K.side('slut'); K.slut('slut', ['ned til ti først']);
+});
+</script>
+<script>BP.live({"duration":43.555,"audio":"m1-m20.mp3","order":["hej","eks","ned","rest","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.661,"end":5.941,"words":[["Hej",0.661,0.821],["Når",2.161,2.301],["et",2.301,2.381],["minusstykke",2.521,3.181],["går",3.361,3.501],["under",3.701,3.921],["ti",4.041,4.181],["går",4.681,4.821],["vi",4.841,4.881],["ned",4.961,5.081],["til",5.141,5.261],["ti",5.301,5.401],["først",5.661,5.941]],"text":"Hej! Når et minusstykke går under ti, går vi ned til ti først.","seg":[0.6,6.021]},"eks":{"start":8.221,"end":10.362,"words":[["Se",8.221,8.301],["på",8.401,8.541],["fjorten",8.701,9.161],["minus",9.421,9.741],["seks",10.122,10.362]],"text":"Se på fjorten minus seks.","seg":[7.721,10.482]},"ned":{"start":11.482,"end":13.742,"words":[["Fra",11.482,11.562],["fjorten",11.682,12.062],["ned",12.342,12.482],["til",12.542,12.662],["ti",12.722,12.842],["er",13.262,13.342],["fire",13.462,13.742]],"text":"Fra fjorten ned til ti er fire.","seg":[11.412,13.832]},"rest":{"start":14.972,"end":23.393,"words":[["Seks",14.972,15.252],["er",15.572,15.692],["fire",16.132,16.392],["plus",16.752,16.992],["to",17.072,17.192],["Så",18.612,18.733],["vi",18.753,18.793],["mangler",18.833,19.113],["to",19.213,19.333],["mere",19.473,19.733],["Ti",21.033,21.173],["minus",21.733,22.033],["to",22.133,22.253],["er",22.993,23.073],["otte",23.193,23.393]],"text":"Seks er fire plus to. Så vi mangler to mere. Ti minus to er otte.","seg":[14.282,23.463]},"proev_q":{"start":25.193,"end":29.074,"words":[["Prøv",25.193,25.353],["selv",25.413,25.593],["Hvad",26.873,27.013],["er",27.073,27.153],["tretten",27.493,27.913],["minus",28.353,28.674],["fem",28.934,29.074]],"text":"Prøv selv. Hvad er tretten minus fem?","seg":[25.163,29.104]},"proev_a":{"start":32.384,"end":36.284,"words":[["Otte",32.384,32.604],["Tre",33.964,34.104],["ned",34.484,34.624],["til",34.664,34.784],["ti",34.824,34.924],["og",35.504,35.584],["to",35.684,35.804],["mere",36.024,36.284]],"text":"Otte. Tre ned til ti, og to mere.","seg":[32.304,36.354]},"slut":{"start":38.144,"end":41.425,"words":[["Nu",38.144,38.224],["er",38.304,38.364],["det",38.384,38.464],["din",38.504,38.664],["tur",38.724,38.884],["Ned",40.164,40.324],["til",40.525,40.665],["ti",40.745,40.845],["først",41.185,41.425]],"text":"Nu er det din tur. Ned til ti først.","seg":[38.054,41.505]}}},{audio:'m1-m20.mp3?v=431239b4',id:'tavle-m1-m20'});</script></body></html>

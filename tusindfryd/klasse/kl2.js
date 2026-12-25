@@ -39,6 +39,7 @@ const pl=['klistermærker','kugler','sten','æbler','bøger','bolde','kort','per
 const eksp=(a,op,b)=>`${a} ${op} ${b} = ?`;
 const rows=(r,c,e)=>`<div class="emo cnt">${Array.from({length:r},()=>e.repeat(c)).join('<br>')}</div>`;
 const tbl=(head,rowsArr,askCell)=>`<table class="tbl"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rowsArr.map(r=>`<tr>${r.map((c,i)=>`<${i?'td':'th'}${c==='?'?' class="ask"':''}>${c}</${i?'td':'th'}>`).join('')}</tr>`).join('')}</table>`;
+const ejer=n=>n+(/[sxz]$/i.test(n)?"'":'s');
 const M2={};
 
 /* ================= TAL ================= */
@@ -75,7 +76,7 @@ M2.tegn=mk('tegn',(L)=>{
   else if(L===2){const t=rnd(1,9),o=rnd(1,9);a=t*10+o;b=Math.min(99,Math.max(10,pick([a,a+pick([-10,-1,1,10]),a+pick([-9,9])])));eqA=`${t*10} + ${o}`;eqB=b}
   else{const x=rnd(1,9)*100,y=rnd(0,9)*10,z=rnd(y?0:1,9);a=x+y+z;b=pick([a,a+pick([-10,10,-1,1,-100,100])]);b=Math.min(999,Math.max(100,b));eqA=`${x} + ${y+z}`;eqB=b}
   const ans=a<b?'<':a>b?'>':'=';
-  return q.mc('Hvilket tegn passer?',ans,['<','>','='].filter(x=>x!==ans),{count:3,eq:`${eqA} ? ${eqB}`,noEval:true,hint:'Tegnet åbner munden mod det største tal. Se først på tierne, og se på enerne, hvis tierne er ens.',skill:'tal'});
+  return q.mc('Hvilket tegn passer?',ans,['<','>','='].filter(x=>x!==ans),{count:3,eq:`${eqA} ? ${eqB}`,noEval:true,hint:`${L>1?'Regn først plusstykket ud. ':''}Tegnet åbner munden mod det største tal. Er de lige store, bruger du =. ${L===3?'Se først på hundrederne, så på tierne og til sidst på enerne.':'Se først på tierne, og se på enerne, hvis tierne er ens.'}`,skill:'tal'});
 });
 /* Ordn tal */
 M2.ordn=mk('ordn',(L)=>{
@@ -113,20 +114,20 @@ const springHul=(name,stepsByL)=>mk(name,(L)=>{
   const start=down?st*rnd(len,Math.floor(lim/st)):st*rnd(0,Math.max(0,Math.floor((lim-st*len)/st)));
   const seq=Array.from({length:len},(_,i)=>down?start-i*st:start+i*st);
   const hole=L===1&&Math.random()<.5?len-1:rnd(1,len-1);
-  const show=seq.map((v,i)=>i===hole?'?':v);
+  const show=seq.map((v,i)=>i===hole?'?':fmt(v));
   return NUM('Hvilket tal mangler?',seq[hole],`Hvor meget ${down?'falder':'stiger'} tallene hver gang? Se på to tal, der står ved siden af hinanden.`,{eq:show.join(', '),noEval:true,skill:'tal'});
 });
 M2.springB=springHul('springB',[[2,5,10],[2,5,10],[2,5,10]]);
 M2.springA=springHul('springA',[[2,3,5,10],[3,4,20,25],[3,4,25,50,100]]);
 const springFind=(name,steps)=>mk(name,(L)=>{
-  const st=pick(steps),lim=st>=100?1000:100,mult=v=>v%st===0;
+  const st=pick(steps),lim=[2,5,10].includes(st)?100:10*st,mult=v=>v%st===0; /* højst 10 spring på 3, 4, 6 og 8 */
   if(L===1||L===2){
     const yes=L===1,ok=st*rnd(1,Math.floor(lim/st)),others=[];while(others.length<3){const v=rnd(1,lim);if(yes?!mult(v):mult(v)&&v>0)others.push(v);}
     const uo=uniq(others);while(uo.length<3){const v=rnd(1,lim);if(yes?!mult(v):(mult(v)&&v>0))uo.push(v)}
-    if(yes)return MC(`Du tæller i spring på ${st}. Hvilket tal nævner du?`,ok,uniq(uo).slice(0,3),`Tæl i spring på ${st} fra 0, og se, om tallet kommer med.`,{skill:'tal'});
+    if(yes)return MC(`Du tæller i spring på ${st} fra 0. Hvilket tal nævner du?`,ok,uniq(uo).slice(0,3),`Tæl i spring på ${st}, og se, hvilket af tallene der kommer med.`,{skill:'tal'});
     const bad=rnd(1,lim);let b2=bad;while(mult(b2))b2=rnd(1,lim);
     const good=uniq([st*rnd(1,Math.floor(lim/st)),st*rnd(1,Math.floor(lim/st)),st*rnd(1,Math.floor(lim/st))]);while(good.length<3){const g=st*rnd(1,Math.floor(lim/st));if(!good.includes(g))good.push(g)}
-    return MC(`Du tæller i spring på ${st}. Hvilket tal nævner du <b>ikke</b>?`,b2,good.slice(0,3),`Tæl i spring på ${st}. Tre af tallene kommer med, ét gør ikke.`,{skill:'tal'});
+    return MC(`Du tæller i spring på ${st} fra 0. Hvilket tal nævner du <b>ikke</b>?`,b2,good.slice(0,3),`Tæl i spring på ${st}. Tre af tallene kommer med, ét gør ikke.`,{skill:'tal'});
   }
   const k=rnd(3,10);return NUM(`Du tæller i spring på ${st} fra 0. Hvor mange spring tager du, før du er nået til ${st*k}?`,k,`Tæl på fingrene, hvor mange gange du lægger ${st} til.`,{skill:'tal'});
 });
@@ -136,28 +137,28 @@ M2.findA=springFind('findA',[3,4,6,8]);
 M2.ligeNaeste=mk('ligeNaeste',(L)=>{
   const par=Math.random()<.5?'lige':'ulige',p=par==='lige'?0:1;
   if(L===1){const s=p+2*rnd(0,8),seq=Array.from({length:5},(_,i)=>s+2*i);return NUM(`Hvilket tal kommer nu i rækken af ${par} tal?`,s+10,`Hvert ${par} tal er 2 større end det forrige.`,{eq:seq.join(', ')+', ?',noEval:true,skill:'tal'})}
-  if(L===2){const n=rnd(10,95),o=(n%2===p)?n+2:n+1;return NUM(`Hvilket ${par} tal kommer lige efter ${n}?`,o,`Tallet efter ${n} er ${n+1}. Er det ${par}? Ellers tag ét til.`,{skill:'tal'})}
+  if(L===2){const n=rnd(10,95),o=(n%2===p)?n+2:n+1;return NUM(`Hvilket ${par} tal kommer lige efter ${n}?`,o,`Sig det næste tal. Er det ${par}? Ellers tag ét til.`,{skill:'tal'})}
   let n=rnd(11,98);if(n%2!==p)n++;return NUM(`Hvilket ${par} tal ligger mellem ${n-1} og ${n+1}?`,n,`Tallet ligger i midten, så det er 1 mere end det første tal.`,{skill:'tal'});
 });
 M2.ligeBank=bank('ligeBank',[
   [1,'12 klodser deles i to lige store bunker. Er der noget til overs?','Nej','Ja','Det kan man ikke se','Kun hvis bunkerne er store','Tæl to og to. Bliver der nogen alene?'],
-  [1,'Ida har 7 kager og deler dem i to lige store hold. Hvor mange kager er der til overs?','1','0','2','3','Del kagerne to og to.'],
+  [1,'Ida har 7 kager og deler dem i to lige store bunker. Hvor mange kager er der til overs?','1','0','2','3','Del kagerne to og to.'],
   [1,'Hvilket tal er et ulige tal?','9','8','6','10','Et ulige tal kan ikke deles i to lige store bunker.'],
   [1,'Hvilket tal er et lige tal?','14','13','15','11','Et lige tal kan deles i to lige store bunker.'],
   [2,'Hvilket ciffer kan et lige tal ende på?','4','3','5','9','Tænk på de lige tal: 2, 4, 6, 8, 10.'],
   [2,'Hvilket ciffer kan et ulige tal ende på?','7','2','4','8','Tænk på de ulige tal: 1, 3, 5, 7, 9.'],
   [2,'Hvad giver et lige tal plus 1?','Et ulige tal','Et lige tal','Altid 10','Altid 0','Prøv med 4 + 1 og 8 + 1.'],
   [2,'Hvad giver et ulige tal plus 1?','Et lige tal','Et ulige tal','Altid 100','Altid 2','Prøv med 3 + 1 og 7 + 1.'],
-  [2,'Hvor mange fødder har 3 børn i alt? Er tallet lige eller ulige?','Lige','Ulige','Hverken eller','Begge dele','Hvert barn har 2 fødder. Tæl to og to.'],
+  [2,'3 børn har 2 fødder hver. Er antallet af fødder lige eller ulige?','Lige','Ulige','Hverken eller','Begge dele','Tæl fødderne to og to. Bliver der én alene?'],
   [3,'Hvad giver to lige tal lagt sammen?','Et lige tal','Et ulige tal','Et tal over 100','Altid 0','Prøv med 4 + 6 og 2 + 8.'],
   [3,'Hvad giver to ulige tal lagt sammen?','Et lige tal','Et ulige tal','Altid 10','Et tal under 5','Prøv med 3 + 5 og 7 + 9.'],
   [3,'Hvad giver et lige tal plus et ulige tal?','Et ulige tal','Et lige tal','Altid 10','Altid 0','Prøv med 4 + 3 og 6 + 5.'],
-  [3,'Hvor mange par sokker kan du lave af 15 sokker uden at få én til overs?','Ingen, for tallet er ulige','Alle sammen','Kun 7','Kun 8','Sokker går i par. Kan 15 deles i to lige store dele?'],
+  [3,'Kan 15 sokker blive til par, uden at der er én til overs?','Nej, for 15 er et ulige tal','Ja, for 15 er et lige tal','Ja, det kan alle tal','Nej, for 15 er et lige tal','Tæl sokkerne to og to. Bliver der én alene?'],
 ]);
 M2.talFoer=mk('talFoer',(L)=>{
   const hi=L===1?99:999,n=rnd(L===1?11:101,hi-1),d=pick(L===3?[1,10,100]:L===2?[1,10]:[1,10]),up=Math.random()<.5;
   const dn=d,m=up?n+dn:n-dn;if(m<1||m>999)return M2.talFoer(L);
-  return NUM(`Hvad er ${dn} ${up?'mere':'mindre'} end ${n}?`,m,dn===1?`Tæl ${up?'ét frem':'ét tilbage'}.`:dn===10?`Skift tierne: ${up?'ét tiertrin op':'ét tiertrin ned'}.`:`Skift hundrederne: ${up?'ét trin op':'ét trin ned'}.`,{skill:'tal'});
+  return NUM(`Hvad er ${dn} ${up?'mere':'mindre'} end ${n}?`,m,dn===1?`Tæl ${up?'ét frem':'ét tilbage'}.`:dn===10?(Math.floor(n/100)!==Math.floor(m/100)?`Tænk i tiere: ${n} har ${Math.floor(n/10)} hele tiere. Hvor mange er der, når der er én tier ${up?'mere':'mindre'}? Enerne er de samme.`:`Der er én tier ${up?'mere':'mindre'}. Enerne er de samme.`):`Der er ét hundrede ${up?'mere':'mindre'}. Tierne og enerne er de samme.`,{skill:'tal'});
 });
 
 /* ================= PLUS OG MINUS ================= */
@@ -166,25 +167,26 @@ const PI=['Alma','Ida','Freja','Liv','Asta','Ella','Amina','Mira','Sofia','Nanna
 /* Hele tiere og tiere plus/minus */
 M2.tiereReg=mk('tiereReg',(L)=>{
   if(L===1){const a=rnd(1,6)*10,b=rnd(1,9-a/10+1)*10,up=Math.random()<.55;return up?ar(1,eksp(a,'+',b),a+b,{step:10,hint:'Tænk i tiere: hvor mange tiere er der i alt?',skill:'plus'}):ar(1,eksp(a+b,'−',b),a,{step:10,hint:'Tænk i tiere: hvor mange tiere er der tilbage?',skill:'minus'})}
-  if(L===2){const up=Math.random()<.5,t=rnd(1,5)*10;if(up){const a=rnd(11,59);return ar(2,eksp(a,'+',t),a+t,{step:10,hint:'Kun tierne ændrer sig. Enerne er de samme.',skill:'plus'})}const a=rnd(t+11,99);return ar(2,eksp(a,'−',t),a-t,{step:10,hint:'Kun tierne ændrer sig. Enerne er de samme.',skill:'minus'})}
+  if(L===2){const up=Math.random()<.5,t=rnd(1,5)*10;if(up){const a=rnd(11,59);return ar(2,eksp(a,'+',t),a+t,{step:10,hint:a+t>99?`Regn i tiere: Hvad er ${Math.floor(a/10)} tiere + ${t/10} tiere? Enerne er de samme.`:'Kun tierne ændrer sig. Enerne er de samme.',skill:'plus'})}const a=rnd(t+11,99);return ar(2,eksp(a,'−',t),a-t,{step:10,hint:'Kun tierne ændrer sig. Enerne er de samme.',skill:'minus'})}
   const a=rnd(1,3)*10,b=rnd(1,3)*10,c=rnd(1,3)*10;return ar(3,`${a} + ${b} + ${c} = ?`,a+b+c,{step:10,hint:'Læg tierne sammen to ad gangen.',skill:'plus'});
 });
+const tHint=(a,op,b)=>`Regn i tiere: Hvor mange tiere er ${a/10} tiere ${op} ${b/10} ${b===10?'tier':'tiere'}?`;
 M2.tiereRegA=mk('tiereRegA',(L)=>{
   if(L===1){const a=rnd(1,6)*100,b=rnd(1,9-a/100)*100;return Math.random()<.5?ar(1,eksp(a,'+',b),a+b,{step:100,hint:'Tænk i hundreder: hvor mange hundreder er der i alt?',skill:'plus'}):ar(1,eksp(a+b,'−',b),a,{step:100,hint:'Tænk i hundreder: hvor mange hundreder er der tilbage?',skill:'minus'})}
-  if(L===2){const a=rnd(11,89)*10,b=rnd(1,8)*10;return Math.random()<.5?ar(2,eksp(a,'+',b),a+b,{step:10,hint:'Tænk i tiere. Kun tierne ændrer sig.',skill:'plus'}):ar(2,eksp(a+b,'−',b),a,{step:10,hint:'Tænk i tiere. Kun tierne ændrer sig.',skill:'minus'})}
+  if(L===2){const a=rnd(11,89)*10,b=rnd(1,8)*10;return Math.random()<.5?ar(2,eksp(a,'+',b),a+b,{step:10,hint:tHint(a,'+',b),skill:'plus'}):ar(2,eksp(a+b,'−',b),a,{step:10,hint:tHint(a+b,'−',b),skill:'minus'})}
   const a=rnd(1,8)*100+rnd(1,9)*10+rnd(1,9),b=rnd(1,9-Math.floor(a/100))*100;return Math.random()<.5?ar(3,eksp(a,'+',b),a+b,{step:100,hint:'Kun hundrederne ændrer sig. Tiere og enere bliver stående.',skill:'plus'}):ar(3,eksp(a+b,'−',b),a,{step:100,hint:'Kun hundrederne ændrer sig. Tiere og enere bliver stående.',skill:'minus'});
 });
 /* Regnestrategier */
 M2.strat=mk('strat',(L)=>{
-  if(L===1){const a=rnd(3,9);if(Math.random()<.5)return NUM(`Du ved, at ${a} + ${a} = ${2*a}. Hvad er ${a} + ${a+1}?`,2*a+1,'Tallet er 1 større end dobbelt. Læg 1 til dobbelt.',{skill:'plus'});return NUM(`Du ved, at ${a+1} + ${a+1} = ${2*a+2}. Hvad er ${a} + ${a+1}?`,2*a+1,'Tallet er 1 mindre end dobbelt af det store tal.',{skill:'plus'})}
+  if(L===1){const a=rnd(3,9);if(Math.random()<.5)return NUM(`Du ved, at ${a} + ${a} = ${2*a}. Hvad er ${a} + ${a+1}?`,2*a+1,'Svaret er 1 større end det dobbelte. Læg 1 til.',{skill:'plus'});return NUM(`Du ved, at ${a+1} + ${a+1} = ${2*a+2}. Hvad er ${a} + ${a+1}?`,2*a+1,'Svaret er 1 mindre end det dobbelte af det store tal.',{skill:'plus'})}
   if(L===2){const a=rnd(6,9),b=rnd(11-a,9),r=b-(10-a);if(Math.random()<.5)return NUM(`Regn ${a} + ${b} i to skridt. Først ${a} + ${10-a} = 10. Hvor meget er der tilbage af ${b}?`,r,`Du har brugt ${10-a} af tallet ${b}. Hvor meget er der så tilbage?`,{skill:'plus'});return NUM(`Regn ${a} + ${b} i to skridt. Først ${a} + ${10-a} = 10, og så 10 + ${r}. Hvad er svaret?`,a+b,`Læg ${r} til 10.`,{skill:'plus'})}
-  const a=rnd(2,7)*10+rnd(5,9),up=10-a%10,b=rnd(up+1,9),r=b-up;return Math.random()<.5?NUM(`Regn ${a} + ${b} i to skridt. Først ${a} + ${up} = ${a+up}. Hvor meget er der tilbage af ${b}?`,r,`Du har brugt ${up} af tallet ${b}. Hvor meget er der så tilbage?`,{skill:'plus'}):NUM(`Regn ${a} + ${b} i to skridt. Først ${a} + ${up} = ${a+up}, og så videre med ${r}. Hvad er svaret?`,a+b,`Læg ${r} til ${a+up}.`,{skill:'plus'});
+  const a=rnd(2,7)*10+rnd(5,9),up=10-a%10,b=rnd(up+1,9),r=b-up;return Math.random()<.5?NUM(`Regn ${a} + ${b} i to skridt. Først ${a} + ${up} = ${a+up}. Hvor meget er der tilbage af ${b}?`,r,`Du har brugt ${up} af tallet ${b}. Hvor meget er der så tilbage?`,{skill:'plus'}):NUM(`Regn ${a} + ${b} i to skridt. Først ${a} + ${up} = ${a+up}. Læg så de sidste ${r} til. Hvad er svaret?`,a+b,`Læg ${r} til ${a+up}.`,{skill:'plus'});
 });
 M2.stratA=mk('stratA',(L)=>{
   const f=rnd(0,2);
-  if(L===1){const a=rnd(2,7)*10+rnd(1,4),b=rnd(1,5)*10+rnd(1,4);if(f===0)return NUM(`Regn ${a} + ${b} ved at dele tallene i tiere og enere. Hvad er tierne lagt sammen?`,Math.floor(a/10)*10+Math.floor(b/10)*10,'Kig kun på tierne i de to tal, og læg dem sammen.',{skill:'plus'});if(f===1)return NUM(`Regn ${a} + ${b} ved at dele tallene i tiere og enere. Hvad er enerne lagt sammen?`,a%10+b%10,'Kig kun på enerne i de to tal, og læg dem sammen.',{skill:'plus'});return NUM(`Regn ${a} + ${b} ved at dele tallene i tiere og enere. Hvad er svaret?`,a+b,'Læg først tierne sammen og så enerne. Læg til sidst de to svar sammen.',{skill:'plus'})}
-  if(L===2){const a=rnd(2,7)*10+9,b=rnd(12,48);if(f===0)return NUM(`Regn ${a} + ${b} ved at lægge ${a+1} til ${b} og trække 1 fra. Hvad er ${a+1} + ${b}?`,a+1+b,`Læg ${a+1} og ${b} sammen. Det er lettere, fordi ${a+1} er en hel tier.`,{skill:'plus'});if(f===1)return NUM(`Du ved, at ${a+1} + ${b} = ${a+1+b}. Hvad er ${a} + ${b}?`,a+b,`${a} er 1 mindre end ${a+1}. Så svaret er også 1 mindre.`,{skill:'plus'});const c=rnd(2,7)*10+8;return NUM(`Du ved, at ${c+2} + ${b} = ${c+2+b}. Hvad er ${c} + ${b}?`,c+b,`${c} er 2 mindre end ${c+2}. Så svaret er også 2 mindre.`,{skill:'plus'})}
-  const a=rnd(6,9)*10+rnd(2,6),b=rnd(2,5)*10+rnd(a%10+1,9),bt=Math.floor(b/10)*10;if(f===0)return NUM(`Regn ${a} − ${b} ved at hoppe baglæns. Først trækker du ${bt} fra. Hvad står du på da?`,a-bt,'Træk kun tierne i det lille tal fra.',{skill:'minus'});if(f===1)return NUM(`Regn ${a} − ${b}. Først ${a} − ${bt} = ${a-bt}. Så trækker du ${b%10} fra. Hvad er svaret?`,a-b,`Træk ${b%10} fra ${a-bt}.`,{skill:'minus'});return NUM(`Hvad er ${a} − ${b}? Hop baglæns: først tierne, så enerne.`,a-b,'Træk først tierne fra og så enerne.',{skill:'minus'});
+  if(L===1){const a=rnd(2,7)*10+rnd(1,4),b=rnd(1,5)*10+rnd(1,4);if(f===0)return NUM(`Regn ${a} + ${b} ved at dele tallene i tiere og enere. Læg først tierne sammen. Hvad er ${a-a%10} + ${b-b%10}?`,Math.floor(a/10)*10+Math.floor(b/10)*10,`Tænk i tiere: ${Math.floor(a/10)} tiere og ${Math.floor(b/10)} ${b<20?'tier':'tiere'}.`,{skill:'plus'});if(f===1)return NUM(`Regn ${a} + ${b} ved at dele tallene i tiere og enere. Læg enerne sammen. Hvad er ${a%10} + ${b%10}?`,a%10+b%10,'Kig kun på enerne i de to tal.',{skill:'plus'});return NUM(`Regn ${a} + ${b} ved at dele tallene i tiere og enere. Hvad er svaret?`,a+b,'Læg først tierne sammen og så enerne. Læg til sidst de to svar sammen.',{skill:'plus'})}
+  if(L===2){const a=rnd(2,7)*10+9,b=rnd(12,48);if(f===0)return NUM(`Regn ${a} + ${b} ved at lægge ${a+1} til ${b} og trække 1 fra. Hvad er ${a+1} + ${b}?`,a+1+b,`Læg ${a+1} og ${b} sammen. Det er lettere, fordi ${a+1} er hele tiere.`,{skill:'plus'});if(f===1)return NUM(`Du ved, at ${a+1} + ${b} = ${a+1+b}. Hvad er ${a} + ${b}?`,a+b,`${a} er 1 mindre end ${a+1}. Så svaret er også 1 mindre.`,{skill:'plus'});const c=rnd(2,7)*10+8;return NUM(`Du ved, at ${c+2} + ${b} = ${c+2+b}. Hvad er ${c} + ${b}?`,c+b,`${c} er 2 mindre end ${c+2}. Så svaret er også 2 mindre.`,{skill:'plus'})}
+  const a=rnd(6,9)*10+rnd(2,6),b=rnd(2,5)*10+rnd(a%10+1,9),bt=Math.floor(b/10)*10;if(f===0)return NUM(`Regn ${a} − ${b} ved at hoppe baglæns. Først trækker du ${bt} fra. Hvad er ${a} − ${bt}?`,a-bt,'Træk kun tierne i det lille tal fra.',{skill:'minus'});if(f===1)return NUM(`Regn ${a} − ${b}. Først ${a} − ${bt} = ${a-bt}. Så trækker du ${b%10} fra. Hvad er svaret?`,a-b,`Træk ${b%10} fra ${a-bt}.`,{skill:'minus'});return NUM(`Hvad er ${a} − ${b}? Hop baglæns: først tierne, så enerne.`,a-b,'Træk først tierne fra og så enerne.',{skill:'minus'});
 });
 /* Regnehistorier */
 M2.hPlus=mk('hPlus',(L)=>{
@@ -200,10 +202,10 @@ M2.hMinus=mk('hMinus',(L)=>{
   const n=navn(),m=pick(NAV.filter(x=>x!==n)),t=pick(pl),f=rnd(0,3);
   let a,b;if(L===1){a=rnd(8,20);b=rnd(2,a-2)}else if(L===2){a=rnd(31,99);b=rnd(10,a-11)}else{a=rnd(51,99);b=rnd(a%10+1,a-12)}
   const o={paper:L===3,skill:'minus'};
-  if(f===0)return NUM(`${n} har ${a} ${t} og giver ${b} væk. Hvor mange ${t} har ${n} tilbage?`,a-b,'Her forsvinder der noget. Træk det væk fra det, du havde.',o);
-  if(f===1)return NUM(`${n} har ${a} ${t}. ${m} har ${b} ${t}. Hvor mange flere ${t} har ${n} end ${m}?`,a-b,'Find forskellen. Hvor mange mere har den, der har flest?',o);
-  if(f===2)return NUM(`Der skal være ${a} ${t} i en pose. Der er kun ${b}. Hvor mange ${t} mangler der?`,a-b,'Hvor langt er der fra det, der er, op til det, der skal være?',o);
-  return NUM(`${a} børn er på legepladsen. ${b} børn går ind. Hvor mange børn er der nu på legepladsen?`,a-b,'Her forsvinder der nogle. Træk dem fra.',o);
+  if(f===0)return NUM(`${n} har ${a} ${t} og giver ${b} væk. Hvor mange ${t} har ${n} tilbage?`,a-b,`Her forsvinder der noget. Træk det fra det, ${n} havde.`,o);
+  if(f===1)return NUM(`${n} har ${a} ${t}. ${m} har ${b} ${t}. Hvor mange flere ${t} har ${n} end ${m}?`,a-b,'Find forskellen. Træk det mindste tal fra det største.',o);
+  if(f===2)return NUM(`Der skal være ${a} ${t} i en kasse. Der er kun ${b}. Hvor mange ${t} mangler der?`,a-b,'Hvor langt er der fra det, der er, op til det, der skal være?',o);
+  return NUM(`${a} børn er på legepladsen. ${b} børn går ind i ${b<26?'klassen':'skolen'}. Hvor mange børn er der nu på legepladsen?`,a-b,'Her forsvinder der nogle. Træk dem fra.',o);
 });
 M2.hUbek=mk('hUbek',(L)=>{
   const n=navn(),t=pick(pl),f=rnd(0,2);
@@ -216,13 +218,15 @@ M2.hUbek=mk('hUbek',(L)=>{
 M2.hTrin=mk('hTrin',(L)=>{
   const n=navn(),t=pick(pl),f=rnd(0,3);
   if(L===1){const a=rnd(8,14),b=rnd(2,5),c=rnd(2,5);if(f<2)return NUM(`${n} har ${a} ${t}. ${n} får ${b} mere og giver så ${c} væk. Hvor mange ${t} har ${n} nu?`,a+b-c,'Tag ét trin ad gangen. Først kommer der flere. Så forsvinder der nogle.',{skill:'plus'});return NUM(`${n} har tre poser med ${a}, ${b} og ${c} ${t}. Hvor mange ${t} er der i alt?`,a+b+c,'Læg to tal sammen først. Læg så det sidste til.',{skill:'plus'})}
-  if(L===2){const b=rnd(10,25),c=rnd(10,25),a=Math.max(rnd(40,70),b+c+rnd(2,15));if(f===0)return NUM(`${n} har ${a} kr. ${n} køber en bog til ${b} kr. og en is til ${c} kr. Hvor mange kr. har ${n} tilbage?`,a-b-c,`Find først, hvad ${n} har brugt i alt.`,{suffix:'kr.',skill:'minus',paper:true});if(f===1)return NUM(`En bus har ${a} passagerer. Ved første stop stiger ${b} af. Ved næste stop stiger ${c} på. Hvor mange er der i bussen nu?`,a-b+c,'Træk dem fra, der stiger af, og læg dem til, der stiger på.',{skill:'minus',paper:true});return NUM(`${n} har tre æsker med ${a}, ${b} og ${c} ${t}. Hvor mange ${t} er der i alt?`,a+b+c,'Læg to tal sammen først. Læg så det sidste til.',{skill:'plus',paper:true})}
-  const a=rnd(60,99),b=rnd(12,29),c=rnd(12,29);if(f===0)return NUM(`${n} har ${a} kr. ${n} bruger ${b} kr. i kiosken og ${c} kr. i bageren. Hvor mange kr. har ${n} tilbage?`,a-b-c,'Find først, hvad der er brugt i alt.',{suffix:'kr.',skill:'minus',paper:true});if(f===1)return NUM(`${n} har ${a-b} ${t}. ${n} får ${b} mere og giver derefter ${c} væk. Hvor mange ${t} har ${n} nu?`,a-c,'Tag ét trin ad gangen.',{skill:'minus',paper:true});return NUM(`I et tog sidder der ${a} personer. Ved stationen stiger ${b} af, og ${c} stiger på. Hvor mange personer sidder der i toget nu?`,a-b+c,'Træk dem fra, der stiger af, og læg dem til, der stiger på.',{skill:'minus',paper:true});
+  if(L===2){const b=rnd(10,25),c=rnd(10,25),a=Math.max(rnd(40,70),b+c+rnd(2,15));if(f===0)return NUM(`${n} har ${a} kr. ${n} køber en bog til ${Math.max(b,c)} kr. og en is til ${Math.min(b,c)} kr. Hvor mange kr. har ${n} tilbage?`,a-b-c,`Find først, hvad ${n} har brugt i alt. Træk det så fra de ${a} kr.`,{suffix:'kr.',skill:'minus',paper:true});if(f===1)return NUM(`En bus har ${a} passagerer. Ved første stop stiger ${b} af. Ved næste stop stiger ${c} på. Hvor mange er der i bussen nu?`,a-b+c,'Træk dem fra, der stiger af, og læg dem til, der stiger på.',{skill:'minus',paper:true});return NUM(`${n} har tre æsker med ${a}, ${b} og ${c} ${t}. Hvor mange ${t} er der i alt?`,a+b+c,'Læg to tal sammen først. Læg så det sidste til.',{skill:'plus',paper:true})}
+  const a=rnd(60,99),b=rnd(12,29),c=rnd(12,29);if(f===0)return NUM(`${n} har ${a} kr. ${n} bruger ${b} kr. i kiosken og ${c} kr. hos bageren. Hvor mange kr. har ${n} tilbage?`,a-b-c,`Find først, hvad ${n} har brugt i alt. Træk det så fra de ${a} kr.`,{suffix:'kr.',skill:'minus',paper:true});if(f===1)return NUM(`${n} har ${a-b} ${t}. ${n} får ${b} mere og giver derefter ${c} væk. Hvor mange ${t} har ${n} nu?`,a-c,'Tag ét trin ad gangen.',{skill:'minus',paper:true});return NUM(`I et tog sidder der ${a} personer. Ved stationen stiger ${b} af, og ${c} stiger på. Hvor mange personer sidder der i toget nu?`,a-b+c,'Træk dem fra, der stiger af, og læg dem til, der stiger på.',{skill:'minus',paper:true});
 });
 M2.hAlder=mk('hAlder',(L)=>{
-  const f=rnd(0,2),a=L===1?rnd(4,9):L===2?rnd(20,59):rnd(60,140),b=L===1?rnd(1,4):L===2?rnd(3,15):rnd(10,35),x=pick(DR),y=pick(PI);
+  const f=rnd(0,2),a=L===1?rnd(4,9):L===2?rnd(20,59):rnd(100,125),b=L===1?rnd(1,4):L===2?rnd(3,15):rnd(10,25),x=pick(DR),y=pick(PI);
   if(L===1)return f===0?NUM(`${x} er ${a} år. ${y} er ${b} år ældre end ${x}. Hvor gammel er ${y}?`,a+b,'Ældre betyder, at du lægger til.',{skill:'plus',suffix:'år'}):f===1?NUM(`${y} er ${a+b} år. ${x} er ${b} år yngre end ${y}. Hvor gammel er ${x}?`,a,'Yngre betyder, at du trækker fra.',{skill:'minus',suffix:'år'}):NUM(`${x} er ${a+b} år, og ${y} er ${a} år. Hvor mange år er der mellem dem?`,b,'Find forskellen mellem de to tal.',{skill:'minus',suffix:'år'});
-  return f===0?NUM(`${x} er ${a+b} cm høj. ${y} er ${b} cm lavere end ${x}. Hvor høj er ${y}?`,a,'Lavere betyder, at du trækker fra.',{skill:'minus',suffix:'cm',paper:L===3}):f===1?NUM(`${y} er ${a} cm høj. ${x} er ${b} cm højere end ${y}. Hvor høj er ${x}?`,a+b,'Højere betyder, at du lægger til.',{skill:'plus',suffix:'cm',paper:L===3}):NUM(`${x} er ${a+b} cm høj, og ${y} er ${a} cm høj. Hvor mange cm højere er ${x}?`,b,'Find forskellen mellem de to tal.',{skill:'minus',suffix:'cm',paper:L===3});
+  /* Små tal er tårne, for børn er ikke 40 cm høje */
+  if(L===2)return f===0?NUM(`${x} bygger et tårn på ${a+b} cm. ${ejer(y)} tårn er ${b} cm lavere. Hvor højt er ${ejer(y)} tårn?`,a,'Lavere betyder, at du trækker fra.',{skill:'minus',suffix:'cm'}):f===1?NUM(`${y} bygger et tårn på ${a} cm. ${ejer(x)} tårn er ${b} cm højere. Hvor højt er ${ejer(x)} tårn?`,a+b,'Højere betyder, at du lægger til.',{skill:'plus',suffix:'cm'}):NUM(`${x} bygger et tårn på ${a+b} cm. ${y} bygger et tårn på ${a} cm. Hvor mange cm højere er ${ejer(x)} tårn?`,b,'Find forskellen mellem de to tal.',{skill:'minus',suffix:'cm'});
+  return f===0?NUM(`${x} er ${a+b} cm høj. ${y} er ${b} cm lavere end ${x}. Hvor høj er ${y}?`,a,'Lavere betyder, at du trækker fra.',{skill:'minus',suffix:'cm',paper:true}):f===1?NUM(`${y} er ${a} cm høj. ${x} er ${b} cm højere end ${y}. Hvor høj er ${x}?`,a+b,'Højere betyder, at du lægger til.',{skill:'plus',suffix:'cm',paper:true}):NUM(`${x} er ${a+b} cm høj, og ${y} er ${a} cm høj. Hvor mange cm højere er ${x}?`,b,'Find forskellen mellem de to tal.',{skill:'minus',suffix:'cm',paper:true});
 });
 /* Plus og minus på papir */
 M2.papPlus=mk('papPlus',(L)=>{
@@ -230,16 +234,21 @@ M2.papPlus=mk('papPlus',(L)=>{
   if(L===2){const a=rnd(105,589),b=rnd(21,69);return PAP(a,b,'+','Skriv tallene under hinanden: enere under enere og tiere under tiere. Husk menten.',a+b)}
   const a=rnd(120,589),b=rnd(113,399);return PAP(a,b,'+','Start med enerne. Husk menten, når en kolonne bliver 10 eller mere.',a+b);
 });
+const laan=(a,b)=>{const at=Math.floor(a/10)%10,e=a%10<b%10,t=at-(e?1:0)<Math.floor(b/10)%10;
+  return e&&at===0?'Der er ikke enere nok, og der er ingen tiere at låne. Lån en hundreder, og veksl den til 10 tiere. Lån så én af tierne til enerne.':
+    e&&t?'Der er ikke enere nok. Lån en tier. Så er der heller ikke tiere nok. Lån en hundreder.':
+    e?'Der er ikke enere nok. Lån en tier, og veksl den til 10 enere.':
+    t?'Der er enere nok, men ikke tiere nok. Lån en hundreder, og veksl den til 10 tiere.':'Der er nok af alle. Træk først enerne fra, så tierne og til sidst hundrederne.'};
 M2.papMinus=mk('papMinus',(L)=>{
   if(L===1){const a=rnd(4,9)*10+rnd(0,5),b=rnd(1,3)*10+rnd(a%10+1,9);return PAP(a,b,'−','Der er ikke enere nok. Lån en tier fra naboen, så den bliver til 10 enere.',a-b)}
-  if(L===2){const a=rnd(205,889),b=rnd(21,79);return PAP(a,b,'−','Start med enerne. Mangler der enere, så lån en tier.',a-b)}
-  const a=rnd(410,985),b=rnd(112,399);return PAP(a,b,'−','Mangler der enere eller tiere, så lån fra naboen.',a-b);
+  if(L===2){const a=rnd(205,889),b=rnd(21,79);return PAP(a,b,'−',laan(a,b),a-b)}
+  const a=rnd(410,985),b=rnd(112,399);return PAP(a,b,'−',laan(a,b),a-b);
 });
 /* Hvor mange mangler til 100 eller 1.000 */
 M2.til100=mk('til100',(L)=>{
   if(L===1){const a=rnd(1,9)*10;return ar(1,`${a} + ? = 100`,100-a,{step:10,hint:'Tænk i tiere. Hvor mange tiere mangler der op til 100?',skill:'plus'})}
-  if(L===2){const a=rnd(11,89);return NUM('Hvor mange mangler der op til 100?',100-a,'Gå op til næste tier først. Så er der kun hele tiere tilbage.',{eq:`${a} + ? = 100`,noEval:true,skill:'plus'})}
-  const a=rnd(1,9)*100;return ar(3,`${a} + ? = 1000`,1000-a,{step:100,hint:'Tænk i hundreder. Hvor mange hundreder mangler der op til 1.000?',skill:'plus'});
+  if(L===2){const a=10*rnd(1,8)+rnd(1,9);return NUM(`Hvor meget mangler der fra ${a} op til 100?`,100-a,'Gå op til næste tier først. Så er der kun hele tiere tilbage.',{eq:`${a} + ? = 100`,noEval:true,skill:'plus'})}
+  const a=rnd(1,9)*100;return ar(3,`${a} + ? = 1.000`,1000-a,{step:100,hint:'Tænk i hundreder. Hvor mange hundreder mangler der op til 1.000?',skill:'plus'});
 });
 
 /* ================= GANGE OG DELING ================= */
@@ -263,9 +272,9 @@ M2.raekke=mk('raekke',(L)=>{
 });
 /* Gentagen plus */
 M2.gentagen=mk('gentagen',(L)=>{
-  const a=rnd(2,L===1?5:10),k=rnd(2,L===1?4:6);
+  const a=L===1?rnd(2,5):pick([2,3,4,5,10]),k=rnd(2,L===1?4:6);
   if(L===1)return NUM(`${Array(k).fill(a).join(' + ')} = ?`.replace(/^/,'Regn ud: '),a*k,'Læg et tal ad gangen, eller tæl i spring.',{skill:'gd'});
-  if(L===2)return NUM(`Hvor mange gange ${a} lægger du til? Skriv det som gange-stykke, og find svaret.`,a*k,'Tæl, hvor mange gange tallet står, og tæl i spring.',{eq:`${Array(k).fill(a).join(' + ')} = ${k} × ${a} = ?`,noEval:true,skill:'gd'});
+  if(L===2)return NUM('Skriv svaret på gangestykket',a*k,`Tag ${k} spring på ${a}. Hvor lander du?`,{eq:`${Array(k).fill(a).join(' + ')} = ${k} × ${a} = ?`,noEval:true,skill:'gd'});
   return NUM('Find tallet, der mangler',k,`Tæl i spring på ${a}, til du når ${a*k}.`,{eq:`${a} × ? = ${a*k}`,noEval:true,skill:'gd'});
 });
 /* Tabeller */
@@ -273,7 +282,7 @@ const tab=(name,set)=>mk(name,(L,t)=>{
   const a=pick(set),b=L===1?rnd(1,5):L===2?rnd(1,10):rnd(3,10),prod=a*b;
   if(L===3&&Math.random()<.4)return NUM('Find tallet, der mangler',b,`Tæl i spring på ${a}, til du når ${prod}.`,{eq:`${a} × ? = ${prod}`,noEval:true,skill:'gd'});
   const [x,y]=Math.random()<.5?[a,b]:[b,a];
-  return ar(L,`${x} × ${y} = ?`,prod,{step:a,hint:`Tæl i spring på ${a}, og tæl, hvor mange spring du tager.`,skill:'gd'});
+  return ar(L,`${x} × ${y} = ?`,prod,{step:a,hint:`Tag ${b} spring på ${a}. Hvor lander du?`,skill:'gd'});
 });
 M2.t2=tab('t2',[2]);M2.t5=tab('t5',[5]);M2.t10=tab('t10',[10]);M2.t25=tab('t25',[2,5,10]);
 M2.t3=tab('t3',[3]);M2.t4=tab('t4',[4]);M2.t34=tab('t34',[3,4]);M2.t2345=tab('t2345',[2,3,4,5,10]);
@@ -282,7 +291,10 @@ M2.iTabel=mk('iTabel',(L)=>{
   const set=L===1?[2,5,10]:[2,3,4,5,10],a=pick(set),k=rnd(2,10),ok=a*k,w=new Set();
   while(w.size<3){const v=ok+pick([-2,-1,1,2,3,-3]);if(v>0&&v%a!==0)w.add(v)}
   if(L<3)return MC(`Hvilket af tallene står i ${a}-tabellen?`,ok,[...w],`Tæl i spring på ${a}. Kommer tallet med?`,{skill:'gd'});
-  const b=pick(set.filter(x=>x!==a));const c=a*b*rnd(1,2);return MC(`Hvilket tal står i både ${a}-tabellen og ${b}-tabellen?`,a*b,[a*b+a,a*b-b,a*b+1].map(v=>v),`Find et tal, hvor du kan tælle i spring på både ${a} og ${b}.`,{skill:'gd'});
+/* Svaret er et fælles tal i de to tabeller, og de forkerte tal står kun i den ene */
+  const b=pick(set.filter(x=>x!==a));let f=a;while(f%b)f+=a;if(f*2<=10*Math.min(a,b)&&Math.random()<.5)f*=2;
+  const kun=uniq([1,2,3,4,5,6,7,8,9,10].reduce((r,n)=>r.concat(a*n,b*n),[])).filter(v=>(v%a===0)!==(v%b===0));
+  return MC(`Hvilket tal står i både ${a}-tabellen og ${b}-tabellen?`,f,sample(kun,3),`Tæl i spring på ${a}, og skriv tallene ned. Tæl så i spring på ${b}. Hvilket tal kommer med begge gange?`,{skill:'gd'});
 });
 /* Deling */
 M2.delHist=mk('delHist',(L)=>{
@@ -293,20 +305,20 @@ M2.delHist=mk('delHist',(L)=>{
 });
 M2.delTal=mk('delTal',(L)=>{
   const set=L===1?[2,5,10]:L===2?[2,3,4,5,10]:[2,3,4,5,10],d=pick(set),a=rnd(2,L===1?5:10),n=d*a;
-  if(L===3&&Math.random()<.4)return NUM('Find tallet, der mangler',n,`Tænk gange: Hvilket tal delt i  lige store bunker giver  i hver?`,{eq:`? : ${d} = ${a}`,noEval:true,skill:'gd'});
+  if(L===3&&Math.random()<.4)return NUM('Find tallet, der mangler',n,`Der er ${d} bunker med ${a} i hver. Hvor mange er det i alt? Tænk gange: ${d} × ${a}.`,{eq:`? : ${d} = ${a}`,noEval:true,skill:'gd'});
   return ar(L,`${n} : ${d} = ?`,a,{step:1,hint:`Tænk gange: ${d} × ? = ${n}.`,skill:'gd'});
 });
 M2.omvendt=mk('omvendt',(L)=>{
-  const set=[2,3,4,5,10],a=pick(set),b=rnd(2,10),p=a*b;
+  const set=[2,3,4,5,10],a=pick(set);let b=rnd(2,10);if(L===2&&b===a)b=a===10?9:a+1;const p=a*b;
   if(L===1)return NUM(`Du ved, at ${a} × ${b} = ${p}. Hvad er ${p} : ${a}?`,b,'Deling er det omvendte af gange.',{eq:`${p} : ${a} = ?`,noEval:true,skill:'gd'});
-  if(L===2)return MC(`Hvilke to stykker hører sammen med ${a} × ${b} = ${p}?`,`${p} : ${a} = ${b} og ${p} : ${b} = ${a}`,[`${p} : ${a} = ${b} og ${p} : ${b} = ${b}`,`${p} − ${a} = ${b} og ${p} : ${b} = ${a}`,`${p} : ${b} = ${b} og ${p} : ${a} = ${a}`],'Når du deler produktet med det ene tal, får du det andet.',{skill:'gd'});
-  return NUM(`Du ved, at ${a} × ${b} = ${p}. Hvad er ${a} × ${b+1}?`,p+a,`Det er ${a} mere end ${p}.`.replace(`${p}`,'svaret på gange-stykket'),{skill:'gd'});
+  if(L===2)return MC(`Hvilke to stykker hører sammen med ${a} × ${b} = ${p}?`,`${p} : ${a} = ${b} og ${p} : ${b} = ${a}`,[`${p} : ${a} = ${b} og ${p} : ${b} = ${b}`,`${p} − ${a} = ${b} og ${p} : ${b} = ${a}`,`${p} : ${b} = ${b} og ${p} : ${a} = ${a}`],`Når du deler ${p} med det ene tal, får du det andet tal.`,{skill:'gd'});
+  return NUM(`Du ved, at ${a} × ${b} = ${p}. Hvad er ${a} × ${b+1}?`,p+a,`Du får én gang ${a} mere. Læg ${a} til ${p}.`,{skill:'gd'});
 });
 /* Dobbelt og halv */
 M2.dobbelt=mk('dobbelt',(L)=>{
   const f=rnd(0,1),n=L===1?rnd(2,10):L===2?rnd(11,40):rnd(41,100);
   if(f===0)return NUM(`Hvad er dobbelt så meget som ${n}?`,2*n,'Dobbelt er det samme som at lægge tallet til sig selv.',{eq:`${n} + ${n} = ?`,noEval:true,skill:'plus'});
-  const h=L===1?2*rnd(1,5):2*rnd(6,25);return NUM(`Hvad er halvdelen af ${h}?`,h/2,'Halvdelen er to lige store dele. Hvilket tal ganget med 2 giver tallet?',{skill:'gd'});
+  const h=L===1?2*rnd(1,5):2*rnd(6,25);return NUM(`Hvad er halvdelen af ${h}?`,h/2,`Del ${h} i to lige store bunker. Hvor mange er der i den ene bunke?`,{skill:'gd'});
 });
 
 /* ================= TID ================= */
@@ -319,20 +331,20 @@ M2.klokPlus=mk('klokPlus',(L)=>{
   const h=rnd(1,11),x=navn();
   if(L===1){const d=rnd(1,3);return MC(`Klokken er ${klokOrd(h,0)}. Hvad er klokken om ${d} ${d>1?'timer':'time'}?`,klokOrd(h+d>12?h+d-12:h+d,0),[klokOrd(h>1?h-1:12,0),klokOrd(h+d+1>12?h+d+1-12:h+d+1,0),klokOrd(h,30)].filter((v,i,a)=>true),'Læg timerne til på uret. Tæl frem på urskiven.',{skill:'tid'})}
   if(L===2){const m=pick([0,30]);return MC(`Klokken er ${klokOrd(h,m)}. Hvad er klokken om en halv time?`,klokOrd(m===0?h:h%12+1,m===0?30:0),[klokOrd(h,m===0?0:30),klokOrd(h%12+1,30),klokOrd(h>1?h-1:12,m)],'En halv time er 30 minutter. Hvor står den lange viser så?',{skill:'tid'})}
-  const m=pick([15,45]),end=m===15?45:15,eh=m===15?h:h%12+1;return MC(`${x} starter klokken ${klokOrd(h,m)}. Der går en halv time. Hvad er klokken da?`,klokOrd(eh,end),[klokOrd(h,m),klokOrd(h%12+1,m),klokOrd(h%12+1,30)],'Læg 30 minutter til. Tæl to kvarter frem.',{skill:'tid'});
+  const m=pick([15,45]),end=m===15?45:15,eh=m===15?h:h%12+1;return MC(`${x} begynder at læse klokken ${klokOrd(h,m)} og læser i en halv time. Hvad er klokken så?`,klokOrd(eh,end),[klokOrd(h,m),klokOrd(h%12+1,m),klokOrd(h%12+1,30)],'Læg 30 minutter til. Tæl to kvarter frem.',{skill:'tid'});
 });
 const tidB=bank('tidB',[
   [1,'Hvor mange minutter er en time?','60','30','100','12','Den lange viser går hele vejen rundt på en time.'],
   [1,'Hvor mange dage er der i en uge?','7','5','10','12','Sig ugens dage fra mandag til søndag.'],
-  [1,'Hvor mange timer er et døgn?','24','12','60','7','Tænk på, hvor mange timer du er vågen og sover.'],
+  [1,'Hvor mange timer er et døgn?','24','12','60','7','Et døgn er en hel dag og en hel nat.'],
   [1,'Hvor mange måneder er et år?','12','10','7','52','Sig årets måneder fra januar til december.'],
-  [1,'Hvad varer længst?','En ferie','Et klap','En nysen','Et blink','Tænk på noget, der varer flere dage.'],
+  [1,'Hvad varer længst?','En ferie','Et klap','Et nys','Et blink','Tænk på noget, der varer flere dage.'],
   [2,'Hvor mange minutter er en halv time?','30','15','60','45','En halv time er det halve af en hel time.'],
   [2,'Hvor mange minutter er et kvarter?','15','10','25','45','Et kvarter er en fjerdedel af en time.'],
   [2,'Hvilken årstid kommer efter efteråret?','Vinter','Sommer','Forår','Efterår','Sig årstiderne i rækkefølge, og start med forår.'],
   [2,'Hvor mange dage har februar normalt?','28','30','31','24','Februar er den korteste måned.'],
-  [2,'Hvilken af disse måneder har 30 dage?','April','Januar','Marts','Maj','Tæl på knoerne: månederne, der falder i fordybningerne mellem knoerne, har 30 dage.'],
-  [3,'Hvor mange uger er der cirka i et år?','52','12','30','365','Et år har 12 måneder, og hver har cirka 4 uger.'],
+  [2,'Hvilken af disse måneder har 30 dage?','April','Januar','Marts','Maj','Tæl på knoerne: månederne, der falder i fordybningerne mellem knoerne, har 30 dage. Kun februar er kortere.'],
+  [3,'Hvor mange uger er der cirka i et år?','52','12','30','365','Et år har 12 måneder, og hver måned har lidt mere end 4 uger. Så det er lidt mere end 48.'],
   [3,'Hvor mange sekunder er et minut?','60','100','30','24','Sekundviseren går hele vejen rundt på et minut.'],
   [3,'Hvor mange dage har et normalt år?','365','300','360','12','Det er lidt mere end 52 uger.'],
 ]);
@@ -341,11 +353,11 @@ M2.dagSkift=mk('dagSkift',(L)=>{
   const D=['mandag','tirsdag','onsdag','torsdag','fredag','lørdag','søndag'],i=rnd(0,6);
   const opts=L===1?[[1,'i morgen'],[-1,'i går']]:L===2?[[2,'i overmorgen'],[-2,'i forgårs'],[3,'om 3 dage']]:[[5,'om 5 dage'],[-4,'for 4 dage siden'],[6,'om 6 dage'],[9,'om 9 dage']];
   const [d,txt]=pick(opts),r=((i+d)%7+7)%7;
-  return MC(`I dag er det ${D[i]}. Hvilken dag er det ${txt}?`,D[r],[D[(r+1)%7],D[(r+6)%7],D[(r+2)%7]],'Sig ugens dage i rækkefølge, og tæl frem eller tilbage.',{skill:'tid'});
+  return MC(`I dag er det ${D[i]}. Hvilken dag ${d<0?'var':'er'} det ${txt}?`,D[r],[D[(r+1)%7],D[(r+6)%7],D[(r+2)%7]],'Sig ugens dage i rækkefølge, og tæl frem eller tilbage.',{skill:'tid'});
 });
 M2.klokMin=mk('klokMin',(L)=>{
   if(L===1){const h=rnd(1,11),p=pick([[0,15],[0,30],[30,60],[15,30]]);return NUM(`Hvor mange minutter går der fra klokken ${klokOrd(h,p[0])} til klokken ${klokOrd(p[1]===60?h+1:h,p[1]%60)}?`,p[1]-p[0],'Tæl på urskiven: 15 minutter for hvert kvarter.',{skill:'tid',suffix:'min.'})}
-  if(L===2){const k=rnd(2,4);return NUM(`En film varer ${k} timer. Hvor mange minutter er det?`,k*60,'Hver time er 60 minutter. Tæl i spring på 60.',{skill:'tid',suffix:'min.'})}
+  if(L===2){const k=rnd(2,4);return NUM(`${k>3?'En udflugt':'En film'} varer ${k} timer. Hvor mange minutter er det?`,k*60,'Hver time er 60 minutter. Tæl i spring på 60.',{skill:'tid',suffix:'min.'})}
   const a=rnd(2,5);return NUM(`Hvor mange minutter er ${a} kvarter?`,a*15,'Tæl i spring på 15.',{skill:'tid',suffix:'min.'});
 });
 M2.klokHjul=mk('klokHjul',(L)=>{
@@ -361,32 +373,39 @@ M2.maalValg=bank('maalValg',[
   [1,'Hvad bruger du til at måle, hvor meget mælk der er i en kande?','Et målebæger','En lineal','Et termometer','Et ur','Det har streger med liter eller dl.'],
   [1,'Hvad måler vi længde i?','cm og m','kg og g','liter og dl','grader','Tænk på en lineal og et målebånd.'],
   [1,'Hvad måler vi vægt i?','kg og g','cm og m','liter og dl','grader','Tænk på en vægt i køkkenet.'],
-  [2,'Hvad måler vi, hvor meget der er i en flaske, i?','liter og dl','cm og m','kg og g','minutter','Tænk på en flaske sodavand.'],
-  [2,'Hvilken enhed passer bedst til, hvor lang en bil er?','m','cm','kg','dl','En bil er længere end en meter, men ikke så lang som en kilometer.'],
+  [2,'Hvilken enhed bruger vi, når vi måler, hvor meget der er i en flaske?','liter og dl','cm og m','kg og g','minutter','Tænk på en flaske sodavand.'],
+  [2,'Hvilken enhed passer bedst til, hvor lang en bil er?','m','cm','kg','dl','En bil er cirka 4 store skridt lang.'],
   [2,'Hvilken enhed passer bedst til, hvor tung en elefant er?','kg','g','cm','dl','En elefant er meget tung.'],
   [2,'Hvilken enhed passer bedst til, hvor meget vand der er i et glas?','dl','kg','m','cm','Et glas rummer ikke så meget som en hel liter.'],
-  [3,'Hvor mange cm er en meter?','100','10','1000','60','Tænk på en meterstok. Hvor mange cm er der på den?'],
-  [3,'Hvor mange gram er et kilogram?','1000','100','10','60','Tæl i tusinder.'],
-  [3,'Hvor mange dl er en liter?','10','100','60','1000','En liter mælk er 10 små glas med 1 dl.'],
+  [3,'Hvor mange cm er en meter?','100','10','1.000','60','Tænk på en meterstok. Hvor mange cm er der på den?'],
+  [3,'Hvor mange gram er et kilogram?','1.000','100','10','60','Et kilogram er det samme som 10 poser med 100 gram i hver.'],
+  [3,'Hvor mange dl er en liter?','10','100','60','1.000','En liter mælk fylder 5 glas med 2 dl i hvert.'],
 ]);
 const maalHistOf=(name,kinds)=>mk(name,(L)=>{
   const x=navn(),f=pick(kinds);
   if(f===0){const a=rnd(3,L===1?9:20),b=rnd(1,a-1);return NUM(`Et bånd er ${a} m langt. ${x} klipper ${b} m af. Hvor langt er båndet nu?`,a-b,'Her bliver båndet kortere. Træk fra.',{suffix:'m',skill:'minus'})}
   if(f===1){const a=rnd(2,L===1?6:9),b=rnd(2,L===1?5:9);return NUM(`${x} køber ${a} kg gulerødder og ${b} kg kartofler. Hvor mange kg er det i alt?`,a+b,'Læg de to vægte sammen.',{suffix:'kg',skill:'plus'})}
-  if(f===2){const a=rnd(2,L===1?5:9),b=rnd(2,L===1?4:8);return NUM(`En kande rummer ${a} liter. En spand rummer ${b} liter mere. Hvor mange liter rummer spanden?`,a+b,'Mere betyder, at du lægger til.',{suffix:'liter',skill:'plus'})}
-  if(f===3){const a=rnd(8,L===1?20:30),b=rnd(2,7);return NUM(`Om morgenen er det ${a} grader. Om middagen er det ${b} grader varmere. Hvor mange grader er det om middagen?`,a+b,'Varmere betyder, at du lægger til.',{suffix:'grader',skill:'plus'})}
-  const a=rnd(5,9),b=rnd(2,a-1);return NUM(`En flaske rummer ${a} dl. ${x} drikker ${b} dl. Hvor mange dl er der tilbage?`,a-b,'Træk det, der er drukket, fra.',{suffix:'dl',skill:'minus'});
+  if(f===2){const a=rnd(2,L===1?5:9),b=rnd(2,L===1?4:8);return NUM(`En kande rummer ${a} liter. En spand rummer ${b} liter mere end kanden. Hvor mange liter rummer spanden?`,a+b,'Mere betyder, at du lægger til.',{suffix:'liter',skill:'plus'})}
+  if(f===3){const a=rnd(L===1?8:4,18),b=rnd(2,L===1?7:9);return NUM(`Om morgenen er det ${a} grader. Om middagen er det ${b} grader varmere. Hvor mange grader er det om middagen?`,a+b,'Varmere betyder, at du lægger til.',{suffix:'grader',skill:'plus'})}
+  const a=rnd(5,9),b=rnd(2,a-1);return NUM(`Der er ${a} dl vand i en flaske. ${x} drikker ${b} dl. Hvor mange dl er der tilbage?`,a-b,'Træk det, der er drukket, fra.',{suffix:'dl',skill:'minus'});
 });
 M2.maalHist=maalHistOf('maalHist',[0,1,2,3,4]);M2.hLaengde=maalHistOf('hLaengde',[0]);M2.hVaegt=maalHistOf('hVaegt',[1]);M2.hRum=maalHistOf('hRum',[2,4]);M2.hTemp=maalHistOf('hTemp',[3]);
 M2.kgg=mk('kgg',(L)=>{
-  if(L===1){const a=rnd(2,9);return NUM(`Hvor mange gram er ${a} kg?`,a*1000,'1 kg er 1000 g. Tæl i tusinder.',{suffix:'g',skill:'form'})}
-  if(L===2){const a=rnd(2,9);return NUM(`Hvor mange kg er ${a*1000} g?`,a,'1000 g er 1 kg.',{suffix:'kg',skill:'form'})}
-  const a=rnd(1,5);return NUM(`Hvor mange gram er ${a} kg og 500 g?`,a*1000+500,'Læg 500 til de hele kilo.',{suffix:'g',skill:'form'});
+  if(L===1){const a=rnd(2,9);return NUM(`Hvor mange gram er ${a} kg?`,a*1000,'1 kg er 1.000 g. Tæl i tusinder.',{suffix:'g',skill:'form'})}
+  if(L===2){const a=rnd(2,9);return NUM(`Hvor mange kg er ${fmt(a*1000)} g?`,a,'1.000 g er 1 kg.',{suffix:'kg',skill:'form'})}
+  const a=rnd(1,5);return NUM(`Hvor mange gram er ${a} kg og 500 g?`,a*1000+500,`Lav først ${a} kg om til gram. Læg så 500 til.`,{suffix:'g',skill:'form'});
+});
+/* Vægt i rækkefølge med hele kg og hele hundreder gram (den fælles ordnMasse bruger 1,5 kg og 1.200 g på niveau 3) */
+M2.ordnVaegt=mk('ordnVaegt',(L)=>{
+  const g=sample([1,2,3,4,5,6,7,8,9],L===3?2:L).map(v=>[v*100,v*100+' g']),kg=sample([1,2,3,4,5],L===1?2:2).map(v=>[v*1000,v+' kg']);
+  const s=g.concat(kg).sort((a,b)=>a[0]-b[0]),up=L<3||Math.random()<.5;if(!up)s.reverse();
+  const txt=r=>r.map(v=>v[1]).join(', ');
+  return MC(`Hvilken række går fra <b>${up?'lettest til tungest':'tungest til lettest'}</b>?`,txt(s),TF.AV3forkerte(s,txt(s),txt),'1 kg er 1.000 g. Alt med g er her lettere end 1 kg.',{skill:'form'});
 });
 M2.cmm=mk('cmm',(L)=>{
   if(L===1){const a=rnd(2,9);return NUM(`Hvor mange cm er ${a} m?`,a*100,'1 meter er 100 cm. Tæl i hundreder.',{suffix:'cm',skill:'form'})}
   if(L===2){const a=rnd(2,9);return NUM(`Hvor mange meter er ${a*100} cm?`,a,'100 cm er 1 meter.',{suffix:'m',skill:'form'})}
-  const a=rnd(1,4),b=pick([10,20,25,30,40,50,60,75]);return NUM(`Hvor mange cm er ${a} m og ${b} cm?`,a*100+b,'Læg cm til de hele meter.',{suffix:'cm',skill:'form'});
+  const a=rnd(1,4),b=pick([10,20,25,30,40,50,60,75]);return NUM(`Hvor mange cm er ${a} m og ${b} cm?`,a*100+b,`Lav først ${a} m om til cm. Læg så ${b} til.`,{suffix:'cm',skill:'form'});
 });
 M2.dlLiter=mk('dlLiter',(L)=>{
   if(L===1){const a=rnd(2,9);return NUM(`Hvor mange dl er ${a} liter?`,a*10,'1 liter er 10 dl. Tæl i tiere.',{suffix:'dl',skill:'form'})}
@@ -396,17 +415,17 @@ M2.dlLiter=mk('dlLiter',(L)=>{
 M2.rektOmkreds=mk('rektOmkreds',(L)=>{
   const a=rnd(3,L===1?6:9),b=rnd(2,a-1);
   if(L===1)return NUM(`Et rektangel er ${a} cm langt og ${b} cm bredt. Hvad er omkredsen?`,2*(a+b),'Omkredsen er alle fire sider lagt sammen: to lange og to korte.',{visual:art.rect(a,b,a,b,'cm'),suffix:'cm',skill:'form'});
-  if(L===2)return NUM(`En kvadrat har sider på ${a} cm. Hvad er omkredsen?`,4*a,'En kvadrat har fire lige lange sider.',{suffix:'cm',skill:'form'});
+  if(L===2)return NUM(`Et kvadrat har sider på ${a} cm. Hvad er omkredsen?`,4*a,'Et kvadrat har fire lige lange sider. Læg dem alle fire sammen.',{suffix:'cm',skill:'form'});
   return NUM(`Omkredsen af et rektangel er ${2*(a+b)} cm. Den lange side er ${a} cm. Hvor lang er den korte side?`,b,'Træk de to lange sider fra omkredsen. Del resten i to.',{suffix:'cm',skill:'form'});
 });
 M2.rektAreal=mk('rektAreal',(L)=>{
-  const a=rnd(2,L===1?5:8),b=rnd(2,L===1?4:6);
+  const a=rnd(2,L===1?5:8),b=rnd(2,L===1?4:5);
   if(L===1)return NUM('Hvor mange felter dækker rektanglet?',a*b,'Tæl felterne i en række. Gang med antallet af rækker.',{visual:art.grid(a,b),skill:'gd'});
   if(L===2)return NUM(`Et rektangel har ${b} rækker med ${a} felter i hver. Hvad er arealet?`,a*b,'Gange: antal rækker gange felter i hver række.',{suffix:'felter',skill:'gd'});
   return NUM(`Et rektangel har arealet ${a*b} felter. Der er ${b} rækker. Hvor mange felter er der i hver række?`,a,'Del arealet med antallet af rækker.',{suffix:'felter',skill:'gd'});
 });
 M2.termHist=mk('termHist',(L)=>{
-  const up=Math.random()<.5,a=rnd(up?(L===1?2:0):9,L===1?15:22),d=rnd(2,up?(L===1?6:9):Math.min(9,a)),r=up?a+d:a-d;
+  const up=Math.random()<.5,a=rnd(up?2:9,L===1?15:22);let d=rnd(2,up?(L===1?6:9):9);if(!up&&a-d===1)d--;const r=up?a+d:a-d;
   return NUM(`Termometeret viser ${a} grader. Så bliver det ${d} grader ${up?'varmere':'koldere'}. Hvad viser det nu?`,r,up?'Varmere betyder, at du går op ad skalaen.':'Koldere betyder, at du går ned ad skalaen.',{suffix:'grader',skill:'form'});
 });
 /* ================= GEOMETRI ================= */
@@ -420,12 +439,12 @@ M2.figTael=mk('figTael',(L)=>{
 M2.figBank=bank('figBank',[
   [1,'Hvilken figur er helt rund?','Cirklen','Kvadratet','Trekanten','Rektanglet','Den har ingen hjørner og ingen lige sider.'],
   [1,'Hvor mange sider har et kvadrat?','4','3','5','6','Tæl siderne på et vindue eller på en flise.'],
-  [1,'Hvor mange sider har en trekant?','3','4','5','2','Tri betyder tre.'],
+  [1,'Hvor mange sider har en trekant?','3','4','5','2','Lyt til ordet: tre-kant.'],
   [2,'Hvad er særligt ved et kvadrat?','Alle fire sider er lige lange','Det har tre hjørner','Det er helt rundt','Det har fem sider','Tegn et kvadrat og mål siderne.'],
   [2,'Hvad er forskellen på et kvadrat og et rektangel?','Et kvadrat har fire lige lange sider','Et kvadrat har tre sider','Et rektangel er rundt','Et rektangel har fem hjørner','Mål siderne på de to figurer.'],
-  [2,'Hvor mange hjørner har en femkant?','5','4','6','10','Femkant: fem sider og lige så mange hjørner.'],
+  [2,'Hvor mange hjørner har en femkant?','5','4','6','10','Lyt til ordet: fem-kant. Den har lige så mange hjørner som sider.'],
   [3,'Hvor mange rette vinkler har et rektangel?','4','2','0','3','Tænk på hjørnerne på et stykke papir.'],
-  [3,'Hvilken figur har ingen rette vinkler?','Trekant med tre ulige sider','Kvadrat','Rektangel','Hjørnet på et A4-ark','Nogle trekanter har en ret vinkel, men ikke alle.'],
+  [3,'Hvilken figur har ingen rette vinkler?','Trekant med tre lige lange sider','Kvadrat','Rektangel','Trekant med én ret vinkel','En ret vinkel er som hjørnet på et ark papir. Tegn figurerne, og se på hjørnerne.'],
 ]);
 M2.rumBank=bank('rumBank',[
   [1,'Hvilken figur kan rulle?','Kuglen','Terningen','Pyramiden','Kassen','Tænk på en bold.'],
@@ -434,7 +453,7 @@ M2.rumBank=bank('rumBank',[
   [2,'Hvor mange flader har en terning?','6','4','8','12','Tæl: top, bund og fire sider.'],
   [2,'Hvor mange hjørner har en terning?','8','6','4','12','Tæl hjørnerne foroven og forneden.'],
   [2,'Hvilken af disse rumfigurer har en spids?','Keglen','Kuglen','Cylinderen','Terningen','Tænk på en isvaffel.'],
-  [2,'Hvilken figur har en flad bund og kommer op i en spids?','Pyramiden','Kuglen','Cylinderen','Kassen','Tænk på en pyramide i Egypten.'],
+  [2,'Hvilken figur har en flad bund og kommer op i en spids?','Pyramiden','Kuglen','Cylinderen','Kassen','Siderne er trekanter, der mødes i toppen.'],
   [3,'Hvor mange kanter har en terning?','12','6','8','4','Tæl kanterne foroven, forneden og lodret.'],
   [3,'Hvilken figur har to runde flader og én krum flade?','Cylinderen','Keglen','Kuglen','Pyramiden','Tænk på en dåse.'],
 ]);
@@ -443,14 +462,20 @@ M2.spejlRaekke=mk('spejlRaekke',(L)=>{
   const w=new Set();for(let g=0;w.size<3&&g<30;g++){const s=shuffle(a).join('');if(s!==rev)w.add(s)}w.add(a.join(''));
   return MC('Der står et spejl lige efter rækken. Hvad ser du i spejlet?',rev,[...w].filter(v=>v!==rev),'Det, der står tættest på spejlet, står også tættest på i spejlbilledet.',{eq:a.join('')+' | spejl',noEval:true,skill:'form'});
 });
+const UR=(h,rigtig,forkert,hint)=>[3,`Klokken er ${TF.klokOrd(h,0)}. Hvilken vinkel danner viserne?`,rigtig,...forkert,hint,{visual:art.clock(h,0)}];
+const RET='En ret vinkel',SPIDS='En spids vinkel',STUMP='En stump vinkel',INGEN='Ingen vinkel';
 M2.vinkelBank=bank('vinkelBank',[
-  [1,'En ret vinkel ser ud som hjørnet på …','et stykke papir','en cirkel','en bold','en snor','Prøv at lægge et ark papir i hjørnet.'],
+  [1,'En ret vinkel ser ud som hjørnet på …','et stykke papir','en cirkel','en bold','en snor','En ret vinkel er som hjørnet i et kvadrat. Hvilken ting har den slags hjørner?'],
   [1,'Hvor mange rette vinkler har et kvadrat?','4','2','0','3','Tæl hjørnerne.'],
-  [2,'Hvad kalder vi en vinkel, der er mindre end en ret vinkel?','Spids','Stump','Lige','Rund','Den er spidsere end hjørnet på et ark.'],
+  [1,'Hvor mange vinkler har en trekant?','3','4','2','5','Der er én vinkel i hvert hjørne.'],
+  [1,'Hvilken figur har fire rette vinkler?','Et rektangel','En trekant','En cirkel','En femkant','En ret vinkel er som hjørnet på et ark papir.'],
+  [2,'Hvad kalder vi en vinkel, der er mindre end en ret vinkel?','Spids','Stump','Lige','Rund','Den ligner et smalt stykke pizza.'],
   [2,'Hvad kalder vi en vinkel, der er større end en ret vinkel?','Stump','Spids','Ret','Smal','Den åbner mere end hjørnet på et ark.'],
-  [2,'Hvilket hjørne er en ret vinkel?','Et hjørne på en bog','Spidsen på en pil','En åben saks','En halv pizza','Se på hjørnet af en bog.'],
-  [3,'Uret viser kvart over tre. Hvilken vinkel danner viserne?','En ret vinkel','En spids vinkel','En stump vinkel','Ingen vinkel','Den ene viser peger på 12 og den anden på 3.'],
-  [3,'Uret viser tre. Hvilken vinkel danner viserne?','En ret vinkel','En spids vinkel','En stump vinkel','Ingen vinkel','Den ene viser peger på 12 og den anden på 3.'],
+  [2,'Hvilket hjørne er en ret vinkel?','Et hjørne på en bog','Spidsen på en pil','Spidsen på en isvaffel','Spidsen på et stykke pizza','En ret vinkel er som hjørnet i et kvadrat.'],
+  UR(3,RET,[SPIDS,STUMP,INGEN],'Viserne peger på 12 og 3. Passer hjørnet på et ark papir ind mellem dem?'),
+  UR(9,RET,[SPIDS,STUMP,INGEN],'Viserne peger på 12 og 9. Passer hjørnet på et ark papir ind mellem dem?'),
+  UR(1,SPIDS,[RET,STUMP,INGEN],'Viserne peger på 12 og 1. Er der mindre eller mere plads mellem dem end i hjørnet på et ark papir?'),
+  UR(5,STUMP,[RET,SPIDS,INGEN],'Viserne peger på 12 og 5. Er der mindre eller mere plads mellem dem end i hjørnet på et ark papir?'),
 ]);
 /* ================= PENGE ================= */
 M2.moenterKombi=mk('moenterKombi',(L)=>{
@@ -461,20 +486,20 @@ M2.moenterKombi=mk('moenterKombi',(L)=>{
 });
 const pose=(vals,n)=>Array.from({length:n},()=>pick(vals));
 M2.moenterAntal=mk('moenterAntal',(L)=>{
-  const v=L===1?pick([2,5,10]):pick([2,5,10,20,50]),k=rnd(2,L===1?6:10);
-  return NUM(`Hvor mange ${v}-kroner skal du bruge for at få ${v*k} kr.?`,k,`Tæl i spring på ${v}, til du når ${v*k}.`,{skill:'penge'});
+  const v=pick(L===1?[2,5,10]:L===2?[2,5,10,20]:[2,5,10,20,50]),k=rnd(2,L===1?6:L===2&&v===20?5:10);
+  return NUM(`Hvor mange ${v}-${v===50?'kronesedler':'kroner'} skal du bruge for at få ${v*k} kr.?`,k,`Tæl i spring på ${v}, til du når ${v*k}.`,{skill:'penge'});
 });
 M2.prisHist=mk('prisHist',(L)=>{
   const x=navn(),f=rnd(0,2),a=L===1?rnd(5,15):rnd(20,60),b=L===1?rnd(3,9):rnd(10,35);
   if(f===0)return NUM(`${x} har ${a} kr. ${x} køber en ting til ${Math.min(b,a-1)} kr. Hvor mange kr. har ${x} tilbage?`,a-Math.min(b,a-1),'Træk prisen fra det, du har.',{suffix:'kr.',skill:'minus'});
-  if(f===1)return NUM(`En bog koster ${a+b} kr. ${x} har ${a} kr. Hvor mange kr. mangler ${x}?`,b,'Hvor langt er der fra det, du har, op til prisen?',{suffix:'kr.',skill:'minus'});
+  if(f===1)return NUM(`${a+b<25?'En is':a+b<50?'Et blad':'En bog'} koster ${a+b} kr. ${x} har ${a} kr. Hvor mange kr. mangler ${x}?`,b,'Hvor langt er der fra det, du har, op til prisen?',{suffix:'kr.',skill:'minus'});
   const k=rnd(2,5),p=pick([2,5,10]);return NUM(`${x} sparer ${p} kr. hver uge. Hvor mange kr. har ${x} efter ${k} uger?`,p*k,`Tæl i spring på ${p}.`,{suffix:'kr.',skill:'gd'});
 });
 M2.sparegris=mk('sparegris',(L)=>{
   const x=navn(),a=rnd(2,6)*10,b=rnd(2,6)*10,c=rnd(1,4)*10;
-  if(L===1)return NUM(`${x} har ${a} kr. og får ${b} kr. i gave. Hvor mange kr. har ${x} i alt?`,a+b,'Læg tiere sammen.',{suffix:'kr.',skill:'plus'});
+  if(L===1)return NUM(`${x} har ${a} kr. og får ${b} kr. i gave. Hvor mange kr. har ${x} i alt?`,a+b,'Læg tierne sammen.',{suffix:'kr.',skill:'plus'});
   if(L===2)return NUM(`${x} har ${a+b} kr. i sin sparegris. ${x} køber en bog til ${c} kr. Hvor mange kr. er der tilbage?`,a+b-c,'Træk prisen fra.',{suffix:'kr.',skill:'minus'});
-  return NUM(`${x} sparer ${a} kr. i januar, ${b} kr. i februar og ${c} kr. i marts. Hvor mange kr. er det i alt?`,a+b+c,'Læg to tal ad gangen.',{suffix:'kr.',skill:'plus'});
+  return NUM(`${x} sparer ${a} kr. i januar, ${b} kr. i februar og ${c} kr. i marts. Hvor mange kr. er det i alt?`,a+b+c,'Læg først to af tallene sammen. Læg så det sidste til.',{suffix:'kr.',skill:'plus'});
 });
 /* ================= DATA OG CHANCE ================= */
 const FRUGT=['æble','banan','appelsin','pære','jordbær'],DYRS=['kat','hund','kanin','fisk','fugl'];
@@ -484,68 +509,71 @@ M2.tabelLaes=mk('tabelLaes',(L)=>{
   const i=rnd(0,set.length-1),f=rnd(0,L===1?1:3),u=new Set(vals).size===vals.length;
   if(f===0)return NUM(`Hvor mange børn har valgt ${set[i]} som yndlingsfrugt?`,vals[i],'Find rækken med frugten, og læs tallet.',{visual:tb,skill:'data'});
   if(f===1||!u)return NUM('Hvor mange børn har valgt i alt?',vals.reduce((a,b)=>a+b,0),'Læg alle tallene i tabellen sammen.',{visual:tb,skill:'data'});
-  if(f===2){const mx=Math.max(...vals);return MC('Hvilken frugt er der flest børn, der har valgt?',set[vals.indexOf(mx)],set.filter((_,j)=>vals[j]!==mx),'Find det største tal i tabellen.',{visual:tb,skill:'data'})}
+  if(f===2){const mx=Math.max(...vals);return MC('Hvilken frugt har flest børn valgt?',set[vals.indexOf(mx)],set.filter((_,j)=>vals[j]!==mx),'Find det største tal i tabellen.',{visual:tb,skill:'data'})}
   const j=(i+1)%set.length,big=vals[i]>vals[j]?i:j,sm=big===i?j:i;return NUM(`Hvor mange flere børn har valgt ${set[big]} end ${set[sm]}?`,vals[big]-vals[sm],'Find de to tal og træk det mindste fra det største.',{visual:tb,skill:'data'});
 });
 M2.tabelFlere=mk('tabelFlere',(L)=>{
-  const opts=['Pizza','Pasta','Fiskefrikadeller'],a=opts.map(()=>rnd(3,L===3?15:10)),b=opts.map(()=>rnd(3,L===3?15:10));
+  const opts=['Pizza','Pasta','Fiskefrikadeller'],klasse=()=>{for(;;){const k=opts.map(()=>rnd(3,L===3?12:10));if(k[0]+k[1]+k[2]<=26)return k}},a=klasse(),b=klasse(); /* højst 26 børn i en klasse */
   const tb=`<table class="tbl"><tr><th>Mad</th><th>2.a</th><th>2.b</th></tr>${opts.map((o,i)=>`<tr><th>${o}</th><td>${a[i]}</td><td>${b[i]}</td></tr>`).join('')}</table>`;
   const f=rnd(0,3),i=rnd(0,2),sa=a.reduce((x,y)=>x+y,0),sb=b.reduce((x,y)=>x+y,0);
   if(f===0)return NUM(`Hvor mange børn i 2.b har valgt ${opts[i].toLowerCase()}?`,b[i],'Find rækken med maden og søjlen 2.b.',{visual:tb,skill:'data'});
   if(f===1)return NUM(`Hvor mange børn i alt har valgt ${opts[i].toLowerCase()}, når du lægger de to klasser sammen?`,a[i]+b[i],'Læg de to tal i rækken sammen.',{visual:tb,skill:'data'});
-  if(f===2)return NUM('Hvor mange børn er der i 2.a?',sa,'Læg alle tallene i søjlen 2.a sammen.',{visual:tb,skill:'data'});
-  return sa===sb?NUM('Hvor mange børn er der i 2.b?',sb,'Læg alle tallene i søjlen 2.b sammen.',{visual:tb,skill:'data'}):MC('Hvilken klasse har flest børn i alt?',sa>sb?'2.a':'2.b',[sa>sb?'2.b':'2.a','Lige mange'],'Læg tallene i hver søjle sammen, og sammenlign.',{visual:tb,skill:'data',count:3});
+  if(f===2)return NUM('Alle børn har valgt én ret. Hvor mange børn er der i 2.a?',sa,'Læg alle tallene i søjlen 2.a sammen.',{visual:tb,skill:'data'});
+  return sa===sb?NUM('Alle børn har valgt én ret. Hvor mange børn er der i 2.b?',sb,'Læg alle tallene i søjlen 2.b sammen.',{visual:tb,skill:'data'}):MC('Alle børn har valgt én ret. Hvilken klasse har flest børn?',sa>sb?'2.a':'2.b',[sa>sb?'2.b':'2.a','Lige mange'],'Læg tallene i hver søjle sammen, og sammenlign.',{visual:tb,skill:'data',count:3});
 });
 M2.chanceBank=bank('chanceBank',[
   [1,'Du slår en terning. Kan du få 7?','Nej, det er umuligt','Ja, det er sikkert','Ja, det er muligt','Kun hvis du er heldig','Hvilke tal står der på en terning?'],
   [1,'Solen står op i morgen. Hvor sikkert er det?','Sikkert','Umuligt','Usandsynligt','Kun et gæt','Det sker hver eneste dag.'],
   [1,'En kat får vinger og flyver. Hvor sandsynligt er det?','Umuligt','Sikkert','Meget sandsynligt','Muligt','Katte kan ikke flyve.'],
   [1,'Du slår en terning. Kan du få 3?','Ja, det er muligt','Nej, det er umuligt','Det er sikkert','Det kan kun ske i spil','Hvilke tal står der på en terning?'],
-  [2,'En pose har 9 røde kugler og 1 blå. Hvilken farve får du mest sandsynligt?','Rød','Blå','Lige sandsynligt','Ingen af dem','Hvilken farve er der flest af?'],
-  [2,'En pose har 5 gule og 5 grønne kugler. Hvad er sandsynligt?','Lige sandsynligt','Gul er mest sandsynlig','Grøn er mest sandsynlig','Umuligt','Er der lige mange af hver farve?'],
+  [2,'En pose har 9 røde kugler og 1 blå. Hvilken farve får du mest sandsynligt?','Rød','Blå','De er lige sandsynlige','Ingen af dem','Hvilken farve er der flest af?'],
+  [2,'En pose har 5 gule og 5 grønne kugler. Hvilken farve får du mest sandsynligt?','De er lige sandsynlige','Gul','Grøn','Ingen af dem','Er der lige mange af hver farve?'],
   [2,'Du trækker en kugle fra en pose med kun røde kugler. Hvilken farve får du?','Rød, det er sikkert','Blå','Gul','Det kan man ikke vide','Der er kun én farve i posen.'],
-  [2,'Du slår en terning. Hvad er mest sandsynligt?','At få et tal mellem 1 og 6','At få 6','At få 1','At få 7','Tænk på, hvilke udfald der er.'],
+  [2,'Du slår en terning. Hvad er mest sandsynligt?','At få et tal fra 1 til 6','At få 6','At få 1','At få 7','Hvilke tal står der på en terning?'],
   [3,'Du slår en terning. Hvor mange forskellige tal kan du få?','6','5','12','1','Se på terningens sider.'],
-  [3,'Et lykkehjul har 4 lige store felter: 3 røde og 1 blåt. Hvilken farve rammer hjulet mest sandsynligt?','Rød','Blå','Lige sandsynligt','Ingen af dem','Hvilken farve fylder mest på hjulet?'],
+  [3,'Et lykkehjul har 4 lige store felter: 3 røde og 1 blåt. Hvilken farve stopper hjulet oftest på?','Rød','Blå','De er lige sandsynlige','Ingen af dem','Hvilken farve fylder mest på hjulet?'],
   [3,'Du slår en terning. Hvilket udsagn er rigtigt?','Tallene 1 og 6 er lige sandsynlige','Du får altid 6','Du får oftere 1 end 6','Du kan få 0','Tænk på, hvor mange sider der er med hvert tal.'],
 ]);
+const HJUL=[['røde','Rød','#e5484d'],['blå','Blå','#3b82f6'],['gule','Gul','#ffd84d']];
+const hjulSvg=f=>{const n=f.length,p=i=>{const v=2*Math.PI*i/n;return `${(80+70*Math.sin(v)).toFixed(1)} ${(84-70*Math.cos(v)).toFixed(1)}`};
+  return `<svg class="art hjul" width="170" viewBox="0 0 160 162" role="img" aria-hidden="true">${f.map((c,i)=>`<path d="M80 84 L${p(i)} A70 70 0 0 1 ${p(i+1)} Z" fill="${HJUL[c][2]}" stroke="#22402a" stroke-width="2.5" stroke-linejoin="round"/>`).join('')}<circle cx="80" cy="84" r="7" fill="#22402a"/><path d="M70 2 H90 L80 22 Z" fill="#22402a"/></svg>`};
 M2.lykkehjul=mk('lykkehjul',(L)=>{
-  const cols=[['🔴','røde'],['🔵','blå'],['🟡','gule']],n=L===1?4:L===2?6:8,c=cols.map(()=>0);
-  for(let i=0;i<n;i++)c[i<3?i:rnd(0,2)]++;
-  const vis=`<div class="emo cnt">${cols.map((x,i)=>x[0].repeat(c[i])).join('')}</div>`,i=rnd(0,2);
-  if(L<3||Math.random()<.5)return NUM(`Her er ${n} felter på et lykkehjul. Hvor mange felter er ${cols[i][1]}?`,c[i],'Tæl felterne med den farve.',{visual:vis,skill:'data'});
-  const mx=Math.max(...c),best=c.indexOf(mx);if(c.filter(v=>v===mx).length>1)return NUM(`Hvor mange felter er der i alt på hjulet?`,n,'Tæl alle felterne.',{visual:vis,skill:'data'});
-  return MC('Hvilken farve rammer hjulet mest sandsynligt?',cols[best][1][0].toUpperCase()+cols[best][1].slice(1),cols.filter((_,j)=>j!==best).map(x=>x[1][0].toUpperCase()+x[1].slice(1)),'Den farve, der fylder flest felter, rammes oftest.',{visual:vis,skill:'data'});
+  const n=L===1?4:L===2?6:8,c=[0,0,0],felter=[];
+  for(let i=0;i<n;i++){const k=i<3?i:rnd(0,2);c[k]++;felter.push(k)}
+  const visual=hjulSvg(shuffle(felter)),i=rnd(0,2),mx=Math.max(...c),best=c.indexOf(mx);
+  if(L<3||Math.random()<.5)return NUM(`Lykkehjulet har ${n} lige store felter. Hvor mange felter er ${HJUL[i][0]}?`,c[i],'Tæl felterne med den farve.',{visual,skill:'data'});
+  if(c.filter(v=>v===mx).length>1)return NUM('Hvor mange felter er der i alt på lykkehjulet?',n,'Sæt en finger på det felt, du starter med. Tæl så hele vejen rundt.',{visual,skill:'data'});
+  return MC('Hvilken farve stopper lykkehjulet oftest på?',HJUL[best][1],HJUL.filter((_,j)=>j!==best).map(x=>x[1]),'Felterne er lige store. Hvilken farve har flest felter?',{visual,skill:'data'});
 });
 /* ================= BRØKER OG ALGORITMER (Avanceret) ================= */
 M2.brokBank=bank('brokBank',[
-  [1,'Du deler en pizza i 2 lige store stykker. Hvad hedder hvert stykke?','En halv','En kvart','En ottendedel','En hel','To lige store dele hedder halve.'],
-  [1,'Du deler en kage i 4 lige store stykker. Hvad hedder hvert stykke?','En fjerdedel','En halv','En tredjedel','En ottendedel','Fire lige store dele hedder fjerdedele.'],
-  [1,'Du deler en kage i 3 lige store stykker. Hvad hedder hvert stykke?','En tredjedel','En fjerdedel','En halv','En ottendedel','Tre lige store dele hedder tredjedele.'],
-  [2,'Du deler en pizza i 8 lige store stykker. Hvad hedder hvert stykke?','En ottendedel','En fjerdedel','En halv','En tredjedel','Otte lige store dele hedder ottendedele.'],
-  [2,'Hvor mange fjerdedele er der i en hel?','4','2','8','3','Tæl, hvor mange stykker en hel pizza er delt i.'],
-  [2,'Hvor mange ottendedele er der i en hel?','8','4','2','10','Tæl, hvor mange stykker en hel pizza er delt i.'],
-  [2,'Hvor mange tredjedele er der i en hel?','3','2','4','6','Tre lige store dele hedder tredjedele.'],
+  [1,'Du deler en pizza i 2 lige store stykker. Hvad hedder hvert stykke?','En halv','En kvart','En ottendedel','En hel','Tæl stykkerne. Hvad kalder du det, når to deler lige?'],
+  [1,'Du deler en kage i 4 lige store stykker. Hvad hedder hvert stykke?','En fjerdedel','En halv','En tredjedel','En ottendedel','Tæl stykkerne. Navnet passer til antallet.'],
+  [1,'Du deler en kage i 3 lige store stykker. Hvad hedder hvert stykke?','En tredjedel','En fjerdedel','En halv','En ottendedel','Tæl stykkerne. Navnet passer til antallet.'],
+  [2,'Du deler en pizza i 8 lige store stykker. Hvad hedder hvert stykke?','En ottendedel','En fjerdedel','En halv','En tredjedel','Tæl stykkerne. Navnet passer til antallet.'],
+  [2,'Hvor mange fjerdedele er der i en hel?','4','2','8','3','Tegn en pizza, og del den i fjerdedele. Tæl stykkerne.'],
+  [2,'Hvor mange ottendedele er der i en hel?','8','4','2','10','Tegn en pizza, og del den i ottendedele. Tæl stykkerne.'],
+  [2,'Hvor mange tredjedele er der i en hel?','3','2','4','6','Tegn en pizza, og del den i tredjedele. Tæl stykkerne.'],
   [3,'Hvor mange fjerdedele er en halv?','2','1','4','3','Del en hel i 4 og tag det halve.'],
   [3,'Hvor mange ottendedele er en halv?','4','2','8','3','Del en hel i 8 og tag det halve.'],
   [3,'Hvilken er størst: en halv, en fjerdedel eller en ottendedel?','En halv','En fjerdedel','En ottendedel','De er lige store','Jo færre stykker en hel er delt i, desto større er hvert stykke.'],
   [3,'To fjerdedele af en pizza er det samme som …','en halv','en ottendedel','en tredjedel','en hel','Tegn en pizza delt i fire, og farvelæg to stykker.'],
 ]);
 M2.brokAntal=mk('brokAntal',(L)=>{
-  const names={2:'en halv',3:'en tredjedel',4:'en fjerdedel',8:'en ottendedel'},d=pick(L===1?[2,4]:L===2?[2,3,4]:[2,3,4,8]),a=rnd(2,L===3?6:5),n=d*a;
-  if(L===3&&d>2&&Math.random()<.4){const k=rnd(2,d-1);return NUM(`Hvad er ${k===1?'en':k===2?'to':'tre'} ${d===4?'fjerdedele':d===3?'tredjedele':d===8?'ottendedele':'halve'} af ${n}?`,k*a,`Find først en ${d===4?'fjerdedel':d===3?'tredjedel':d===8?'ottendedel':'halv'} af ${n}. Gang så med ${k}.`,{skill:'gd'})}
+  const names={2:'halvdelen',3:'en tredjedel',4:'en fjerdedel',8:'en ottendedel'},d=pick(L===1?[2,4]:L===2?[2,3,4]:[2,3,4,8]),a=rnd(2,L===3&&d<8?6:5),n=d*a;
+  if(L===3&&d>2&&Math.random()<.4){const k=rnd(2,Math.min(3,d-1));return NUM(`Hvad er ${k===2?'to':'tre'} ${d===4?'fjerdedele':d===3?'tredjedele':d===8?'ottendedele':'halve'} af ${n}?`,k*a,`Find først en ${d===4?'fjerdedel':d===3?'tredjedel':d===8?'ottendedel':'halv'} af ${n}. Gang så med ${k}.`,{skill:'gd'})}
   return NUM(`Hvad er ${names[d]} af ${n}?`,a,`Del ${n} i ${d} lige store dele.`,{skill:'gd'});
 });
 M2.algo=mk('algo',(L)=>{
   const a=rnd(2,9);
-  if(L===1){const b=rnd(2,5);return NUM(`Start med ${a}. Læg ${b} til. Hvad får du?`,a+b,'Følg trinene et ad gangen.',{skill:'plus'})}
-  if(L===2){const b=rnd(2,6);return NUM(`Start med ${a}. Læg ${b} til. Fordobl så tallet. Hvad får du?`,2*(a+b),'Følg trinene et ad gangen. Fordobl betyder at gange med 2.',{skill:'plus'})}
-  const b=rnd(1,4);return NUM(`Start med ${a*2}. Tag halvdelen. Træk så ${b} fra. Læg til sidst 10 til. Hvad får du?`,a-b+10,'Følg trinene et ad gangen.',{skill:'plus'});
+  if(L===1){const b=rnd(2,5);return NUM(`Start med ${a}. Læg ${b} til. Hvad får du?`,a+b,'Tag ét trin ad gangen, og skriv tallet ned hver gang.',{skill:'plus'})}
+  if(L===2){const b=rnd(2,6);return NUM(`Start med ${a}. Læg ${b} til. Fordobl så tallet. Hvad får du?`,2*(a+b),'Tag ét trin ad gangen. Fordobl betyder, at du lægger tallet til sig selv.',{skill:'plus'})}
+  const b=rnd(1,Math.min(4,a-1));return NUM(`Start med ${a*2}. Tag halvdelen. Træk så ${b} fra. Læg til sidst 10 til. Hvad får du?`,a-b+10,'Tag ét trin ad gangen, og skriv tallet ned hver gang.',{skill:'plus'});
 });
 M2.maskine=mk('maskine',(L)=>{
-  const k=rnd(2,L===1?5:9);
-  if(L===1)return NUM(`En talmaskine lægger ${k} til. Hvad kommer ud, når 8 kommer ind?`,8+k,`Læg ${k} til 8.`,{skill:'plus'});
-  const a=rnd(3,9);if(L===2)return NUM(`En talmaskine ganger med 2 og lægger så ${k} til. Hvad kommer ud, når ${a} kommer ind?`,2*a+k,'Gang først med 2. Læg så tallet til.',{skill:'plus'});
+  const k=rnd(2,L===1?5:9),a=rnd(3,L===1?15:9);
+  if(L===1)return NUM(`En talmaskine lægger ${k} til. Hvad kommer ud, når ${a} kommer ind?`,a+k,`Læg ${k} til ${a}.`,{skill:'plus'});
+  if(L===2)return NUM(`En talmaskine ganger med 2 og lægger så ${k} til. Hvad kommer ud, når ${a} kommer ind?`,2*a+k,`Gang først ${a} med 2. Læg så ${k} til.`,{skill:'plus'});
   const out=2*a+k;return NUM(`Maskinen ganger med 2 og lægger så ${k} til. Der kom ${out} ud. Hvad kom der ind?`,a,`Gå baglæns: træk ${k} fra, og del så med 2.`,{skill:'plus'});
 });
 /* ================= KORT OG RUTER ================= */
@@ -555,7 +583,7 @@ M2.kortRute=mk('kortRute',(L)=>{
   if(L===1)mv(pick([V,Hh]));else{mv(V);mv(Hh)}
   const cell=(c,r)=>String.fromCharCode(64+c)+r,rowsA=[];
   const g=`<table class="tbl gref"><tr><th></th>${[1,2,3,4,5].map(c=>`<th>${String.fromCharCode(64+c)}</th>`).join('')}</tr>${[1,2,3,4,5].map(r=>`<tr><th>${r}</th>${[1,2,3,4,5].map(c=>`<td>${c===x0&&r===y0?'🚩':''}</td>`).join('')}</tr>`).join('')}</table>`;
-  return MC(`Du starter ved 🚩 på ${cell(x0,y0)}. Du går ${steps.join(' og ')}. Hvor lander du?`,cell(x,y),[cell(Math.min(5,x+1),y),cell(x,Math.min(5,y+1)),cell(Math.max(1,x-1),Math.max(1,y-1))].filter(v=>v!==cell(x,y)),'Tag ét skridt ad gangen på kortet. Bogstavet er søjlen, tallet er rækken.',{visual:g,skill:'form'});
+  return MC(`Du starter ved flaget 🚩 på ${cell(x0,y0)}. Du går ${steps.join(' og ')}. Hvor lander du?`,cell(x,y),shuffle([[x+1,y],[x-1,y],[x,y+1],[x,y-1],[x===5?4:x+1,y===5?4:y+1]].filter(([c,r])=>c>0&&c<6&&r>0&&r<6&&(c!==x||r!==y)).map(([c,r])=>cell(c,r)).filter((v,i,a)=>a.indexOf(v)===i)).slice(0,3),'Tag ét skridt ad gangen på kortet. Bogstavet viser søjlen, og tallet viser rækken.',{visual:g,skill:'form'});
 });
 
 /* Tal i ord: begge veje */
@@ -572,6 +600,27 @@ M2.talOrd2=mk('talOrd2',(L)=>{
 
 /* ================= SIDERNE ================= */
 const T=G.tabel,Dv=G.divT;
+/* De fælles opgavetyper går op til 4. klasse på niveau 3. Her trækkes der om, til opgaven passer til 2. klasse:
+   gange og dele i 2-, 3-, 4-, 5- og 10-tabellen, og tal til 1.000. Navnet følger med, så siderne stadig kender opgavetypen. */
+const kun=(name,gen,ok,ret)=>mk(name,(L,t,seen)=>{let x;for(let i=0;i<500;i++){x=gen(L,t,seen);if(ok(x,tal(x.prompt),L))break}return ret?ret(x):x});
+const tal=p=>(String(p).replace(/<[^>]+>/g,'').replace(/(\d)\.(?=\d{3})/g,'$1').match(/\d+/g)||[]).map(Number);
+const TAB=[2,3,4,5,10],iTab=(a,b)=>a<=10&&b<=10&&(TAB.includes(a)||TAB.includes(b));
+const V={
+  areal:kun('areal',G.areal,(x,n,L)=>L<3||x.answer<=50&&/(\D|^)(4|5|10) cm/.test(String(x.visual))&&[4,5,10].some(d=>x.answer%d===0&&x.answer/d<=10)),
+  omkreds:kun('omkreds',G.omkreds,x=>x.answer<=60),
+  styk:kun('styk',G.styk,(x,[a,k,b],L)=>L===1||[5,10].includes(k/a)&&a!==b),
+  kalender:kun('kalender',G.kalender,(x,[a],L)=>L<3||(/døgn/.test(x.prompt)?a===2:a<=(/uger/.test(x.prompt)?5:4))),
+  tekst5:kun('tekst5',G.tekst5,(x,n)=>iTab(n[0],n[1])),
+  tekst6:kun('tekst6',G.tekst6,(x,n)=>TAB.includes(n[1])),
+  gange2c:kun('gange2c',G.gange2c,x=>x.answer<=200&&/(^|\D)[2-5]\D/.test(x.eq)),
+  talmaskine:kun('talmaskine',AV.talmaskine,(x,n,L)=>{const ind=n[n.length-1];return L===3||x.kind!=='num'||ind<=10||x.answer<=2*ind||x.answer===10*ind||ind===20}),
+  overslag:kun('overslag',X.overslag,x=>tal(x.answer)[0]<=1000),
+  regel:kun('regel',X.regel,x=>{const s=tal(x.eq),d=Math.abs(s[1]-s[0]);return Math.max(...s)<=100&&(s[2]===2*s[1]||TAB.includes(d))&&(x.kind!=='num'||x.answer<=100)}),
+  multipla:kun('multipla',X.multipla,(x,n,L)=>L!==2||n[1]<=4),
+  restHistorie:kun('restHistorie',X.restHistorie,(x,n)=>n[1]<=5),
+  kanterHjoerner:kun('kanterHjoerner',X.kanterHjoerner,x=>!!x.visual),
+  brokOrd:kun('brokOrd',X.brokOrd,x=>!/hedder tallet/.test(x.prompt)&&!/>(5|6|10)<\/(span><\/span|i><\/span)>/.test(x.prompt),x=>Object.assign(x,{hint:'Det øverste tal siger, hvor mange dele du har. Det nederste siger, hvor mange dele det hele er delt i.'}))
+};
 /* ---- Del 1: Tal ---- */
 side2('m2_te','te','Tal til 100','Hundreder, tiere og enere','tal',
   [[G.tiereEnere,1,3,5],[M2.veksl,1,3,5],[G.tiere100,1,2,4],[M2.talFoer,1,1,4]],
@@ -628,7 +677,7 @@ side2('m2_21p','21p','Plus: to cifre og et ciffer','Plus med mente','plus',
   [[G.to1p,3,3,5],[M2.papPlus,1,1,5],[X.hop,1,2,5],[M2.stratA,1,2,5]]);
 side2('m2_22p','22p','Plus med to cifre','Plus med to og tre cifre','plus',
   [[G.to2p,1,2,6],[M2.tiereReg,2,2,4],[G.tekst2,2,2,5],[M2.hPlus,2,2,5]],
-  [[M2.papPlus,2,3,6],[G.to2p,3,3,5],[G.tre_p,1,1,5],[X.overslag,1,1,5]]);
+  [[M2.papPlus,2,3,6],[G.to2p,3,3,5],[G.tre_p,1,1,5],[V.overslag,1,1,5]]);
 side2(null,'p10','Plus med tiere','Hop på tallinjen','plus',
   [[M2.tiereReg,1,3,6],[G.tiere100,2,3,5],[G.to2p,1,1,5],[G.venner,3,3,4]],
   [[X.hop,1,2,6],[M2.tiereRegA,1,3,5],[X.hovedregning,1,1,5],[M2.stratA,2,2,5]]);
@@ -665,13 +714,13 @@ side2(null,'mf','Hvor mange flere?','Forskellen mellem to tal','minus',
   [[AV.ubekendt,1,1,5],[M2.hAlder,3,3,5],[G.diagram,3,3,5],[G.to2m,3,3,5]]);
 side2(null,'mk','Kontrollér med plus','Kontrol og overslag','minus',
   [[X.kontrol,1,1,6],[G.to1m,2,3,5],[G.to2m,1,2,5],[G.mangler,2,2,4]],
-  [[X.kontrol,2,3,5],[X.overslag,1,2,5],[X.afrund2,1,1,5],[G.afrund,1,2,5]]);
+  [[X.kontrol,2,3,5],[V.overslag,1,2,5],[X.afrund2,1,1,5],[G.afrund,1,2,5]]);
 side2(null,'pmm','Plus og minus blandet','Plus og minus: repetition','auto',
   [[G.to2p,1,2,5],[G.to2m,1,2,5],[G.minus20,2,3,5],[M2.hTrin,1,1,5]],
   [[M2.papPlus,2,3,5],[M2.papMinus,2,3,5],[M2.stratA,1,3,5],[X.hovedregning,1,1,5]]);
 side2('m2_rv','rv','Hvilket regnestykke?','Hvilket regnestykke?','auto',
   [[G.regnestykkeValg,1,3,6],[M2.hMinus,1,2,5],[M2.hUbek,1,2,5],[M2.hPlus,1,2,4]],
-  [[G.regnestykkeValg,3,3,6],[M2.hAlder,3,3,5],[M2.hTrin,2,3,5],[G.tekst5,1,1,4]]);
+  [[G.regnestykkeValg,3,3,6],[M2.hAlder,3,3,5],[M2.hTrin,2,3,5],[V.tekst5,1,1,4]]);
 /* ---- Del 5: Gange ---- */
 side2('m2_gb','gb','Gange med billeder','Gange med rækker','gd',
   [[G.grupper,1,3,6],[M2.raekke,1,3,6],[M2.gentagen,1,1,4],[M2.hverdagB,1,1,4]],
@@ -684,42 +733,42 @@ side2(null,'t2','2-tabellen','2- og 3-tabellen','gd',
   [[M2.t3,1,3,6],[M2.t2,3,3,5],[M2.findA,1,1,5],[X.multipla2,1,1,5]]);
 side2(null,'t5','5-tabellen','4- og 5-tabellen','gd',
   [[M2.t5,1,3,6],[M2.findB,1,2,5],[M2.moenterAntal,1,1,5],[M2.springB,1,1,4]],
-  [[M2.t4,1,3,6],[M2.t5,3,3,5],[X.gitter,1,1,5],[X.multipla,1,1,5]]);
+  [[M2.t4,1,3,6],[M2.t5,3,3,5],[X.gitter,1,1,5],[V.multipla,1,1,5]]);
 side2(null,'t10','10-tabellen','10-tabellen og store tal','gd',
   [[M2.t10,1,3,6],[G.tiere100,1,1,5],[M2.tiereReg,1,1,5],[M2.moenterAntal,2,2,4]],
-  [[AV.gange10,1,1,6],[M2.t10,3,3,5],[G.gange2c,1,1,5],[X.gange01,2,2,4]]);
+  [[AV.gange10,1,1,6],[M2.t10,3,3,5],[V.gange2c,1,1,5],[X.gange01,2,2,4]]);
 side2('m2_t25','t25','2-, 5- og 10-tabellen','2-, 3-, 4-, 5- og 10-tabellen','gd',
   [[M2.t25,1,3,7],[M2.iTabel,1,2,5],[M2.hverdagB,2,3,5],[M2.springB,2,2,4]],
-  [[M2.t2345,1,3,7],[M2.iTabel,3,3,5],[M2.hverdagA,2,3,4],[X.gitter,1,2,5]]);
+  [[M2.t2345,1,3,7],[M2.iTabel,3,3,5],[M2.hverdagA,2,3,4],[X.gitter,1,1,5]]);
 side2(null,'gh','Gange-historier','Gange-historier','gd',
-  [[G.tekst5,1,1,6],[M2.hverdagB,2,3,5],[G.styk,1,1,5],[G.kombinatorik,1,1,4]],
-  [[G.tekst5,1,1,6],[G.styk,1,2,5],[G.kombinatorik,1,2,5],[M2.hverdagA,3,3,4]]);
+  [[V.tekst5,1,1,6],[M2.hverdagB,2,3,5],[V.styk,1,1,5],[G.kombinatorik,1,1,4]],
+  [[V.tekst5,1,1,6],[V.styk,1,2,5],[G.kombinatorik,1,2,5],[M2.hverdagA,3,3,4]]);
 side2(null,'gx','Gange og mønstre','Kvadrater og mønstre','gd',
   [[G.moenster,1,2,5],[M2.springB,2,3,5],[M2.dobbelt,2,2,5],[M2.t25,3,3,5]],
-  [[X.kvadrat,1,1,5],[X.multipla,1,2,5],[G.moenster,3,3,5],[X.regel,1,1,5]]);
+  [[X.kvadrat,1,1,5],[V.multipla,1,2,5],[G.moenster,3,3,5],[V.regel,1,1,5]]);
 
 /* ---- Del 6: Deling og dele af en helhed ---- */
 side2('m2_dl','dl','Del lige over','Deling og grupper','gd',
-  [[G.deling,1,3,6],[M2.delHist,1,1,5],[M2.delTal,1,1,5],[G.tekst6,1,1,4]],
+  [[G.deling,1,3,6],[M2.delHist,1,1,5],[M2.delTal,1,1,5],[V.tekst6,1,1,4]],
   [[G.deling,3,3,5],[M2.delHist,3,3,5],[X.gentagenMinus,1,1,5],[X.omvendt,1,1,5]]);
 side2(null,'dg','Del i grupper','Hvor mange i hver gruppe?','gd',
-  [[M2.delHist,2,3,6],[G.tekst6,1,2,5],[M2.delTal,2,3,5],[G.grupper,1,1,4]],
-  [[M2.delTal,3,3,6],[X.restHistorie,1,1,5],[G.tekst6,3,3,5],[X.omvendt,1,1,4]]);
+  [[M2.delHist,2,3,6],[V.tekst6,1,2,5],[M2.delTal,2,3,5],[G.grupper,1,1,4]],
+  [[M2.delTal,3,3,6],[V.restHistorie,1,1,5],[V.tekst6,3,3,5],[X.omvendt,1,1,4]]);
 side2(null,'dd','Del med 2, 5 og 10','Del med 3 og 4','gd',
   [[M2.delTal,1,3,6],[M2.omvendt,1,1,5],[Dv([2,5,10]),1,3,5],[M2.dobbelt,1,2,4]],
   [[Dv([3,4]),1,3,6],[M2.omvendt,2,3,5],[X.omvendt,1,1,5],[M2.delTal,3,3,4]]);
 side2(null,'hv','Halvdelen','Halve og kvarte','gd',
   [[G.dobbeltHalv,1,2,6],[M2.dobbelt,2,2,5],[AV.brokAfAntal,1,1,5],[G.delKende,1,1,4]],
-  [[M2.brokAntal,1,2,6],[AV.brokFigur,1,1,5],[M2.brokBank,1,2,5],[X.brokOrd,1,1,4]]);
+  [[M2.brokAntal,1,2,6],[AV.brokFigur,1,1,5],[M2.brokBank,1,2,5],[V.brokOrd,1,1,4]]);
 side2(null,'bf','Lige store dele','Halve, kvarte og ottendedele','tal',
   [[G.delKende,1,1,5],[AV.brokFigur,1,1,4],[M2.brokBank,1,2,5],[M2.brokAntal,1,1,4],[G.dobbeltHalv,1,1,3]],
-  [[M2.brokBank,2,3,6],[X.brokOrd,1,1,5],[M2.brokAntal,2,3,5],[G.brokStorst,1,1,4]]);
+  [[M2.brokBank,2,3,6],[V.brokOrd,1,1,5],[M2.brokAntal,2,3,5],[G.brokStorst,1,1,4]]);
 side2(null,'bt','Halve og fjerdedele af antal','Tredjedele og ottendedele','gd',
   [[M2.brokAntal,1,1,6],[AV.brokAfAntal,1,1,5],[M2.dobbelt,1,1,5],[M2.delTal,1,1,4]],
-  [[M2.brokAntal,2,3,6],[M2.brokBank,2,3,5],[G.brokAfTal,1,1,5],[X.brokOrd,1,1,5]]);
+  [[M2.brokAntal,2,3,6],[M2.brokBank,2,3,5],[G.brokAfTal,1,1,5],[V.brokOrd,1,1,5]]);
 side2(null,'dt','Dele-historier','Dele med rest','gd',
-  [[G.tekst6,1,2,6],[M2.delHist,1,3,5],[G.deling,1,2,5],[M2.hverdagB,3,3,4]],
-  [[X.restHistorie,1,2,6],[G.rest,1,1,5],[M2.delHist,3,3,5],[G.tekst6,3,3,4]]);
+  [[V.tekst6,1,2,6],[M2.delHist,1,3,5],[G.deling,1,2,5],[M2.hverdagB,3,3,4]],
+  [[V.restHistorie,1,2,6],[G.rest,1,1,5],[M2.delHist,3,3,5],[V.tekst6,3,3,4]]);
 side2(null,'dr','Repetition: gange og dele','Repetition: gange og dele','gd',
   [[M2.t25,1,3,5],[M2.delTal,1,3,5],[G.grupper,1,3,5],[M2.omvendt,1,2,5]],
   [[M2.t2345,2,3,5],[M2.delTal,3,3,5],[X.omvendt,1,1,5],[X.tegnMangler,1,1,5]]);
@@ -737,16 +786,16 @@ side2(null,'kd','Klokken og dagen','Tid og enheder','tid',
   [[M2.tidB,1,2,6],[M2.dagSkift,1,1,5],[M2.klokPlus,1,1,5],[M2.klokHjul,1,1,4]],
   [[M2.tidB,3,3,6],[M2.klokMin,2,3,5],[G.digital,2,3,5],[M2.dagSkift,3,3,4]]);
 side2('m2_ku','ku','Kalenderen','Kalenderregning','tid',
-  [[G.kalenderLaes,1,2,6],[G.kalender,1,2,5],[M2.dagSkift,1,2,5],[M2.tidB,2,2,4]],
-  [[G.kalenderLaes,3,3,5],[X.dageMellem,1,3,6],[G.kalender,3,3,5],[M2.dagSkift,3,3,4]]);
+  [[G.kalenderLaes,1,2,6],[V.kalender,1,2,5],[M2.dagSkift,1,2,5],[M2.tidB,2,2,4]],
+  [[G.kalenderLaes,3,3,5],[X.dageMellem,1,3,6],[V.kalender,3,3,5],[M2.dagSkift,3,3,4]]);
 side2(null,'ka','Ugedage og måneder','Årets gang','tid',
-  [[G.kalender,1,2,6],[M2.dagSkift,1,2,5],[M2.tidB,1,2,5],[G.aarstid,1,1,4]],
-  [[G.kalender,3,3,5],[X.dageMellem,1,2,5],[G.kalenderLaes,2,3,5],[M2.tidB,3,3,5]]);
+  [[V.kalender,1,2,6],[M2.dagSkift,1,2,5],[M2.tidB,1,2,5],[G.aarstid,1,1,4]],
+  [[V.kalender,3,3,5],[X.dageMellem,1,2,5],[G.kalenderLaes,2,3,5],[M2.tidB,3,3,5]]);
 side2(null,'kt','Hvor lang tid?','Varighed','tid',
   [[M2.klokMin,1,2,6],[G.varighed,1,1,5],[M2.tidB,2,3,5],[M2.klokPlus,2,3,4]],
   [[G.varighed,2,3,6],[X.minutterMellem,1,2,5],[X.koreplan,1,1,5],[M2.klokMin,3,3,4]]);
 side2(null,'kr','Repetition: tid','Repetition: tid','tid',
-  [[M2.klokKvart,2,3,5],[M2.klok5B,1,2,5],[G.kalender,1,2,5],[M2.klokMin,1,2,5]],
+  [[M2.klokKvart,2,3,5],[M2.klok5B,1,2,5],[V.kalender,1,2,5],[M2.klokMin,1,2,5]],
   [[G.klok5,3,3,5],[G.varighed,3,3,5],[X.dageMellem,2,3,5],[G.digital,3,3,5]]);
 /* ---- Del 8: Måling ---- */
 side2('m2_cm','cm','Centimeter og meter','Centimeter, meter og millimeter','form',
@@ -757,7 +806,7 @@ side2('m2_sk','sk','Hvad passer bedst?','Skøn og mål','form',
   [[AV.skoenAntal,1,3,6],[G.skoen,3,3,5],[X.enhedVal,1,3,5],[M2.maalValg,3,3,5]]);
 side2('m2_vs','vs','Vægt i kilo','Kilogram og gram','form',
   [[G.vaegtSkaal,1,3,6],[G.tungest,1,1,5],[M2.hVaegt,1,1,5],[X.ordnMasse,1,1,4]],
-  [[G.vaegt,1,3,6],[M2.kgg,1,3,5],[X.ordnMasse,1,1,5],[G.vaegtSkaal,3,3,4]]);
+  [[G.vaegt,1,3,6],[M2.kgg,1,3,5],[M2.ordnVaegt,1,3,5],[G.vaegtSkaal,3,3,4]]);
 side2('m2_rm','rm','Liter og deciliter','Liter, deciliter og milliliter','form',
   [[G.rumfang,1,3,6],[M2.dlLiter,1,2,5],[M2.hRum,1,1,5],[M2.maalValg,2,3,4]],
   [[M2.dlLiter,1,3,6],[X.ml,1,1,5],[G.rumfang,3,3,5],[X.enhedVal,2,2,4]]);
@@ -765,11 +814,11 @@ side2('m2_tm','tm','Termometeret','Grader og temperatur','form',
   [[G.termometer,1,2,6],[M2.termHist,1,2,6],[M2.maalValg,1,1,4],[M2.hTemp,1,1,4]],
   [[M2.termHist,2,3,6],[G.termometer,3,3,5],[M2.hTemp,3,3,5],[M2.maalValg,2,3,4]]);
 side2('m2_om','om','Omkreds','Omkreds','form',
-  [[G.omkreds2,1,2,6],[M2.rektOmkreds,1,2,5],[G.omkreds,1,1,5],[M2.figTael,1,1,4]],
-  [[M2.rektOmkreds,3,3,6],[G.omkreds2,3,3,5],[G.omkreds,2,2,5],[M2.hLaengde,2,3,4]]);
+  [[G.omkreds2,1,2,6],[M2.rektOmkreds,1,2,5],[V.omkreds,1,1,5],[M2.figTael,1,1,4]],
+  [[M2.rektOmkreds,3,3,6],[G.omkreds2,3,3,5],[V.omkreds,2,2,5],[M2.hLaengde,2,3,4]]);
 side2('m2_ar','ar','Areal','Areal','form',
-  [[G.arealFig,1,2,6],[M2.rektAreal,1,2,6],[G.areal,1,1,5],[M2.gentagen,1,1,3]],
-  [[M2.rektAreal,3,3,6],[G.arealFig,3,3,5],[G.areal,2,3,5],[X.kubik,1,1,4]]);
+  [[G.arealFig,1,2,6],[M2.rektAreal,1,2,6],[V.areal,1,1,5],[M2.gentagen,1,1,3]],
+  [[M2.rektAreal,3,3,6],[G.arealFig,3,3,5],[V.areal,2,3,5],[X.kubik,1,1,4]]);
 side2(null,'ml','Måle-historier','Måle-historier','form',
   [[M2.maalHist,1,3,6],[M2.termHist,1,1,5],[M2.cmm,1,1,5],[M2.dlLiter,1,1,4]],
   [[M2.maalHist,3,3,6],[M2.kgg,2,3,5],[M2.cmm,3,3,5],[M2.dlLiter,3,3,4]]);
@@ -781,8 +830,8 @@ side2('m2_fh','fh','Figurer og hjørner','Figurernes egenskaber','form',
   [[G.figurer,1,2,6],[M2.figTael,1,3,6],[M2.figBank,1,2,5],[M2.vinkelBank,1,1,3]],
   [[X.polygon,1,2,6],[X.firkant,1,1,5],[M2.figBank,3,3,5],[M2.figTael,3,3,5]]);
 side2('m2_rf','rf','Rumlige figurer','Flader, kanter og hjørner','form',
-  [[G.former3d,1,2,6],[M2.rumBank,1,2,6],[G.figurer,3,3,4],[X.kanterHjoerner,1,1,4]],
-  [[G.former3d,3,3,5],[X.kanterHjoerner,1,2,5],[M2.rumBank,3,3,5],[X.udfold,1,1,5]]);
+  [[G.former3d,1,2,6],[M2.rumBank,1,2,6],[G.figurer,3,3,4],[V.kanterHjoerner,1,1,4]],
+  [[G.former3d,3,3,5],[V.kanterHjoerner,1,2,5],[M2.rumBank,3,3,5],[X.udfold,1,1,5]]);
 side2('m2_sy','sy','Spejling','Spejling og flytning','form',
   [[G.symmetri,1,2,6],[M2.spejlRaekke,1,3,6],[G.moenster,1,2,5],[G.udenfor,1,2,3]],
   [[G.symmetri,3,3,5],[M2.spejlRaekke,3,3,5],[X.flytning,1,1,6],[X.udfold,1,1,4]]);
@@ -791,23 +840,23 @@ side2(null,'kl','Byg med klodser','Klodsfigurer','form',
   [[X.klodsSet,1,1,5],[X.klodsFarve,1,1,4],[X.kubik,1,1,5],[X.klodsTael,3,3,6]]);
 side2(null,'mo','Mønstre','Talmønstre og regler','tal',
   [[G.moenster,1,3,6],[M2.springB,1,3,5],[G.udenfor,1,3,5],[G.raekker,1,2,4]],
-  [[X.regel,1,2,6],[AV.talmaskine,1,3,5],[M2.springA,2,3,5],[G.moenster,3,3,4]]);
+  [[V.regel,1,2,6],[V.talmaskine,1,3,5],[M2.springA,2,3,5],[G.moenster,3,3,4]]);
 side2(null,'kk','Hvor er den?','Kort og ruter','form',
   [[G.placering,1,2,6],[M2.kortRute,1,2,6],[G.udenfor,1,2,4],[G.symmetri,1,1,4]],
   [[M2.kortRute,3,3,6],[X.gitterRef,1,3,5],[X.kompas,1,3,5],[G.placering,3,3,4]]);
 side2(null,'al','Repetition: figurer og rum','Algoritmer og talmaskiner','form',
   [[G.figurer,2,3,5],[G.former3d,2,3,5],[G.symmetri,2,3,5],[G.vinkler,1,2,5]],
-  [[M2.algo,1,3,6],[M2.maskine,1,3,6],[AV.talmaskine,1,3,5],[X.regel,2,3,4]]);
+  [[M2.algo,1,3,6],[M2.maskine,1,3,6],[V.talmaskine,1,3,5],[V.regel,2,3,4]]);
 /* ---- Del 10: Penge, data og chance ---- */
 side2('m2_pe','pe','Penge','Mønter og sedler','penge',
   [[G.taelPenge,1,2,6],[G.penge0,1,2,5],[M2.moenterKombi,1,2,5],[M2.moenterAntal,1,2,4]],
-  [[G.taelPenge,3,3,6],[M2.moenterKombi,3,3,5],[M2.moenterAntal,3,3,5],[G.oere,1,2,5]]);
+  [[G.taelPenge,3,3,6],[M2.moenterKombi,3,3,5],[M2.moenterAntal,3,3,5],[G.oere,1,1,5]]);
 side2('m2_bp','bp','Byttepenge','Byttepenge og priser','penge',
   [[G.byttepenge,1,3,6],[G.raad,1,2,5],[M2.prisHist,1,2,5],[G.tilsammen,1,1,4]],
   [[G.byttepenge,3,3,5],[G.raad,3,3,5],[G.tilsammen,2,3,5],[M2.sparegris,2,3,5]]);
 side2(null,'pq','Penge-historier','Penge og regning','penge',
-  [[M2.prisHist,1,3,6],[M2.sparegris,1,2,5],[G.tilsammen,1,2,5],[G.styk,1,1,4]],
-  [[M2.sparegris,3,3,5],[G.styk,1,2,5],[X.pengeGD,1,1,5],[G.tilsammen,3,3,5]]);
+  [[M2.prisHist,1,3,6],[M2.sparegris,1,2,5],[G.tilsammen,1,2,5],[V.styk,1,1,4]],
+  [[M2.sparegris,3,3,5],[V.styk,1,2,5],[X.pengeGD,1,1,5],[G.tilsammen,3,3,5]]);
 side2('m2_sd','sd','Søjlediagrammer','Søjlediagrammer og spørgsmål','data',
   [[G.diagram,1,2,6],[M2.tabelLaes,1,2,6],[G.flest,1,2,4],[G.taellestreger,1,1,4]],
   [[G.diagram,3,3,6],[M2.tabelFlere,1,3,6],[X.todelt,1,1,5],[M2.tabelLaes,3,3,4]]);
@@ -816,7 +865,7 @@ side2('m2_pt','pt','Billeddiagrammer','Billeddiagrammer','data',
   [[G.piktogram,3,3,6],[X.todelt,1,1,5],[M2.tabelFlere,1,2,5],[G.taellestreger,3,3,4]]);
 side2('m2_tb','tb','Tællestreger og tabeller','Skøn og tabeller','data',
   [[G.taellestreger,1,3,6],[M2.tabelLaes,1,3,6],[G.piktogram,1,1,4],[G.diagram,1,1,4]],
-  [[AV.skoenAntal,1,3,6],[M2.tabelFlere,2,3,6],[G.taellestreger,3,3,4],[X.overslag,1,1,4]]);
+  [[AV.skoenAntal,1,3,6],[M2.tabelFlere,2,3,6],[G.taellestreger,3,3,4],[V.overslag,1,1,4]]);
 side2('m2_ch','ch','Chance','Chance og muligheder','data',
   [[G.chance,1,2,6],[M2.chanceBank,1,2,6],[M2.lykkehjul,1,2,5],[G.kombinatorik,1,1,3]],
   [[X.chanceOrd,1,3,6],[M2.chanceBank,3,3,5],[M2.lykkehjul,3,3,5],[G.kombinatorik,1,3,5]]);
@@ -863,8 +912,8 @@ const mkPool=(id,raw)=>{
   P.G=(raw.g||[]).map((s,i)=>{const a=cut(s);return {k:id+'g'+i,i,l:+a[0],p:a[1],r:a[2],w:[a[3],a[4],a[5]],h:a[6],x:a[7]||''}});
   /* c: sortering  {l,g:[[gruppe,beskrivelse,'ord,ord,ord,ord']]} */
   P.C=(raw.c||[]).map((c,i)=>({k:id+'c'+i,i,l:c.l,g:c.g.map(g=>[g[0],g[1],g[2].split(',')])}));
-  /* b: tabeller  [niveau,titel,spm flest,spm færrest,spm værdi med {},rækker] */
-  P.B=(raw.b||[]).map((b,i)=>({k:id+'b'+i,i,l:b[0],t:b[1],mx:b[2],mn:b[3],vq:b[4],rows:b[5],u:b[6]||''}));
+  /* b: tabeller  [niveau,titel,spm flest,spm færrest,spm værdi med {},rækker,enhed,'forskel'?]  række = [navn,tal,navnet i spørgsmålet?,navnet i regneopgaver?]. 'forskel' = tal, det ikke giver mening at lægge sammen (grader, puls, decibel, længder) */
+  P.B=(raw.b||[]).map((b,i)=>({k:id+'b'+i,i,l:b[0],t:b[1],mx:b[2],mn:b[3],vq:b[4],rows:b[5],u:b[6]||'',d:b[7]==='forskel'}));
   /* x: tekst {h,r,qs:[…som f]} */
   P.X=raw.x?{h:raw.x.h,r:raw.x.r,e:raw.x.e||'',qs:raw.x.qs.map((s,i)=>{const a=cut(s);return {k:id+'x'+i,l:+a[0],p:a[1],r:a[2],w:[a[3],a[4],a[5]],h:a[6],x:a[7]||''}})}:null;
   return P;
@@ -893,15 +942,14 @@ const tabHtml=b=>{const mx=Math.max(...b.rows.map(r=>r[1])),k=Math.min(18,Math.f
   return `<table class="tab" style="margin:.4em auto;border-collapse:collapse;text-align:left"><caption style="font-weight:700;padding:.2em">${b.t}</caption>${b.rows.map(r=>`<tr><td style="padding:.15em .6em;border-bottom:1px solid #ccc">${r[0]}</td><td style="padding:.15em .6em;border-bottom:1px solid #ccc"><span style="display:inline-block;height:.9em;width:${r[1]*k}px;max-width:150px;background:#7cc576;border-radius:3px"></span></td><td style="padding:.15em .6em;border-bottom:1px solid #ccc;font-weight:700">${r[1]}${b.u?' '+b.u:''}</td></tr>`).join('')}</table>`};
 const numWrong=(v,n)=>{const c=[v+1,v-1,v+2,v-2,v+3,v+10,v-3].filter(x=>x>=0&&x!==v);return sample(c.slice(0,6),3)};
 const tabel=(P,mode)=>named((L,t,seen)=>{const b=choose(P.B,L,seen),r=b.rows;let m;
-  const pk=mode==='l'?pick([0,1,2,2]):pick([3,4,5]);
+  const tot=r.reduce((s,x)=>s+x[1],0);let pk=mode==='l'?pick([0,1,2,2]):b.d?3:pick([3,4,5]);if(pk===5&&tot>200)pk=4;
   const vis=tabHtml(b);
   if(pk===0){const mx=Math.max(...r.map(x=>x[1])),w=r.filter(x=>x[1]===mx);if(w.length===1)return Object.assign(mkq(b.mx,w[0][0],sample(r.filter(x=>x[1]!==mx).map(x=>x[0]),3),'Find den længste søjle og det største tal.','',''),{visual:vis})}
   if(pk===1){const mn=Math.min(...r.map(x=>x[1])),w=r.filter(x=>x[1]===mn);if(w.length===1)return Object.assign(mkq(b.mn,w[0][0],sample(r.filter(x=>x[1]!==mn).map(x=>x[0]),3),'Find den korteste søjle og det mindste tal.','',''),{visual:vis})}
-  if(pk<=2){const x=pick(r);return Object.assign(mkq(b.vq.replace('{}',x[0]),String(x[1]),numWrong(x[1]).map(String),`Find rækken med »${x[0]}«, og læs tallet i den.`,'',''),{visual:vis})}
-  const two=sample(r,2),a=two[0],c=two[1];
-  if(pk===3){const d=Math.abs(a[1]-c[1]);if(d>0)return Object.assign(mkq(`Hvad er forskellen mellem tallet for <b>${a[0]}</b> og tallet for <b>${c[0]}</b>?`,String(d),numWrong(d).map(String),'Læs begge tal. Træk det mindste fra det største.','',''),{visual:vis})}
-  if(pk===4){const s=a[1]+c[1];return Object.assign(mkq(`Læg tallene for <b>${a[0]}</b> og <b>${c[0]}</b> sammen. Hvad får du?`,String(s),numWrong(s).map(String),'Læs begge tal i tabellen, og læg dem sammen.','',''),{visual:vis})}
-  const tot=r.reduce((s,x)=>s+x[1],0);
+  if(pk<=2){const x=pick(r);return Object.assign(mkq(b.vq.replace('{}',x[2]||x[0]),String(x[1]),numWrong(x[1]).map(String),`Find rækken med »${x[0]}«, og læs tallet i den.`,'',''),{visual:vis})}
+  const two=sample(r,2),a=two[0],c=two[1],nv=x=>x[3]||x[0];if(pk===4&&a[1]+c[1]>300)pk=3;
+  if(pk===3){const d=Math.abs(a[1]-c[1]);if(d>0)return Object.assign(mkq(`Hvad er forskellen mellem tallet for <b>${nv(a)}</b> og tallet for <b>${nv(c)}</b>?`,String(d),numWrong(d).map(String),'Læs begge tal. Træk det mindste fra det største.','',''),{visual:vis})}
+  if(pk===4){const s=a[1]+c[1];return Object.assign(mkq(`Læg tallene for <b>${nv(a)}</b> og <b>${nv(c)}</b> sammen. Hvad får du?`,String(s),numWrong(s).map(String),'Læs begge tal i tabellen, og læg dem sammen.','',''),{visual:vis})}
   return Object.assign(mkq('Læg alle tallene i tabellen sammen. Hvad får du?',String(tot),numWrong(tot).map(String),'Læg tallene sammen ét ad gangen, fra toppen og ned.','',''),{visual:vis})},`tb_${P.id}${mode}`);
 /* Tekst: hele tekstdelen med alle spørgsmål (læseskærm først) */
 const tekst=P=>{const X=P.X,qs=()=>X.qs.map(x=>Object.assign(mkq(x.p,x.r,x.w,x.h,x.x,''),{reading:`<b>${X.h}</b><br>${X.r}`,rtype:'l',story:{part:P.id}}));
@@ -940,7 +988,7 @@ f:['o1|Hvad starter en sommerfugls liv som?|Et æg|En puppe|En sommerfugl|Et fr�
 'o1|Hvad kalder man det lille dyr, der kommer ud af sommerfuglens æg?|En larve|En haletudse|En puppe|En spire|Den spiser mange blade og bliver større og større.||🐛',
 'o2|Hvad sker der med larven, før den bliver til en sommerfugl?|Den bliver til en puppe|Den bliver til et nyt æg|Den bliver til et frø|Den bliver til en fisk|Larven hviler og forandrer sig inde i en hård skal.',
 'o2|Hvilken rækkefølge er rigtig for en sommerfugl?|Æg, larve, puppe, sommerfugl|Æg, puppe, larve, sommerfugl|Larve, æg, sommerfugl, puppe|Puppe, larve, æg, sommerfugl|Ægget er først, og sommerfuglen er sidst. Larven kommer før puppen.',
-'o1|Hvad kalder man frøens unge i vandet?|En haletudse|En lille larve|En puppe|En hvalp|Den har en hale, som en fisk.||🐸',
+'o1|Hvad kalder man frøens unge i vandet?|En haletudse|En killing|En puppe|En hvalp|Den har en hale, som en fisk.||🐸',
 'o1|Hvor lægger frøen sine æg?|I vandet|Oppe i et træ|Dybt nede i jorden|På en varm sten|Frøens unger skal bruge vand lige fra starten.',
 'o2|Hvad bliver en haletudse til?|En frø|En fisk|En larve|En slange|Den får først ben, og så forsvinder halen.',
 'o2|Hvad får haletudsen først, når den vokser?|Bagben|Vinger|Fjer|Skæl|Det er de ben, der sidder bagest.|Først kommer bagbenene, så forbenene.',
@@ -954,23 +1002,23 @@ f:['o1|Hvad starter en sommerfugls liv som?|Et æg|En puppe|En sommerfugl|Et fr�
 'f1|Forudsig: Du lægger en bønne på et stykke tørt papir. Hvad sker der?|Den spirer ikke|Den bliver en stor plante|Den bliver til en blomst|Den begynder at vokse|Hvad er det, bønnen mangler?',
 'f2|Forudsig: En larve får masser af friske blade at spise. Hvad sker der med larven?|Den vokser og bliver stor|Den bliver mindre og mindre|Den bliver til et frø|Den bliver til en haletudse|Mad giver kræfter til at vokse.',
 'u1|Du vil se en bønne spire. Hvad skal du bruge sammen med en voksen?|En bønne, vat og vand|En bønne, salt og sten|En bønne og et tørt stykke ost|En bønne og en tom skål|Frøet skal have noget blødt at ligge i og noget at drikke.',
-'u1|Hvor skal glasset med bønnen stå, så bønnen kan spire?|På en lys vindueskarm|Inde i en kold fryser|Ude i hård frost|Under en tung kasse|Frøet har brug for lys og varme.',
+'u1|Hvor skal glasset med bønnen stå, så bønnen kan spire?|På en lys vindueskarm|Inde i en kold fryser|Ude i hård frost|På bunden af en spand vand|Den skal stå lunt, og den nye spire skal have lys.',
 'u2|Hvad gør du hver dag, mens bønnen spirer?|Kigger og tegner, hvad der sker|Putter den ind i køleskabet|Gemmer den i en lukket skuffe|Hælder saft på den hver dag|En forsker skriver og tegner det, hun ser.',
 'k1|Hvorfor skal bønnen have vand for at spire?|Frøet skal have vand for at vågne|Frøet skal være helt tørt for at vågne|Frøet kan ikke lide vand eller jord|Vand gør frøet til en lille sten|Tænk på, hvad du selv skal have, når du er tørstig.',
 'k2|Hvorfor vokser larven hurtigt?|Den spiser mange blade|Den sover hele dagen|Den gemmer sig i en sten|Den drikker kun saft|Mad giver kræfter og gør kroppen større.',
 'k2|Hvorfor er puppen vigtig for sommerfuglen?|Her bliver larven til en sommerfugl|Her lægger larven mange æg|Her lærer larven at svømme rundt|Her bliver larven til et frø|Puppen er et hvilested, hvor der sker noget stort.'],
 t:['1|spire|lille ny plante, der er kommet op af et frø|Tænk på, hvad der sker med en bønne i vådt vat.','1|larve|lille, blødt dyr, der kommer ud af en sommerfugls æg|Den spiser mange blade.','2|puppe|hvilested, hvor larven bliver til en sommerfugl|Larven er pakket ind og hviler.','2|haletudse|frøens unge, der lever i vandet|Den har hale og tager svømmetag.','1|rod|den del af planten, der sidder i jorden|Den suger vand op.','1|blomst|den del af planten, der laver frø|Bierne elsker at besøge den.','2|livscyklus|rækken af ændringer fra æg eller frø og rundt igen|Livet går rundt i en ring.','2|forvandling|når et dyr bliver helt anderledes, mens det vokser|Larven bliver til noget helt andet.'],
-s:['1|En sommerfugl kommer ud af et æg.|j|Tænk på, hvor larven kommer fra.|Sommerfuglen lægger æg, og ud af ægget kommer en larve.|🦋','1|En haletudse har ben og kan hoppe på land.|n|En haletudse bor i vandet og har en hale.|Haletudsen får først ben senere.','2|Et frø kan blive til en ny plante.|j|Tænk på en bønne i en urtepotte.|','2|Larven bliver til en puppe, og så bliver puppen til en sommerfugl.|j|Husk rækkefølgen: æg, larve, puppe, sommerfugl.','1|Roden sidder øverst på planten.|n|Hvor sidder rødderne på et træ?|Roden sidder nede i jorden.','1|Frøen lægger sine æg i vandet.|j|Tænk på, hvor haletudserne bor.|','2|En sommerfugl er først en puppe og så en larve.|n|Hvem hviler: larven eller sommerfuglen?|Larven kommer før puppen.','2|Når et frø spirer, kommer der en rod og et skud.|j|Spiren vokser både nedad og opad.|'],
-g:['1|Jeg er lille og rund. Jeg bliver lagt på et blad, og jeg bliver til en larve. Hvad er jeg?|Et sommerfugleæg|Et frø|En lille sten|En bold|Larven kommer ud af mig.','1|Jeg har en hale og bor i vandet. Jeg bliver til en frø. Hvad er jeg?|En haletudse|En lille larve|En fisk|En puppe|Jeg er frøens unge.','2|Jeg sidder i jorden og drikker vand til planten. Hvad er jeg?|Roden|Bladet|Blomsten|Stænglen|Jeg sidder nederst.','2|Jeg er pakket ind og hviler, mens jeg forvandler mig til en sommerfugl. Hvad er jeg?|En puppe|En larve|En haletudse|Et æg|Jeg kommer efter larven.','1|Jeg er lille og grøn og kommer op af jorden. Jeg er et frø, der er vågnet. Hvad er jeg?|En spire|En sten|En larve|En bi|Jeg er begyndelsen til en ny plante.'],
-c:[{l:1,g:[['Sommerfugl','ord om sommerfuglens liv','larve,puppe,vinger,følehorn'],['Frø','ord om frøens liv','haletudse,kvække,frøæg,springe']]},{l:2,g:[['Planter','ting, der vokser op af et frø','solsikke,ært,radise,græskar'],['Dyr','ting, der kommer ud af et æg','høne,sommerfugl,tudse,krokodille']]}],
-b:[[1,'Frø der spirede (ud af 10)','Hvilket frø spirede der flest af?','Hvilket frø spirede der færrest af?','Hvor mange {}-frø spirede?',[['bønne',8],['ært',6],['solsikke',9],['radise',7]]],[2,'Bønnen vokser','Hvilken dag er bønnen højest?','Hvilken dag er bønnen lavest?','Hvor høj er bønnen på {}?',[['dag 1',2],['dag 3',4],['dag 5',7],['dag 7',11]],'cm'],[2,'Sommerfugle i haven','Hvilken dag så Selma flest sommerfugle?','Hvilken dag så Selma færrest sommerfugle?','Hvor mange sommerfugle så Selma {}?',[['mandag',3],['tirsdag',5],['onsdag',2],['torsdag',6],['fredag',4]]]],
-x:{h:'Fra frø til blomst',r:'Mille har lagt et frø i en potte. Hver dag giver hun det lidt vand. Efter en uge kommer der en lille spire op af jorden. Spiren har en rod, der vokser ned i jorden. Efter lang tid får planten blade og en gul blomst. Når blomsten er blevet gammel, kommer der nye frø i den.',qs:['1|Hvad gav Mille frøet hver dag?|Vand|Mælk|Saft|Sand|Hun hældte det i potten.','1|Hvad kom op af jorden efter en uge?|En spire|En larve|En sten|En fugl|Læs sætningen om ugen igen.','1|Hvor vokser roden hen?|Ned i jorden|Op i luften|Ind i blomsten|Ud i vandet|Hvor sidder rødder?','2|Hvilken farve fik blomsten?|Gul|Rød|Blå|Hvid|Find ordet blomst i teksten.','2|Hvad kommer der i den gamle blomst?|Nye frø|Nye rødder|Nye larver|Nye sten|Tænk på, hvordan livet går rundt.']}});
+s:['1|En sommerfugl begynder som et æg.|j|Hvad lægger sommerfuglen på et blad?|Sommerfuglen lægger æg, og ud af ægget kommer en larve.|🦋','1|En haletudse har ben og kan hoppe på land.|n|En haletudse bor i vandet og har en hale.|Haletudsen får først ben senere.','2|Et frø kan blive til en ny plante.|j|Tænk på en bønne i en urtepotte.|','2|Larven bliver til en puppe, og så bliver puppen til en sommerfugl.|j|Husk rækkefølgen: æg, larve, puppe, sommerfugl.','1|Roden sidder øverst på planten.|n|Hvor sidder rødderne på et træ?|Roden sidder nede i jorden.','1|Frøen lægger sine æg i vandet.|j|Tænk på, hvor haletudserne bor.|','2|En sommerfugl er først en puppe og så en larve.|n|Hvad kommer der ud af ægget?|Larven kommer før puppen.','2|Når et frø spirer, kommer der en rod og et skud.|j|Spiren vokser både nedad og opad.|'],
+g:['1|Jeg er lille og rund. Jeg bliver lagt på et blad, og jeg bliver til en larve. Hvad er jeg?|Et sommerfugleæg|Et frø|En lille sten|En bold|Larven kommer ud af mig.','1|Jeg har en hale og bor i vandet. Jeg bliver til en frø. Hvad er jeg?|En haletudse|En lille sæl|En fisk|En puppe|Jeg er frøens unge.','2|Jeg sidder i jorden og drikker vand til planten. Hvad er jeg?|Roden|Bladet|Blomsten|Stænglen|Jeg sidder nederst.','2|Jeg er pakket ind og hviler, mens jeg forvandler mig til en sommerfugl. Hvad er jeg?|En puppe|En larve|En haletudse|Et æg|Jeg kommer efter larven.','1|Jeg er lille og grøn og kommer op af jorden. Jeg er et frø, der er vågnet. Hvad er jeg?|En spire|En sten|En larve|En bi|Jeg er begyndelsen til en ny plante.'],
+c:[{l:1,g:[['Sommerfugl','ord om sommerfuglens liv','larve,puppe,vinger,følehorn'],['Frøen (dyret)','ord om frøens liv','haletudse,kvække,frøæg,springe']]},{l:2,g:[['Planter','ting, der vokser op af et frø','solsikke,ært,radise,græskar'],['Dyr','levende væsner, der spiser og kan bevæge sig','høne,sommerfugl,tudse,krokodille']]}],
+b:[[1,'Frø der spirede (ud af 10)','Hvilket frø spirede der flest af?','Hvilket frø spirede der færrest af?','Hvor mange {}-frø spirede?',[['bønne',8],['ært',6],['solsikke',9],['radise',7]]],[2,'Bønnen vokser','Hvilken dag er bønnen højest?','Hvilken dag er bønnen lavest?','Hvor høj er bønnen på {}?',[['dag 1',2],['dag 3',4],['dag 5',7],['dag 7',11]],'cm','forskel'],[2,'Sommerfugle i haven','Hvilken dag så Selma flest sommerfugle?','Hvilken dag så Selma færrest sommerfugle?','Hvor mange sommerfugle så Selma {}?',[['mandag',3],['tirsdag',5],['onsdag',2],['torsdag',6],['fredag',4]]]],
+x:{h:'Fra frø til blomst',r:'Mille har lagt et frø i en potte. Hver dag giver hun det lidt vand. Efter en uge kommer der en lille spire op af jorden. Spiren har en rod, der vokser ned i jorden. Snart får planten blade, og efter nogle måneder kommer der en gul blomst. Når blomsten er blevet gammel, kommer der nye frø i den.',qs:['1|Hvad gav Mille frøet hver dag?|Vand|Mælk|Saft|Sand|Hun hældte det i potten.','1|Hvad kom op af jorden efter en uge?|En spire|En larve|En sten|En fugl|Læs sætningen om ugen igen.','1|Hvor vokser roden hen?|Ned i jorden|Op i luften|Ind i blomsten|Ud i vandet|Hvor sidder rødder?','2|Hvilken farve fik blomsten?|Gul|Rød|Blå|Hvid|Find ordet blomst i teksten.','2|Hvad kommer der i den gamle blomst?|Nye frø|Nye rødder|Nye larver|Nye sten|Tænk på, hvordan livet går rundt.']}});
 const A=mkPool('a1A',{
 f:['o3|Hvad er en hønes livscyklus?|Æg, kylling, høne|Æg, larve, høne|Kylling, æg, larve|Høne, puppe, kylling|En høne starter ikke som en larve.|Hønen lægger et æg, og ud af ægget kommer en kylling, der bliver en høne.|🐔',
 'o3|Hvor lang tid tager det omtrent, før et hønseæg klækker, når hønen ruger på det?|Tre uger|Tre dage|Tre måneder|Tre år|Tænk på, at det er mere end 14 dage og under to måneder.|Det tager omkring 21 dage.',
 'o3|Hvilket dyr har en livscyklus med æg, larve, puppe og voksen?|En bi|En høne|En hund|En kat|Det er et insekt, der laver honning.',
 'o3|Hvad er forskellen på en larve og en voksen sommerfugl?|Larven har ikke vinger, men sommerfuglen har|Larven kan flyve, men sommerfuglen kan ikke|Larven har store vinger, og sommerfuglen har små|Larven har ingen mund, og sommerfuglen har to|Tænk på, hvordan larven bevæger sig.',
-'o3|Et menneske får først mælketænder og senere nye tænder. Hvad er det et eksempel på?|At kroppen forandrer sig, mens man vokser|At man bliver mindre og mindre|At tænderne er et frø|At tænderne bliver til æg|Tænk på hvad der sker, når man bliver større.',
+'o3|Et menneske får først mælketænder og senere nye tænder. Hvad er det et eksempel på?|At kroppen forandrer sig, mens man vokser|At man bliver mindre og mindre, når man bliver gammel|At tænderne er et frø|At tænderne bliver til æg|Tænk på hvad der sker, når man bliver større.',
 'o3|Et egetræ starter som et frø. Hvad hedder frøet?|Et agern|Et æg|En kogle|En ært|Egetræets frugt kan man finde i skoven om efteråret.',
 'o3|Hvordan kan man se, hvor gammelt et træ er, når det er fældet?|Ved at tælle årringene i stammen|Ved at måle bladene|Ved at veje roden og stammen|Ved at lugte til barken|Se på cirklerne, der sidder inde i stammen.',
 'o3|En solsikke var 20 cm høj i uge 1 og 35 cm i uge 2. Hvor meget voksede den?|15 cm|10 cm|55 cm|20 cm|Find forskellen på de to målinger.',
@@ -980,16 +1028,16 @@ f:['o3|Hvad er en hønes livscyklus?|Æg, kylling, høne|Æg, larve, høne|Kylli
 'f3|Forudsig: Du vander den ene plante hver dag og den anden slet ikke. Hvad sker der?|Den uden vand visner|Begge vokser lige meget|Den uden vand vokser hurtigst|Den med vand visner først|Planter har brug for vand for at leve.',
 'f3|Forudsig: En larve får ikke noget at spise i flere dage. Hvad sker der?|Den vokser ikke, og den bliver svag|Den bliver til en sommerfugl med det samme|Den bliver hurtigt dobbelt så stor|Den bliver til et æg|Mad giver energi til at vokse.',
 'u3|Du vil måle, hvor meget en bønneplante vokser. Hvad skal du bruge?|En lineal og en tabel|Et ur og en stor pose|En vægt og en spand|En saks og et lim|Planten måles i centimeter.',
-'u3|Hvor ofte bør du måle planten for at se, hvor hurtigt den vokser?|Samme tid hver dag|Kun én gang i et helt år|Kun når det regner|Aldrig, bare gæt|En fair test måler på samme måde hver gang.',
+'u3|Hvor ofte bør du måle planten for at se, hvor hurtigt den vokser?|Hver dag på samme tid|Kun én gang i et helt år|Kun når det regner|Aldrig, bare gæt|En fair test måler på samme måde hver gang.',
 'u3|Du vil teste, om lys betyder noget for en plante. Hvad skal være ens i begge potter?|Jord, vand og slags frø|Lyset|Stedet med mest sol|Planternes størrelse til sidst|Kun én ting må være forskellig.',
-'k3|Hvorfor vokser en plante hurtigere, når det er varmt?|Varmen hjælper planten i gang|Varmen gør planten kold|Varmen tørrer rødderne ud med det samme|Varmen gør bladene til frø|Hvad kan du selv bedst lide at gøre, når der er varmt?',
+'k3|Hvorfor vokser en plante hurtigere, når det er varmt?|Varmen hjælper planten i gang|Varmen gør planten kold|Varmen tørrer rødderne ud med det samme|Varmen gør bladene til frø|Hvornår vokser græsset mest: om sommeren eller om vinteren?',
 'k3|Hvorfor bliver en haletudse til en frø?|Det hører med til dens livscyklus|Den bliver kold og skifter dyr|Den spiser frøet af planter|Den vil gerne have mange ben|Alle frøer gør det samme.',
 'k3|Hvorfor har en puppe ikke brug for mad?|Kroppen forandrer sig, og den hviler|Den kan spise gennem skallen|Den har spist hele livet|Puppen er et lille æg, som bliver koldt|Hvad foregår der inde i puppen?'],
 t:['3|livscyklus|rækken af stadier fra æg eller frø til voksen og videre til nye æg|Tænk på, hvordan livet går rundt.','3|vækst|at blive større og tungere over tid|Man måler det med en lineal eller en vægt.','3|forplantning|når planter og dyr får nye unger eller frø|Det er sådan, at livet fortsætter.','3|forvandling|når et dyr går fra larve til helt anderledes voksen|Kroppen skifter form flere gange.','3|bestøvning|når støv fra en blomst flyttes til en anden, så der kan komme frø|Bier og sommerfugle hjælper til.','3|yngel|små fisk, der lige er kommet ud af æggene|De er meget små og bor i vandet.','3|frugt|den del af planten, som har frøene inde i sig|Æbler og bær hører til dem.','3|stadie|et trin i et dyrs eller en plantes liv|Der er fire trin for en sommerfugl.'],
-s:['3|Alle dyr får unger, der ligner dem fra første dag.|n|Tænk på en larve og en sommerfugl.|Nogle dyr forandrer sig meget.','3|Et agern kan blive til et stort egetræ.|j|Tænk på, hvor eg vokser fra.|','3|En sommerfugl har fire stadier i sit liv.|j|Æg, larve, puppe og voksen.|','3|Bier bestøver blomster, når de samler nektar.|j|Hvad fører de rundt med på kroppen?|','3|En killing kommer ud af et æg, ligesom en kylling.|n|Hvor vokser killinger, før de bliver født?|En killing vokser inde i moren.','3|Vækst er, at man bliver større over tid.|j|Tænk på dig selv fra baby til nu.|','3|Man kan altid se på en haletudse, at den bliver til en fisk.|n|Hvad bliver haletudser til?|Den bliver til en frø.','3|En plante uden lys og vand vokser lige så godt som en med.|n|Hvad har planten brug for?|Planten har brug for lys og vand.'],
-g:['3|Jeg bliver lagt i en rede, og jeg bliver til en kylling. Hvad er jeg?|Et æg|En puppe|Et frø|En larve|Jeg er rund og har en skal.','3|Jeg er en helt ung fisk. Jeg er meget lille, og jeg kommer ud af et æg i vandet. Hvad er jeg?|Yngel|Larve|Puppe|Frø|Jeg er ung og lever i vand.','3|Jeg er et insekt, men jeg ligner ikke min mor. Jeg har mange ben og spiser blade. Hvad er jeg?|En larve|En bi|Et æg|En sommerfugl|Jeg skal blive en sommerfugl.','3|Jeg sidder inde i et æble, og man kan lægge mig i jorden. Hvad er jeg?|Et frø|En rod|Et blad|En larve|Jeg kan blive til et træ.'],
-c:[{l:3,g:[['Æg','ting, der begynder som et æg','høne,tudse,sommerfugl,krokodille'],['Frø','ting, der begynder som et frø','bønne,solsikke,eg,ært']]},{l:3,g:[['Larve','ting, man kan se på larven','mange ben,tygger blade,ingen vinger'],['Sommerfugl','ting, man kan se på sommerfuglen','har vinger,drikker nektar,kan flyve']]}],
-b:[[3,'Solsikkens højde','Hvilken uge er solsikken højest?','Hvilken uge er solsikken lavest?','Hvor høj er solsikken {}?',[['uge 1',12],['uge 2',27],['uge 3',48],['uge 4',75],['uge 5',110]],'cm'],[3,'Haletudser i dammen','Hvilken måned var der flest haletudser?','Hvilken måned var der færrest haletudser?','Hvor mange haletudser var der i {}?',[['marts',40],['april',85],['maj',60],['juni',30]]],[3,'Kyllinger på gården','Hvilket år blev der flest kyllinger?','Hvilket år blev der færrest kyllinger?','Hvor mange kyllinger blev der i {}?',[['2021',24],['2022',31],['2023',18],['2024',27]]]],
+s:['3|Alle dyr får unger, der ligner dem fra første dag.|n|Tænk på en larve og en sommerfugl.|Nogle dyr forandrer sig meget.','3|Et agern kan blive til et stort egetræ.|j|Tænk på, hvor eg vokser fra.|','3|En sommerfugl har fire stadier i sit liv.|j|Æg, larve, puppe og voksen.|','3|Bier bestøver blomster, når de samler nektar.|j|Hvad fører de rundt med på kroppen?|','3|En killing kommer ud af et æg, ligesom en kylling.|n|Hvor vokser killinger, før de bliver født?|En killing vokser inde i moren.','3|Vækst er, at man bliver større over tid.|j|Tænk på dig selv fra baby til nu.|','3|En haletudse bliver til en fisk.|n|Hvad bliver haletudser til?|Den bliver til en frø.','3|En plante uden lys og vand vokser lige så godt som en med.|n|Hvad har planten brug for?|Planten har brug for lys og vand.'],
+g:['3|Jeg bliver lagt i en rede, og jeg bliver til en kylling. Hvad er jeg?|Et æg|En puppe|Et frø|En larve|Jeg er rund og har en skal.','3|Jeg er en helt ung fisk. Jeg er meget lille, og jeg kommer ud af et æg i vandet. Hvad er jeg?|Yngel|Kylling|Puppe|Killing|Jeg er ung og lever i vand.','3|Jeg er et insekt, men jeg ligner ikke min mor. Jeg har mange ben og spiser blade. Hvad er jeg?|En larve|En bi|Et æg|En sommerfugl|Jeg skal blive til en sommerfugl.','3|Jeg sidder inde i et æble, og man kan lægge mig i jorden. Hvad er jeg?|Et frø|En rod|Et blad|En larve|Jeg kan blive til et træ.'],
+c:[{l:3,g:[['Æg','ting, der begynder som et æg','høne,tudse,sommerfugl,krokodille'],['Plantefrø','ting, der begynder som et frø i jorden','bønne,solsikke,eg,ært']]},{l:3,g:[['Larve','ting, man kan se på larven','mange ben,tygger blade,ingen vinger'],['Sommerfugl','ting, man kan se på sommerfuglen','har vinger,drikker nektar,kan flyve']]}],
+b:[[3,'Solsikkens højde','Hvilken uge er solsikken højest?','Hvilken uge er solsikken lavest?','Hvor høj er solsikken {}?',[['uge 1',12],['uge 2',27],['uge 3',48],['uge 4',75],['uge 5',110]],'cm','forskel'],[3,'Haletudser i dammen','Hvilken måned var der flest haletudser?','Hvilken måned var der færrest haletudser?','Hvor mange haletudser var der i {}?',[['marts',40],['april',85],['maj',60],['juni',30]]],[3,'Kyllinger på gården','Hvilket år blev der flest kyllinger?','Hvilket år blev der færrest kyllinger?','Hvor mange kyllinger blev der i {}?',[['2021',24],['2022',31],['2023',18],['2024',27]]]],
 x:{h:'Fra æg til høne',r:'Hønen lægger et æg. Hvis hønen ruger på ægget i cirka tre uger, klækker en kylling. Kyllingen er dækket af bløde dun, og den kan gå med det samme. Efter nogle uger vokser fjerene frem, og efter fem måneder er kyllingen en voksen høne. Hanen og hønen kan så få nye unger. Sådan går livet rundt i en livscyklus.',qs:['3|Hvor lang tid ruger hønen på ægget?|Cirka tre uger|Cirka tre dage|Cirka tre måneder|Cirka tre år|Find ordet ruger i teksten.','3|Hvad dækker kyllingen, når den kommer ud?|Bløde dun|Hårde skæl|Tykke fjer|Lang pels|Læs sætningen om kyllingen igen.','3|Hvornår er kyllingen en voksen høne?|Efter fem måneder|Efter fem uger og to dage|Efter fem uger|Efter fem år|Læs, hvad der sker efter nogle uger.','3|Hvad kan den voksne høne og hane få?|Nye unger|Nye skæl|Nye pelse|Nye rødder|Tænk på, hvordan livet går rundt.','3|Hvad kalder man rækken af stadier fra æg til høne og videre?|En livscyklus|En vækstplan|En lang rod|En puppe|Læs den sidste sætning i teksten.']}});
 del('a','ndyr',B,A,[['Opdag: Fra frø til blomst','Opdag: Livet vokser og forandrer sig'],['Fagord: livets gang','Fagord: vækst og forandring'],['Livets kredsløb','Livscyklusser: høne, bi og menneske'],['Sortér: sommerfugl og frø','Sortér og sammenlign livscyklusser'],['Undersøg som en forsker: Bønnen spirer','Undersøg som en forsker: Hvad får planten til at vokse?'],['Aflæs: Bønnen vokser','Aflæs: Vækst i tabeller'],['Hav det sjovt: Gåder om liv','Hav det sjovt: Gåder om liv og vækst'],['Skriv selv: Mit dyr forandrer sig','Skriv selv: Forandring og vækst']],[null,null,'n2_lc',null,null,null,null,null],
 [{p:'Skriv om en sommerfugl eller en frø. Hvordan ser dyret ud, når det er lille, og når det er stort?',b:['Jeg har skrevet mindst to ting om, hvordan dyret forandrer sig.','Hver sætning starter med stort bogstav og slutter med punktum.']},{p:'Skriv om et dyr eller en plante, der forandrer sig, mens den vokser. Brug mindst tre fagord, fx larve, puppe eller livscyklus.',b:['Jeg har skrevet, hvad der sker først, og hvad der sker bagefter.','Hver sætning starter med stort bogstav og slutter med punktum.'],a:['Jeg har brugt mindst tre fagord fra denne del.','Jeg har forklaret, hvorfor forandringen sker.']}]);}
@@ -1001,7 +1049,7 @@ f:['o1|Hvad er Solen?|En stjerne|En planet|En måne|En stor sky|Den lyser og var
 'o2|Hvilken planet bor vi på?|Jorden|Mars|Venus|Jupiter|Du står på den lige nu.||🌍',
 'o1|Hvad kredser om Jorden?|Månen|Solen|Mars|En sky|Den lyser om natten.||🌙',
 'o1|Hvornår er det dag?|Når vores side af Jorden vender mod Solen|Når Månen vender hele dagen mod os|Når Jorden står helt stille|Når det regner meget|Solen lyser på os.',
-'o2|Hvorfor bliver det nat?|Jorden drejer, så vi vender væk fra Solen|Solen slukkes af en stor sky|Månen dækker hele Solen|Skyerne dækker hele himlen|Jorden drejer rundt.',
+'o2|Hvorfor bliver det nat?|Jorden drejer, så vi vender væk fra Solen|Solen slukkes af en stor sky|Månen stiller sig foran Solen hver aften|Skyerne dækker hele himlen|Jorden drejer rundt.',
 'o2|Hvor lang tid tager det for Jorden at dreje én gang rundt?|Et døgn|En uge|En måned|Et år|Det er dag og nat tilsammen.',
 'o1|Hvad ser man på himlen om natten?|Stjerner og Månen|Solen|Regnbuer og tordenskyer|Højhuse|Det er mørkt, og der er små lys.',
 'o1|Hvilken retning står Solen op i?|Øst|Vest|Nord|Syd|Om morgenen står den lavt i denne retning.',
@@ -1014,17 +1062,17 @@ f:['o1|Hvad er Solen?|En stjerne|En planet|En måne|En stor sky|Den lyser og var
 'f1|Forudsig: Du står i solen om morgenen med ryggen mod Solen. Hvor falder din skygge?|Foran dig|Bag dig|Op i luften|Ind i jorden|Skyggen falder væk fra lyset.',
 'f1|Forudsig: Du ser på Månen i tre uger. Hvad sker der?|Den ændrer form|Den bliver til Solen|Den forsvinder for altid|Den bliver rød hver nat|Månen ser forskellig ud fra dag til dag.',
 'f2|Forudsig: Du drejer en globus, mens en lommelygte lyser på den. Hvad sker der?|Der bliver skiftevis dag og nat|Det bliver altid dag på hele bolden|Det bliver altid nat overalt|Intet sker overhovedet|Lyset rammer kun den ene side.',
-'u1|Du vil finde nord med et kompas. Hvad gør du?|Holder kompasset fladt og venter på nålen|Ryster kompasset hårdt i luften|Holder det på hovedet og kigger|Smider det ned i vand og venter|Nålen peger mod nord.',
-'u1|Hvad bruger du til at vise Solen og Jorden sammen med en voksen?|En lampe og en bold|En ske og en kop|En stol og en tyk bog|En sten og en saks|Lampen er Solen, bolden er Jorden.',
+'u1|Du vil finde nord med et kompas. Hvad gør du?|Holder kompasset fladt og venter på nålen|Ryster det og løber den vej, du selv vil|Holder det på hovedet og kigger|Smider det ned i vand og venter|Nålen peger mod nord.',
+'u1|Hvad bruger du til at vise Solen og Jorden sammen med en voksen?|En lampe og en bold|En magnet, et søm og en snor|En stol og en tyk bog|En sten og en saks|Lampen er Solen, bolden er Jorden.',
 'u2|Hvad kan du skrive ned for at følge Månen?|Hvordan den ser ud hver aften|Hvad du spiste til aftensmad|Hvor høj du er i dag|Hvilke sko du har på|En forsker tegner det, hun ser.',
 'k1|Hvorfor er det mørkt om natten?|Vi vender væk fra Solen|Solen er gået ud for i dag|Månen er kold og hvid|Stjernerne slukker ét efter ét|Jorden drejer.',
-'k2|Hvorfor ser Månen ud til at ændre form?|Vi ser forskellige dele af den oplyste side|Månen krymper og vokser igen|Skyerne skjuler en del af den|Månen skifter farve hver nat|Solen lyser på den fra forskellige sider.',
+'k2|Hvorfor ser Månen ud til at ændre form?|Vi ser forskellige dele af den oplyste side|Månen bliver mindre og vokser så langsomt igen|Skyerne skjuler en del af den|Månen skifter farve hver nat|Solen lyser på den fra forskellige sider.',
 'k2|Hvorfor er planeterne ikke stjerner?|De lyser ikke selv|De er for store|De er for gamle og små|De er for varme|Hvem lyser selv?'],
 t:['1|planet|stor klode, der kredser om en stjerne|Jorden er en.','1|måne|klode, der kredser om en planet|Vores lyser om natten.','2|solsystem|Solen og alt det, der kredser om den|Planeterne hører til det.','2|døgn|tid fra en solopgang til den næste|Det er 24 timer.','1|kompas|instrument, der viser, hvor nord er|Nålen peger.','1|stjerne|stor lysende gaskugle i rummet|Solen er en af dem.','2|kredse|at gå en rundtur om noget igen og igen|Jorden gør det om Solen.','2|verdenshjørne|en af retningerne nord, øst, syd og vest|Man finder dem på et kompas.'],
 s:['1|Solen er en stjerne.|j|Hvad lyser og varmer?|','1|Månen er en planet.|n|Hvad kredser Månen om?|Månen kredser om Jorden.','2|Jorden drejer rundt og giver dag og nat.|j|Tænk på en globus.|','2|Solen går op i vest.|n|Hvor står den op?|Solen står op i øst.','1|Et kompas viser, hvor nord er.|j|Hvad peger nålen på?|','1|Planeter kredser om Solen.|j|Tænk på solsystemet.|','2|Der er ni verdenshjørner.|n|Tæl dem på et kompas.|Der er fire hovedhjørner.','2|Månen lyser selv.|n|Hvem lyser selv?|Månen kaster Solens lys tilbage.'],
-g:['1|Jeg er en stor, gul stjerne og giver lys og varme. Hvad er jeg?|Solen|Månen|Jorden|Mars|Jorden kredser om mig.','1|Jeg lyser om natten, men får mit lys fra Solen. Hvad er jeg?|Månen|Solen|Mars|En lampe|Jeg kredser om Jorden.','2|Jeg peger mod nord. Hvad er jeg?|Et kompas|Et ur|En lineal|En vægt|Man tager mig med på vandretur.','2|Jeg er den planet, vi bor på. Hvad er jeg?|Jorden|Mars|Venus|Saturn|Her er der liv.','1|Jeg har ringe om mig og er en planet. Hvad er jeg?|Saturn|Jorden|Månen|Solen|Mine ringe er af is og sten.'],
-c:[{l:1,g:[['Dag','ting, man ser om dagen','Solen,blå himmel,skyer,regnbue'],['Nat','ting, man ser om natten','fuldmåne,stjerner,mørke,stjerneskud']]},{l:2,g:[['Nord og syd','retninger op og ned på kortet','nord,syd,nordpolen,sydpolen'],['Øst og vest','retninger fra side til side','øst,vest,solopgang,solnedgang']]}],
-b:[[1,'Børnenes yndlingsplanet','Hvilken planet kan flest børn bedst lide?','Hvilken planet kan færrest børn bedst lide?','Hvor mange børn kan bedst lide {}?',[['Jorden',6],['Mars',9],['Saturn',11],['Jupiter',4]]],[2,'Dagslys i året','Hvilken måned er dagen længst?','Hvilken måned er dagen kortest?','Hvor mange timer lys er der i {}?',[['december',7],['marts',12],['juni',17],['september',13]],'timer'],[2,'Kompasset i skolegården','Hvilken retning pegede flest børn i?','Hvilken retning pegede færrest børn i?','Hvor mange børn pegede mod {}?',[['nord',5],['øst',8],['syd',6],['vest',4]]]],
+g:['1|Jeg er en stor, gul stjerne og giver lys og varme. Hvad er jeg?|Solen|Månen|Jorden|Mars|Jorden kredser om mig.','1|Jeg kredser om Jorden og lyser om natten, men får mit lys fra Solen. Hvad er jeg?|Månen|Solen|Mars|En lampe|Nogle gange er jeg rund, og andre gange er jeg smal.','2|Jeg peger mod nord. Hvad er jeg?|Et kompas|Et ur|En lineal|En vægt|Man tager mig med på vandretur.','2|Jeg er den planet, vi bor på. Hvad er jeg?|Jorden|Mars|Venus|Saturn|Her er der liv.','1|Jeg har ringe om mig og er en planet. Hvad er jeg?|Saturn|Jorden|Månen|Solen|Mine ringe er af is og sten.'],
+c:[{l:1,g:[['Dag','ting, man ser om dagen','Solen,blå himmel,skyer,regnbue'],['Nat','ting, man ser om natten','fuldmåne,stjerner,mørke,stjerneskud']]},{l:2,g:[['Nord og syd','ting, der hører til nord og syd (op og ned på kortet)','nordpolen,sydpolen,middagssolen,Nordstjernen'],['Øst og vest','ting, der hører til øst og vest (Solen tidligt og sent på dagen)','solopgang,solnedgang,morgensolen,aftensolen']]}],
+b:[[1,'Børnenes yndlingsplanet','Hvilken planet kan flest børn bedst lide?','Hvilken planet kan færrest børn bedst lide?','Hvor mange børn kan bedst lide {}?',[['Jorden',6],['Mars',9],['Saturn',11],['Jupiter',4]]],[2,'Dagslys i året','Hvilken af månederne i tabellen har den længste dag?','Hvilken af månederne i tabellen har den korteste dag?','Hvor mange timer lys er der i {}?',[['december',7],['marts',12],['juni',17],['september',13]],'timer','forskel'],[2,'Kompasset i skolegården','Hvilken retning pegede flest børn i?','Hvilken retning pegede færrest børn i?','Hvor mange børn pegede mod {}?',[['nord',5],['øst',8],['syd',6],['vest',4]]]],
 x:{h:'Natten og dagen',r:'Mia sidder i haven om aftenen. Solen går ned i vest, og himlen bliver mørk. Mia kan se Månen og mange stjerner. Hendes far siger, at Jorden drejer rundt. Når Danmark vender væk fra Solen, er det nat. Om morgenen står Solen op i øst.',qs:['1|Hvor sidder Mia?|I haven|På en bakke|I skolen|På stranden|Læs første sætning.','1|Hvor går Solen ned?|I vest|I øst|I nord|I syd|Læs anden sætning.','1|Hvad kan Mia se på himlen?|Månen og stjerner|Solen og skyer|En regnbue og skyer|Et fly|Læs tredje sætning.','2|Hvad drejer rundt, ifølge faren?|Jorden|Månen|Solen|Stjernerne|Læs fjerde sætning.','2|Hvor står Solen op om morgenen?|I øst|I vest|I nord|I syd|Læs den sidste sætning.']}});
 const A=mkPool('j10A',{
 f:['o3|Hvor lang tid tager det Jorden at gå én gang rundt om Solen?|Et år|Et døgn|En måned|En uge|Det er længere end en årstid.',
@@ -1033,7 +1081,7 @@ f:['o3|Hvor lang tid tager det Jorden at gå én gang rundt om Solen?|Et år|Et 
 'o3|Hvorfor er det sommer i Danmark i juni?|Jorden hælder, så Solen står højt|Jorden er tættest på Solen|Månen er helt tæt på Jorden|Der er flere skyer på himlen|Tænk på, hvordan Jorden hælder.',
 'o3|Hvornår står Solen højest på himlen i Danmark?|Midt på dagen om sommeren|Om morgenen om vinteren|Om natten midt i vinteren|Om aftenen om vinteren|Tænk på den længste dag.',
 'o3|Hvad sker der med skyggens længde, når Solen står højere?|Den bliver kortere|Den bliver længere|Den forsvinder for altid|Den bliver rød|Prøv med en lommelygte over en pind.',
-'o3|Hvad kalder man de forskellige former, Månen ser ud som?|Månefaser|Planeter og stjerner|Stjerner|Årstider|Fuldmåne og nymåne hører til dem.',
+'o3|Hvad kalder man de forskellige former, Månen ser ud som?|Månefaser|Planeter og stjerner|Skyer|Årstider|Fuldmåne og nymåne hører til dem.',
 'o3|Hvor lang tid tager det cirka at gå gennem alle månefaser?|Omkring en måned|Omkring en dag og en nat|Omkring et år|Omkring en uge|Det er omtrent som en kalendermåned.',
 'o3|Hvad er et himmellegeme?|Noget i rummet, fx en planet eller en stjerne|Noget i skoven, fx et dyr eller et træ|Noget i havet, fx en fisk eller et skib|Noget i huset, fx en stol eller et bord|Tænk på, hvad der er på himlen.',
 'o3|Hvilken retning går Solen op i set fra Danmark?|Øst|Vest|Nord|Syd|Om morgenen står den lavt i denne retning.',
@@ -1041,16 +1089,16 @@ f:['o3|Hvor lang tid tager det Jorden at gå én gang rundt om Solen?|Et år|Et 
 'f3|Forudsig: Du lyser med en lommelygte på en bold i et mørkt rum og drejer bolden. Hvad sker der?|Lyset rammer forskellige steder skiftevis|Hele bolden er altid oplyst|Hele bolden er altid helt mørk|Lyset forsvinder lige med det samme|Lyset lyser kun på den ene halvdel.',
 'f3|Forudsig: Du tegner Månen hver aften i to uger. Hvad ser du?|Den ændrer sig fra dag til dag|Den ser altid ens ud hver nat|Den forsvinder for altid efter en uge|Den får ringe om natten|Månefaserne skifter.',
 'u3|Hvad skal du bruge for at måle en skygges længde?|En lineal eller et målebånd|Et termometer eller et ur|En vægt og en skål|Et ur alene uden tal|Længde måles i centimeter.',
-'u3|Hvordan kan du vise, hvorfor der er dag og nat?|Bruge en lampe og en globus, der drejer|Bruge en ske og en kop|Bruge en saks og en kniv|Bruge et glas og en flaske|Lampen er Solen.',
+'u3|Hvordan kan du vise, hvorfor der er dag og nat?|Bruge en lampe og en globus, der drejer|Bruge en ske og en kop|Bruge en saks og en kniv|Bruge et ur og en kalender på væggen|Lampen er Solen.',
 'u3|Hvad skal være ens, når du måler skyggen flere gange i løbet af dagen?|Pinden og stedet|Tidspunktet|Skyggens længde|Solens placering|Kun tiden må ændre sig.',
 'k3|Hvorfor skifter årstiderne?|Jorden hælder, mens den går rundt om Solen|Solen flytter sig frem og tilbage|Månen skubber til Jorden hver dag|Skyerne ændrer sig hele tiden|Jorden går rundt om Solen på et år.',
 'k3|Hvorfor er skyggen længst om morgenen?|Solen står lavt|Solen er tættere på|Solen er varm|Månen skinner|Står Solen lavt eller højt?',
-'k3|Hvorfor ændrer Månens udseende sig?|Vi ser forskellige dele af den oplyste side|Månen bliver større og mindre|Skyerne dækker den helt hver nat|Månen skifter farve hver nat|Månen går rundt om Jorden.'],
+'k3|Hvorfor ændrer Månens udseende sig?|Vi ser forskellige dele af den oplyste side|Månen bliver større og mindre, når det er koldt|Skyerne dækker den helt hver nat|Månen skifter farve hver nat|Månen går rundt om Jorden.'],
 t:['3|rotation|Jordens drejning om sig selv|Den giver dag og nat.','3|bane|den vej, en planet følger rundt om Solen|Jordens tager et år.','3|årstid|forår, sommer, efterår eller vinter|De skifter, fordi Jorden hælder.','3|månefase|Månens udseende på himlen|Fx fuldmåne og nymåne.','3|solhøjde|hvor højt Solen står på himlen|Den er størst midt på dagen om sommeren.','3|himmellegeme|noget i rummet, fx en planet eller en stjerne|Solen er et.','3|døgn|tiden for én rotation af Jorden|Det er 24 timer.','3|år|tiden for én tur rundt om Solen|Det er 365 dage.'],
 s:['3|Jorden bruger et år på at gå rundt om Solen.|j|Tænk på, hvad man kalder én tur.|','3|Månen bruger et døgn på at gå rundt om Jorden.|n|Hvor lang tid tager det?|Månen bruger omkring en måned.','3|Skyggen er kortest midt på dagen.|j|Solen står højest.|','3|Årstider skyldes, at Solen skifter størrelse.|n|Hvad hælder?|Årstider skyldes, at Jorden hælder.','3|Rotation er Jordens drejning om sig selv.|j|Det giver dag og nat.|','3|Månen lyser selv som Solen.|n|Hvem lyser selv?|Månen kaster Solens lys tilbage.','3|En planet kredser om en stjerne.|j|Tænk på Jorden og Solen.|','3|Et døgn er 24 timer.|j|Dag og nat sammen.|'],
-g:['3|Jeg er Jordens drejning om sig selv og giver dag og nat. Hvad er jeg?|Rotationen|Banen|Månens bane|Vinteren|Jeg tager et døgn.','3|Jeg er den vej, Jorden følger om Solen på et år. Hvad er jeg?|Banen|Dagen|Natten|Skyggen|Jeg er en cirkel.','3|Jeg skifter fra nymåne til fuldmåne og tilbage. Hvad er jeg?|Månens faser|Solens sider|Jordens ringe|Himlens farver|Jeg kommer hver måned.','3|Jeg varer 24 timer. Hvad er jeg?|Et døgn|Et år|En uge|En måned|Jeg er dag og nat.'],
+g:['3|Jeg er Jordens drejning om sig selv og giver dag og nat. Hvad er jeg?|Rotationen|Banen|Månens bane|Vinteren|Jeg tager et døgn.','3|Jeg er den vej, Jorden følger om Solen på et år. Hvad er jeg?|Banen|Dagen|Natten|Skyggen|Jeg ligner næsten en cirkel.','3|Jeg skifter fra nymåne til fuldmåne og tilbage. Hvad er jeg?|Månens faser|Solens sider|Jordens ringe|Himlens farver|Jeg kommer hver måned.','3|Jeg varer 24 timer. Hvad er jeg?|Et døgn|Et år|En uge|En måned|Jeg er dag og nat.'],
 c:[{l:3,g:[['Rotation','Jorden drejer om sig selv','dag,nat,solopgang,solnedgang'],['Bane om Solen','Jorden går rundt om Solen','sommer,vinter,efterår,forår']]},{l:3,g:[['Stjerner','laver selv lys','Solen,Sirius,Nordstjernen,Vega'],['Planeter','kredser om en stjerne','Jorden,Mars,Venus,Saturn']]}],
-b:[[3,'Skyggen i skolegården','Hvornår var skyggen længst?','Hvornår var skyggen kortest?','Hvor lang var skyggen {}?',[['kl. 9',160],['kl. 11',90],['kl. 13',70],['kl. 15',120]],'cm'],[3,'Dagens længde i året','Hvilken måned er dagen længst?','Hvilken måned er dagen kortest?','Hvor mange timers dagslys er der i {}?',[['januar',7],['april',14],['juli',17],['oktober',10]],'timer'],[3,'Afstand til Solen','Hvilken planet er længst fra Solen?','Hvilken planet er tættest på Solen?','Hvor mange millioner km er {} fra Solen?',[['Merkur',58],['Jorden',150],['Mars',228],['Jupiter',778]],'mio. km']],
+b:[[3,'Skyggen i skolegården','Hvornår var skyggen længst?','Hvornår var skyggen kortest?','Hvor lang var skyggen {}?',[['kl. 9',160],['kl. 11',90],['kl. 13',70],['kl. 15',120]],'cm','forskel'],[3,'Dagens længde i året','Hvilken af månederne i tabellen har den længste dag?','Hvilken af månederne i tabellen har den korteste dag?','Hvor mange timers dagslys er der i {}?',[['januar',7],['april',14],['juli',17],['oktober',10]],'timer','forskel'],[3,'Afstand til Solen','Hvilken af planeterne i tabellen er længst fra Solen?','Hvilken af planeterne i tabellen er tættest på Solen?','Hvor mange millioner km er {} fra Solen?',[['Merkur',58],['Jorden',150],['Mars',228],['Jupiter',778]],'mio. km','forskel']],
 x:{h:'En skygge hele dagen',r:'Anna og Jonas måler en skygge i skolegården. Kl. 9 er skyggen 160 cm lang. Kl. 12 er den kun 70 cm. Kl. 15 er den 120 cm. De skriver tallene i en tabel. Læreren forklarer, at Solen står højest midt på dagen, så skyggen er kortest. Det skyldes, at Jorden drejer.',qs:['3|Hvor lang er skyggen kl. 9?|160 cm|70 cm|120 cm|90 cm|Læs anden sætning.','3|Hvornår er skyggen kortest?|Kl. 12|Kl. 9|Kl. 15|Kl. 18|Læs tredje sætning.','3|Hvorfor er skyggen kortest midt på dagen?|Solen står højest|Solen står lavest|Det er nat|Månen er oppe|Læs den næstsidste sætning.','3|Hvad gør børnene med tallene?|Skriver dem i en tabel|Smider dem ud med det samme|Maler dem på en væg|Synger dem højt for klassen|Læs femte sætning.','3|Hvad skyldes skiftet i skyggens længde?|Jordens drejning|Månens drejning|Vindens kraft|Skyernes flytning|Læs den sidste sætning.']}});
 del('j','njord',B,A,[['Opdag: Solen, Månen og Jorden','Opdag: Jorden i rummet'],['Fagord: rummet','Fagord: Jorden og Solen'],['Solsystemet','Jorden, Solen og Månen'],['Dag, nat og Månen','Sortér: rotation og bane'],['Undersøg som en forsker: Verdenshjørner','Undersøg som en forsker: Skyggens længde'],['Aflæs: Solen og kompasset','Aflæs: Skygger og dagslys'],['Hav det sjovt: Rumgåder','Hav det sjovt: Gæt himmellegemet'],['Skriv selv: En tur i rummet','Skriv selv: Dag, nat og årstider']],[null,null,'n2_so','n2_dn','n2_ko',null,null,null],
 [{p:'Skriv om en tur i rummet. Hvilke planeter besøger du, og hvad ser du?',b:['Jeg har skrevet mindst to ting om rummet.','Jeg har skrevet navnet på mindst én planet.']},{p:'Forklar, hvorfor der er dag og nat, og hvorfor der er forskellige årstider. Brug fagordene rotation og bane.',b:['Jeg har forklaret, hvorfor der er dag og nat.','Hver sætning starter med stort bogstav og slutter med punktum.'],a:['Jeg har brugt fagordene rotation og bane.','Jeg har forklaret, hvorfor årstiderne skifter.']}]);}
@@ -1066,7 +1114,7 @@ f:['o1|Hvad skal en plante bruge for at vokse?|Vand, lys og jord|Kun mørke og s
 'o2|Hvad står først i en fødekæde?|En plante|Et rovdyr|En mus|En ræv|Planter laver deres egen mad.',
 'o1|Hvad spiser en mus fra marken?|Korn|Fisk|Plastik|Kød|Tænk på, hvad der vokser i marken.||🐭',
 'o1|Hvilken fødekæde er rigtig?|Græs → hare → ræv|Ræv → hare → græs|Hare → græs → ræv|Ræv → græs → hare|Pilen peger mod den, der spiser.',
-'o2|Hvem spiser uglen?|Mus|Græs|Blade|Bær|Uglen jager om natten.||🦉',
+'o2|Hvad spiser uglen?|Mus|Græs|Blade|Bær|Uglen jager om natten.||🦉',
 'o2|Hvem er en planteæder?|Koen|Ræven|Uglen|Ulven|Den spiser kun planter.||🐮',
 'o1|Hvad spiser koen?|Græs|Kød|Fisk|Sten|Koen går på marken.',
 'o1|Hvad får planten fra jorden?|Vand og næring|Sne og sand|Lys og lyd|Luft og store sten|Det kommer op gennem roden.',
@@ -1076,16 +1124,16 @@ f:['o1|Hvad skal en plante bruge for at vokse?|Vand, lys og jord|Kun mørke og s
 'f1|Forudsig: En plante står i et vindue, og en anden står i et mørkt skab. Hvad sker der med den i skabet?|Den bliver bleg og slap|Den bliver mere grøn|Den vokser mest af alle|Den får flest blomster|Planter bruger lys til at lave mad.',
 'f2|Forudsig: En fødekæde er græs, mus og ugle. Hvad sker der med uglerne, hvis alle mus forsvinder?|De får mindre at spise|De får mere at spise|De begynder at spise græs|Ingenting ændrer sig|Uglen spiser mus.',
 'u1|Du vil se, hvordan vand flytter op i en plante. Hvad skal du bruge sammen med en voksen?|En blomst og farvet vand|En blomst og sand|En blomst og en lille sten|En blomst og tørt papir|Stænglen skal stå i noget flydende.',
-'u1|Du vil se, om en plante har brug for lys. Hvad gør du?|Stiller to planter forskellige steder|Hælder vand på stolen|Maler bladene helt sorte|Klipper roden af begge to|De skal være ens, undtagen i én ting.',
+'u1|Du vil se, om en plante har brug for lys. Hvad gør du?|Stiller to planter forskellige steder|Hælder lige meget vand på begge|Maler bladene helt sorte|Klipper roden af begge to|De skal være ens, undtagen i én ting.',
 'u2|Hvad måler du med en lineal, når du undersøger en plante?|Hvor høj den er|Hvor tung den er|Hvor varm den er|Hvor sulten den er|Hvilken enhed passer til længde?',
 'k1|Hvorfor kan en plante ikke vokse uden vand?|Den skal have vand for at leve|Den vil helst være tør|Vand gør bladene til hård sten|Vand er kun til at lege med|Hvad skal du selv have for at leve?',
 'k2|Hvorfor er græs vigtigt i en fødekæde?|Mange dyr spiser det|Det kan løbe hurtigt|Det spiser andre planter|Det lever af kød|Hvem spiser græs?',
-'k2|Hvorfor står planten altid først i en fødekæde?|Den laver sin egen mad|Den løber hurtigst|Den spiser kød hver dag|Den er den farligste|Dyr får deres mad fra planter, og planterne kommer først.'],
-t:['1|stængel|den del af planten, der holder den oppe|Den sidder mellem roden og bladene.','1|blad|den del af planten, der fanger lyset|Det er som regel grønt.','2|næring|stoffer i jorden, som planten bruger til at vokse|Roden henter det op sammen med vand.','2|fødekæde|række af planter og dyr, hvor den ene spiser den næste|Det handler om, hvem der spiser hvem.','1|planteæder|dyr, der kun spiser planter|Koen er en af dem.','1|rovdyr|dyr, der jager og spiser andre dyr|Ræven er et eksempel.','2|byttedyr|dyr, der bliver spist af et andet dyr|Haren er det for ræven.','2|altæder|dyr, der både spiser planter og dyr|Mennesket og grisen er det.'],
-s:['1|Planter har brug for vand og lys.|j|Tænk på planten i vindueskarmen.|','1|En ræv spiser kun græs.|n|Er ræven et rovdyr?|Ræven jager små dyr.','2|En fødekæde starter altid med en plante.|j|Hvem laver sin egen mad?|','2|En ko er et rovdyr.|n|Spiser koen kød?|Koen er en planteæder.','1|Roden suger vand op fra jorden.|j|Hvor sidder roden?|','1|Haren spiser ræve.|n|Hvem jager hvem?|Ræven jager haren.','2|En altæder spiser både planter og dyr.|j|Alt betyder både og.|','2|Planter kan vokse uden lys.|n|Husk, hvad bladene laver.|Planter har brug for lys.'],
-g:['1|Jeg er grøn og vokser på marken. Koen elsker mig. Hvad er jeg?|Græs|En sten|En bold|En fisk|Koen spiser mig hele dagen.','1|Jeg er et dyr med lange ører. Jeg spiser græs. Hvad er jeg?|En hare|En ræv|En ugle|En fisk|Jeg hopper hurtigt.','2|Jeg jager mus om natten og flyver lydløst. Hvad er jeg?|En ugle|En hare|En ko|En sommerfugl|Jeg siger »tu-hu«.','2|Jeg suger vand op fra jorden og sidder under planten. Hvad er jeg?|Roden|Blomsten|Bladet|Stænglen|Jeg er skjult under jorden.','1|Jeg er gul og stor som en sol, og bierne besøger mig. Hvad er jeg?|En solsikke|En ært|En kartoffel|Et træ|Jeg drejer mig efter solen.'],
+'k2|Hvorfor står planten først i en fødekæde?|Den laver sin egen mad|Den løber hurtigst|Den spiser kød hver dag|Den er den farligste|Dyr får deres mad fra planter, og planterne kommer først.'],
+t:['1|stængel|den del af planten, der holder den oppe|Den sidder mellem roden og bladene.','1|blad|den del af planten, der fanger lyset|Det er som regel grønt.','2|næring|stoffer i jorden, som planten bruger til at vokse|Roden henter det op sammen med vand.','2|fødekæde|række af planter og dyr, hvor den ene bliver spist af den næste|Fx græs, hare og ræv.','1|planteæder|dyr, der kun spiser planter|Koen er en af dem.','1|rovdyr|dyr, der jager og spiser andre dyr|Ræven er et eksempel.','2|byttedyr|dyr, der bliver spist af et andet dyr|Haren er det for ræven.','2|altæder|dyr, der både spiser planter og dyr|Mennesket og grisen er det.'],
+s:['1|Planter har brug for vand og lys.|j|Tænk på planten i vindueskarmen.|','1|En ræv spiser kun græs.|n|Er ræven et rovdyr?|Ræven jager små dyr.','2|En fødekæde på land starter med en plante.|j|Hvem laver sin egen mad?|','2|En ko er et rovdyr.|n|Spiser koen kød?|Koen er en planteæder.','1|Roden suger vand op fra jorden.|j|Hvor sidder roden?|','1|Haren spiser ræve.|n|Hvem jager hvem?|Ræven jager haren.','2|En altæder spiser både planter og dyr.|j|Alt betyder både og.|','2|Planter kan leve hele livet uden lys.|n|Husk, hvad bladene laver.|Planter har brug for lys.'],
+g:['1|Jeg er grøn og vokser på marken. Koen elsker mig. Hvad er jeg?|Græs|En sten|En bold|En fisk|Koen spiser mig hele dagen.','1|Jeg er et dyr med lange ører. Jeg spiser græs. Hvad er jeg?|En hare|En ræv|En ugle|En fisk|Jeg hopper hurtigt.','2|Jeg jager mus om natten og flyver lydløst. Hvad er jeg?|En ugle|En hare|En ko|En sommerfugl|Jeg siger »tu-hu«.','2|Jeg suger vand op fra jorden og sidder under planten. Hvad er jeg?|Roden|Blomsten|Bladet|Stænglen|Jeg er skjult under jorden.','1|Jeg er gul og stor som en sol, og bierne besøger mig. Hvad er jeg?|En solsikke|En ært|En kartoffel|Et træ|Mine kerner er mad for fuglene.'],
 c:[{l:1,g:[['Planteæder','dyr, der spiser planter','ko,hare,rådyr,får'],['Rovdyr','dyr, der spiser andre dyr','ræv,ugle,ulv,løve']]},{l:2,g:[['Græsplanter','planter, der vokser som græs på marker','hvede,byg,havre,rug'],['Træer','høje planter med træ i stammen','eg,bøg,gran,birk']]}],
-b:[[1,'Dyr på engen','Hvilket dyr så Ida flest af?','Hvilket dyr så Ida færrest af?','Hvor mange {} så Ida?',[['harer',4],['rådyr',2],['egern',6],['ræve',1]]],[2,'Planterne efter en uge','Hvilken plante blev højest?','Hvilken plante blev lavest?','Hvor høj blev {}?',[['bønnen',14],['ærten',9],['solsikken',20],['radisen',6]],'cm'],[2,'Hvad spiser dyrene?','Hvad spiser flest dyr?','Hvad spiser færrest dyr?','Hvor mange dyr spiser {}?',[['blade',7],['kød',3],['frø',5],['græs',9]]]],
+b:[[1,'Dyr på turen','Hvilket dyr så Ida flest af?','Hvilket dyr så Ida færrest af?','Hvor mange {} så Ida?',[['harer',4],['rådyr',2],['egern',6],['ræve',1]]],[2,'Planterne efter tre uger','Hvilken plante blev højest?','Hvilken plante blev lavest?','Hvor høj blev {}?',[['bønnen',14],['ærten',9],['solsikken',20],['radisen',6]],'cm'],[2,'Hvad spiser dyrene?','Hvilken slags mad er der flest dyr, der spiser?','Hvilken slags mad er der færrest dyr, der spiser?','Hvor mange dyr spiser {}?',[['blade',7],['kød',3],['frø',5],['græs',9]]]],
 x:{h:'På marken',r:'På marken vokser der højt græs. Haren spiser græsset. Om natten kommer ræven og jager haren. Når ræven er mæt, går den hjem til sin hule. Nede i jorden suger græssets rødder vand og næring op.',qs:['1|Hvad vokser på marken?|Højt græs|Små træer|Store sten|Gule roser|Læs første sætning.','1|Hvem spiser græsset?|Haren|Ræven|Musen|Uglen|Læs anden sætning.','1|Hvem jager haren?|Ræven|Koen|Uglen|Egernet|Hvem kommer om natten?','2|Hvor går ræven hen, når den er mæt?|Hjem til sin hule|Op i et højt træ|Ud på den store mark|Ned i en dyb sø|Find ordet mæt.','2|Hvad suger græssets rødder op?|Vand og næring|Sne og sand|Lys og lyd|Luft og store sten|Læs den sidste sætning.']}});
 const A=mkPool('b2A',{
 f:['o3|Hvilken ting er en ressource fra naturen?|Vand fra jorden|En cykel|En mobiltelefon|Et brætspil|En ressource er noget, som man ikke selv har lavet.|En ressource er noget, naturen giver os, fx vand, jord og træ.',
@@ -1096,23 +1144,23 @@ f:['o3|Hvilken ting er en ressource fra naturen?|Vand fra jorden|En cykel|En mob
 'o3|Hvad kan regnvand bruges til i haven?|At vande planter|At lave sten|At varme huset op|At tænde lys|Planterne er tørstige.',
 'o3|Hvorfor er det vigtigt at plante nye træer?|Så der også er træ i fremtiden|Så træerne kan løbe væk|Så der bliver mere sne i skoven|Så jorden bliver til vand|Tænk på børnene, der kommer efter os.',
 'o3|Hvilken ressource kan blive brugt op, hvis man bruger for meget?|Rent drikkevand|Lyset fra solen|Vinden fra havet|Tyngdekraften|Tænk på noget, man skal rense for at kunne drikke.',
-'o3|Hvor kommer drikkevand i Danmark fra?|Fra grundvand i jorden|Fra havet og saltsøerne|Fra saltsøer|Fra en fabrik for sne|Det pumpes op fra under jorden.',
+'o3|Hvor kommer drikkevand i Danmark fra?|Fra grundvand i jorden|Fra havet ved stranden|Fra skyerne i en slange|Fra en fabrik for sne|Det pumpes op fra under jorden.',
 'o3|Hvorfor kan jorden blive dårlig, hvis man dyrker de samme planter i mange år?|Planterne bruger næringen op|Planterne giver for meget næring|Jorden bliver til vand|Jorden bliver til sne|Hvad henter roden ud af jorden?',
 'f3|Forudsig: En plante i en lille potte får 5 dl vand hver dag. Hvad sker der?|Vandet løber over, og planten kan rådne|Planten vokser dobbelt så hurtigt|Planten får tørre, gule blade|Planten bliver til en sten|For meget vand kan også være dårligt.',
 'f3|Forudsig: Du lægger madrester og blade i en kompostbeholder. Hvad sker der efter flere måneder?|Det bliver til ny, mørk jord|Det bliver til hård, grå sten|Det bliver til lyst sand|Det bliver til kold sne|Tænk på, hvad skoven gør med nedfaldne blade.',
 'f3|Forudsig: En hane drypper én dråbe hvert sekund hele dagen. Hvad sker der?|Der løber meget vand ud|Der løber ingenting|Der løber kun en teskefuld|Hanen lukker sig selv|Hvor mange dråber bliver det på en dag?',
 'u3|Du vil se, hvor meget vand en hane spilder, når den drypper. Hvad skal du bruge?|En spand og et måleglas|Et ur og en stor lineal|En vægt og en tang|En saks og en snor|Du skal opsamle og måle vandet.',
-'u3|Hvordan kan du teste, om jord kan holde på vand?|Hælde vand på jord og måle, hvad der løber igennem|Pege på jorden og kun se på den|Blande jorden med sne og vand|Bruge en saks på jorden og vente|Du skal se, hvor meget vand der kommer ud nedenunder.',
-'u3|Du tester to slags jord: sand og havejord. Hvad skal være ens?|Mængden af jord og mængden af vand|Slagen af jord og slagen af vand|Farven på vandet og dagen i ugen|Alt skal være forskelligt|Kun ét må være forskelligt: slags jord.',
+'u3|Hvordan kan du teste, om jord kan holde på vand?|Hælde vand på jord og måle, hvad der løber igennem|Lægge jorden i solen og se, om den bliver varm|Blande jorden med sne og vand|Bruge en saks på jorden og vente|Du skal se, hvor meget vand der kommer ud nedenunder.',
+'u3|Du tester to slags jord: sand og havejord. Hvad skal være ens?|Mængden af jord og mængden af vand|Slagsen af jord og slagsen af vand|Farven på vandet og dagen i ugen|Alt skal være forskelligt|Kun ét må være forskelligt: slags jord.',
 'k3|Hvorfor må man ikke bruge uendeligt meget vand?|Der er kun lidt rent drikkevand|Vand bliver aldrig til regn|Vand er altid gratis|Vand kan slet ikke findes i naturen|Drikkevand skal først renses.',
 'k3|Hvorfor er kompost godt for planter?|Det giver jorden næring|Det gør planterne røde|Det gør jorden helt hvid|Det gør jorden til sne|Hvad henter roden op af jorden?',
 'k3|Hvorfor planter man nye træer, når man fælder?|Så der stadig er skov og træ|Så træerne bliver til sten|Så vandet forsvinder ud af jorden|Så jorden bliver hård|Hvad sker der med skoven, hvis man kun fælder?'],
-t:['3|ressource|noget fra naturen, som mennesker bruger|Vand, jord og træ er eksempler.','3|tømmer|træ, der bruges til at bygge med|Det er stammer fra skoven.','3|kompost|jord lavet af madrester og blade|Det rådner og bliver til jord.','3|bæredygtig|at bruge naturen, så der også er nok i fremtiden|Man må ikke tage mere, end der kommer igen.','3|spild|at bruge mere, end man behøver|Det sker, når vandet løber uden at blive brugt.','3|genplante|at plante nye træer, der hvor man har fældet|Så skoven kan vokse op igen.','3|grundvand|vand, der findes dybt nede i jorden|Det pumpes op til hanerne.','3|næringsstoffer|stoffer i jorden, som planterne bruger|Roden suger dem op sammen med vand.'],
+t:['3|ressource|noget fra naturen, som mennesker bruger|Vand, jord og træ er eksempler.','3|tømmer|træ, der bruges til at bygge med|Det er stammer fra skoven.','3|kompost|jord lavet af madrester og blade|Det rådner og bliver til jord.','3|bæredygtighed|at bruge naturen, så der også er nok i fremtiden|Man må ikke tage mere, end der kommer igen.','3|spild|at bruge mere, end man behøver|Det sker, når vandet løber uden at blive brugt.','3|genplante|at plante nye træer der, hvor man har fældet|Så skoven kan vokse op igen.','3|grundvand|vand, der findes dybt nede i jorden|Det pumpes op til hanerne.','3|næringsstoffer|stoffer i jorden, som planterne bruger|Roden suger dem op sammen med vand.'],
 s:['3|Alt vand på jorden er rent drikkevand.|n|Hvad med havet?|Havvand er salt og kan ikke drikkes.','3|Træ er en ressource fra naturen.|j|Tænk på skoven.|','3|Kompost er jord lavet af madrester og blade.|j|Det rådner og bliver til jord.|','3|Det er fint at lade vandet løbe, mens man børster tænder.|n|Skal man bruge vand hele tiden?|Man kan spare vand ved at lukke for hanen.','3|Skove giver os træ og er også hjem for dyr.|j|Hvem bor i skoven?|','3|Når man bruger mindre vand, sparer man på en ressource.|j|Tænk på, hvad der er til rådighed.|','3|Jord kan aldrig blive dårlig, selv om man dyrker den hele tiden.|n|Hvad bruger planterne af jorden?|Planterne bruger næringen op.','3|Man kan bruge regnvand til at vande planter.|j|Tænk på en regntønde i haven.|'],
 g:['3|Jeg er en stor plante med træ i stammen. Man laver bord og stol af mig. Hvad er jeg?|Et træ|En sten|En sky|En pære|Jeg vokser i skoven.','3|Jeg bliver lavet af madrester og blade og gør jorden fed. Hvad er jeg?|Kompost|Sandkasse|Sne|Papir|Jeg kommer fra rådne ting.','3|Jeg falder fra himlen og fylder søer og floder. Hvad er jeg?|Regn|Sand|Mel|Støv|Man tager paraply, når jeg kommer.','3|Jeg kommer ud af hanen, og du skal spare på mig. Hvad er jeg?|Vand|Luft|Sne|Mælk|Jeg er klar og kan drikkes.'],
-c:[{l:3,g:[['Fra naturen','ting, som naturen giver os','træ,vand,jord,sten'],['Lavet af mennesker','ting, som mennesker har fremstillet','bil,cykel,telefon,computer']]},{l:3,g:[['Spar vand','ting, der sparer på vand','kort bad,lukke for hanen,regnvand i tønde,fuld vaskemaskine'],['Spild vand','ting, der spilder vand','lade hanen løbe,drypper hane,lang tid i bad,tom vaskemaskine']]}],
+c:[{l:3,g:[['Fra naturen','ting, som naturen giver os','træ,vand,jord,sten'],['Lavet af mennesker','ting, som mennesker har fremstillet','bil,cykel,telefon,computer']]},{l:3,g:[['Spar vand','ting, der sparer på vand','kort bad,lukke for hanen,regnvand i tønde,fuld vaskemaskine'],['Spild vand','ting, der spilder vand','lade hanen løbe,dryppende hane,lang tid i bad,tom vaskemaskine']]}],
 b:[[3,'Vandforbrug på en dag','Hvad bruger familien mest vand til?','Hvad bruger familien mindst vand til?','Hvor mange liter bruges til {}?',[['bad',120],['toilet',90],['opvask',30],['tøjvask',50]],'l'],[3,'Træer plantet','Hvilket år blev der plantet flest træer?','Hvilket år blev der plantet færrest træer?','Hvor mange træer blev plantet i {}?',[['2021',120],['2022',150],['2023',90],['2024',180]]],[3,'Kompost fra haven','Hvilken måned blev der lavet mest kompost?','Hvilken måned blev der lavet mindst kompost?','Hvor mange kilo kompost blev der lavet i {}?',[['april',12],['maj',18],['juni',25],['juli',30]],'kg']],
-x:{h:'Skoven og os',r:'Skoven giver os træ. Af træ kan man bygge huse og lave papir. Når man fælder et træ, planter skovfogeden et nyt. Det tager mange år, før et nyt træ er stort. Derfor skal vi bruge træ med omtanke. Gammelt papir kan komme i en genbrugscontainer og blive til nyt papir.',qs:['3|Hvad kan man lave af træ?|Huse og papir|Vand og jord|Sten og sand|Plastik og glas|Læs anden sætning.','3|Hvem planter nye træer?|Skovfogeden|Bageren ved torvet|Lægen|Piloten|Læs tredje sætning.','3|Hvorfor skal vi bruge træ med omtanke?|Det tager mange år at få store træer|Træer vokser på én nat|Træ vokser lige så hurtigt som græs|Træ kan ikke bruges til noget|Se på sætningen før.','3|Hvad sker der med gammelt papir i en genbrugscontainer?|Det kan blive til nyt papir|Det bliver til sand og sten|Det bliver til vand|Det bliver til luft|Læs den sidste sætning.','3|Hvor lang tid tager det, før et nyt træ er stort?|Mange år|Nogle få dage|Én time|Én nat|Læs sætningen om at fælde træer.']}});
+x:{h:'Skoven og os',r:'Skoven giver os træ. Af træ kan man bygge huse og lave papir. Når man fælder et træ, planter skovfogeden et nyt. Det tager mange år, før et nyt træ er stort. Derfor skal vi bruge træ med omtanke. Gammelt papir kan komme i en genbrugscontainer og blive til nyt papir.',qs:['3|Hvad kan man lave af træ?|Huse og papir|Vand og jord|Sten og sand|Plastik og glas|Læs anden sætning.','3|Hvem planter nye træer?|Skovfogeden|Bageren ved torvet|Lægen|Piloten|Læs tredje sætning.','3|Hvorfor skal vi bruge træ med omtanke?|Det tager mange år at få store træer|Træer vokser på én nat|Træ vokser lige så hurtigt som græs|Træ kan ikke bruges til noget|Se på sætningen før.','3|Hvad sker der med gammelt papir i en genbrugscontainer?|Det kan blive til nyt papir|Det bliver til sand og sten|Det bliver til vand|Det bliver til luft|Læs den sidste sætning.','3|Hvor lang tid tager det, før et nyt træ er stort?|Mange år|Nogle få dage|Én time|Én nat|Læs fjerde sætning.']}});
 del('b','ndyr',B,A,[['Opdag: Hvad skal en plante bruge?','Opdag: Naturens ressourcer'],['Fagord: planter og fødekæder','Fagord: ressourcer'],['Fødekæder','Vand, jord og træ'],['Sortér: Hvad spiser dyret?','Sortér: natur og spar'],['Undersøg som en forsker: Træer og planter','Undersøg som en forsker: Spar på vandet'],['Aflæs: Dyr og planter i tal','Aflæs: Forbrug i tabeller'],['Hav det sjovt: Planter og dyr','Hav det sjovt: Gåder om naturen'],['Skriv selv: En fødekæde','Skriv selv: Pas på naturen']],[null,null,'n2_fk','n2_fo','n2_tr',null,null,null],
 [{p:'Skriv en fødekæde med tre led. Fortæl, hvem der spiser hvem.',b:['Jeg har skrevet en fødekæde med mindst tre led.','Jeg har skrevet, hvem der spiser hvem.']},{p:'Skriv om, hvordan man kan spare på vand, jord eller træ derhjemme. Skriv mindst tre gode råd.',b:['Jeg har skrevet mindst tre råd.','Hver sætning starter med stort bogstav og slutter med punktum.'],a:['Jeg har brugt ordet ressource.','Jeg har forklaret, hvorfor rådene hjælper.']}]);}
 /* ===== Del 3: Dyr i skov, sø og hav (Basis) · Dyr og deres levesteder (Avanceret) ===== */
@@ -1141,11 +1189,11 @@ f:['o1|Hvilket dyr bor i skoven?|Rådyret|Hajen|Søstjernen|Krabben|Tænk på, h
 'u2|Hvad kan du skrive i en tabel om dyrene i skoven?|Hvor mange du ser af hver slags|Hvad du har spist til frokost|Hvad dine sko hedder og koster|Hvor tung din taske er i dag|En forsker tæller det, hun ser.',
 'k1|Hvorfor har pindsvinet pigge?|For at beskytte sig mod fjender|For at kunne flyve højt op|For at kunne svømme hurtigt|For at kunne klatre i træer|Hvad vil en ræv helst undgå at bide i?',
 'k2|Hvorfor har fisken gæller?|De hjælper den med at trække vejret|De hjælper den med at gå på land|De hjælper den med at flyve|De hjælper den med at spise og drikke|Fisken bor i vandet.',
-'k2|Hvorfor har fugle fjer?|De holder varmen og hjælper dem med at flyve|De kan lide at kilde i lufthavnen|De bruges til at grave i jorden|De bruges til at svømme under vand|Tænk på, hvordan en fugl bevæger sig.'],
-t:['1|pattedyr|dyr med pels, der giver mælk til ungerne|Din hund hører til dem.','1|fugl|dyr med fjer og næb|De fleste kan flyve.','2|fisk|dyr, der bor i vand og trækker vejret med gæller|Torsken er en af dem.','2|insekt|dyr med seks ben|Bien og billen er det.','1|levested|det sted, hvor et dyr bor|Skov, sø og hav er eksempler.','1|gæller|det, fisken trækker vejret med|De sidder ved hovedet.','2|rygrad|række af knogler langs ryggen|Fisk, fugle og pattedyr har den.','2|dvale|lang søvn om vinteren, hvor dyret sparer kræfter|Pindsvinet gør det.'],
+'k2|Hvorfor har fugle fjer?|De holder varmen og hjælper dem med at flyve|De bruges til at tygge maden med|De bruges til at grave i jorden|De bruges til at svømme under vand|Tænk på, hvordan en fugl bevæger sig.'],
+t:['1|pattedyr|dyr, der giver mælk til ungerne|Din hund hører til dem.','1|fugl|dyr med fjer og næb|De fleste kan flyve.','2|fisk|dyr, der bor i vand og trækker vejret med gæller|Torsken er en af dem.','2|insekt|dyr med seks ben|Bien og billen er det.','1|levested|det sted, hvor et dyr bor|Skov, sø og hav er eksempler.','1|gæller|det, fisken trækker vejret med|De sidder ved hovedet.','2|rygrad|række af knogler langs ryggen|Fisk, fugle og pattedyr har den.','2|dvale|lang søvn om vinteren, hvor dyret sparer kræfter|Pindsvinet gør det.'],
 s:['1|En delfin er en fisk.|n|Delfiner trækker vejret med lunger.|Delfinen er et pattedyr.|🐬','1|En fugl har fjer.|j|Tænk på en pude.|','2|Alle insekter har seks ben.|j|Tæl benene på en bi.|','2|En edderkop er et insekt.|n|Tæl benene på edderkoppen.|Edderkoppen har otte ben.|🕷️','1|Fisk bor i vand.|j|Hvor svømmer torsken?|','1|Pindsvinet har pigge.|j|Tænk på, hvad det gør, når en ræv kommer.|','2|Hvaler lægger æg på stranden.|n|Hvaler er pattedyr.|En hval får levende unger.','2|Frøer kan leve både på land og i vand.|j|Tænk på haletudsen og den voksne frø.|'],
-g:['1|Jeg er et lille dyr med pigge. Jeg sover om vinteren. Hvad er jeg?|Et pindsvin|En ræv|En ugle|En lille hare|Jeg krøller mig sammen til en bold.','1|Jeg svømmer i havet, men jeg er et pattedyr. Jeg er stor. Hvad er jeg?|En hval|En haj|En torsk|En krabbe|Jeg trækker vejret med lunger.','2|Jeg har otte ben og spinder et net. Hvad er jeg?|En edderkop|En bi|En lille myre|En bille|Jeg fanger fluer.','2|Jeg har fjer og næb, men kan ikke flyve. Jeg bor på Sydpolen. Hvad er jeg?|En pingvin|En ugle|En gul and|En ørn|Jeg svømmer godt.','1|Jeg hopper rundt ved søen og kvækker. Hvad er jeg?|En frø|En fisk|En and|En ræv|Jeg startede som en haletudse.'],
-c:[{l:1,g:[['Skov','dyr, der bor i skoven','ræv,egern,rådyr,ugle'],['Sø','dyr, der bor i en sø','and,gedde,frø,svane'],['Hav','dyr, der bor i havet','torsk,sæl,krabbe,søstjerne']]},{l:2,g:[['Pattedyr','dyr med pels, der giver mælk','hest,kat,hval,flagermus'],['Fugle','dyr med fjer og næb','svane,spurv,pingvin,høne'],['Fisk','dyr med gæller og skæl','torsk,gedde,sild,laks']]}],
+g:['1|Jeg er et lille dyr med pigge. Jeg sover om vinteren. Hvad er jeg?|Et pindsvin|En ræv|En ugle|En lille hare|Jeg krøller mig sammen til en bold.','1|Jeg svømmer i havet, men jeg er et pattedyr. Jeg er stor. Hvad er jeg?|En hval|En haj|En torsk|En krabbe|Jeg trækker vejret med lunger.','2|Jeg har otte ben og spinder et net. Hvad er jeg?|En edderkop|En bi|En lille myre|En bille|Jeg fanger fluer.','2|Jeg har fjer og næb, men kan ikke flyve. Jeg bor ved Sydpolen. Hvad er jeg?|En pingvin|En ugle|En gul and|En ørn|Jeg svømmer godt.','1|Jeg hopper rundt ved søen og kvækker. Hvad er jeg?|En frø|En fisk|En and|En ræv|Jeg startede som en haletudse.'],
+c:[{l:1,g:[['Skov','dyr, der bor i skoven','ræv,egern,rådyr,ugle'],['Sø','dyr, der bor i en sø','haletudse,gedde,karpe,aborre'],['Hav','dyr, der bor i havet','torsk,sæl,krabbe,søstjerne']]},{l:2,g:[['Pattedyr','dyr, der giver deres unger mælk','hest,kat,hval,flagermus'],['Fugle','dyr med fjer og næb','svane,spurv,pingvin,høne'],['Fisk','dyr med gæller og skæl','torsk,gedde,sild,laks']]}],
 b:[[1,'Dyr set på en skovtur','Hvilket dyr så Omar flest af?','Hvilket dyr så Omar færrest af?','Hvor mange {} så Omar?',[['egern',5],['rådyr',2],['ræve',1],['fugle',8]]],[2,'Dyr i søen','Hvilket dyr var der flest af?','Hvilket dyr var der færrest af?','Hvor mange {} var der?',[['ænder',9],['svaner',4],['frøer',6],['fisk',12]]],[2,'Dyr på stranden','Hvilket dyr fandt børnene flest af?','Hvilket dyr fandt børnene færrest af?','Hvor mange {} fandt børnene?',[['muslinger',11],['krabber',3],['søstjerner',2],['snegle',7]]]],
 x:{h:'Under stenen',r:'Sofie løfter en sten i skoven. Under stenen sidder en bille og to regnorme. Billen har seks ben, men regnormen har ingen ben. Dyrene kan lide mørke og fugtige steder. Sofie lægger stenen forsigtigt tilbage.',qs:['1|Hvor løfter Sofie en sten?|I skoven|På stranden|I havet|I byen|Læs den første sætning.','1|Hvor mange regnorme sidder under stenen?|To|Én|Tre|Fire|Læs anden sætning.','1|Hvor mange ben har billen?|Seks|Fire|Otte|Ingen|Læs tredje sætning.','2|Hvad kan dyrene lide?|Mørke og fugtige steder|Lyse og tørre steder på en klippe|Varme og tørre steder|Høje steder i træerne|Find ordet fugtige.','2|Hvad gør Sofie til sidst?|Lægger stenen forsigtigt tilbage|Tager billen med hjem i en æske|Kaster stenen langt ud i søen|Går hjem uden at kigge nærmere|Læs den sidste sætning.']}});
 const A=mkPool('c3A',{
@@ -1168,12 +1216,12 @@ f:['o3|Hvorfor er isbjørnen hvid?|Så den er svær at se i sneen|Så den kan fl
 'k3|Hvorfor går pindsvinet i dvale om vinteren?|Der er næsten ingen mad|Det kan godt lide at ligge i sne|Det har for meget mad|Det vil flyve sydpå|Hvad mangler der om vinteren?',
 'k3|Hvorfor kan en gedde ikke leve på land?|Den har gæller og ikke lunger|Den er for sulten til at gå|Den er for stor til at gå|Den har for få ben til at gå|Hvordan trækker den vejret?',
 'k3|Hvorfor har rovfugle skarpe kløer?|De kan fange og holde fast i byttet|De skal grave dybe huller i jorden|De skal gå på sne og is|De skal klatre op i høje træer|Hvad gør en ørn med en mus?'],
-t:['3|tilpasning|noget på kroppen, der passer til dyrets levested|Fx tykt pels i kulde.','3|kamuflage|farver, der gør dyret svært at se|Isbjørnen har det i sneen.','3|trækfugl|fugl, der flytter til varmere lande om efteråret|Storken er et eksempel.','3|dvale|lang søvn om vinteren, hvor dyret sparer energi|Pindsvinet gør det.','3|levested|stedet, hvor et dyr bor og finder mad|Fx en skov eller en sø.','3|føde|det, et dyr spiser|Det er det, dyret finder og æder hver dag.','3|skjulested|et sted, hvor et dyr kan gemme sig|Fx under en sten eller i en hule.','3|miljø|alt, der er omkring et dyr eller en plante|Fx vand, luft og andre dyr.'],
-s:['3|Alle dyr kan leve alle steder.|n|Kan en fisk leve på land?|Dyr er tilpasset bestemte steder.','3|Kamuflage gør, at dyr er svære at se.|j|Tænk på isbjørnen i sneen.|','3|Trækfugle bliver i Danmark hele vinteren.|n|Hvorfor hedder de trækfugle?|De trækker sydpå.','3|Dvale er en lang søvn om vinteren.|j|Pindsvinet sover.|','3|Isbjørne bor i varme lande.|n|Hvor er der sne?|Isbjørne bor i det kolde nord.','3|Dyr har kroppe, der passer til deres levested.|j|Tænk på fiskens gæller.|','3|Regnorme trives bedst i tør sand.|n|Hvor tørrer de ud?|De trives i fugtig jord.','3|En padde kan leve både i vand og på land.|j|Tænk på frøen.|'],
+t:['3|tilpasning|noget på kroppen, der passer til dyrets levested|Fx tyk pels i kulde.','3|kamuflage|farver, der gør dyret svært at se|Isbjørnen har det i sneen.','3|trækfugl|fugl, der flytter til varmere lande om efteråret|Storken er et eksempel.','3|dvale|lang søvn om vinteren, hvor dyret sparer energi|Pindsvinet gør det.','3|levested|stedet, hvor et dyr bor og finder mad|Fx en skov eller en sø.','3|føde|det, et dyr spiser|Det er det, dyret finder og æder hver dag.','3|skjulested|et sted, hvor et dyr kan gemme sig|Fx under en sten eller i en hule.','3|miljø|alt, der er omkring et dyr eller en plante|Fx vand, luft og andre dyr.'],
+s:['3|Alle dyr kan leve alle steder.|n|Kan en fisk leve på land?|Dyr er tilpasset bestemte steder.','3|Kamuflage gør, at dyr er svære at se.|j|Tænk på isbjørnen i sneen.|','3|Trækfugle bliver i Danmark hele vinteren.|n|Hvorfor hedder de trækfugle?|De trækker sydpå.','3|Dvale er en lang søvn om vinteren.|j|Pindsvinet sover.|','3|Isbjørne bor i varme lande.|n|Hvor er der sne?|Isbjørne bor i det kolde nord.','3|Dyr har kroppe, der passer til deres levested.|j|Tænk på fiskens gæller.|','3|Regnorme trives bedst i tørt sand.|n|Hvor tørrer de ud?|De trives i fugtig jord.','3|En padde kan leve både i vand og på land.|j|Tænk på frøen.|'],
 g:['3|Jeg har store øjne og jager om natten. Hvad er jeg?|En ugle|En svane|En ko|En fisk|Jeg siger »tu-hu«.','3|Jeg bliver hvid om vinteren, så ræven ikke kan se mig i sneen. Hvad er jeg?|En snehare|En ko|En and|En stor torsk|Jeg skifter pels.','3|Jeg flyver sydpå om efteråret og kommer tilbage om foråret. Hvad er jeg?|En trækfugl|En fisk|Et pindsvin|En regnorm|Jeg har vinger.','3|Jeg sover hele vinteren i en dyne af blade. Hvad er jeg?|Et pindsvin|En ræv|En ugle|Et lille rådyr|Jeg har pigge.'],
-c:[{l:3,g:[['Dvale','dyr, der sover vinteren over','pindsvin,flagermus,bjørn,hasselmus'],['Trækker bort','fugle, der flyver til varme lande','svale,stork,gøg,viben'],['Bliver her','dyr, der er vågne hele vinteren','ræv,rådyr,ugle,hare']]},{l:3,g:[['Ørken','dyr, der er tilpasset varme og tørre steder','kamel,skorpion,ørkenræv,slange'],['Polarområde','dyr, der er tilpasset kulde og sne','isbjørn,pingvin,hvalros,rensdyr']]}],
-b:[[3,'Fugle ved foderbrættet','Hvilken fugl kom flest gange?','Hvilken fugl kom færrest gange?','Hvor mange gange kom {}?',[['musvit',14],['skade',5],['solsort',9],['spurv',17]]],[3,'Dyr i en skov','Hvilket dyr blev set flest gange?','Hvilket dyr blev set færrest gange?','Hvor mange gange blev {} set?',[['egern',12],['rådyr',7],['ræve',3],['harer',9],['pindsvin',4]]],[3,'Dyr i havet på en time','Hvilket dyr blev set flest gange?','Hvilket dyr blev set færrest gange?','Hvor mange gange blev {} set?',[['sild',40],['torsk',16],['krabber',25],['vandmænd',32]]]],
-x:{h:'Pindsvinets vinter',r:'Om efteråret spiser pindsvinet masser af regnorme og biller. Det bygger en rede af blade under en busk. Når det bliver koldt, går pindsvinet i dvale. Pulsen bliver langsom, og kroppen bruger meget lidt energi. Først når det bliver varmt igen, vågner pindsvinet.',qs:['3|Hvad spiser pindsvinet om efteråret?|Regnorme og biller|Nødder og frø|Fisk og krabber fra havet|Græs og blade|Læs første sætning.','3|Hvor bygger pindsvinet en rede?|Under en busk|I et højt træ|I en sø|I en hule i havet|Læs anden sætning.','3|Hvad sker der med pulsen i dvale?|Den bliver langsom|Den bliver meget hurtig|Den bliver væk|Den bliver kold|Læs sætningen om dvale.','3|Hvad bruger kroppen meget lidt af i dvale?|Energi|Sne|Plads|Farver|Læs sætningen før den sidste.','3|Hvornår vågner pindsvinet?|Når det bliver varmt igen|Når det begynder at sne|Når det bliver nat igen|Når det regner meget|Læs den sidste sætning.']}});
+c:[{l:3,g:[['Dvale','dyr, der sover vinteren over','pindsvin,flagermus,snog,hasselmus'],['Trækker bort','fugle, der flyver til varme lande','svale,stork,gøg,vibe'],['Vågen hele vinteren','dyr, der bliver i Danmark og ikke sover vinteren over','ræv,rådyr,ugle,hare']]},{l:3,g:[['Ørken','dyr, der er tilpasset varme og tørre steder','kamel,skorpion,ørkenræv,slange'],['Polarområde','dyr, der er tilpasset kulde og sne','isbjørn,pingvin,hvalros,rensdyr']]}],
+b:[[3,'Fugle ved foderbrættet','Hvilken fugl kom flest gange?','Hvilken fugl kom færrest gange?','Hvor mange gange kom {}?',[['musvit',14,'musvitten'],['skade',5,'skaden'],['solsort',9,'solsorten'],['spurv',17,'spurven']]],[3,'Dyr i en skov','Hvilket dyr blev set flest gange?','Hvilket dyr blev set færrest gange?','Hvor mange gange blev {} set?',[['egern',12],['rådyr',7],['ræve',3],['harer',9],['pindsvin',4]]],[3,'Dyr i havet på en time','Hvilket dyr blev set flest gange?','Hvilket dyr blev set færrest gange?','Hvor mange gange blev {} set?',[['sild',40],['torsk',16],['krabber',25],['vandmænd',32]]]],
+x:{h:'Pindsvinets vinter',r:'Om efteråret spiser pindsvinet masser af regnorme og biller. Det bygger en rede af blade under en busk. Når det bliver koldt, går pindsvinet i dvale. Pulsen bliver langsom, og kroppen bruger meget lidt energi. Først når det bliver varmt igen, vågner pindsvinet.',qs:['3|Hvad spiser pindsvinet om efteråret?|Regnorme og biller|Nødder og frø|Fisk og krabber fra havet|Græs og blade|Læs første sætning.','3|Hvor bygger pindsvinet en rede?|Under en busk|I et højt træ|I en sø|I en hule i havet|Læs anden sætning.','3|Hvad sker der med pulsen i dvale?|Den bliver langsom|Den bliver meget hurtig|Den bliver væk|Den bliver kold|Find ordet pulsen i teksten.','3|Hvad bruger kroppen meget lidt af i dvale?|Energi|Sne|Plads|Farver|Læs sætningen før den sidste.','3|Hvornår vågner pindsvinet?|Når det bliver varmt igen|Når det begynder at sne|Når det bliver nat igen|Når det regner meget|Læs den sidste sætning.']}});
 del('c','ndyr',B,A,[['Opdag: Dyr i skoven','Opdag: Dyr og deres levesteder'],['Fagord: dyrene','Fagord: tilpasning'],['Dyregrupper','Dyr og tilpasning'],['Sortér: skov, sø og hav','Sortér: dvale, træk og kulde'],['Undersøg som en forsker: Under stenen','Undersøg som en forsker: Hvem bor her?'],['Aflæs: Dyr på tur','Aflæs: Dyretællinger'],['Hav det sjovt: Dyregåder','Hav det sjovt: Gæt dyret'],['Skriv selv: Et dyr i skoven','Skriv selv: Et dyr og dets hjem']],[null,null,'n2_dg',null,null,null,null,null],
 [{p:'Skriv om et dyr fra skoven, søen eller havet. Hvad har det på kroppen, og hvad spiser det?',b:['Jeg har skrevet, hvad dyret har på kroppen.','Jeg har skrevet, hvad dyret spiser.']},{p:'Skriv om, hvordan et dyr er tilpasset sit levested. Brug fagord som tilpasning, levested eller kamuflage.',b:['Jeg har skrevet, hvor dyret bor.','Hver sætning starter med stort bogstav og slutter med punktum.'],a:['Jeg har brugt mindst to fagord.','Jeg har forklaret, hvorfor kroppen passer til stedet.']}]);}
 /* ===== Del 4: Kroppen (Basis) · Kroppen i bevægelse og kræfter (Avanceret) ===== */
@@ -1188,9 +1236,9 @@ f:['o1|Hvad pumper blodet rundt i kroppen?|Hjertet|Lungerne|Maven|Hjernen|Du kan
 'o2|Hvilken del af kroppen tager imod maden først?|Munden|Maven|Lungerne|Hjertet|Maden kommer ind gennem den.',
 'o1|Hvilken sans bruger du øjnene til?|Synet|Hørelsen|Smagen|Lugten|Du ser med dem.||👀',
 'o1|Hvad bruger du ørerne til?|At høre|At se|At smage|At lugte|De fanger lyd.||👂',
-'o2|Hvilken sans bruger du næsen til?|Lugtesansen|Synssansen|Hørelsen|Smagssansen|Den dufter af nybagt brød.||👃',
+'o2|Hvilken sans bruger du næsen til?|Lugtesansen|Synssansen|Hørelsen|Smagssansen|Den fanger duften af nybagt brød.||👃',
 'o2|Hvad sidder på tungen og kan smage?|Smagsløg|Tænder|Knogler|Store muskler|Små prikker, der kan smage sødt og surt.',
-'o1|Hvor mange sanser har vi?|Fem|Tre|Syv|Ti|Se, høre, lugte, smage og en mere.',
+'o1|Hvor mange sanser har vi?|Fem|Tre|To|Ti|Se, høre, lugte, smage og en mere.',
 'o1|Hvad mærker du med huden?|Varmt og koldt|Lyd og toner|Smag og lugt|Farver og lys|Du mærker det med fingrene.',
 'o2|Hvad hedder den længste knogle i kroppen?|Lårbenet|Kraniet|Ribbenet|Fingerknoglen|Den sidder i benet.',
 'o2|Hvad får blodet med rundt i kroppen?|Ilt|Sand|Lyd|Sne|Det kommer fra lungerne.',
@@ -1199,42 +1247,42 @@ f:['o1|Hvad pumper blodet rundt i kroppen?|Hjertet|Lungerne|Maven|Hjernen|Du kan
 'f2|Forudsig: Du lukker øjnene og lugter til en appelsin. Kan du kende den?|Ja, med næsen|Nej, ingen kan kende den|Ja, med ørerne|Ja, med tungen|Næsen lugter uden øjnene.',
 'u1|Du vil mærke din puls. Hvor på kroppen kan du føle den?|På halsen eller håndleddet|På knæet eller hælen|På den store tå og foden|På albuen eller skulderen|Mærk, hvor blodet banker.',
 'u1|Hvad bruger du til at måle, hvor længe du tæller pulsen?|Et ur|En lineal|En vægt|Et termometer|Tid måles med et særligt instrument.',
-'u2|Hvad gør du for at finde pulsen i hvile?|Sidder stille et minut først|Løber en tur først|Hopper på stedet i et minut|Råber højt og stampes|Pulsen er lavest, når man hviler.',
+'u2|Hvad gør du for at finde pulsen i hvile?|Sidder stille et minut først|Løber en tur først|Hopper på stedet i et minut|Råber højt og stamper|Pulsen er lavest, når man hviler.',
 'k1|Hvorfor banker hjertet hurtigere, når du løber?|Musklerne har brug for mere ilt|Hjertet er sur og vred|Hjertet vil have mere mad|Hjertet vil gerne sove og hvile sig|Hvad skal musklerne have, når de arbejder?',
 'k2|Hvorfor har vi et skelet?|Det holder os oppe og beskytter os|Det gør os kolde og trætte|Det gør os sultne og sure|Det laver lyd, når vi går og løber|Uden det ville du ligne en vandmand.',
-'k2|Hvorfor har vi to ører?|Så vi kan høre, hvor lyden kommer fra|Så vi kan se meget bedre|Så vi kan smage meget mere|Så vi kan lugte meget mere|Hvad hjælper dig at finde en lyd i rummet?'],
-t:['1|hjerte|muskel, der pumper blod rundt i kroppen|Den banker i dit bryst.','1|lunge|del af kroppen, vi trækker vejret med|Vi har to.','2|skelet|alle kroppens knogler|Det holder dig oppe.','2|puls|hjertets slag, som man kan mærke på håndleddet|Man tæller dem på et minut.','1|muskel|del af kroppen, der kan trække sig sammen og bevæge os|Du bruger dem, når du løber.','1|sans|det, vi bruger til at opfatte verden, fx syn og hørelse|Vi har fem.','2|knogle|hård del inde i kroppen, der holder os oppe|Skelettet er lavet af dem.','2|blod|væsken, der løber rundt i kroppen og bærer ilt|Det er rødt.'],
+'k2|Hvorfor har vi to ører?|Så vi kan høre, hvor lyden kommer fra|Så vi ikke fryser, når det bliver vinter|Så vi kan smage meget mere|Så vi kan lugte meget mere|Hvad hjælper dig at finde en lyd i rummet?'],
+t:['1|hjerte|muskel, der pumper blod rundt i kroppen|Det banker i dit bryst.','1|lunge|del af kroppen, vi trækker vejret med|Vi har to.','2|skelet|alle kroppens knogler|Det holder dig oppe.','2|puls|hjertets slag, som man kan mærke på håndleddet|Man tæller slagene i et minut.','1|muskel|del af kroppen, der kan trække sig sammen og bevæge os|Du bruger dem, når du løber.','1|sans|det, vi bruger til at opfatte verden, fx syn og hørelse|Vi har fem.','2|knogle|hård del inde i kroppen, der holder os oppe|Skelettet er lavet af dem.','2|blod|væsken, der løber rundt i kroppen og bærer ilt|Det er rødt.'],
 s:['1|Hjertet pumper blod rundt i kroppen.|j|Hvad banker i dit bryst?|','1|Lungerne bruges til at spise.|n|Hvad bruger man lungerne til?|Lungerne bruges til at trække vejret.','2|Skelettet beskytter hjernen og hjertet.|j|Kraniet og ribbenene er en del af det.|','2|Man har kun to sanser.|n|Tæl: se, høre, lugte, smage, mærke.|Vi har fem sanser.','1|Musklerne hjælper kroppen med at bevæge sig.|j|Du bruger dem, når du løber.|','1|Man hører med næsen.|n|Hvad fanger lyden?|Man hører med ørerne.','2|Pulsen er hurtigere efter en løbetur.|j|Hjertet skal pumpe mere blod.|','2|Hjernen sidder i maven.|n|Hvor sidder kraniet?|Hjernen sidder i hovedet.'],
-g:['1|Jeg banker i dit bryst, og jeg pumper blod. Hvad er jeg?|Hjertet|Lungen|Mavesækken|Foden|Mærk på brystet.','1|Jeg sidder i hovedet og styrer kroppen. Hvad er jeg?|Hjernen|Hjertet|Maven|Tåen|Du tænker med mig.','2|Vi er alle dine knogler og holder dig oppe. Hvad er vi?|Skelettet|Musklerne|Lungerne|Tænderne|Vi sidder inde i kroppen.','2|Vi er to, og vi fanger lyd. Hvad er vi?|Ørerne|Øjnene|Næseborene|Tungerne|Du hører med os.','1|Jeg sidder midt i ansigtet og dufter. Hvad er jeg?|Næsen|Munden|Øret|Hagen|Jeg lugter til blomster.'],
-c:[{l:1,g:[['Øjnene','vi ser med dem','en regnbue,en stjerne,en tegning,solen'],['Ørerne','vi hører med dem','musik,et råb,regnens plasken,en klokke'],['Næsen','vi lugter med den','en blomst,nybagt brød,røg,parfume']]},{l:2,g:[['Knogler','dele af skelettet','kranie,ribben,lårben,rygrad'],['Organer','dele, der arbejder inde i kroppen','hjerte,lunge,mave,hjerne']]}],
-b:[[1,'Pulsen på et minut','Hvornår er pulsen højest?','Hvornår er pulsen lavest?','Hvad er pulsen {}?',[['i hvile',70],['efter gang',90],['efter løb',130],['efter hop',110]]],[2,'Børnenes yndlingssans','Hvilken sans kan flest børn bedst lide?','Hvilken sans kan færrest børn bedst lide?','Hvor mange børn kan bedst lide {}?',[['synet',9],['hørelsen',7],['smagen',11],['lugten',3]]],[2,'Tusind skridt på en dag','Hvem gik flest skridt?','Hvem gik færrest skridt?','Hvor mange tusind skridt gik {}?',[['Aya',5],['Noah',8],['Liam',6],['Sara',9]]]],
+g:['1|Jeg banker i dit bryst, og jeg pumper blod. Hvad er jeg?|Hjertet|Lungen|Mavesækken|Foden|Mærk på brystet.','1|Jeg sidder i hovedet og styrer kroppen. Hvad er jeg?|Hjernen|Hjertet|Maven|Tåen|Du tænker med mig.','2|Vi er alle dine knogler og holder dig oppe. Hvad er vi?|Skelettet|Musklerne|Lungerne|Tænderne|Vi sidder inde i kroppen.','2|Vi er to, og vi fanger lyd. Hvad er vi?|Ørerne|Øjnene|Næseborene|Tungerne|Du hører med os.','1|Jeg sidder midt i ansigtet og kan lugte. Hvad er jeg?|Næsen|Munden|Øret|Hagen|Jeg løber, når du er forkølet.'],
+c:[{l:1,g:[['Øjnene','vi ser med dem','en regnbue,en stjerne,en tegning,solen'],['Ørerne','vi hører med dem','musik,et råb,regnens plasken,en klokke'],['Næsen','vi lugter med den','duften af en blomst,duften af nybagt brød,lugten af røg,lugten af sure sokker']]},{l:2,g:[['Knogler','dele af skelettet','kranie,ribben,lårben,rygrad'],['Organer','dele, der arbejder inde i kroppen','hjerte,lunge,mave,hjerne']]}],
+b:[[1,'Pulsen på et minut','Hvornår er pulsen højest?','Hvornår er pulsen lavest?','Hvad er pulsen {}?',[['i hvile',70,'','pulsen i hvile'],['efter gang',90,'','pulsen efter gang'],['efter løb',130,'','pulsen efter løb'],['efter hop',110,'','pulsen efter hop']],'','forskel'],[2,'Børnenes yndlingssans','Hvilken sans kan flest børn bedst lide?','Hvilken sans kan færrest børn bedst lide?','Hvor mange børn kan bedst lide {}?',[['synet',9],['hørelsen',7],['smagen',11],['lugten',3]]],[2,'Tusind skridt på en dag','Hvem gik flest skridt?','Hvem gik færrest skridt?','Hvor mange tusind skridt gik {}?',[['Aya',5],['Noah',8],['Liam',6],['Sara',9]]]],
 x:{h:'Emils løbetur',r:'Emil løber en tur i skoven. Hans hjerte banker hurtigt, og han trækker vejret dybt. Musklerne i benene arbejder hårdt. Bagefter sætter han sig ned og hviler. Så banker hjertet langsommere igen.',qs:['1|Hvor løber Emil?|I skoven|På stranden|I haven|I skolen|Læs første sætning.','1|Hvad banker hurtigt?|Hjertet|Maven|Hovedet|Næsen|Læs anden sætning.','1|Hvad arbejder hårdt?|Musklerne i benene|Øjnene og øjenvipperne|Ørerne på hovedet|Tænderne i munden|Læs tredje sætning.','2|Hvad gør Emil bagefter?|Hviler|Løber videre|Spiser is|Sover|Læs sætningen med bagefter.','2|Hvad sker der med hjertet, når han hviler?|Det banker langsommere|Det banker meget hurtigere|Det stopper|Det forsvinder|Læs den sidste sætning.']}});
 const A=mkPool('d4A',{
 f:['o3|Hvad er en kraft?|Et skub eller et træk|En slags lyd eller larm|En lysende farve|En slags mad eller drikke|Tænk på, hvad du gør ved en dør.|En kraft kan få noget til at bevæge sig.',
-'o3|Hvad gør du, når du trækker en slæde?|Du bruger et træk|Du bruger et skub|Du bruger et lys|Du bruger en lyd|Hvilken vej bevæger slæden sig i forhold til dig?',
+'o3|Du går foran og har en slæde efter dig i en snor. Hvilken kraft bruger du?|Du bruger et træk|Du bruger et skub|Du bruger et lys|Du bruger en lyd|Hvilken vej bevæger slæden sig i forhold til dig?',
 'o3|Hvad er et led i kroppen?|Stedet, hvor to knogler mødes|En stor muskel i låret|En slags hud på knæet|Et sted i maven og tarmene|Knæet er et eksempel.',
-'o3|Hvilket af disse led bevæger sig mest som en hængsel?|Knæet|Skulderen|Hoften|Håndleddet|Det kan bøje og strække, men ikke dreje meget.',
-'o3|Hvorfor kan man ikke bøje en knogle?|Knoglen er hård, så bøjningen sker i leddet|Knoglen er blød og kan bøjes|Knoglen er hul, så den bøjer let|Knoglen er af gummi og skum|Hvor sidder bøjningen?',
+'o3|Hvilket af disse led bevæger sig mest som et hængsel?|Knæet|Skulderen|Hoften|Håndleddet|Det kan bøje og strække, men ikke dreje meget.',
+'o3|Hvorfor kan man ikke bøje en knogle?|Knoglen er hård, så bøjningen sker i leddet|Knoglen er blød, men huden holder den lige|Knoglen er hul, så den bøjer let|Knoglen er af gummi og skum|Hvor sidder bøjningen?',
 'o3|Hvad trækker dig ned mod jorden, når du hopper?|Tyngdekraften|Friktionen|Det kraftige skub|Vinden|Den virker på alt på jorden.',
 'o3|Hvad sker der med en bold, der ruller på græs?|Friktionen bremser den|Den ruller for evigt og altid|Den bliver til sten|Den flyver|Græs gnider mod bolden.',
 'o3|Hvad gør musklerne, når de arbejder?|De trækker sig sammen|De bliver til knogler|De bliver kolde|De holder op med at virke|Tænk på, hvad din arm gør, når den bøjes.',
-'o3|Hvad sker der, når musklerne i overarmen trækker sig sammen?|Armen bøjes|Armen flyver væk|Armen bliver kort for evigt|Armen bliver til knogle|Du bruger dem, når du løfter en bog.',
+'o3|Hvad sker der, når musklen på forsiden af overarmen trækker sig sammen?|Armen bøjes|Armen flyver væk|Armen bliver kort for evigt|Armen bliver til knogle|Du bruger dem, når du løfter en bog.',
 'o3|Hvorfor er det nemmere at gå på is med sko, der har dybe mønstre?|Der er mere friktion|Der er mindre tyngdekraft|Isen bliver varm|Skoene er lette|Hvad hjælper mod at glide?',
-'f3|Forudsig: Du skubber en bold og en tung sten med samme kraft. Hvad ruller længst?|Bolden|Stenen|Begge lige langt|Ingen af dem|Hvad er let og rund?',
+'f3|Forudsig: Du skubber en bold og en tung sten med samme kraft. Hvad ruller længst?|Bolden|Stenen|Begge lige langt|Ingen af dem|Hvad er let og rundt?',
 'f3|Forudsig: Du ruller en bold på græs og på glat is. Hvor ruller den længst?|På isen|På græsset|Lige langt|Slet ikke|Is er mere glat, så der er mindre friktion.',
 'f3|Forudsig: Tre børn trækker i et reb mod ét barn. Hvem vinder?|De tre børn|Det ene barn|Ingen|Rebet går i stykker|Flere kræfter lægges sammen.',
 'u3|Du vil måle, hvor langt en bold ruller. Hvad bruger du?|Et målebånd|Et ur|Et termometer|En vægt|Længde måles i meter og centimeter.',
-'u3|Du vil teste friktion. Hvordan kan du få en klods til at glide langs flere slags underlag?|Trække den over hvert underlag med samme kraft|Kun se på den og gætte|Hælde saft på den og vente|Sætte den i en kasse uden at trække|Du skal gøre det samme hver gang.',
+'u3|Du vil teste friktion. Hvordan kan du få en klods til at glide langs flere slags underlag?|Trække den over hvert underlag med samme kraft|Kaste den så langt, du kan, og måle med et bånd|Hælde saft på den og vente|Sætte den i en kasse uden at trække|Du skal gøre det samme hver gang.',
 'u3|Hvad skal være ens, når du tester forskellige underlag?|Klodsen og trækket|Underlaget|Farven på klodsen|Størrelsen på rummet|Kun underlaget må være forskelligt.',
 'k3|Hvorfor ruller bolden længere på isen?|Der er mindre friktion|Isen er helt varm|Isen trækker bolden til sig|Isen er meget tung|Friktion bremser bevægelse.',
 'k3|Hvorfor kan vi bøje knæene?|Knoglerne mødes i et led|Knæet er blødt hele vejen|Knæet er hult|Knoglerne er bløde|Hvor mødes to knogler?',
 'k3|Hvorfor falder en bold ned, når du kaster den op?|Tyngdekraften trækker den mod jorden|Bolden bliver meget træt|Bolden vil gerne hjem igen|Luften skubber bolden langsomt ned|Hvad trækker alt mod jorden?'],
 t:['3|kraft|et skub eller et træk|Den får ting til at flytte sig.','3|skub|en kraft, der flytter noget væk fra dig|Du bruger det, når du åbner en tung dør udad.','3|træk|en kraft, der flytter noget hen mod dig|Du bruger det, når du åbner en skuffe.','3|friktion|kraft, der bremser, når to ting gnider mod hinanden|Den gør, at en bold stopper på græs.','3|led|stedet, hvor to knogler mødes|Knæet og albuen er eksempler.','3|tyngdekraft|kraft, der trækker alt mod jorden|Den får ting til at falde ned.','3|bevægelse|når noget skifter sted eller retning|En bold, der ruller, er et eksempel.','3|newton|enhed for kraft|Den er opkaldt efter en forsker.'],
-s:['3|Et skub er en kraft.|j|Tænk på at skubbe en vogn.|','3|Friktion får ting til at glide hurtigere.|n|Hvad gør friktion ved en bold?|Friktion bremser.','3|Tyngdekraften trækker alt mod jorden.|j|Hvorfor falder ting ned?|','3|Et led er stedet, hvor to knogler mødes.|j|Tænk på knæet.|','3|Man kan ikke mærke kræfter.|n|Mærk, når du skubber en tung ting.|Man kan mærke kræfter, fx når man skubber.','3|Muskler kan kun trække sig sammen.|j|Tænk på, hvordan du bøjer og strækker armen.|','3|Sko med dybe mønstre giver mere friktion.|j|Hvad hjælper mod at glide?|','3|En bold i luften har ingen tyngdekraft på sig.|n|Hvorfor falder bolden ned igen?|Tyngdekraften virker altid.'],
+s:['3|Et skub er en kraft.|j|Tænk på at skubbe en vogn.|','3|Friktion får ting til at glide hurtigere.|n|Hvad gør friktion ved en bold?|Friktion bremser.','3|Tyngdekraften trækker alt mod jorden.|j|Hvorfor falder ting ned?|','3|Et led er stedet, hvor to knogler mødes.|j|Tænk på knæet.|','3|Man kan ikke mærke kræfter.|n|Mærk, når du skubber en tung ting.|Man kan mærke kræfter, fx når man skubber.','3|Muskler kan trække, men ikke skubbe.|j|Tænk på, hvordan du bøjer og strækker armen.|','3|Sko med dybe mønstre giver mere friktion.|j|Hvad hjælper mod at glide?|','3|En bold i luften har ingen tyngdekraft på sig.|n|Hvorfor falder bolden ned igen?|Tyngdekraften virker altid.'],
 g:['3|Jeg trækker alt mod jorden. Hvad er jeg?|Tyngdekraften|Friktionen|Den stærke vind|Lyset|Jeg får æbler til at falde.','3|Jeg bremser, når to ting gnider mod hinanden. Hvad er jeg?|Friktion|Tyngdekraft|Varme|Lyd|Jeg er stor på sandpapir.','3|Jeg er stedet, hvor to knogler mødes. Hvad er jeg?|Et led|En muskel|En hud|En tand|Knæet er et af mig.','3|Jeg er et skub eller et træk. Hvad er jeg?|En kraft|En lyd|En farve|En duft|Jeg får ting til at bevæge sig.'],
-c:[{l:3,g:[['Skub','man skubber væk fra sig','skubbe til en gynge,køre en trillebør,sparke til en bold,rulle en bold'],['Træk','man trækker hen mod sig','trække i et reb,åbne en skuffe,trække en slæde,hive i en snor']]},{l:3,g:[['Mere friktion','underlag med meget friktion','græs,grus,gummi,sandpapir'],['Mindre friktion','underlag med lidt friktion','is,sæbe,olie,våde fliser']]}],
-b:[[3,'Boldens rulning','Hvilket underlag rullede bolden længst på?','Hvilket underlag rullede bolden kortest på?','Hvor langt rullede bolden på {}?',[['græs',6],['sand',2],['is',15],['asfalt',10]],'m'],[3,'Kast med en bold','Hvem kastede længst?','Hvem kastede kortest?','Hvor langt kastede {}?',[['Alma',12],['Jonas',15],['Nour',9],['Elias',11]],'m'],[3,'Træk i en klods','Hvilket underlag kræver mest træk?','Hvilket underlag kræver mindst træk?','Hvor mange newton skal der til på {}?',[['gulv',4],['tæppe',9],['sandpapir',12],['plast',2]],'N']],
-x:{h:'Kræfter på legepladsen',r:'På legepladsen bruger børnene kræfter hele tiden. Når Maja skubber gyngen, bevæger den sig frem. Når Ali trækker i rebet, kommer vognen hen til ham. På rutsjebanen er der lidt friktion, så man ikke glider for hurtigt. Tyngdekraften trækker børnene ned ad banen.',qs:['3|Hvad gør Maja ved gyngen?|Skubber|Trækker|Maler|Spiser|Læs anden sætning.','3|Hvad gør Ali?|Trækker i rebet|Skubber den store gynge|Kaster bolden|Cykler|Læs tredje sætning.','3|Hvorfor glider man ikke for hurtigt?|Der er lidt friktion|Der er ingen tyngdekraft|Der er ingen luft|Banen er varm|Læs sætningen om rutsjebanen.','3|Hvad trækker børnene ned ad banen?|Tyngdekraften|Friktionen|Det kraftige skub|Vinden|Læs den sidste sætning.','3|Hvilken kraft bruger man, når man trækker en vogn?|Et træk|Et skub|Et lys|En lyd|Hvad gør Ali med rebet?']}});
+c:[{l:3,g:[['Skub','man skubber væk fra sig','køre en trillebør,sparke til en bold,lukke en skuffe,give fart på en gynge'],['Træk','man trækker hen mod sig','åbne en skuffe,hejse et flag,hive i en snor,få en slæde efter sig i et reb']]},{l:3,g:[['Mere friktion','underlag med meget friktion','græs,ru asfalt,gummi,sandpapir'],['Mindre friktion','underlag med lidt friktion','is,sæbe,olie,våde fliser']]}],
+b:[[3,'Boldens rulning','Hvilket underlag rullede bolden længst på?','Hvilket underlag rullede bolden kortest på?','Hvor langt rullede bolden på {}?',[['græs',6],['sand',2],['is',15],['asfalt',10]],'m','forskel'],[3,'Kast med en bold','Hvem kastede længst?','Hvem kastede kortest?','Hvor langt kastede {}?',[['Alma',12],['Jonas',15],['Nour',9],['Elias',11]],'m','forskel'],[3,'Træk i en klods','Hvilket underlag kræver mest træk?','Hvilket underlag kræver mindst træk?','Hvor mange newton skal der til på {}?',[['gulv',4],['tæppe',9],['sandpapir',12],['plast',2]],'N','forskel']],
+x:{h:'Kræfter på legepladsen',r:'På legepladsen bruger børnene kræfter hele tiden. Når Maja skubber gyngen, bevæger den sig frem. Når Ali trækker i rebet, kommer vognen hen til ham. På rutsjebanen er der lidt friktion, så man ikke glider for hurtigt. Tyngdekraften trækker børnene ned ad banen.',qs:['3|Hvad gør Maja ved gyngen?|Skubber|Trækker|Maler|Spiser|Læs anden sætning.','3|Hvad gør Ali?|Trækker i rebet|Skubber den store gynge|Kaster bolden|Cykler|Læs tredje sætning.','3|Hvorfor glider man ikke for hurtigt?|Der er lidt friktion|Der er ingen tyngdekraft|Der er ingen luft|Banen er varm|Læs sætningen om rutsjebanen.','3|Hvad trækker børnene ned ad banen?|Tyngdekraften|Friktionen|Det kraftige skub|Vinden|Læs den sidste sætning.','3|Hvilken kraft bruger Ali, når han får vognen hen til sig?|Et træk|Et skub|Et lys|En lyd|Hvad gør Ali med rebet?']}});
 del('d','nkrop',B,A,[['Opdag: Hjerte og lunger','Opdag: Kroppen i bevægelse'],['Fagord: kroppen','Fagord: kræfter'],['Inde i kroppen','Kræfter og led'],['Sortér: Sanserne','Sortér: skub, træk og friktion'],['Undersøg som en forsker: Puls','Undersøg som en forsker: Friktion'],['Aflæs: Pulsen og sanserne','Aflæs: Kræfter og målinger'],['Hav det sjovt: Gæt kropsdelen','Hav det sjovt: Gæt kraften'],['Skriv selv: Når jeg løber','Skriv selv: Kræfter i min leg']],[null,null,'n2_kr','n2_sa',null,null,null,null],
 [{p:'Skriv om, hvad der sker i din krop, når du løber. Brug ordene hjerte, lunger og muskler.',b:['Jeg har brugt ordene hjerte, lunger og muskler.','Jeg har skrevet, hvad der sker med pulsen.']},{p:'Skriv om en leg, hvor du bruger skub, træk og friktion. Forklar, hvad kræfterne gør.',b:['Jeg har skrevet, hvad legen hedder.','Hver sætning starter med stort bogstav og slutter med punktum.'],a:['Jeg har brugt mindst to af ordene skub, træk og friktion.','Jeg har forklaret, hvad kraften får til at ske.']}]);}
 /* ===== Del 5: Sundhed og tænder (Basis) · Sundhed og måling (Avanceret) ===== */
@@ -1248,7 +1296,7 @@ f:['o1|Hvor mange gange om dagen skal man børste tænder?|To gange|Aldrig|Hver 
 'o2|Hvad gør tandlægen?|Tjekker tænderne|Måler vægt|Syr tøj og knapper|Klipper hår|Man går dertil et par gange om året.',
 'o2|Hvorfor er søvn vigtig?|Kroppen hviler og vokser|Kroppen bliver helt kold|Man bliver mindre og mindre|Maden forsvinder fra køleskabet|Du er træt uden den.',
 'o1|Hvad skal man gøre, før man spiser?|Vaske hænder|Hoppe|Synge en sang|Løbe|Der kan sidde bakterier på hænderne.',
-'o1|Hvilken frugt er sund?|Æblet|Slikkepinden|Kagen|Chipsen|Den vokser på et træ.||🍎',
+'o1|Hvad er sundt at spise?|Æblet|Slikkepinden|Kagen|Chipsen|Den vokser på et træ.||🍎',
 'o2|Hvor mange timer sover et skolebarn gerne om natten?|Ti timer|To timer|Fire timer|Tyve timer|Det er næsten halvdelen af et døgn.',
 'o2|Hvad får man af at bevæge sig hver dag?|Stærke muskler og et godt hjerte|Svage knogler og dårlig ryg|Flere huller i tænderne|Længere negle og længere hår|Idræt er sundt.',
 'f1|Forudsig: Du glemmer at børste tænder i flere uger. Hvad kan der ske?|Der kommer huller i tænderne|Tænderne bliver til guld|Tænderne bliver større|Tænderne forsvinder med det samme|Sukker og bakterier skader tænderne.',
@@ -1256,7 +1304,7 @@ f:['o1|Hvor mange gange om dagen skal man børste tænder?|To gange|Aldrig|Hver 
 'f2|Forudsig: Du løber ti minutter hver dag i en måned. Hvad sker der med din kondition?|Den bliver bedre|Den bliver dårligere|Den forsvinder|Den bliver til en sten|Kroppen bliver stærkere af at træne.',
 'u1|Du vil teste, hvor længe du børster tænder. Hvad bruger du?|Et timeglas eller et ur|En lineal eller en kam|En vægt eller en kande|Et termometer eller en tang|Tid måles med et særligt instrument.',
 'u1|Hvad skriver du i en tabel over en uge med sunde vaner?|Hvor mange dage du børstede tænder|Hvad dine sko hedder og koster|Hvor høj din far er i dag|Hvad bilen hedder derhjemme|Du tæller dage med en sund vane.',
-'u2|Hvor længe bør man børste tænder?|To minutter|To sekunder|To timer|To dage|Det er lidt længere end en sang.',
+'u2|Hvor længe bør man børste tænder?|To minutter|To sekunder|To timer|To dage|Det er lidt kortere end en almindelig sang.',
 'k1|Hvorfor skal man børste tænder?|For at fjerne mad og bakterier|For at gøre dem røde og lyse|For at gøre dem bløde og bøjelige|For at gøre dem mindre og kortere|Hvad bliver siddende efter maden?',
 'k2|Hvorfor er det sundt at spise frugt og grønt?|Det giver kroppen vitaminer|Det gør tænderne helt sorte|Det gør kroppen meget sulten|Det gør huden helt grøn|Kroppen har brug for mange slags mad.',
 'k2|Hvorfor skal man vaske hænder?|For at fjerne bakterier|For at gøre hænderne små|For at tørre op|For at lave lyd|Hvad kan sidde på hænder?'],
@@ -1275,7 +1323,7 @@ f:['o3|Hvilken enhed bruger man til at måle, hvor længe man sover?|Timer|Meter
 'o3|Hvad er en vane?|Noget, man gør igen og igen|Noget, man kun gør én gang|En slags sygdom, man får|En slags mad, man spiser|At børste tænder hver dag er en.',
 'o3|Hvorfor måler man pulsen i et helt minut?|Så man kan sammenligne|Så den bliver højere|Så den bliver lavere|Så den helt forsvinder|Alle skal måle lige længe.',
 'o3|Hvad sker der med hvilepulsen, når konditionen bliver bedre?|Den bliver lavere|Den bliver højere|Hjertet stopper|Hjertet banker uden blod|Et trænet hjerte pumper mere ved hvert slag.',
-'o3|Hvad bruger man en tabel til?|At samle tal, så man kan sammenligne|At male billeder af tal|At lave lyd med tal|At bage kager med tal|Rækker og søjler gør tal nemme at læse.',
+'o3|Hvad bruger man en tabel til?|At samle tal, så man kan sammenligne|At male flotte billeder af alle tallene|At lave lyd med tal|At bage kager med tal|Rækker og søjler gør tal nemme at læse.',
 'o3|Hvorfor er det vigtigt at sove nok?|Kroppen og hjernen kan hvile og vokse|Kroppen bliver helt kold og stiv|Man bliver mindre og mindre|Man bliver sulten og sur|Hvordan har du det efter for lidt søvn?',
 'f3|Forudsig: Du måler din puls i hvile og efter 20 hop. Hvornår er den højest?|Efter hoppene|I hvile|Lige højt begge gange|Hverken eller|Hjertet arbejder mest, når du bevæger dig.',
 'f3|Forudsig: Du sover seks timer i én uge og ti timer i en anden. Hvilken uge er du mest frisk?|Ugen med ti timer|Ugen med seks timer|Lige frisk begge uger|Ingen af ugerne|Hvornår får kroppen mest hvile?',
@@ -1284,29 +1332,29 @@ f:['o3|Hvilken enhed bruger man til at måle, hvor længe man sover?|Timer|Meter
 'u3|Hvordan laver du en rimelig sammenligning af pulsen før og efter hop?|Måler lige længe hver gang|Måler kort i hvile og længe efter hop|Gætter|Måler kun efter hop|Brug samme tid begge gange.',
 'u3|Hvad gør du med dine resultater?|Skriver dem i en tabel|Smider dem ud med det samme|Synger dem højt for klassen|Maler dem på en væg|Så kan du se og sammenligne dem.',
 'k3|Hvorfor bliver pulsen højere efter motion?|Musklerne skal bruge mere ilt|Hjertet bliver træt af at banke|Blodet bliver koldt og tykt|Lungerne bliver små og bløde|Hvad skal musklerne have, når de arbejder?',
-'k3|Hvorfor skal man drikke nok vand?|Kroppen har brug for væske|Vand gør huden blå|Vand er det eneste, der er sundt|Vand gør tænder sorte|Kroppen mister vand, når man svedet.',
+'k3|Hvorfor skal man drikke nok vand?|Kroppen har brug for væske|Vand gør huden blå|Vand er det eneste, der er sundt|Vand gør tænder sorte|Kroppen mister vand, når man sveder.',
 'k3|Hvorfor skal man måle flere gange?|Så man kan se, om resultatet passer|Så tallet bliver rigtig stort|Så man kan gætte sig frem|Så man kan blive helt træt|Gentagelse gør en måling mere pålidelig.'],
-t:['3|måling|at finde et tal for, hvor meget eller hvor langt noget er|Du bruger en lineal eller en vægt.','3|enhed|det, et tal står for, fx cm eller kg|Længde har en, vægt har en anden.','3|tabel|rækker og søjler med tal og navne|Man bruger den til at sammenligne.','3|puls|hjertets slag pr. minut|Den kan mærkes på håndleddet.','3|vane|noget, man gør igen og igen|Fx at børste tænder hver aften.','3|kondition|hvor godt hjerte og lunger kan klare at arbejde|Man får den bedre af at træne.','3|væske|noget flydende, som vand og saft|Kroppen har brug for den hver dag.','3|søvn|hvile, hvor kroppen og hjernen genopbygges|Et skolebarn har brug for omkring ti timer.'],
+t:['3|måling|at finde et tal for, hvor meget eller hvor langt noget er|Du bruger en lineal eller en vægt.','3|enhed|det, man måler i, fx cm eller kg|Længde har en, vægt har en anden.','3|tabel|rækker og søjler med tal og navne|Man bruger den til at sammenligne.','3|puls|hjertets slag pr. minut|Den kan mærkes på håndleddet.','3|vane|noget, man gør igen og igen|Fx at børste tænder hver aften.','3|kondition|hvor godt hjerte og lunger kan klare at arbejde|Man får den bedre af at træne.','3|væske|noget flydende, som vand og saft|Kroppen har brug for den hver dag.','3|søvn|hvile, hvor kroppen og hjernen genopbygges|Et skolebarn har brug for omkring ti timer.'],
 s:['3|Pulsen måles i slag pr. minut.|j|Hvor længe tæller man?|','3|Et termometer måler tid.|n|Hvad hedder instrumentet til tid?|Et ur måler tid.','3|Man kan bruge en tabel til at sammenligne tal.|j|Tænk på rækker og søjler.|','3|Børn sover mindre end voksne.|n|Hvem har brug for mest søvn?|Børn sover mere end voksne.','3|Kondition er, hvor godt hjerte og lunger kan klare at arbejde.|j|Tænk på at løbe.|','3|Man måler vægt i meter.|n|Hvad måler meter?|Vægt måles i kilo.','3|En vane er noget, man gør igen og igen.|j|Tænk på at børste tænder.|','3|Hvilepuls måles, når man løber.|n|Hvile betyder at slappe af.|Hvilepulsen måles, når man sidder stille.'],
 g:['3|Jeg måler temperaturen. Hvad er jeg?|Et termometer|En lang lineal|Et ur|En vægt|Jeg viser grader.','3|Jeg viser, hvad klokken er. Hvad er jeg?|Et ur|Et termometer|En vægt|En lineal|Jeg måler tid.','3|Jeg viser, hvor tungt noget er. Hvad er jeg?|En vægt|Et ur|En lineal|En bold|Jeg bruger kilo.','3|Jeg har rækker og søjler og samler resultater. Hvad er jeg?|En tabel|En bog|En kasse|En sang|Jeg gør tal nemme at læse.'],
 c:[{l:3,g:[['Måler tid','ting, man måler tid med','ur,stopur,timeglas,solur'],['Måler længde','ting, man måler længde med','lineal,målebånd,tommestok,meterstok']]},{l:3,g:[['Sunde vaner','vaner, der er gode for kroppen','sove nok,drikke vand,bevæge sig,børste tænder'],['Usunde vaner','vaner, der ikke er gode for kroppen','spise meget slik,sove for lidt,aldrig motion,springe tandbørsten over']]}],
-b:[[3,'Puls i hvile og efter motion','Hvornår er pulsen højest?','Hvornår er pulsen lavest?','Hvad er pulsen {}?',[['i hvile',72],['efter gang',88],['efter løb',140],['efter cykling',120]]],[3,'Søvn en uge','Hvilken dag sov Selma længst?','Hvilken dag sov Selma kortest?','Hvor mange timer sov Selma {}?',[['mandag',9],['tirsdag',10],['onsdag',8],['torsdag',11],['fredag',7]],'timer'],[3,'Højde i klassen','Hvem er højest?','Hvem er lavest?','Hvor høj er {}?',[['Aya',128],['Liam',132],['Maja',125],['Omar',130]],'cm']],
-x:{h:'Pulsmåling i gymnastik',r:'I gymnastik måler klassen sin puls. Først sidder børnene stille i et minut. Alis hvilepuls er 72 slag. Derefter løber de rundt i tre minutter. Alis puls er nu 140 slag. Børnene skriver tallene i en tabel og sammenligner dem.',qs:['3|Hvad gør børnene først?|Sidder stille|Løber|Tegner|Spiser frokost|Læs anden sætning.','3|Hvad er Alis hvilepuls?|72 slag|140 slag|12 slag|50 slag|Læs tredje sætning.','3|Hvor længe løber de?|Tre minutter|Tre sekunder|Tre timer|Tre dage|Læs fjerde sætning.','3|Hvad er Alis puls efter løbeturen?|140 slag|72 slag|20 slag|140 slag eller mere|Læs femte sætning.','3|Hvad gør børnene med tallene?|Skriver dem i en tabel|Smider dem ud med det samme|Synger dem højt for klassen|Maler dem på en væg|Læs den sidste sætning.']}});
+b:[[3,'Puls i hvile og efter motion','Hvornår er pulsen højest?','Hvornår er pulsen lavest?','Hvad er pulsen {}?',[['i hvile',72,'','pulsen i hvile'],['efter gang',88,'','pulsen efter gang'],['efter løb',140,'','pulsen efter løb'],['efter cykling',120,'','pulsen efter cykling']],'','forskel'],[3,'Søvn en uge','Hvilken dag sov Selma længst?','Hvilken dag sov Selma kortest?','Hvor mange timer sov Selma {}?',[['mandag',9],['tirsdag',10],['onsdag',8],['torsdag',11],['fredag',7]],'timer'],[3,'Højde i klassen','Hvem er højest?','Hvem er lavest?','Hvor høj er {}?',[['Aya',128],['Liam',132],['Maja',125],['Omar',130]],'cm','forskel']],
+x:{h:'Pulsmåling i gymnastik',r:'I gymnastik måler klassen sin puls. Først sidder børnene stille i et minut. Alis hvilepuls er 72 slag. Derefter løber de rundt i tre minutter. Alis puls er nu 140 slag. Børnene skriver tallene i en tabel og sammenligner dem.',qs:['3|Hvad gør børnene først?|Sidder stille|Løber|Tegner|Spiser frokost|Læs anden sætning.','3|Hvad er Alis hvilepuls?|72 slag|140 slag|12 slag|50 slag|Læs tredje sætning.','3|Hvor længe løber de?|Tre minutter|Tre sekunder|Tre timer|Tre dage|Læs fjerde sætning.','3|Hvad er Alis puls efter løbeturen?|140 slag|72 slag|20 slag|100 slag|Læs femte sætning.','3|Hvad gør børnene med tallene?|Skriver dem i en tabel|Smider dem ud med det samme|Synger dem højt for klassen|Maler dem på en væg|Læs den sidste sætning.']}});
 del('e','nkrop',B,A,[['Opdag: Sund mad','Opdag: Mål din sundhed'],['Fagord: sundhed og tænder','Fagord: måling'],['Tænderne','Sundhed og måling'],['Sund mad og gode vaner','Sortér: sunde vaner og enheder'],['Undersøg som en forsker: Pas på tænderne','Undersøg som en forsker: Pulsen'],['Aflæs: Sunde vaner','Aflæs: Tabeller om kroppen'],['Hav det sjovt: Sunde gåder','Hav det sjovt: Mål og vej'],['Skriv selv: En sund dag','Skriv selv: Min sunde uge']],[null,null,'n2_ta','n2_su',null,null,null,null],
 [{p:'Skriv om en sund dag. Hvad spiser og drikker du, og hvornår børster du tænder?',b:['Jeg har skrevet mindst to sunde ting.','Jeg har skrevet, hvornår jeg børster tænder.']},{p:'Skriv om en uge med sunde vaner. Hvad vil du måle, og hvilken enhed bruger du?',b:['Jeg har skrevet, hvad jeg vil måle.','Hver sætning starter med stort bogstav og slutter med punktum.'],a:['Jeg har skrevet en enhed, fx timer eller liter.','Jeg har forklaret, hvorfor målingen er nyttig.']}]);}
 /* ===== Del 6: Vand og vejr (Basis) · Vand og vejr: måle med enheder (Avanceret) ===== */
 {const B=mkPool('f6B',{
-f:['o1|Hvad er is?|Frosset vand|Varm luft og damp|Damp|Sand|Det er hårdt og koldt.||🧊',
+f:['o1|Hvad er is?|Frosset vand|Varm luft og damp|Salt|Sand|Det er hårdt og koldt.||🧊',
 'o1|Hvad sker der med is i solen?|Den smelter|Den bliver hårdere|Den bliver til sand|Den bliver sort|Solen er varm.',
-'o2|Hvad kalder man vand, der er blevet til luft?|Vanddamp|Is|Sne og hagl|Regn|Man ser det stige op fra en varm kop.',
+'o2|Hvad kalder man vand, der er blevet til en luftart?|Vanddamp|Is|Sne og hagl|Regn|Det kommer op i luften, når en vandpyt tørrer.',
 'o2|Hvad sker der med vand, når det bliver koldere end nul grader?|Det bliver til is|Det bliver til damp|Det forsvinder|Det bliver til sand|Det fryser.',
 'o1|Hvad kalder man vand, der falder fra skyerne?|Regn|Sand|Støv|Jord|Man tager paraply på.||🌧️',
-'o1|Hvad er sne?|Små krystaller af is|Hvidt sand|Kold sukker og salt|Hvidt støv|Det falder om vinteren.||❄️',
-'o2|Hvilket instrument måler temperatur?|Termometer|Vindmåler|Lineal|Vægt og lineal|Det viser grader.||🌡️',
+'o1|Hvad er sne?|Små krystaller af is|Hvidt sand|Koldt sukker og salt|Hvidt støv|Det falder om vinteren.||❄️',
+'o2|Hvilket instrument måler temperatur?|Termometer|Vindmåler|Lineal|Køkkenvægt|Det viser grader.||🌡️',
 'o2|Ved hvor mange grader fryser vand?|Nul grader|Tyve grader|Halvtreds grader|Hundrede grader|Hvad viser termometret, når der er is på søen?',
 'o1|Hvad viser en vejrhane?|Hvorfra vinden kommer|Hvad klokken er|Hvor varmt det er|Hvor meget det regner|Den drejer rundt på taget.',
 'o1|Hvad bruger man til at måle regn?|Et regnmål|Et ur|En vægt|Et termometer|Det er et glas, der står ude.',
-'o2|Hvad er skyer lavet af?|Små vanddråber|Sne og is|Røg og støv|Sand og sten|De er lavet af vand.',
+'o2|Hvad er skyer lavet af?|Små vanddråber|Vat og uld|Røg og støv|Sand og sten|Tænk på, hvad der falder ned fra dem.',
 'o2|Hvad sker der med vand i en kedel, der koger?|Det bliver til damp|Det bliver til is|Det bliver til sand|Det bliver til sne|Man ser noget stige op fra kedlen.',
 'o1|Hvilken årstid er det som regel koldest?|Vinter|Sommer|Efterår|Forår|Der kan komme sne.',
 'o1|Hvad kan solen gøre ved en vandpyt?|Tørre den ud|Gøre den til is|Gøre den til sne|Gøre den dybere|Vandet bliver til damp.',
@@ -1320,19 +1368,19 @@ f:['o1|Hvad er is?|Frosset vand|Varm luft og damp|Damp|Sand|Det er hårdt og kol
 'u2|Hvad gør du hver dag, når du følger vejret?|Skriver tallene i en tabel|Glemmer dem igen|Gemmer dem i lommen og glemmer|Kigger kun ud af vinduet|En forsker skriver sine målinger ned.',
 'k1|Hvorfor smelter isen i solen?|Solen gør den varm|Solen gør den kold|Isen vil smelte|Isen er træt|Hvad gør varme ved is?',
 'k2|Hvorfor kommer der dug på en kold flaske?|Damp fra luften bliver til vand|Flasken lækker lidt vand|Flasken sveder sukker ud|Flasken laver is inde i sig|Hvad sker der med damp, der rammer noget koldt?',
-'k2|Hvorfor er der skyer?|Vand er blevet til damp og samles|Der er røg fra bålet nede på jorden|Der er is på himlen|Der er sand i luften|Vand stiger op og bliver til små dråber.'],
-t:['1|smelte|at is bliver til vand|Det sker, når det bliver varmt.','1|is|vand, der er frosset og hårdt|Den ligger i fryseren.','2|damp|vand som luft, man ikke kan se|Det stiger op fra en varm kedel.','2|temperatur|hvor varmt eller koldt noget er|Man måler den i grader.','1|fryse|at vand bliver til is|Det sker, når det er meget koldt.','1|vejr|om det regner, blæser eller er solskin|Man kigger ud ad vinduet.','2|termometer|instrument, der måler temperatur|Der står tal på.','2|fordampe|at vand bliver til damp|Det sker, når vandet bliver varmt.'],
+'k2|Hvorfor er der skyer?|Damp er blevet til små vanddråber|Der er røg fra bålet nede på jorden|Der er is på himlen|Der er sand i luften|Tænk på, hvad der sker med damp, når den bliver kold.'],
+t:['1|smelte|at is bliver til vand|Det sker, når det bliver varmt.','1|is|vand, der er frosset og hårdt|Den ligger i fryseren.','2|damp|vand som luftart, man ikke kan se|Det kommer op i luften, når en vandpyt tørrer.','2|temperatur|hvor varmt eller koldt noget er|Man måler den i grader.','1|fryse|at vand bliver til is|Det sker, når det er meget koldt.','1|vejr|om det regner, blæser eller er solskin|Man kigger ud ad vinduet.','2|termometer|instrument, der måler temperatur|Der står tal på.','2|fordampe|at vand bliver til damp|Det sker, når vandet bliver varmt.'],
 s:['1|Is er frosset vand.|j|Hvad sker der med vand i fryseren?|','1|Damp er is.|n|Er damp hård og kold?|Damp er vand som luft.','2|Vand fryser ved nul grader.|j|Hvad viser termometret, når der er is?|','2|Skyer er lavet af sand.|n|Hvad er skyer lavet af?|Skyer er lavet af små vanddråber.','1|Sne falder om sommeren.|n|Hvornår er det koldt?|Sne falder, når det er koldt.','1|Et termometer måler temperatur.|j|Hvad viser det?|','2|Når is smelter, bliver det til vand.|j|Tænk på en isterning i solen.|','2|Vand kan være is, vand og damp.|j|Tænk på tre former.|'],
-g:['1|Jeg er hvid og kold og falder om vinteren. Hvad er jeg?|Sne|Regn|Sand|Mel|Man kan lave snemænd af mig.','1|Jeg falder fra skyerne og fylder vandpytter. Hvad er jeg?|Regn|Sne|Is|Sand|Man tager gummistøvler på.','2|Jeg er vand, der er frosset. Hvad er jeg?|Is|Damp|Regn|Tåge|Jeg smelter i solen.','2|Jeg stiger op fra en varm kop te og kan ikke ses tydeligt. Hvad er jeg?|Damp|Is|Sne|Sand|Jeg er vand som luft.','1|Jeg måler, hvor varmt det er. Hvad er jeg?|Et termometer|Et ur|En vægt|En lang lineal|Jeg viser grader.'],
+g:['1|Jeg er hvid og kold og falder om vinteren. Hvad er jeg?|Sne|Regn|Sand|Mel|Man kan lave snemænd af mig.','1|Jeg falder fra skyerne og fylder vandpytter. Hvad er jeg?|Regn|Sne|Is|Sand|Man tager gummistøvler på.','2|Jeg er vand, der er frosset. Hvad er jeg?|Is|Damp|Regn|Tåge|Jeg smelter i solen.','2|Jeg kommer, når vand bliver meget varmt, og jeg stiger op i luften. Hvad er jeg?|Damp|Is|Sne|Sand|Jeg er vand som luftart.','1|Jeg måler, hvor varmt det er. Hvad er jeg?|Et termometer|Et ur|En vægt|En lang lineal|Jeg viser grader.'],
 c:[{l:1,g:[['Fast','vand som is','isterning,istap,sne,hagl'],['Flydende','vand som væske','regn,havvand,vandpyt,flodvand']]},{l:2,g:[['Varmt vejr','ting, der hører til varmt vejr','sol,solcreme,badetøj,sommerhede'],['Koldt vejr','ting, der hører til koldt vejr','sne,vanter,hue,frost']]}],
-b:[[1,'Regn i en uge','Hvilken dag regnede det mest?','Hvilken dag regnede det mindst?','Hvor mange mm regnede det {}?',[['mandag',5],['tirsdag',12],['onsdag',2],['torsdag',8]],'mm'],[2,'Temperaturen i en uge','Hvilken dag var varmest?','Hvilken dag var koldest?','Hvor mange grader var der {}?',[['mandag',12],['tirsdag',15],['onsdag',9],['torsdag',17],['fredag',11]],'grader'],[2,'Vejret i en måned','Hvilket vejr var der flest dage af?','Hvilket vejr var der færrest dage af?','Hvor mange dage var der {}?',[['solskin',12],['regn',8],['skyer',7],['sne',3]]]],
-x:{h:'Isterningen',r:'Mikkel tager en isterning ud af fryseren. Den er hård og kold. Han lægger den i en skål i solen. Efter lidt tid er isterningen blevet blød. Til sidst er der kun vand i skålen.',qs:['1|Hvor tager Mikkel isterningen fra?|Fryseren|Køleskabet|Haven|Tasken|Læs første sætning.','1|Hvordan er isterningen i starten?|Hård og kold|Blød og varm|Våd og varm|Gul og sød|Læs anden sætning.','1|Hvor lægger han isterningen?|I solen|I fryseren|I skyggen|I vasken|Læs tredje sætning.','2|Hvad sker der efter lidt tid?|Isterningen bliver blød|Isterningen bliver større|Isterningen bliver rød|Isterningen bliver hård|Læs fjerde sætning.','2|Hvad er der i skålen til sidst?|Vand|Is|Sne|Sand|Læs den sidste sætning.']}});
+b:[[1,'Regn i en uge','Hvilken dag regnede det mest?','Hvilken dag regnede det mindst?','Hvor mange mm regnede det {}?',[['mandag',5],['tirsdag',12],['onsdag',2],['torsdag',8]],'mm'],[2,'Temperaturen i en uge','Hvilken dag var varmest?','Hvilken dag var koldest?','Hvor mange grader var der {}?',[['mandag',12],['tirsdag',15],['onsdag',9],['torsdag',17],['fredag',11]],'grader','forskel'],[2,'Vejret i en måned','Hvilket vejr var der flest dage af?','Hvilket vejr var der færrest dage af?','Hvor mange dage var der {}?',[['solskin',12],['regn',8],['skyer',7],['sne',3]]]],
+x:{h:'Isterningen',r:'Mikkel tager en isterning ud af fryseren. Den er hård og kold. Han lægger den i en skål i solen. Efter lidt tid er isterningen blevet mindre, og der er vand i skålen. Til sidst er der kun vand i skålen.',qs:['1|Hvor tager Mikkel isterningen fra?|Fryseren|Køleskabet|Haven|Tasken|Læs første sætning.','1|Hvordan er isterningen i starten?|Hård og kold|Blød og varm|Våd og varm|Gul og sød|Læs anden sætning.','1|Hvor lægger han isterningen?|I solen|I fryseren|I skyggen|I vasken|Læs tredje sætning.','2|Hvad sker der efter lidt tid?|Isterningen bliver mindre|Isterningen bliver større|Isterningen bliver rød|Isterningen bliver til sne|Læs fjerde sætning.','2|Hvad er der i skålen til sidst?|Vand|Is|Sne|Sand|Læs den sidste sætning.']}});
 const A=mkPool('f6A',{
 f:['o3|Hvilken enhed bruger man til temperatur?|Grader Celsius|Meter og centimeter|Kilo og gram|Liter og deciliter|Der står et lille tal og en grad.',
 'o3|Hvilken enhed bruger man til nedbør?|Millimeter|Kilo|Timer og minutter|Grader|Regnen samles i et glas med streger.',
 'o3|Hvilken enhed bruger man til mængden af vand i en flaske?|Liter|Meter|Gram|Grader|Tænk på en sodavandsflaske.',
-'o3|Hvad kalder man det, når vand bliver til damp?|Fordampning|Frysning|Smeltning og frysning|Pakning|Tænk på en pyt, der tørrer ud.',
-'o3|Hvad kalder man det, når damp bliver til vanddråber?|Kondensering|Fordampning|Frysning|Smeltning og frysning|Dug på et koldt glas er et eksempel.',
+'o3|Hvad kalder man det, når vand bliver til damp?|Fordampning|Frysning|Smeltning|Pakning|Tænk på en pyt, der tørrer ud.',
+'o3|Hvad kalder man det, når damp bliver til vanddråber?|Kondensering|Fordampning|Frysning|Smeltning|Dug på et koldt glas er et eksempel.',
 'o3|Hvad hedder vandets rejse fra hav til sky til regn og tilbage?|Vandets kredsløb|Vandets dans|Regnrunden|Havets tur|Det går rundt som en ring.',
 'o3|Hvad er tåge?|Små vanddråber tæt ved jorden|Røg fra et stort bål|Hvidt sand og støv|Frosne stenbrokker i luften|Den er som en sky, men nede ved jorden.',
 'o3|Hvor mange deciliter er der i en liter?|Ti|Én|Hundrede|Tusind|Tænk på ti små glas, der fylder en kande.',
@@ -1349,15 +1397,15 @@ f:['o3|Hvilken enhed bruger man til temperatur?|Grader Celsius|Meter og centimet
 'k3|Hvorfor kan man ikke se vanddamp?|Det er en usynlig gas|Den er for stor til at ses|Den er hvid som mælk|Den er hård som sten|Man ser kun vand, når det bliver til dråber.'],
 t:['3|grad Celsius|enhed for temperatur|Termometeret viser den.','3|millimeter|enhed for nedbør og små længder|Regnmålet viser den.','3|liter|enhed for mængden af en væske|En flaske mælk rummer en.','3|nedbør|regn, sne eller hagl, der falder|Man måler den i millimeter.','3|fordampning|når vand bliver til damp|Det sker, når en pyt tørrer ud.','3|kondensering|når damp bliver til vanddråber|Det sker på et koldt glas.','3|kredsløb|noget, der går rundt og rundt|Vandet gør det mellem hav, sky og jord.','3|tåge|små vanddråber tæt ved jorden|Man ser dårligt i den.'],
 s:['3|Temperatur måles i grader Celsius.|j|Hvad viser et termometer?|','3|Nedbør måles i liter pr. kilometer.|n|Hvilken enhed passer til regn?|Nedbør måles i millimeter.','3|Vandets kredsløb handler om, hvordan vand flytter sig rundt.|j|Tænk på havet, skyerne og regnen.|','3|Fordampning er, når damp bliver til vand.|n|Hvad er det modsatte?|Fordampning er, når vand bliver til damp.','3|Tåge er små vanddråber i luften tæt ved jorden.|j|Tænk på en sky nede ved jorden.|','3|En liter er mindre end en deciliter.|n|Hvor mange dl er en liter?|En liter er ti deciliter.','3|Regn kommer fra skyer med mange vanddråber.|j|Tænk på skyernes dråber.|','3|Et termometer måler regn.|n|Hvad hedder instrumentet til regn?|Regn måles med regnmål.'],
-g:['3|Jeg er en måleenhed for regn. Jeg er meget lille. Hvad er jeg?|Millimeter|Liter|Kilo|Meter og kilometer|Jeg står på regnmålet.','3|Jeg viser temperaturen. Hvad er jeg?|Termometret|Regnmålet|Det store ur|Linealen|Jeg har tal og en tynd stang.','3|Jeg er damp, der er blevet til dråber på ruden. Hvad er jeg?|Kondens|Regn og sne|Sne|Is|Jeg kommer, når det er koldt og fugtigt.','3|Jeg er vandets lange rejse fra hav til sky og tilbage. Hvad er jeg?|Vandets kredsløb|En flod|En sø|En kasse|Jeg går rundt og rundt.'],
-c:[{l:3,g:[['Fordampning','vand bliver til damp','tøj tørrer på snoren,en pyt tørrer ud,vand i en kedel,badevand bliver mindre'],['Kondens','damp bliver til vand','dug på et glas,dug på græs,dråber på spejlet,tåge']]},{l:3,g:[['Temperatur','måles i grader','varme,kulde,frost,hede'],['Nedbør','måles i millimeter','regn,sne,hagl,slud']]}],
-b:[[3,'Nedbør i en uge','Hvilken dag var nedbøren størst?','Hvilken dag var nedbøren mindst?','Hvor mange millimeter faldt der {}?',[['mandag',4],['tirsdag',12],['onsdag',7],['torsdag',2],['fredag',9]],'mm'],[3,'Temperatur hver tredje time','Hvornår var det varmest?','Hvornår var det koldest?','Hvad var temperaturen {}?',[['kl. 8',8],['kl. 11',14],['kl. 14',19],['kl. 17',15],['kl. 20',10]],'grader'],[3,'Vand i flasker','Hvilken beholder rummer mest vand?','Hvilken beholder rummer mindst vand?','Hvor mange deciliter rummer {}?',[['lille flaske',3],['mellem flaske',5],['stor flaske',10],['kande',15]],'dl']],
+g:['3|Jeg er en måleenhed for regn. Jeg er meget lille. Hvad er jeg?|Millimeter|Liter|Kilo|Meter og kilometer|Jeg står på regnmålet.','3|Jeg viser temperaturen. Hvad er jeg?|Termometret|Regnmålet|Det store ur|Linealen|Jeg har tal og en tynd stang.','3|Jeg er damp, der er blevet til dråber på ruden. Hvad er jeg?|Kondens|Regn|Sne|Is|Jeg kommer, når det er koldt og fugtigt.','3|Jeg er vandets lange rejse fra hav til sky og tilbage. Hvad er jeg?|Vandets kredsløb|En flod|En sø|En kasse|Jeg går rundt og rundt.'],
+c:[{l:3,g:[['Fordampning','vand bliver til damp','tøj tørrer på snoren,en pyt tørrer ud,vand koger i en kedel,vandet i en skål bliver mindre dag for dag'],['Kondens','damp bliver til vand','dug på et glas,dug på græs,dråber på spejlet,tåge']]},{l:3,g:[['Temperatur','måles i grader','varme,kulde,frost,hede'],['Nedbør','måles i millimeter','regn,sne,hagl,slud']]}],
+b:[[3,'Nedbør i en uge','Hvilken dag var nedbøren størst?','Hvilken dag var nedbøren mindst?','Hvor mange millimeter faldt der {}?',[['mandag',4],['tirsdag',12],['onsdag',7],['torsdag',2],['fredag',9]],'mm'],[3,'Temperatur hver tredje time','Hvornår var det varmest?','Hvornår var det koldest?','Hvad var temperaturen {}?',[['kl. 8',8],['kl. 11',14],['kl. 14',19],['kl. 17',15],['kl. 20',10]],'grader','forskel'],[3,'Vand i flasker','Hvilken beholder rummer mest vand?','Hvilken beholder rummer mindst vand?','Hvor mange deciliter rummer {}?',[['lille flaske',3,'den lille flaske'],['mellemstor flaske',5,'den mellemstore flaske'],['stor flaske',10,'den store flaske'],['kande',15,'kanden']],'dl']],
 x:{h:'Vandets rejse',r:'Solen varmer havet, og noget af vandet bliver til damp. Dampen stiger op og bliver kold. Så bliver den til små dråber i skyerne. Når dråberne er store nok, falder de som regn. Regnen løber i floder tilbage til havet. Det kaldes vandets kredsløb.',qs:['3|Hvad varmer havet?|Solen|Vinden|Månen|Regnen|Læs første sætning.','3|Hvad bliver vandet til, når det varmes?|Damp|Is|Sand|Sne|Læs første sætning igen.','3|Hvad sker der i skyerne?|Dampen bliver til dråber|Dråberne bliver til sten|Skyerne bliver til hav|Der kommer is|Læs sætningen om skyerne.','3|Hvordan kommer vandet tilbage til havet?|Gennem floder|Gennem vinden|Gennem sandet|Gennem bjergene|Læs næstsidste sætning.','3|Hvad hedder hele rejsen?|Vandets kredsløb|Vandets dans|Regnrunden|Havets tur|Læs den sidste sætning.']}});
 del('f','njord',B,A,[['Opdag: Vand er overalt','Opdag: Vandets kredsløb'],['Fagord: vand og vejr','Fagord: måle vejret'],['Vand i naturen','Vand og vejr'],['Sortér: fast eller flydende','Sortér: fordampning og kondens'],['Undersøg som en forsker: Mål og undersøg','Undersøg som en forsker: Mål regn og temperatur'],['Aflæs: Vejret','Aflæs: Vejret i tabeller'],['Hav det sjovt: Vejrgåder','Hav det sjovt: Gæt vejret'],['Skriv selv: Mit vejr','Skriv selv: En vejrrapport']],[null,null,'n2_vn',null,'n2_mm',null,null,null],
 [{p:'Skriv om, hvordan vejret er i dag. Er det varmt eller koldt, og regner det?',b:['Jeg har skrevet mindst to ting om vejret.','Hver sætning starter med stort bogstav og slutter med punktum.']},{p:'Skriv en vejrrapport for en dag. Skriv temperatur og nedbør med de rigtige enheder.',b:['Jeg har skrevet, hvordan vejret er.','Hver sætning starter med stort bogstav og slutter med punktum.'],a:['Jeg har skrevet en temperatur i grader og en nedbør i millimeter.','Jeg har brugt mindst ét fagord fra denne del.']}]);}
 /* ===== Del 7: Stoffer og materialer (Basis) · Blandinger og materialer (Avanceret) ===== */
 {const B=mkPool('g7B',{
-f:['o1|Hvad er et søm lavet af?|Metal|Træ|Glas|Papir|Den er hård og blank.',
+f:['o1|Hvad er et søm lavet af?|Metal|Træ|Glas|Papir|Det er hårdt og blankt.',
 'o1|Hvilket materiale er gennemsigtigt?|Glas|Træ|Metal|Sten|Man kan kigge igennem det.',
 'o2|Hvad er et vindue lavet af?|Glas|Papir|Tøj|Gummi|Man kan se igennem det.',
 'o2|Hvad er et cykeldæk lavet af?|Gummi|Glas|Papir|Sten|Det kan give sig lidt, og det er sort.',
@@ -1374,28 +1422,28 @@ f:['o1|Hvad er et søm lavet af?|Metal|Træ|Glas|Papir|Den er hård og blank.',
 'o2|Hvorfor har en gryde ofte håndtag af træ eller plast?|De bliver ikke så varme|De er flottere at se på|De er tungere at holde|De kan flyde i vand|Tænk på, hvad du rører ved, mens den er varm.',
 'o2|Hvilket materiale bruger man til at lave tøj?|Stof|Sten|Glas|Beton|Det er blødt og kan sys.',
 'f1|Forudsig: Du lægger en sten og et stykke træ i et kar med vand. Hvad sker der?|Stenen synker, og træet flyder|Begge flyder|Begge synker|Træet synker, og stenen flyder|Tænk på, hvad der er tungt.',
-'f1|Forudsig: Du trykker på en svamp og slipper. Hvad sker der?|Den bliver trykket sammen og vokser igen|Den bliver til hård sten|Den knuses i små stykker|Den bliver til vand og damp|Svampe er bløde og fjedrende.',
+'f1|Forudsig: Du trykker på en svamp og slipper. Hvad sker der?|Den bliver trykket sammen og vokser igen|Den bliver hård og giver sig aldrig mere|Den knuses i små stykker|Den bliver til vand og damp|Svampe er bløde og fjedrende.',
 'f2|Forudsig: En stålske og en træske står i en varm suppe. Hvilken er varmest at røre ved?|Stålskeen|Træskeen|Begge lige varme|Ingen af dem|Metal leder varme godt.',
-'u1|Du vil teste, om ting flyder eller synker. Hvad skal du bruge?|Et kar med vand og forskellige ting|Et ur og en lampe i mørke|En saks og en kniv|En lampe og en bold|Du skal kunne se, hvad der sker.',
+'u1|Du vil teste, om ting flyder eller synker. Hvad skal du bruge?|Et kar med vand og forskellige ting|Et ur og en lampe i et mørkt rum|En saks og en kniv|En lampe og en bold|Du skal kunne se, hvad der sker.',
 'u1|Hvad gør du først, før du lægger tingen i vandet?|Gætter, om den flyder eller synker|Smider den væk uden at kigge|Maler den og tørrer den|Spiser den med det samme|En forsker forudsiger først.',
 'u2|Hvordan kan du finde ud af, om et materiale er hårdt eller blødt?|Trykker let på det|Smager på det|Smider det langt ud i søen|Lyser på det|Prøv med fingrene.',
 'k1|Hvorfor flyder træ på vand?|Det er let i forhold til vandet|Det er meget tungt i forhold til vand|Det er lavet af metal og jern|Det er lavet af tunge sten|Tænk på, at træ ikke synker.',
 'k2|Hvorfor er vinduer lavet af glas?|Man kan se igennem glas|Glas er blødt som en svamp|Glas er varmt|Glas kan spises|Hvad vil du kunne se gennem et vindue?',
 'k2|Hvorfor er regntøj lavet af plast?|Plast slipper ikke vand igennem|Plast er flydende som vand|Plast kan spises og drikkes|Plast er altid sort og tung|Hvad skal tøjet holde ude?'],
-t:['1|materiale|det, en ting er lavet af|Fx træ, glas og metal.','1|hård|noget, man ikke kan trykke sammen|Fx en sten.','2|blød|noget, man kan trykke sammen|Fx en pude.','2|gennemsigtig|noget, man kan se igennem|Fx en rude.','1|flyde|at blive oven på vandet|Træ gør det.','1|synke|at gå ned til bunden af vandet|En sten gør det.','2|væske|noget, der kan hældes|Vand og mælk er eksempler.','2|gas|noget, man ikke kan se, og som fylder rummet|Det er det, vi trækker ind i lungerne.'],
+t:['1|materiale|det, en ting er lavet af|Fx træ, glas og metal.','1|hård|noget fast, der ikke giver sig, når man trykker på det|Fx en sten.','2|blød|noget fast, der giver sig, når man trykker på det|Fx en pude.','2|gennemsigtig|noget, man kan se igennem|Fx en rude.','1|flyde|at blive oven på vandet|Træ gør det.','1|synke|at gå ned til bunden af vandet|En sten gør det.','2|væske|noget, der kan hældes|Vand og mælk er eksempler.','2|gas|noget, man ikke kan se, og som fylder rummet|Det er det, vi trækker ind i lungerne.'],
 s:['1|Et vindue er lavet af glas.|j|Hvad kan man se igennem?|','1|En sten flyder på vand.|n|Tænk på sten, der kastes i en sø.|Stenen synker.','2|Luft er en væske.|n|Kan man hælde luft?|Luft er en gas.','2|Vand er en væske.|j|Man kan hælde det.|','1|En svamp er blød.|j|Prøv at trykke på den.|','1|Træ kan flyde på vand.|j|Tænk på en pind i en sø.|','2|Metal er gennemsigtigt.|n|Kan man se gennem en gryde?|Metal er ikke gennemsigtigt.','2|Man kan se igennem glas.|j|Tænk på et vindue.|'],
-g:['1|Jeg er hård og tung og ligger på stranden. Hvad er jeg?|En sten|En svamp|En sky|En pude|Man kan kaste med mig.','1|Jeg er blød og bruges til at vaske op. Hvad er jeg?|En svamp|En stor sten|En ske|En bold|Jeg suger vand.','2|Jeg er gennemsigtigt, og du drikker af mig. Hvad er jeg?|Et glas|En sten|En træklods|En sko|Man kan se igennem mig.','2|Jeg er blank og hård og laves af jern. Hvad er jeg?|Metal|Gummi|Glas|Papir|Gryder laves af mig.','1|Jeg er lavet af træ og står i skoven. Hvad er jeg?|Et træ|En sten|Et glas|En sky|Jeg har blade og en stamme.'],
+g:['1|Jeg er hård og tung og ligger på stranden. Hvad er jeg?|En sten|En svamp|En sky|En pude|Man kan kaste med mig.','1|Jeg er blød og bruges til at vaske op. Hvad er jeg?|En svamp|En stor sten|En ske|En bold|Jeg suger vand.','2|Jeg er gennemsigtig, og du drikker af mig. Hvad er jeg?|Et glas|En sten|En træklods|En sko|Man kan se igennem mig.','2|Jeg er blank og hård, og jern er en slags af mig. Hvad er jeg?|Metal|Gummi|Glas|Papir|Gryder laves af mig.','1|Jeg er lavet af træ og står i skoven. Hvad er jeg?|Et træ|En sten|Et glas|En sky|Jeg har blade og en stamme.'],
 c:[{l:1,g:[['Hårdt','materialer, der er hårde','sten,metal,glas,træ'],['Blødt','materialer, der er bløde','svamp,pude,uld,vat']]},{l:2,g:[['Flyder','ting, der flyder på vand','træ,kork,blad,pind'],['Synker','ting, der synker i vand','sten,nøgle,mønt,jernklods']]}],
 b:[[1,'Hvad er tingene lavet af?','Hvilket materiale er der flest ting af?','Hvilket materiale er der færrest ting af?','Hvor mange ting er lavet af {}?',[['træ',7],['plast',9],['metal',5],['glas',3]]],[2,'Ting i materialekassen','Hvilket materiale er der mest af?','Hvilket materiale er der mindst af?','Hvor mange ting er der af {}?',[['papir',10],['stof',6],['træ',8],['gummi',3]]],[2,'Hvad vejer tingene?','Hvilken ting er tungest?','Hvilken ting er lettest?','Hvor mange gram vejer {}?',[['en sten',200],['en prop',5],['en nøgle',20],['en bog',150]],'g']],
 x:{h:'Flyder eller synker?',r:'Hanna og Viktor laver et forsøg. De fylder et kar med vand. Først lægger de en prop i vandet. Proppen flyder. Så lægger de en nøgle i. Nøglen synker ned til bunden. Hanna skriver resultatet i en tabel.',qs:['1|Hvad fylder de i karret?|Vand|Sand|Mel|Mælk|Læs anden sætning.','1|Hvad lægger de først i vandet?|En prop|En nøgle|En sten|En skål|Læs tredje sætning.','1|Hvad sker der med proppen?|Den flyder|Den synker|Den smelter|Den forsvinder|Læs fjerde sætning.','2|Hvad sker der med nøglen?|Den synker|Den flyder|Den smelter|Den springer|Læs sætningen om nøglen.','2|Hvem skriver resultatet i tabellen?|Hanna|Viktor|Læreren|Moren|Læs den sidste sætning.']}});
 const A=mkPool('g7A',{
-f:['o3|Hvad er en blanding?|Noget, der består af flere ting blandet sammen|Noget, der kun er ét ensartet stof|Noget, der er frosset og hårdt|Noget, der er varmt og stort|Fx sand og vand.',
+f:['o3|Hvad er en blanding?|Flere ting, der er rørt sammen|Noget, der kun er ét ensartet stof|Noget, der er frosset og hårdt|Noget, der er varmt og stort|Fx sand og vand.',
 'o3|Hvad sker der med salt, der røres ud i vand?|Det opløses|Det bliver til sten|Det flyder|Det bliver til olie|Tænk på saltvand i havet.',
 'o3|Hvad sker der med sand i vand?|Det synker til bunden|Det opløses i vandet|Det bliver til salt|Det flyder oven på|Sandkorn er tunge.',
 'o3|Hvad kan du bruge til at adskille sand og vand?|Et filter|En magnet|En lineal|En vægt|Det har små huller, der kun lukker vand igennem.',
 'o3|Hvad kan du bruge til at adskille store og små sten?|En si|Et glas|Et lys|En kam|De små falder igennem hullerne.',
-'o3|Hvilken blanding kan man ikke sive fra hinanden?|Salt opløst i vand|Sand og vand|Sten og sand i en spand|Linser og ris|Noget er forsvundet ind i vandet.',
-'o3|Hvad er en egenskab ved et materiale?|Noget, man kan sige om det, fx hårdt eller blødt|Hvor stort Danmark er i alt|Hvem der fandt det først|Hvad det koster i butikken|Tænk på ord som blød, tung og gennemsigtig.',
+'o3|Hvilken blanding kan man ikke skille ad med en si?|Salt opløst i vand|Sand og vand|Sten og sand i en spand|Linser og ris|I en af dem kan man ikke se kornene mere.',
+'o3|Hvad er en egenskab ved et materiale?|Noget, man kan sige om det, fx hårdt eller blødt|Hvor mange der har købt det i butikken|Hvem der fandt det først|Hvad det koster i butikken|Tænk på ord som blød, tung og gennemsigtig.',
 'o3|Hvorfor er gummi godt til regntøj?|Det er vandtæt|Det er gennemsigtigt|Det er tungt|Det kan flyve|Tænk på, hvad regntøj skal holde ude.',
 'o3|Hvad får man, hvis man blander gul og blå maling?|Grøn|Rød|Lilla|Orange|Tænk på græs.',
 'o3|Hvad sker der, når man blander olie og vand?|Olien flyder ovenpå|De bliver til ét stof|Olien opløses|Vandet forsvinder|Olie er lettere end vand.',
@@ -1408,12 +1456,12 @@ f:['o3|Hvad er en blanding?|Noget, der består af flere ting blandet sammen|Noge
 'k3|Hvorfor kan man ikke se salt i saltvand?|Det er opløst i vandet|Det er forsvundet for evigt|Det er blevet til sten|Det er flydt væk|Små stykker salt har fordelt sig i vandet.',
 'k3|Hvorfor synker sand i vand?|Det er tungere end vand|Det er lettere end vand|Det opløses|Det flyder|Hvad sker der med noget tungt i vand?',
 'k3|Hvorfor bruger man filter til kaffe?|Det holder grumset tilbage|Det gør kaffen sød|Det gør kaffen kold|Det gør kaffen til rent vand|Filteret har små huller.'],
-t:['3|blanding|flere ting blandet sammen|Fx sand og vand.','3|opløse|at et stof forsvinder ud i en væske|Fx salt i vand.','3|sigte|at skille store korn fra små med en si|Mel sigtes inden bagning.','3|filtrere|at skille faste stoffer fra en væske med et filter|Fx kaffe.','3|kombinere|at sætte ting sammen|Man kombinerer materialer, når man laver noget nyt.','3|materiale|det, en ting er lavet af|Fx træ eller gummi.','3|bundfald|det, der synker til bunden i en væske|Sandet i et glas vand.','3|egenskab|noget, man kan sige om et materiale|Fx hård, blød eller gennemsigtig.'],
+t:['3|blanding|flere ting, der er rørt sammen|Fx sand og vand.','3|opløse|at et stof blander sig helt ud i en væske|Fx salt i vand.','3|sigte|at skille store korn fra små med en si|Mel sigtes inden bagning.','3|filtrere|at skille faste stoffer fra en væske med et filter|Fx kaffe.','3|kombinere|at sætte ting sammen|Man kombinerer materialer, når man laver noget nyt.','3|materiale|det, en ting er lavet af|Fx træ eller gummi.','3|bundfald|det, der synker til bunden i en væske|Sandet i et glas vand.','3|egenskab|noget, man kan sige om et materiale|Fx hård, blød eller gennemsigtig.'],
 s:['3|Salt kan opløses i vand.|j|Tænk på havet.|','3|Sand kan opløses i vand.|n|Hvad ligger på bunden?|Sand opløses ikke.','3|Olie og vand blander sig ikke.|j|Hvad flyder ovenpå?|','3|Et filter kan holde små korn tilbage.|j|Tænk på kaffefilteret.|','3|En blanding er altid kun ét stof.|n|Hvad betyder blanding?|En blanding er flere stoffer.','3|Gul og blå maling giver grøn.|j|Tænk på græs.|','3|Man kan se opløst salt i vandet.|n|Hvad sker der med saltet?|Opløst salt kan ikke ses.','3|Materialer har forskellige egenskaber.|j|Tænk på glas og gummi.|'],
 g:['3|Jeg bruges til at skille store korn fra små. Hvad er jeg?|En si|En ske|En kniv|En tallerken|Mel går igennem mig.','3|Jeg flyder oven på vand og blander mig ikke. Hvad er jeg?|Olie|Salt|Sukker|Mel|Jeg bruges i panden.','3|Jeg gør vand salt, når jeg opløses. Hvad er jeg?|Salt|Sand|Olie|Sten|Jeg er i havvand.','3|Jeg er gul og blå blandet sammen og lig græs. Hvad er jeg?|Grøn|Rød|Sort|Hvid|Jeg er en farve.'],
-c:[{l:3,g:[['Opløses i vand','forsvinder i vand','salt,sukker,saft,te'],['Opløses ikke','forsvinder ikke i vand','sand,sten,olie,jern']]},{l:3,g:[['Hård og tung','materialer, der er hårde','sten,metal,beton,glas'],['Blød og let','materialer, der er bløde','vat,svamp,uld,skum']]}],
-b:[[3,'Opløst i 100 ml vand','Hvilket stof opløste mest?','Hvilket stof opløste mindst?','Hvor mange gram opløste {}?',[['salt',36],['sukker',200],['natron',10]],'g'],[3,'Efter sigten','Hvilken slags korn blev der mest af?','Hvilken slags korn blev der mindst af?','Hvor mange gram blev der af {}?',[['store sten',120],['små sten',80],['sand',200],['støv',15]],'g'],[3,'Materialer i klassen','Hvilket materiale er der flest ting af?','Hvilket materiale er der færrest ting af?','Hvor mange ting er lavet af {}?',[['plast',18],['træ',14],['metal',9],['glas',6]]]],
-x:{h:'Salt i vand',r:'Frida rører en teskefuld salt ud i et glas vand. Efter lidt tid kan hun ikke se saltet mere. Saltet er opløst i vandet. Hun smager på vandet sammen med sin mor og mærker, at det er salt. Hun hælder vandet i en tallerken og lader det stå i solen. Efter nogle dage er vandet væk, og saltet ligger tilbage.',qs:['3|Hvad rører Frida ud i vandet?|Salt|Sukker|Sand|Mel|Læs første sætning.','3|Hvorfor kan hun ikke se saltet?|Det er opløst|Det er væk for evigt|Det er blevet til sten|Det er blevet til olie|Læs sætningen om opløst.','3|Hvad mærker hun, når hun smager?|At vandet er salt|At vandet er sødt|At vandet er surt|At vandet er koldt|Læs den fjerde sætning.','3|Hvad sker der med vandet i solen?|Det fordamper|Det bliver til salt|Det bliver til sand|Det bliver til is|Læs den næstsidste sætning.','3|Hvad ligger tilbage på tallerkenen?|Saltet|Sandet|Sukkeret|Olien|Læs den sidste sætning.']}});
+c:[{l:3,g:[['Opløses i vand','blander sig helt ud i vandet','salt,sukker,honning,bolsje'],['Opløses ikke','blander sig ikke ud i vandet','sand,sten,olie,jern']]},{l:3,g:[['Hård og tung','materialer, der er hårde','sten,metal,beton,glas'],['Blød og let','materialer, der er bløde','vat,svamp,uld,skum']]}],
+b:[[3,'Opløst i 100 ml vand','Hvilket stof blev der opløst mest af?','Hvilket stof blev der opløst mindst af?','Hvor mange gram {} blev opløst?',[['salt',36],['sukker',200],['natron',10]],'g'],[3,'Efter sigten','Hvad blev der mest af?','Hvad blev der mindst af?','Hvor mange gram blev der af {}?',[['store sten',120],['små sten',80],['sand',200],['støv',15]],'g'],[3,'Materialer i klassen','Hvilket materiale er der flest ting af?','Hvilket materiale er der færrest ting af?','Hvor mange ting er lavet af {}?',[['plast',18],['træ',14],['metal',9],['glas',6]]]],
+x:{h:'Salt i vand',r:'Frida rører en teskefuld salt ud i et glas vand. Efter lidt tid kan hun ikke se saltet mere. Saltet er opløst i vandet. Hun smager på vandet sammen med sin mor og mærker, at det er salt. Hun hælder vandet i en tallerken og lader det stå i solen. Efter nogle dage er vandet væk, og saltet ligger tilbage.',qs:['3|Hvad rører Frida ud i vandet?|Salt|Sukker|Sand|Mel|Læs første sætning.','3|Hvorfor kan hun ikke se saltet?|Det er opløst|Det er væk for evigt|Det er blevet til sten|Det er blevet til olie|Læs sætningen om opløst.','3|Hvad mærker hun, når hun smager?|At vandet er salt|At vandet er sødt|At vandet er surt|At vandet er koldt|Læs den fjerde sætning.','3|Hvad sker der med vandet i solen?|Det fordamper|Det bliver til salt|Det bliver til sand|Det bliver til is|Læs den sidste sætning. Hvor er vandet blevet af?','3|Hvad ligger tilbage på tallerkenen?|Saltet|Sandet|Sukkeret|Olien|Læs den sidste sætning.']}});
 del('g','nstof',B,A,[['Opdag: Hvad er det lavet af?','Opdag: Blandinger'],['Fagord: stoffer og materialer','Fagord: blandinger'],['Materialer','Blandinger og materialer'],['Sortér: hårdt og blødt','Sortér: opløses eller ej'],['Undersøg som en forsker: Flyder eller synker?','Undersøg som en forsker: Salt og sand i vand'],['Aflæs: Materialer i tal','Aflæs: Opløsning og sigte'],['Hav det sjovt: Materialegåder','Hav det sjovt: Gæt blandingen'],['Skriv selv: Min yndlingsting','Skriv selv: Et forsøg med blandinger']],[null,null,'n2_ma',null,null,null,null,null],
 [{p:'Skriv om en ting, du kan lide. Hvad er den lavet af, og er den hård eller blød?',b:['Jeg har skrevet, hvad tingen er lavet af.','Jeg har skrevet, om den er hård eller blød.']},{p:'Skriv om et forsøg med en blanding. Hvad blandede du, og hvad skete der?',b:['Jeg har skrevet, hvad jeg blandede.','Hver sætning starter med stort bogstav og slutter med punktum.'],a:['Jeg har brugt et fagord, fx opløse eller blanding.','Jeg har forklaret, hvorfor det skete.']}]);}
 /* ===== Del 8: Lys, lyd og magneter (Basis) · Magneter, lyd og lys som kræfter (Avanceret) ===== */
@@ -1422,7 +1470,7 @@ f:['o1|Hvad skal der til, for at du kan se noget?|Lys|Lyd|Kulde|Vind|Uden det er
 'o1|Hvad er en skygge?|Et sted, hvor lyset er stoppet|Et sted med meget ekstra lys|En slags lampe på loftet|En slags lyd i luften|Den følger efter dig i solen.',
 'o2|Hvornår er din skygge længst?|Om morgenen og aftenen|Midt på dagen om sommeren|Om natten|Aldrig|Solen står lavt.',
 'o2|Hvad gør en magnet?|Trækker i jern|Trækker i træ|Trækker i glas|Trækker i papir|Den kan tiltrække søm.||🧲',
-'o1|Hvilken ting tiltrækkes af en magnet?|En jernsøm|En træklods|En gummibold|Et stykke papir|Den er lavet af jern.',
+'o1|Hvilken ting tiltrækkes af en magnet?|Et jernsøm|En træklods|En gummibold|Et stykke papir|Den er lavet af jern.',
 'o1|Hvad har en magnet to af?|Poler|Ører|Ben|Øjne|En ved nord og en ved syd.',
 'o2|Hvad sker der, når to ens poler mødes?|De skubber hinanden væk|De klistrer sammen|De bliver til tungt jern|De bliver tavse|Prøv det med to magneter.',
 'o2|Hvad sker der, når to forskellige poler mødes?|De trækker hinanden til sig|De skubber hinanden helt væk|De forsvinder|De bliver varme|Nord og syd passer sammen.',
@@ -1433,7 +1481,7 @@ f:['o1|Hvad skal der til, for at du kan se noget?|Lys|Lyd|Kulde|Vind|Uden det er
 'o1|Hvad er mørkt?|Når der ikke er lys|Når solen skinner|Når lampen er tændt|Når det er sommer|Du kan ikke se noget.',
 'o1|Hvad sker der, når du slår på en tromme?|Den giver lyd|Den bliver varm|Den flyver|Den smelter|Trommeskindet bevæger sig.',
 'o2|Hvad bruger man en lampe til?|At lave lys|At lave lyd|At lave kulde|At lave vind|Den lyser i mørket.',
-'o2|Hvad kan en magnet ikke tiltrække?|En træklods|En jernsøm|En stålskrue|En papirclips|Den kan kun tiltrække visse metaller.',
+'o2|Hvad kan en magnet ikke tiltrække?|En træklods|Et jernsøm|En stålskrue|En papirclips|Den kan kun tiltrække visse metaller.',
 'f1|Forudsig: Du holder en magnet over en papirclips og en gummibold. Hvad sker der?|Papirclipsen hopper op til magneten|Gummibolden hopper op til magneten|Begge hopper op til magneten|Ingen af dem rører sig overhovedet|Magneten tiltrækker jern og stål.',
 'f1|Forudsig: Du står i solen. Hvad kommer der bag dig på jorden?|En skygge|Et hul|En vandpyt|En isflage|Din krop stopper lyset.',
 'f2|Forudsig: Du holder en lommelygte tæt på en hånd og så langt væk. Hvornår er skyggen størst?|Når lampen er tæt på|Når lampen er langt væk|Skyggen er altid lige stor|Der er ingen skygge|Prøv med din hånd og en lommelygte.',
@@ -1447,11 +1495,11 @@ t:['1|lys|det, der gør, at vi kan se|Solen og lamper giver det.','1|lyd|det, vi
 s:['1|Lys kommer fra solen.|j|Hvad varmer og lyser på himlen?|','1|Man kan se uden lys.|n|Kan du se i et helt mørkt rum?|Man kan ikke se uden lys.','2|En magnet tiltrækker alle metaller.|n|Prøv at tænke på en guldring.|Magneter tiltrækker kun nogle metaller, fx jern.','2|Månen er en lyskilde.|n|Lyser Månen selv?|Månen kaster solens lys tilbage.','1|En skygge opstår, når noget stopper lyset.|j|Tænk på din skygge i solen.|','1|To magneter kan skubbe hinanden væk.|j|Tænk på ens poler.|','2|En tromme laver lyd, fordi den vibrerer.|j|Hvad gør trommeskindet?|','2|Lyd kan høres, men ikke ses.|j|Kan man tegne en lyd?|'],
 g:['1|Jeg kommer fra solen og lampen, og jeg lader dig se. Hvad er jeg?|Lys|Lyd|Kulde|Vind|Uden mig er der mørkt.','1|Jeg følger dig i solen, men jeg er kun mørk. Hvad er jeg?|En skygge|En lampe|En stor sten|En sky|Jeg bliver længere, når solen går ned.','2|Jeg kan trække i søm og papirclips. Hvad er jeg?|En magnet|En stor sten|En ske|En bold|Jeg har to poler.','2|Du hører mig, når en tromme dirrer. Hvad er jeg?|Lyd|Lys|Skygge|Vind|Jeg går gennem luften.','1|Jeg er en lyskilde, der lyser på himlen om dagen. Hvad er jeg?|Solen|Månen|En sky|En fugl|Jeg varmer også.'],
 c:[{l:1,g:[['Lyskilder','ting, der selv laver lys','solen,en lampe,et stearinlys,en lommelygte'],['Ikke lyskilder','ting, der ikke selv laver lys','en sten,en stol,en bog,en sko']]},{l:2,g:[['Magnetisk','ting, en magnet tiltrækker','jernsøm,papirclips,stålskrue,jernbolt'],['Ikke magnetisk','ting, en magnet ikke tiltrækker','blyant,gummibold,glas,træklods']]}],
-b:[[1,'Lyde i klassen','Hvilken lyd hørte børnene flest gange?','Hvilken lyd hørte børnene færrest gange?','Hvor mange gange hørte børnene {}?',[['en dør',8],['en blyant',5],['en stol',11],['en klokke',2]]],[2,'Magnetforsøget','Hvilken ting holdt magneten flest af?','Hvilken ting holdt magneten færrest af?','Hvor mange {} holdt magneten?',[['papirclips',9],['søm',6],['mønter',2],['skruer',7]]],[2,'Skyggens længde','Hvornår er skyggen længst?','Hvornår er skyggen kortest?','Hvor lang er skyggen {}?',[['kl. 8',90],['kl. 10',60],['kl. 12',30],['kl. 15',70]],'cm']],
+b:[[1,'Lyde i klassen','Hvilken lyd hørte børnene flest gange?','Hvilken lyd hørte børnene færrest gange?','Hvor mange gange hørte børnene {}?',[['en dør',8],['en blyant',5],['en stol',11],['en klokke',2]]],[2,'Magnetforsøget','Hvilken ting holdt magneten flest af?','Hvilken ting holdt magneten færrest af?','Hvor mange {} holdt magneten?',[['papirclips',9],['søm',6],['hårnåle',2],['skruer',7]]],[2,'Skyggens længde','Hvornår er skyggen længst?','Hvornår er skyggen kortest?','Hvor lang er skyggen {}?',[['kl. 8',90],['kl. 10',60],['kl. 12',30],['kl. 15',70]],'cm','forskel']],
 x:{h:'Skygger i haven',r:'Om morgenen står Sofia i haven. Solen står lavt, og hendes skygge er lang. Ved middagstid står solen højt. Nu er skyggen kort. Sofia tegner skyggen med kridt. Når solen går ned, forsvinder skyggen.',qs:['1|Hvor står Sofia?|I haven|På skolen|På stranden|På gaden|Læs første sætning.','1|Hvordan er skyggen om morgenen?|Lang|Kort|Rød|Væk|Læs anden sætning.','1|Hvordan er skyggen ved middagstid?|Kort|Lang|Blå|Rund|Læs fjerde sætning.','2|Hvad tegner Sofia skyggen med?|Kridt|Maling|Blyant|Kul|Læs femte sætning.','2|Hvad sker der, når solen går ned?|Skyggen forsvinder|Skyggen bliver større|Skyggen bliver til sne|Skyggen bliver rød|Læs den sidste sætning.']}});
 const A=mkPool('h8A',{
 f:['o3|Hvad sker der, når to nordpoler mødes?|De frastøder hinanden|De tiltrækker hinanden|De bliver til jern|De bliver usynlige|Ens poler passer ikke sammen.',
-'o3|Hvilket af disse materialer er magnetisk?|Jern|Gummi|Glas|Træ|Tænk på sømmet.',
+'o3|Hvilket af disse materialer er magnetisk?|Jern|Gummi|Glas|Træ|Tænk på, hvad et søm er lavet af.',
 'o3|Kan en magnet virke gennem et stykke papir?|Ja, kraften går gennem papiret|Nej, aldrig gennem noget som helst|Kun hvis det er helt mørkt|Kun hvis det er under vand|Prøv en papirclips på den anden side.',
 'o3|Hvad får en tone til at blive højere?|Hurtigere vibrationer|Langsommere vibrationer|Mere vand|Mindre lys|Tænk på en lys og en dyb tone på en guitar.',
 'o3|Hvad bruger man et spejl til?|At kaste lyset tilbage|At lave lyd og toner|At lave magnetisme|At fryse vand til is|Du kan se dig selv i det.',
@@ -1465,7 +1513,7 @@ f:['o3|Hvad sker der, når to nordpoler mødes?|De frastøder hinanden|De tiltr�
 'f3|Forudsig: Du strammer et gummibånd og slår på det. Hvordan er tonen i forhold til et løst bånd?|Højere|Dybere|Lige så dyb|Der er ingen lyd|Stram vibrerer hurtigere.',
 'u3|Hvordan tester du, om en magnet virker gennem forskellige materialer?|Prøver papir, træ og metal imellem|Prøver kun metal og ingenting andet|Ser kun på magneten og venter|Kaster magneten mod væggen|Hold magneten på den anden side.',
 'u3|Hvad tæller du for at se, hvor stærk en magnet er?|Hvor mange papirclips den kan holde|Hvor høj den er i alt|Hvor gammel den er|Hvilken farve den har udenpå|Jo flere, jo stærkere.',
-'u3|Du vil se, hvordan skyggen ændrer sig. Hvad flytter du?|Lampen tættere på og længere væk|Bordet frem og tilbage|Gulvet i hele rummet|Loftet op og ned|Prøv at flytte lyskilden og se på skyggen.',
+'u3|Du vil se, hvordan skyggen ændrer sig. Hvad flytter du?|Lampen tættere på og længere væk|Bordet længere væk fra døren|Gulvet i hele rummet|Loftet op og ned|Prøv at flytte lyskilden og se på skyggen.',
 'k3|Hvorfor kan en magnet løfte et søm?|Der er en kraft mellem dem|Sømmet er et lille lys|Sømmet er blødt og varmt|Magneten er altid varm|Magnetisk kraft virker på afstand.',
 'k3|Hvorfor giver en stram guitarstreng en højere tone?|Den vibrerer hurtigere|Den vibrerer langsommere|Den er varm|Den er blød|Hvad sker der med hastigheden?',
 'k3|Hvorfor kan man se sig selv i et spejl?|Spejlet kaster lyset tilbage|Spejlet laver sit eget lys|Spejlet sluger lyset ind|Spejlet laver lyd og toner|Lyset rammer dig og så spejlet.'],
@@ -1473,23 +1521,23 @@ t:['3|tiltrække|at trække hen mod sig|En magnet gør det ved jern.','3|frastø
 s:['3|Ens poler på to magneter frastøder hinanden.|j|Tænk på nord mod nord.|','3|En magnet tiltrækker alle metaller.|n|Prøv at tænke på en guldring.|Kun nogle metaller, fx jern.','3|Lyd kan bevæge sig gennem luft.|j|Tænk på, hvordan du hører en ven.|','3|Månen laver selv lys.|n|Hvad lyser Månen med?|Månen kaster solens lys tilbage.','3|Hurtigere vibrationer giver en højere tone.|j|Tænk på en stram streng.|','3|En skygge opstår, når lyset passerer gennem alt.|n|Hvad gør en skygge?|En skygge opstår, når noget stopper lyset.','3|Lys kan reflekteres af et spejl.|j|Tænk på at se dig selv.|','3|Lyd kan bevæge sig gennem tomt rum.|n|Hvad har lyd brug for?|Lyd skal bruge luft, vand eller faste ting.'],
 g:['3|Jeg trækker i jern, og jeg har en nordpol og en sydpol. Hvad er jeg?|En magnet|En lampe|En ske|En stor sten|Jeg sidder på køleskabet.','3|Jeg opstår, når lyset ikke kan komme igennem. Hvad er jeg?|En skygge|En lampe|En magnet|En tone|Jeg følger dig i solen.','3|Jeg bliver højere, når en streng vibrerer hurtigere. Hvad er jeg?|Tonen|Lyset|Skyggen|Kraften|Jeg høres.','3|Jeg sender lyset tilbage til dine øjne. Hvad er jeg?|Et spejl|En sten|En ske|En lampe|Du kan se dig selv i mig.'],
 c:[{l:3,g:[['Magnetisk','tiltrækkes af en magnet','jernsøm,papirclips,stålskrue,jernbolt'],['Ikke magnetisk','tiltrækkes ikke af en magnet','træklods,gummibold,glasflaske,plastikkop']]},{l:3,g:[['Lyskilde','laver selv lys','sol,lommelygte,stearinlys,pære'],['Reflekterer','kaster lys tilbage','spejl,måne,cykelrefleks,sølvpapir']]}],
-b:[[3,'Papirclips på magneten','Hvilken magnet holdt flest clips?','Hvilken magnet holdt færrest clips?','Hvor mange clips holdt {}?',[['lille magnet',8],['stor magnet',22],['ringmagnet',15],['stavmagnet',12]]],[3,'Skyggens længde','Hvornår er skyggen længst?','Hvornår er skyggen kortest?','Hvor lang er skyggen {}?',[['kl. 8',140],['kl. 10',80],['kl. 12',40],['kl. 14',70],['kl. 16',120]],'cm'],[3,'Lydens styrke','Hvilken lyd er højest?','Hvilken lyd er lavest?','Hvor mange decibel har {}?',[['hvisken',30],['samtale',60],['støvsuger',75],['rockkoncert',110]],'dB']],
-x:{h:'Magnetforsøget',r:'Lars undersøger magneter. Han holder en magnet over papirclips, og fem hopper op. Så lægger han en tyk bog imellem. Nu hopper kun to clips op. Når han holder to magneter med samme pol mod hinanden, skubber de fra hinanden. Lars skriver tallene i en tabel.',qs:['3|Hvor mange clips hopper op først?|Fem|To|Ti|Tre|Læs anden sætning.','3|Hvad lægger han imellem?|En tyk bog|En stor kniv|En glasplade|En træskål|Læs tredje sætning.','3|Hvad sker der med den tykke bog imellem?|Færre clips hopper op|Flere clips hopper op|Magneten bliver varm|Clipsene bliver til træ|Læs fjerde sætning.','3|Hvad sker der med to ens poler?|De skubber fra hinanden|De trækker sammen igen|De bliver meget varme|De forsvinder helt|Læs femte sætning.','3|Hvad gør Lars med tallene?|Skriver dem i en tabel|Smider dem ud med det samme|Synger dem højt for klassen|Maler dem på en væg|Læs den sidste sætning.']}});
+b:[[3,'Papirclips på magneten','Hvilken magnet holdt flest clips?','Hvilken magnet holdt færrest clips?','Hvor mange clips holdt {}?',[['lille magnet',8,'den lille magnet'],['stor magnet',22,'den store magnet'],['ringmagnet',15,'ringmagneten'],['stavmagnet',12,'stavmagneten']]],[3,'Skyggens længde','Hvornår er skyggen længst?','Hvornår er skyggen kortest?','Hvor lang er skyggen {}?',[['kl. 8',140],['kl. 10',80],['kl. 12',40],['kl. 14',70],['kl. 16',120]],'cm','forskel'],[3,'Lydens styrke','Hvilken lyd er højest?','Hvilken lyd er lavest?','Hvor mange decibel har {}?',[['hvisken',30],['samtale',60,'en samtale'],['støvsuger',75,'en støvsuger'],['rockkoncert',110,'en rockkoncert']],'dB','forskel']],
+x:{h:'Magnetforsøget',r:'Lars undersøger magneter. Han holder en magnet over papirclips, og fem hopper op. Så lægger han en tyk bog imellem. Nu hopper kun to clips op. Når han holder to magneter med samme pol mod hinanden, skubber de fra hinanden. Lars skriver tallene i en tabel.',qs:['3|Hvor mange clips hopper op først?|Fem|To|Ti|Tre|Læs anden sætning.','3|Hvad lægger han imellem?|En tyk bog|En stor kniv|En glasplade|En træskål|Læs tredje sætning.','3|Hvad sker der, når den tykke bog ligger imellem?|Færre clips hopper op|Flere clips hopper op|Magneten bliver varm|Clipsene bliver til træ|Læs fjerde sætning.','3|Hvad sker der med to ens poler?|De skubber fra hinanden|De trækker sammen igen|De bliver meget varme|De forsvinder helt|Læs femte sætning.','3|Hvad gør Lars med tallene?|Skriver dem i en tabel|Smider dem ud med det samme|Synger dem højt for klassen|Maler dem på en væg|Læs den sidste sætning.']}});
 del('h','nstof',B,A,[['Opdag: Lys og skygger','Opdag: Kræfter på afstand'],['Fagord: lys, lyd og magneter','Fagord: magneter, lyd og lys'],['Lys og lyd','Magneter, lyd og lys'],['Sortér: lyskilder','Sortér: magnetisk eller ej'],['Undersøg som en forsker: Magneter','Undersøg som en forsker: Hvor stærk er magneten?'],['Aflæs: Skygger og magneter','Aflæs: Tabeller om kræfter'],['Hav det sjovt: Gåder om lys og lyd','Hav det sjovt: Gæt kraften og lyset'],['Skriv selv: Min skygge','Skriv selv: Et magnetforsøg']],[null,null,'n2_ll',null,null,null,null,null],
 [{p:'Skriv om din skygge. Hvornår er den lang, og hvornår er den kort?',b:['Jeg har skrevet, hvornår skyggen er lang.','Jeg har skrevet, hvornår skyggen er kort.']},{p:'Skriv om et forsøg med en magnet. Hvad undersøgte du, og hvad skete der?',b:['Jeg har skrevet, hvad jeg undersøgte.','Hver sætning starter med stort bogstav og slutter med punktum.'],a:['Jeg har brugt et fagord, fx tiltrække eller pol.','Jeg har forklaret, hvorfor det skete.']}]);}
 /* ===== Del 9: Strøm, affald og genbrug (Basis) · Energi og ressourcer (Avanceret) ===== */
 {const B=mkPool('i9B',{
 f:['o1|Hvad skal der til, for at et batteri kan få en pære til at lyse?|En ledning, der går i ring|Mere vand i et glas|Mere sand og en spand|Mere sne i en kasse|Strømmen skal kunne løbe hele vejen rundt.',
-'o1|Hvad giver strøm i en lommelygte?|Et batteri|En sten|Et stykke træ|En prop|Den er lille og kan skiftes.|Batteriet giver strøm.|🔋',
+'o1|Hvad giver strøm i en lommelygte?|Et batteri|En sten|Et stykke træ|En prop|Det er lille og kan skiftes.|Batteriet giver strøm.|🔋',
 'o2|Hvad kalder man den lukkede vej, som strømmen løber rundt i?|Et kredsløb|En kasse|En lang bro|En port|Det er en ring uden huller.',
 'o2|Hvilket materiale leder strøm?|Metal|Gummi|Plast|Træ|Ledninger er lavet af det indeni.',
 'o1|Hvad sker der, når man slukker lyset?|Strømmen bliver afbrudt|Strømmen løber hurtigere|Lampen bliver varm|Pæren vokser|Kontakten åbner kredsløbet.',
-'o1|Hvad må man ikke stikke ned i en stikkontakt?|Fingre og ting|Et stikprop|En billedramme|En lampe|Det er farligt!',
+'o1|Hvad må man ikke stikke ned i en stikkontakt?|Fingre og ting|En stikprop|En billedramme|En lampe|Det er farligt!',
 'o2|Hvilket materiale leder ikke strøm?|Gummi|Kobber|Jern|Sølv|Det bruges om ledningerne udenpå.',
 'o2|Hvad er en kontakt?|Noget, der tænder og slukker strømmen|Noget, der laver lys og varme|En slags batteri med ledning|En slags ledning i en væg|Du trykker på den, når du går ind i et rum.',
 'o1|Hvilken skraldespand skal en avis i?|Papir|Glas|Madaffald|Metal|Det er lavet af træ.|Aviser skal i papircontaineren.|📰',
 'o1|Hvor skal en tom glasflaske hen?|I glascontaineren|I madaffaldet|I papircontaineren|Ud i naturen|Den kan smeltes om til nyt glas.',
-'o2|Hvad er genbrug?|At bruge noget igen eller lave det om til noget nyt|At smide det væk i skraldespanden|At grave det ned i jorden|At brænde det af i et stort bål|Tænk på, at noget får et nyt liv.',
+'o2|Hvad er genbrug?|At bruge noget igen eller lave det om til noget nyt|At smide det væk og købe noget nyt i butikken|At grave det ned i jorden|At brænde det af i et stort bål|Tænk på, at noget får et nyt liv.',
 'o2|Hvor skal bananskaller hen?|I madaffaldet|I glascontaineren|I papircontaineren|I metalcontaineren|Det er rester fra mad.',
 'o1|Hvad kan man gøre for at spare strøm?|Slukke lyset, når man går|Tænde alle lamper|Lade tv-et stå tændt|Lade køleskabet stå åbent|Hvad bruger strøm uden at hjælpe nogen?',
 'o1|Hvilken energi kommer fra solen?|Lys og varme|Kun lyd|Kun is og vand|Kun sne|Den skinner og varmer.',
@@ -1498,54 +1546,54 @@ f:['o1|Hvad skal der til, for at et batteri kan få en pære til at lyse?|En led
 'f1|Forudsig: Du forbinder et batteri og en pære med to ledninger i en ring. Hvad sker der?|Pæren lyser|Pæren går i stykker|Intet|Batteriet vokser|Strømmen kan løbe hele vejen rundt.',
 'f1|Forudsig: Du tager den ene ledning af. Hvad sker der med pæren?|Den slukker|Den lyser stærkere|Den bliver større|Den begynder at synge|Hvad sker der med ringen?',
 'f2|Forudsig: Du sætter en træpind i kredsløbet i stedet for en ledning. Hvad sker der med pæren?|Den lyser ikke|Den lyser stærkere|Den lyser lidt mere|Den springer ud|Træ leder ikke strøm.',
-'u1|Du vil bygge et simpelt kredsløb. Hvad skal du bruge sammen med en voksen?|Et batteri, en pære og ledninger|En ske og en kop|Et ur og en lineal|Sand og vand i en spand|Strømmen skal have en vej rundt.',
+'u1|Du vil bygge et simpelt kredsløb. Hvad skal du bruge sammen med en voksen?|Et batteri, en pære og ledninger|En magnet, et søm og en snor|Et ur og en lineal|Sand og vand i en spand|Strømmen skal have en vej rundt.',
 'u1|Hvad vil du teste med forskellige ting i kredsløbet?|Om tingen leder strøm|Om tingen er sød|Om tingen er gammel|Om tingen er stor eller lille|Hvis pæren lyser, leder tingen strøm.',
 'u2|Hvad bruger du til strøm i forsøget?|Et lille batteri|Stikkontakten|En ledning fra loftet|Et tordenvejr|Brug aldrig stikkontakten til forsøg.',
 'k1|Hvorfor lyser pæren ikke, hvis kredsløbet er åbent?|Strømmen kan ikke løbe hele vejen rundt|Pæren er for kold til at lyse|Pæren er for lille og for tung|Batteriet er for stort til pæren|Hvad skal der til, for at strømmen kan løbe?',
 'k2|Hvorfor er ledninger dækket af plast?|Plast leder ikke strøm og beskytter|Plast gør dem flotte og farverige|Plast gør dem tunge og tykke|Plast gør dem varme og bløde|Tænk på, hvad plast ikke kan.',
 'k2|Hvorfor sorterer man affald?|Så ting kan blive brugt igen|Så skraldespanden bliver tung|Så der bliver mere skrald|Så det lugter mere|Tænk på, hvad glas og papir kan blive til.'],
 t:['1|batteri|ting, der kan give strøm|Det sidder i en lommelygte.','1|pære|ting, der lyser, når strømmen går igennem|Den sidder i en lampe.','2|ledning|tråd, som strømmen løber igennem|Den er ofte dækket af plast.','2|kredsløb|lukket vej, som strømmen løber rundt i|Det skal være en ring uden huller.','1|affald|ting, vi smider ud|Det kommer i skraldespanden.','1|genbrug|at bruge noget igen eller lave det til noget nyt|Det er godt for naturen.','2|kontakt|noget, der tænder og slukker strømmen|Du trykker på den ved døren.','2|energi|det, der får ting til at bevæge sig eller lyse|Mad giver dig det.'],
-s:['1|Et batteri kan give strøm til en pære.|j|Tænk på en lommelygte.|','1|Man må stikke fingre i en stikkontakt.|n|Er det farligt?|Det er livsfarligt.','2|Metal leder strøm.|j|Hvad er ledninger lavet af indeni?|','2|Plast leder strøm godt.|n|Hvad er ledninger dækket af?|Plast leder ikke strøm.','1|Aviser skal i papircontaineren.|j|Hvad er papir lavet af?|','1|Bananskaller skal i glascontaineren.|n|Hvad er en bananskal?|Bananskaller er madaffald.','2|Genbrug betyder at bruge ting igen.|j|Tænk på, at noget får et nyt liv.|','2|Solen giver os lys og varme.|j|Tænk på en solrig dag.|'],
+s:['1|Et batteri kan give strøm til en pære.|j|Tænk på en lommelygte.|','1|Man må stikke fingre i en stikkontakt.|n|Er det farligt?|Det er livsfarligt.','2|Metal leder strøm.|j|Hvad er ledninger lavet af indeni?|','2|Plast leder strøm godt.|n|Hvad er ledninger dækket af?|Plast leder ikke strøm.','1|Aviser skal i papircontaineren.|j|Hvad er en avis lavet af?|','1|Bananskaller skal i glascontaineren.|n|Hvad er en bananskal?|Bananskaller er madaffald.','2|Genbrug betyder at bruge ting igen.|j|Tænk på, at noget får et nyt liv.|','2|Solen giver os lys og varme.|j|Tænk på en solrig dag.|'],
 g:['1|Jeg giver strøm til lommelygten. Hvad er jeg?|Et batteri|En sten|En ske|En lang kam|Jeg er rund eller aflang.','1|Jeg lyser, når strømmen går igennem mig. Hvad er jeg?|En pære|En sten|En ske|En bold|Jeg sidder i lampen.','2|Jeg kan tænde og slukke for strømmen. Hvad er jeg?|En kontakt|En sten|En ske|En stor kop|Du trykker på mig, når du går ind i et rum.','2|Jeg er af metal indeni, og strømmen løber igennem mig. Hvad er jeg?|En ledning|En sten|En svamp|En stor skål|Jeg forbinder batteriet og pæren.','1|Du putter aviser i mig. Hvad er jeg?|En papircontainer|Et stort køleskab|En stor seng|Et bord|Jeg står ved genbrugspladsen.'],
-c:[{l:1,g:[['Papir','affald til papircontaineren','avis,kuvert,brev,tegnepapir'],['Glas','affald til glascontaineren','syltetøjsglas,honningglas,marmeladeglas,vinflaske'],['Madaffald','affald til madaffaldet','bananskal,æbleskræl,kaffegrums,æggeskaller']]},{l:2,g:[['Leder strøm','materialer, der leder strøm','kobber,jern,sølv,stål'],['Leder ikke strøm','materialer, der ikke leder strøm','gummi,plast,træ,glas']]}],
-b:[[1,'Skrald i klassen (poser)','Hvilken slags skrald var der mest af?','Hvilken slags skrald var der mindst af?','Hvor mange poser var der af {}?',[['papir',12],['madaffald',8],['plast',5],['glas',2]]],[2,'Pæren lyste (10 forsøg)','Hvilken ting fik pæren til at lyse flest gange?','Hvilken ting fik pæren til at lyse færrest gange?','Hvor mange gange lyste pæren med {}?',[['en ledning',10],['en nøgle',7],['en mønt',6],['et søm',9]]],[2,'Lamper tændt i huset','Hvilket rum har flest lamper tændt?','Hvilket rum har færrest lamper tændt?','Hvor mange lamper er tændt i {}?',[['stuen',5],['køkkenet',3],['soveværelset',2],['gangen',1]]]],
+c:[{l:1,g:[['Papir','affald, der skal i beholderen til papir','avis,kuvert,brev,tegnepapir'],['Glas','affald, der skal i beholderen til glas','syltetøjsglas,honningglas,marmeladeglas,vinflaske'],['Madaffald','affald, der skal i beholderen til madaffald','bananskal,æbleskræl,kaffegrums,æggeskaller']]},{l:2,g:[['Leder strøm','materialer, der leder strøm','kobber,jern,sølv,stål'],['Leder ikke strøm','materialer, der ikke leder strøm','gummi,plast,træ,glas']]}],
+b:[[1,'Skrald i klassen (poser)','Hvilken slags skrald var der mest af?','Hvilken slags skrald var der mindst af?','Hvor mange poser var der af {}?',[['papir',12],['madaffald',8],['plast',5],['glas',2]]],[2,'Pæren lyste (10 forsøg)','Hvem fik pæren til at lyse flest gange?','Hvem fik pæren til at lyse færrest gange?','Hvor mange gange fik {} pæren til at lyse?',[['Aya',10],['Noah',7],['Liam',6],['Sara',9]]],[2,'Lamper tændt i huset','Hvilket rum har flest lamper tændt?','Hvilket rum har færrest lamper tændt?','Hvor mange lamper er tændt i {}?',[['stuen',5],['køkkenet',3],['soveværelset',2],['gangen',1]]]],
 x:{h:'Omars lommelygte',r:'Omars lommelygte virker ikke. Han åbner den og ser, at batteriet er tomt. Hans far giver ham et nyt batteri. Omar sætter det i og trykker på kontakten. Nu lyser pæren. Omar lægger det gamle batteri i en særlig affaldsboks.',qs:['1|Hvad er der galt med lommelygten?|Batteriet er tomt|Pæren er blå|Den er helt våd|Den er for stor|Læs anden sætning.','1|Hvem giver Omar et nyt batteri?|Hans far|Hans mor|Hans lærer|Hans ven|Læs tredje sætning.','1|Hvad trykker Omar på?|Kontakten|Dørklokken|Tasten|Uret|Læs fjerde sætning.','2|Hvad sker der nu?|Pæren lyser|Pæren bliver sort|Pæren falder ned|Pæren smelter|Læs femte sætning.','2|Hvor lægger han det gamle batteri?|I en særlig affaldsboks|I vasken sammen med opvasken|I haven under et træ|I køleskabet ved mælken|Læs den sidste sætning.']}});
 const A=mkPool('i9A',{
 f:['o3|Hvad laver en vindmølle?|Strøm af vindens kraft|Vand af vindens kraft|Lys af sne og is|Varme af is og sne|Vingerne drejer rundt.',
 'o3|Hvad laver en solcelle?|Strøm af solens lys|Strøm af regn og torden|Vind af solens varme|Sne af sol og regn|Den sidder ofte på et tag.',
 'o3|Hvilken energi bliver aldrig brugt op?|Solens lys|Kul|Olie fra jorden|Naturgas|Solen skinner hver dag.',
-'o3|Hvilken energi findes kun i begrænset mængde?|Olie|Vind|Solskin|Bølger|Den skal graves op af jorden.',
+'o3|Hvilken energi findes kun i begrænset mængde?|Olie|Vind|Solskin|Bølger|Den pumpes op fra undergrunden.',
 'o3|Hvad kan du gøre for at spare strøm?|Slukke apparater, du ikke bruger|Tænde alle lamper|Lade køleskabet stå åbent hele natten|Lade tv-et være tændt om natten|Hvad bruger strøm uden at gøre nytte?',
 'o3|Hvorfor sorterer man affald?|Så ting kan blive til nye ting|Så der bliver mere skrald|Så skraldespanden bliver tung|Så skraldemanden kan holde fri|Glas og papir kan bruges igen.',
 'o3|Hvor lang tid tager det for en plastikflaske at forsvinde i naturen?|Mange hundrede år|Én dag|Én uge eller mindre|Én måned|Plast rådner meget langsomt.',
 'o3|Hvad bliver gamle aviser genbrugt til?|Nyt papir|Glas|Metaldåser|Plast|Tænk på, hvad aviser er lavet af.',
 'o3|Hvad sker der med madaffald i en kompost?|Det rådner og bliver til jord|Det bliver til glas igen|Det bliver til metal igen|Det bliver til hård plast|Tænk på, hvad der sker med faldne blade.',
-'o3|Hvad viser dit strømforbrug?|Hvor meget strøm du bruger|Hvor meget vand du bruger|Hvor varmt det er ude|Hvor højt du hopper i dag|Det står på regningen.',
+'o3|Hvad kan familien læse på elregningen?|Hvor meget strøm de har brugt|Hvor meget vand de har brugt|Hvor varmt det har været ude|Hvor mange gæster de har haft|El er et andet ord for det, der får lampen til at lyse.',
 'f3|Forudsig: Du stiller en solcelle i skygge og i solen. Hvornår giver den mest strøm?|I solen|I skyggen|Lige meget|Slet ikke|Solcellen skal have lys.',
 'f3|Forudsig: Der er ingen vind en dag. Hvad sker der med en vindmølle?|Den laver ingen strøm|Den laver mere strøm|Den bliver til en solcelle|Den flyver væk|Møllen drejer, når det blæser.',
 'f3|Forudsig: En familie slukker alle lamper, de ikke bruger, i en måned. Hvad sker der med strømregningen?|Den bliver mindre|Den bliver større|Den er den samme|Den bliver til vand|Mindre strømforbrug koster mindre.',
-'u3|Hvordan kan du måle, hvor meget affald din familie laver på en uge?|Veje eller tælle poser og skrive det i en tabel|Gætte uden at tælle|Kun tælle om mandagen|Smide det ud uden at tælle|Du skal skrive tallene ned.',
+'u3|Hvordan kan du måle, hvor meget affald din familie laver på en uge?|Veje eller tælle poser og skrive det i en tabel|Kigge ned i skraldespanden og gætte hver dag|Kun tælle om mandagen|Smide det ud uden at tælle|Du skal skrive tallene ned.',
 'u3|Hvad skal være ens, når du tester flere pærer med samme batteri?|Batteriet og ledningerne|Pæren med lyset|Størrelsen på pæren|Farven på pæren|Kun ét må ændres: pæren.',
-'u3|Hvordan tester du, om et materiale leder strøm?|Sætter det i et kredsløb og ser, om pæren lyser|Kigger på det og gætter|Vejer det på en vægt|Lugter til det og venter|Pæren viser, om strømmen går igennem.',
+'u3|Hvordan tester du, om et materiale leder strøm?|Sætter det i et kredsløb og ser, om pæren lyser|Lægger det i vand og ser, om det flyder|Vejer det på en vægt|Lugter til det og venter|Pæren viser, om strømmen går igennem.',
 'k3|Hvorfor er sol og vind gode energikilder?|De bliver aldrig brugt op|De er altid kolde og våde|De er tunge og store|De kan lægges i flasker|Tænk på, om solen og vinden kan slippe op.',
 'k3|Hvorfor skal man ikke smide batterier i skraldespanden?|De indeholder stoffer, der skader naturen|De er for tunge til skraldespanden|De kan flyve ud af spanden|De er for små og lette|Hvad kan der sive ud af et batteri?',
 'k3|Hvorfor er genbrug godt for naturen?|Der skal tages mindre fra naturen|Der kommer mere skrald i naturen|Der kommer mere sne i naturen|Der bliver flere sten og sand|Man bruger det samme igen.'],
-t:['3|energi|det, der får ting til at bevæge sig, lyse og varme|Mad og strøm giver det.','3|vedvarende energi|energi, der ikke bliver brugt op|Sol og vind er eksempler.','3|vindmølle|maskine, der laver strøm af vinden|Den har store vinger.','3|solcelle|plade, der laver strøm af solens lys|Den sidder ofte på et tag.','3|strømforbrug|hvor meget strøm man bruger|Det står på regningen.','3|sortere|at dele ting op i grupper|Fx papir, glas og metal.','3|genbruge|at bruge igen eller lave om til noget nyt|Fx gamle aviser.','3|rådne|at gå i stykker og blive til jord|Det sker med madrester.'],
+t:['3|energi|det, der får ting til at bevæge sig, lyse og varme|Mad og strøm giver det.','3|vedvarende energi|energi, der ikke bliver brugt op|Sol og vind er eksempler.','3|vindmølle|maskine, der laver strøm af vinden|Den har store vinger.','3|solcelle|plade, der laver strøm af solens lys|Den sidder ofte på et tag.','3|strømforbrug|hvor meget el en familie bruger|Det står på regningen.','3|sortere|at dele ting op i grupper|Fx papir, glas og metal.','3|genbruge|at bruge igen eller lave om til noget nyt|Fx gamle aviser.','3|rådne|at gå i stykker og blive til jord|Det sker med madrester.'],
 s:['3|Vindmøller laver strøm af vind.|j|Hvad drejer vingerne?|','3|Olie bliver aldrig brugt op.|n|Hvor meget olie er der?|Olie findes kun i begrænset mængde.','3|Solceller laver strøm af lys.|j|Hvad kommer fra solen?|','3|Batterier skal i skraldespanden med restaffald.|n|Hvad skal man gøre med batterier?|De skal afleveres, så de kan genbruges.','3|Man kan spare strøm ved at slukke lys, man ikke bruger.|j|Tænk på et tomt rum.|','3|Plastik forsvinder hurtigt i naturen.|n|Hvor længe ligger en flaske?|Plastik forsvinder meget langsomt.','3|Glas kan genbruges mange gange.|j|Tænk på, at glas kan smeltes om.|','3|Strømforbrug er, hvor meget strøm man bruger.|j|Ordet siger det næsten selv.|'],
 g:['3|Jeg drejer rundt i vinden og laver strøm. Hvad er jeg?|En vindmølle|En solcelle|Et batteri|En stor pære|Jeg har store vinger.','3|Jeg ligger på taget og laver strøm af lys. Hvad er jeg?|En solcelle|En vindmølle|En pære|En kasse|Jeg skal have sol.','3|Du putter aviser og reklamer i mig. Hvad er jeg?|En papircontainer|En glascontainer|Et stort køleskab|En vaskemaskine|Jeg står ved genbrugspladsen.','3|Jeg er det, der får ting til at lyse, varme og bevæge sig. Hvad er jeg?|Energi|Sand|Sne og is|Støv|Mad giver mig til din krop.'],
-c:[{l:3,g:[['Vedvarende','bliver aldrig brugt op','sol,vind,bølger,vand fra floder'],['Bliver brugt op','findes kun i begrænset mængde','olie,kul,naturgas,benzin']]},{l:3,g:[['Papir','affald til papir','avis,kuvert,brev,reklame'],['Metal','affald til metal','dåse,gryde,ståltråd,dåseåbner'],['Glas','affald til glas','honningglas,syltetøjsglas,vinflaske,marmeladeglas']]}],
-b:[[3,'Strøm fra solceller','Hvilken måned gav solcellerne mest strøm?','Hvilken måned gav solcellerne mindst strøm?','Hvor mange kWh gav solcellerne i {}?',[['marts',120],['maj',280],['juli',350],['oktober',90]],'kWh'],[3,'Affald i et hjem','Hvilken slags affald var der mest af?','Hvilken slags affald var der mindst af?','Hvor mange kilo var der af {}?',[['restaffald',20],['papir',12],['plast',6],['glas',9]],'kg'],[3,'Strømforbrug pr. dag','Hvilket apparat bruger mest strøm?','Hvilket apparat bruger mindst strøm?','Hvor mange enheder bruger {} pr. dag?',[['køleskab',8],['tv',3],['computer',5],['lamper',4]],'enheder']],
+c:[{l:3,g:[['Vedvarende','bliver aldrig brugt op','sol,vind,bølger,vand fra floder'],['Bliver brugt op','findes kun i begrænset mængde','olie,kul,naturgas,benzin']]},{l:3,g:[['Papir','affald, der skal i beholderen til papir','avis,kuvert,brev,reklame'],['Metal','affald, der skal i beholderen til metal','dåse,gryde,ståltråd,dåseåbner'],['Glas','affald, der skal i beholderen til glas','honningglas,syltetøjsglas,vinflaske,marmeladeglas']]}],
+b:[[3,'Strøm fra solceller','Hvilken måned gav solcellerne mest strøm?','Hvilken måned gav solcellerne mindst strøm?','Hvor mange kWh gav solcellerne i {}?',[['marts',120],['maj',280],['juli',350],['oktober',90]],'kWh'],[3,'Affald i et hjem','Hvilken slags affald var der mest af?','Hvilken slags affald var der mindst af?','Hvor mange kilo var der af {}?',[['restaffald',20],['papir',12],['plast',6],['glas',9]],'kg'],[3,'Strømforbrug pr. dag','Hvilket apparat bruger mest strøm?','Hvilket apparat bruger mindst strøm?','Hvor mange enheder bruger {} pr. dag?',[['køleskab',8,'køleskabet'],['tv',3,'tv\'et'],['computer',5,'computeren'],['lamper',4,'lamperne']],'enheder']],
 x:{h:'Vindmøllen',r:'Ved havet står der mange vindmøller. Når vinden blæser, drejer vingerne rundt. Møllen laver strøm til husene i byen. Vind er en vedvarende energikilde, fordi den ikke bliver brugt op. Når der ikke er vind, kan solceller og batterier hjælpe.',qs:['3|Hvor står vindmøllerne?|Ved havet|I skoven|I byen|På et tag|Læs første sætning.','3|Hvad får vingerne til at dreje?|Vinden|Regnen|Solen|Sneen|Læs anden sætning.','3|Hvad laver møllen?|Strøm|Vand|Sne|Mad|Læs tredje sætning.','3|Hvorfor er vind vedvarende?|Den bliver ikke brugt op|Den er altid varm og blød|Den er tung og stor|Den er rød og varm|Læs fjerde sætning.','3|Hvad kan hjælpe, når der ikke er vind?|Solceller og batterier|Sand og sten i kasser|Is og sne i bunker|Træ og papir|Læs den sidste sætning.']}});
 /* side 6 (Basis) handler om affald; resten af delen handler mest om strøm */
 const AFB=mkPool('i9af',{
 f:['o1|Hvad betyder det at sortere affald?|At lægge hver slags i sin egen spand|At smide alt i den samme spand|At grave affaldet ned i haven|At gemme affaldet under sengen|Tænk på spandene derhjemme.',
-'o1|Hvor skal en æggeskal hen?|I madaffald|I papir|I glas|I plast|Den kommer fra mad.',
+'o1|Hvor skal en æggeskal hen?|I beholderen til madaffald|I papir|I glas|I plast|Den kommer fra mad.',
 'o1|Hvor skal et tomt syltetøjsglas hen?|I glas|I papir|I madaffald|I tekstil|Hvad er det lavet af?',
-'o1|Hvad gør du med en flaske, der er pant på?|Afleverer den i en pantautomat|Smider den i naturen|Lægger den i madaffald|Knuser den på fortovet|Du får penge tilbage.',
-'o1|Hvor skal et brugt batteri hen?|I en særlig kasse til batterier|I madaffald|I papir|Ud i naturen|Der er stoffer i, som kan skade naturen.',
+'o1|Hvad gør du med en flaske, der er pant på?|Afleverer den i en pantautomat|Smider den ud i naturen|Lægger den i madaffald|Knuser den på fortovet|Du får penge tilbage.',
+'o1|Hvor skal et brugt batteri hen?|I en særlig kasse til batterier|I beholderen til madaffald|I papir|Ud i naturen|Der er stoffer i, som kan skade naturen.',
 'o2|Hvad kan gamle aviser blive til?|Nyt papir|Nyt glas|Nye dåser|Nye batterier|Hvad er en avis lavet af?',
-'o2|Hvad sker der med en metaldåse, der bliver sorteret?|Den bliver smeltet og lavet til noget nyt|Den bliver spist af dyr|Den bliver til papir|Den bliver til jord på en uge|Metal kan blive flydende, når det er meget varmt.',
-'o2|Hvad kan madaffald blive til?|Biogas og gødning|Nyt glas|Nye dåser|Plastflasker|Det kan hjælpe planter med at gro.'],
+'o2|Hvad sker der med en metaldåse, der bliver sorteret?|Den bliver smeltet og lavet til noget nyt|Den bliver gravet ned og bliver til jord|Den bliver til papir|Den bliver til jord på en uge|Metal kan blive flydende, når det er meget varmt.',
+'o2|Hvad kan madaffald blive til?|Biogas og gødning|Nyt glas|Nye dåser og søm|Plastflasker|Det kan hjælpe planter med at gro.'],
 b:[[1,'Skrald i klassen (poser)','Hvilken slags skrald var der mest af?','Hvilken slags skrald var der mindst af?','Hvor mange poser var der af {}?',[['papir',12],['madaffald',8],['plast',5],['glas',2]]],[1,'Skrald samlet i skoven (stykker)','Hvilken slags skrald fandt klassen mest af?','Hvilken slags skrald fandt klassen mindst af?','Hvor mange stykker fandt klassen af {}?',[['plast',14],['papir',9],['metal',6],['glas',3]]],[2,'Pant på en uge','Hvad afleverede familien flest af?','Hvad afleverede familien færrest af?','Hvor mange {} afleverede familien?',[['dåser',11],['plastflasker',8],['små glasflasker',5],['store glasflasker',2]]]]});
 del('i','nstof',B,A,[['Opdag: Strøm i hverdagen','Opdag: Energi i hverdagen'],['Fagord: strøm og affald','Fagord: energi og genbrug'],['Strøm og batterier','Energi og ressourcer'],['Leder det strøm?','Sortér: vedvarende eller brugt op'],['Undersøg som en forsker: Pære og batteri','Undersøg som en forsker: Leder det strøm?'],['Aflæs: Affald og genbrug','Aflæs: Strøm og affald i tal'],['Hav det sjovt: Hvad giver energi?','Hav det sjovt: Gæt energien'],['Skriv selv: Jeg sorterer affald','Skriv selv: Spar og genbrug']],[null,null,'n2_st','n2_le',null,'n2_af','n2_en',null],
 [{p:'Skriv om, hvordan din familie sorterer affald. Hvilke ting kommer i hvilke spande?',b:['Jeg har skrevet mindst to slags affald.','Jeg har skrevet, hvor hver slags affald skal hen.']},{p:'Skriv om, hvordan din familie kan spare strøm og genbruge mere. Skriv mindst tre forslag.',b:['Jeg har skrevet mindst tre forslag.','Hver sætning starter med stort bogstav og slutter med punktum.'],a:['Jeg har brugt et fagord, fx energi eller genbruge.','Jeg har forklaret, hvorfor forslagene hjælper naturen.']}],AFB);}

@@ -1,52 +1,21 @@
 <!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Find billedet · Mimbro</title>
-<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
-<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
-<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Find billedet"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}@font-face{font-family:'Gloria Hallelujah';src:url(rum/kridt.woff2) format("woff2");font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#1f3a30;--blaek:#e8f3ea}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Find billedet"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Gør klar …</div></div>
 <div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
-<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro</p></div>
-<script src="rum/three.min.js"></script><script src="rum/rum.js?v=30fa3989"></script><script src="rum/afspiller.js"></script>
-<script>RUM.dele='rum/';</script>
-<script>RUM.film({
-  id: 'm0-fb', titel: 'Find billedet', sider: ['m0_fb'],
-  replikker: [
-    ['hej', 'Hej! Snuse leder efter billedet med tre krystaller. Vil du hjælpe?'],
-    ['et', 'Vi tæller i det første billede. Et. To. Kun to. Det er ikke det.', { pause: 1 }],
-    ['to', 'Vi tæller i det næste. Et. To. Tre. Tre! Vi fandt det.', { pause: 1.2 }],
-    ['tre', 'Vi kigger også i det sidste. Et. To. Tre. Fire. Det er for mange.', { pause: 1 }],
-    ['proev_q', 'Prøv selv. Hvilket billede har fire stjerner?', { pause: 7 }],
-    ['proev_a', 'Det i midten. Et. To. Tre. Fire.', { pause: 1.2 }],
-    ['slut', 'Nu er det din tur. Tæl hvert billede, før du vælger.']]
-}, K => {
-  const ORD = ['et', 'to', 'tre', 'fire'], CX = [-4.8, 0, 4.8], Y = .2;
-  const PL = { 2: [[-.8, 0], [.8, 0]], 3: [[-.85, -.7], [.85, -.7], [0, .75]], 4: [[-.8, .75], [.8, .75], [-.8, -.8], [.8, -.8]] };
-  /* kun en lysende ramme, så tingene indeni står klart */
-  const kant = (x, y, b, h, t, f, w) => K.linje([[x - b / 2, y - h / 2], [x - b / 2, y + h / 2], [x + b / 2, y + h / 2], [x + b / 2, y - h / 2], [x - b / 2, y - h / 2]], f, t, .5, { w: w || 6 });
-  const ramme = (x, t, f) => kant(x, Y, 4, 4, t, f || 'blaa', f ? 12 : 6);
-  const billede = (i, n, type, farve, t) => PL[n].map((p, j) => K.ting(type, CX[i] + p[0], Y + p[1], { s: type === 'krystal' ? 1.3 : 1.35, farve: farve, t: K.T(t) + i * .25 + j * .08, z: .2 }));
-  const tael = (L, i, n, rep) => L.forEach((h, j) => { const p = PL[n][j], t = [rep, ORD[j]]; h.puls(t); K.tekst(String(j + 1), CX[i] + p[0] + .48, Y + p[1] + .52, .85, 'gul', t, { vaegt: 700, z: .5 }) });
-  const nej = (i, t) => { K.linje([[CX[i] - .5, -2.3], [CX[i] + .5, -3.2]], 'roed', t, .3, { w: 16 }); K.linje([[CX[i] + .5, -2.3], [CX[i] - .5, -3.2]], 'roed', t, .3, { w: 16 }) };
-  const ja = (i, t) => { K.linje([[CX[i] - .7, -2.7], [CX[i] - .2, -3.2], [CX[i] + .8, -2.15]], 'groen', t, .4, { w: 18 }); ramme(CX[i], t, 'groen'); K.gnist(CX[i], Y, t) };
-
-  K.titel('Find billedet', 'hej', { planet: 'is' });
-
-  K.side('et', { sted: 'daek' });
-  /* det, vi leder efter */
-  kant(0, 3.3, 4.4, 1.3, 'et', 'gul');
-  [-1.2, 0, 1.2].forEach((x, j) => K.ting('krystal', x, 3.3, { s: .95, t: K.T('et') + j * .1, z: .2 }));
-  CX.forEach((x, i) => ramme(x, K.T('et') - .2 + i * .2));
-  const A = billede(0, 2, 'krystal', 'tyrkis', 'et'), B = billede(1, 3, 'krystal', 'tyrkis', 'et'), C = billede(2, 4, 'krystal', 'tyrkis', 'et');
-  tael(A, 0, 2, 'et'); tael(B, 1, 3, 'to'); tael(C, 2, 4, 'tre');
-  nej(0, ['et', 'ikke']); ja(1, ['to', 'fandt']); nej(2, ['tre', 'mange']);
-
-  K.side('proev_q', { sted: 'daek' });
-  CX.forEach((x, i) => ramme(x, K.T('proev_q') - .2 + i * .2));
-  billede(0, 3, 'stjerne', 'gul', 'proev_q'); const M = billede(1, 4, 'stjerne', 'gul', 'proev_q'); billede(2, 2, 'stjerne', 'gul', 'proev_q');
-  K.proev([], [], 'proev_q', 'proev_a', { y: 2, ax: 0, ay: -3 });
-  tael(M, 1, 4, 'proev_a'); ja(1, ['proev_a', 'fire', .5]);
-
-  K.slut('slut', []);
-  [-.9, .9, 2.7].forEach((x, i) => { const t = ['slut', 'tæl', i * .4]; kant(x, 0, 1.6, 1.8, ['slut', 0], 'blaa', 4); for (let j = 0; j <= i + 1; j++) K.ting('krystal', x + (j % 2 ? .35 : -.35), .42 - Math.floor(j / 2) * .8, { s: .7, t: ['slut', 0], z: .2 }); K.tekst(String(i + 2), x, -1.5, .9, 'gul', t, { vaegt: 700 }) });
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · Lærerfigur: Vincent, Blender Studio (CC BY 4.0)</p></div>
+<script src="rum/klasse/klasse.js?v=e3f3fdbb"></script><script src="rum/tavle.js?v=2ccb11ba"></script><script src="rum/afspiller.js"></script>
+<script>BP.KLASSE='rum/klasse/';</script>
+<script>TFK.video({"header": "Mimbro"}, (K) => {
+  K.titel('Find billedet', 'hej');
+  K.side('eks');
+  K.skriv('Find 3', 640, 160, 80, 'red', 'eks', null, { align: 'center' });
+  [2, 3, 4].forEach((n, i) => { K.ramme(220 + i * 300, 260, 240, 220, K.S('eks') + 0.6 + i * 0.3, 'blue'); for (let j = 0; j < n; j++) K.prik(270 + i * 300 + (j % 2) * 120, 320 + Math.floor(j / 2) * 100, 26, 'blue', K.T(['tael', ['to', 'tre', 'fire'][i]]) + j * 0.15); });
+  K.flueben(640, 560, 40, 'svar');
+  K.side('proev_q');
+  K.proev(['Hvilket har 4?'], ['det sidste'], 'proev_q', 'proev_a');
+  K.side('slut'); K.slut('slut', ['tæl hvert billede']);
 });
 </script>
-<script>BP.live({"duration":68.89,"audio":"m0-fb.mp3","order":["hej","et","to","tre","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.9,"end":7.801,"words":[["Hej",0.9,1.16],["Snuse",2.64,3.22],["leder",3.32,3.581],["efter",3.641,3.861],["billedet",3.941,4.341],["med",4.661,4.781],["tre",4.921,5.161],["krystaller",5.521,6.101],["Vil",7.321,7.401],["du",7.421,7.481],["hjælpe",7.521,7.801]],"text":"Hej! Snuse leder efter billedet med tre krystaller. Vil du hjælpe?","seg":[0.6,7.871]},"et":{"start":9.622,"end":18.463,"words":[["Vi",9.622,9.682],["tæller",9.842,10.202],["i",10.302,10.322],["det",10.362,10.462],["første",10.602,10.962],["billede",11.022,11.322],["Et",11.342,11.382],["To",13.062,14.302],["Kun",16.043,16.283],["to",16.443,16.583],["Det",18.003,18.103],["er",18.103,18.163],["ikke",18.183,18.323],["det",18.343,18.463]],"text":"Vi tæller i det første billede. Et. To. Kun to. Det er ikke det.","seg":[9.571,18.483]},"to":{"start":19.513,"end":29.995,"words":[["Vi",19.513,19.573],["tæller",19.693,19.993],["i",20.033,20.053],["det",20.073,20.173],["næste",20.213,20.493],["Et",22.154,22.314],["To",23.974,24.114],["Tre",25.754,25.954],["Tre",27.795,27.995],["Vi",29.455,29.515],["fandt",29.595,29.835],["det",29.895,29.995]],"text":"Vi tæller i det næste. Et. To. Tre. Tre! Vi fandt det.","seg":[19.483,30.025]},"tre":{"start":31.295,"end":42.017,"words":[["Vi",31.295,31.355],["kigger",31.455,31.715],["også",31.755,31.935],["i",31.935,31.955],["det",31.995,32.075],["sidste",32.135,32.435],["Et",34.196,34.356],["To",35.916,36.056],["Tre",37.736,37.896],["Fire",39.596,39.896],["Det",41.337,41.437],["er",41.457,41.497],["for",41.517,41.637],["mange",41.717,42.017]],"text":"Vi kigger også i det sidste. Et. To. Tre. Fire. Det er for mange.","seg":[31.225,42.087]},"proev_q":{"start":43.107,"end":47.388,"words":[["Prøv",43.107,43.347],["selv",43.447,43.627],["Hvilket",44.947,45.347],["billede",45.487,45.828],["har",45.988,46.128],["fire",46.368,46.708],["stjerner",46.968,47.388]],"text":"Prøv selv. Hvilket billede har fire stjerner?","seg":[43.087,47.418]},"proev_a":{"start":54.448,"end":61.569,"words":[["Det",54.448,54.548],["i",54.608,54.628],["midten",54.708,54.988],["Et",56.509,56.669],["To",58.109,58.249],["Tre",59.689,59.869],["Fire",61.309,61.569]],"text":"Det i midten. Et. To. Tre. Fire.","seg":[54.418,61.669]},"slut":{"start":62.93,"end":66.79,"words":[["Nu",62.93,63.01],["er",63.05,63.09],["det",63.09,63.17],["din",63.25,63.39],["tur",63.45,63.63],["Tæl",64.83,65.03],["hvert",65.15,65.41],["billede",65.49,65.81],["før",66.15,66.33],["du",66.37,66.43],["vælger",66.49,66.79]],"text":"Nu er det din tur. Tæl hvert billede, før du vælger.","seg":[62.869,66.84]}}},{audio:'m0-fb.mp3?v=a3aec0f1',id:'rum-m0-fb'});</script></body></html>
+<script>BP.live({"duration":40.472,"audio":"m0-fb.mp3","order":["hej","eks","tael","svar","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.66,"end":4.82,"words":[["Hej",0.66,0.86],["Nu",2.26,2.32],["skal",2.38,2.52],["vi",2.54,2.6],["finde",2.66,2.86],["det",2.9,3.0],["billede",3.04,3.32],["der",3.36,3.44],["har",3.52,3.68],["det",3.8,3.9],["rigtige",3.98,4.34],["antal",4.46,4.82]],"text":"Hej! Nu skal vi finde det billede, der har det rigtige antal.","seg":[0.6,4.85]},"eks":{"start":7.201,"end":8.941,"words":[["Find",7.201,7.401],["billedet",7.501,7.841],["med",7.921,8.021],["tre",8.161,8.381],["prikker",8.621,8.941]],"text":"Find billedet med tre prikker.","seg":[6.55,8.991]},"tael":{"start":10.141,"end":19.741,"words":[["Vi",10.141,10.201],["tæller",10.261,10.521],["hvert",10.741,10.941],["billede",10.981,11.241],["Her",12.741,12.881],["er",13.001,13.081],["to",13.781,13.881],["Her",15.581,15.721],["er",15.821,15.901],["tre",16.561,16.721],["Her",18.321,18.461],["er",18.561,18.641],["fire",19.501,19.741]],"text":"Vi tæller hvert billede. Her er to. Her er tre. Her er fire.","seg":[9.661,20.661]},"svar":{"start":21.341,"end":24.001,"words":[["Billedet",21.341,21.781],["i",21.901,21.921],["midten",22.141,22.461],["har",22.721,22.901],["tre",23.221,23.421],["prikker",23.701,24.001]],"text":"Billedet i midten har tre prikker.","seg":[21.311,24.051]},"proev_q":{"start":26.181,"end":29.741,"words":[["Prøv",26.181,26.341],["selv",26.421,26.581],["Hvilket",27.921,28.221],["billede",28.281,28.561],["har",28.661,28.821],["fire",29.061,29.341],["prikker",29.421,29.741]],"text":"Prøv selv. Hvilket billede har fire prikker?","seg":[25.751,29.791]},"proev_a":{"start":33.081,"end":33.781,"words":[["Det",33.081,33.161],["sidste",33.221,33.481],["billede",33.521,33.781]],"text":"Det sidste billede.","seg":[32.991,33.821]},"slut":{"start":35.571,"end":38.392,"words":[["Nu",35.571,35.631],["er",35.631,35.671],["det",35.671,35.771],["din",35.791,35.931],["tur",35.971,36.131],["Tæl",37.332,37.512],["hvert",37.832,38.072],["billede",38.132,38.392]],"text":"Nu er det din tur. Tæl hvert billede.","seg":[35.521,38.422]}}},{audio:'m0-fb.mp3?v=a338ac72',id:'tavle-m0-fb'});</script></body></html>

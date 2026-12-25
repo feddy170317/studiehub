@@ -1,115 +1,22 @@
 <!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hvad kan der være mest i? · Mimbro</title>
-<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
-<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
-<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Hvad kan der være mest i?"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}@font-face{font-family:'Gloria Hallelujah';src:url(rum/kridt.woff2) format("woff2");font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#1f3a30;--blaek:#e8f3ea}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Hvad kan der være mest i?"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Gør klar …</div></div>
 <div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
-<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro</p></div>
-<script src="rum/three.min.js"></script><script src="rum/rum.js?v=30fa3989"></script><script src="rum/afspiller.js"></script>
-<script>RUM.dele='rum/';</script>
-<script>RUM.film({
-  id: 'm0-rm', titel: 'Hvad kan der være mest i?', sider: ['m0_rm'],
-  replikker: [
-    ['hej', 'Hej! Snuse er på isplaneten og skal gemme vand. Hvad kan der mon være mest vand i?'],
-    ['tre', 'Her er et glas, en spand og et badekar.'],
-    ['glas', 'Snuse hælder glas efter glas i spanden. Et, to, tre, fire, fem. Nu er spanden fuld!'],
-    ['kar', 'Så hælder Snuse spand efter spand i badekarret. En, to, tre, fire, fem, seks. Og der er plads til endnu flere!'],
-    ['plads', 'Jo mere plads der er indeni, jo mere vand kan der være.'],
-    ['svar', 'Badekarret kan rumme mest. Glasset kan rumme mindst.', { pause: 1.6 }],
-    ['proev_q', 'Prøv selv. Hvad kan der være mindst vand i, en teske eller en spand?', { pause: 4.4 }],
-    ['proev_a', 'En teske. Der er næsten ikke plads til noget i den.'],
-    ['slut', 'Nu er det din tur. Kig på pladsen indeni, og forestil dig vandet.']]
-}, K => {
-  const T3 = K.THREE, VAND = '#2f9dff';
-  const net = (g, geo, m, y) => { const q = new T3.Mesh(geo, m); q.position.y = y || 0; g.add(q); return q };
-  const glasM = () => K.mat('#cfeaff', { transparent: true, opacity: .2, depthWrite: false, side: T3.DoubleSide, roughness: .05, emissiveIntensity: .35 });
-  const vandM = () => K.mat(VAND, { transparent: true, opacity: .85, roughness: .15, emissiveIntensity: .45 });
-  const sum = (ev, t, start) => ev.reduce((v, e) => v + e[1] * K.io((t - e[0]) / .45), start || 0);
-  // rund beholder (glas eller spand): r top, r bund, højde; ev = [[tid, ændring af fyld]]
-  function rund(x, y, rt, rb, h, o, ev, hank) {
-    const g = new T3.Group(), kant = K.mat(hank ? '#ffb13d' : '#dff4ff', { metalness: .5 });
-    net(g, new T3.CylinderGeometry(rt, rb, h, 40, 1, true), hank ? K.mat('#ffb13d', { transparent: true, opacity: .34, depthWrite: false, side: T3.DoubleSide }) : glasM());
-    net(g, new T3.CylinderGeometry(rb, rb, .07, 40), kant, -h / 2);
-    net(g, new T3.TorusGeometry(rt, .05, 10, 48), kant, h / 2).rotation.x = Math.PI / 2;
-    if (hank) net(g, new T3.TorusGeometry(rt, .04, 8, 40, Math.PI), K.mat('#d8e2f4', { metalness: .7 }), h / 2);
-    const v = net(g, new T3.CylinderGeometry(1, 1, 1, 40), vandM());
-    return K.tre(g, x, y, Object.assign({ svaev: 0, rot: [.22, 0, 0] }, o), t => {
-      const f = Math.max(0, Math.min(1, sum(ev, t, o.fyld || 0))), hh = h * .94 * f, r = rb + (rt - rb) * f;
-      v.visible = f > .01; v.scale.set((r + rb) / 2 * .93, Math.max(.001, hh), (r + rb) / 2 * .93); v.position.y = -h / 2 + .04 + hh / 2;
-    });
-  }
-  // badekar: halvgennemsigtige sider og vand, der stiger
-  function badekar(x, y, o, ev) {
-    const g = new T3.Group(), B = 4.6, H = 1.7, D = 1.5, hvid = K.mat('#f4f7ff', { roughness: .2, emissiveIntensity: .16 });
-    const side = K.mat('#e8f1ff', { transparent: true, opacity: .26, depthWrite: false, side: T3.DoubleSide, emissiveIntensity: .3 });
-    [[-1, D], [1, D]].forEach(q => { const m = net(g, K.rundkasse(.16, H, D, .07), hvid); m.position.x = q[0] * B / 2 });
-    net(g, K.rundkasse(B, .18, D, .08), hvid, -H / 2);
-    [-1, 1].forEach(q => { const m = net(g, new T3.PlaneGeometry(B, H), side); m.position.z = q * D / 2 });
-    [-1, 1].forEach(q => { const m = net(g, K.rundkasse(B + .3, .16, .16, .07), hvid, H / 2); m.position.z = q * D / 2 });
-    [-1, 1].forEach(q => { const m = net(g, new T3.SphereGeometry(.2, 20, 14), K.mat('gul', { metalness: .6 }), -H / 2 - .22); m.position.set(q * (B / 2 - .3), -H / 2 - .22, D / 2 - .2) });
-    const v = net(g, new T3.BoxGeometry(B - .2, 1, D - .14), vandM());
-    return K.tre(g, x, y, Object.assign({ svaev: 0, rot: [.2, -.12, 0] }, o), t => { const f = Math.max(0, Math.min(1, sum(ev, t))), hh = H * .9 * f; v.visible = f > .01; v.scale.y = Math.max(.001, hh); v.position.y = -H / 2 + .08 + hh / 2 });
-  }
-  const straale = (a, b, t) => K.linje([a, [(a[0] + b[0]) / 2 + .1, (a[1] + b[1]) / 2 + .2, .7], b], VAND, t + .3, .2, { w: 11, ud: t + .75 });
-
-  K.titel('Hvad kan der være mest i?', 'hej', { planet: 'is' });
-
-  K.side('tre', { sted: 'is' });
-  const tg = K.T(['tre', 'glas']), ts = K.T(['tre', 'spand']), tb = K.T(['tre', 'badekar']);
-  const ord = ['Et', 'to', 'tre', 'fire', 'fem'], tg5 = ord.map(w => K.T(['glas', w]));
-  const ts6 = ['En', 'to', 'tre', 'fire', 'fem', 'seks'].map(w => K.T(['kar', w]));
-  // de tre ting
-  const G0 = rund(-4.4, -2.1, .46, .36, 1.1, { t: tg, ud: ['glas', 'Snuse'], fyld: .9 }, []);
-  const SP = rund(-1.5, -1.65, 1.05, .8, 1.8, { t: ts, ud: ['kar', 'Så'] }, tg5.map(t => [t + .3, .2]), true);
-  const BK = badekar(3.7, -1.7, { t: tb }, ts6.map(t => [t + .3, .115]));
-  K.tekst('glas', -4.4, -3.15, .55, 'hvid', tg, { ud: ['glas', 'Snuse'] });
-  K.tekst('spand', -1.5, -3.15, .55, 'hvid', ts, { ud: ['kar', 'Så'] });
-  K.tekst('badekar', 3.7, -3.25, .55, 'hvid', tb);
-  K.figur(-6.6, -2, .95, 'tre', { vend: .45, peg: [[['glas', 'hælder'], 'h', 110, ['glas', 'Nu']], [['kar', 'hælder'], 'h', 105, ['kar', 'Og']]] });
-  // fem glas tømmes i spanden
-  for (let i = 0; i < 5; i++) {
-    const x = -4.6 + i * 1.55, t = tg5[i];
-    const g = rund(x, 1.55, .4, .31, .95, { t: K.T(['glas', 'Snuse']) + i * .12, ud: 'kar', fyld: 1 }, [[t + .28, -1]]);
-    g.flyt(t - .05, [-2.45, .45, 1], .35, { bue: .35 }); g.drej(t + .15, [.22, 0, -1.9], .25); g.drej(t + .7, [.22, 0, 0], .25); g.flyt(t + .7, [x, 1.55, 0], .4);
-    straale([-2, .5, .8], [-1.5, -1.3, .8], t);
-    K.tekst(String(i + 1), x, 2.75, .85, 'gul', t + .15, { ud: 'kar', vaegt: 700 });
-  }
-  K.tekst('5 glas fylder spanden', 0, 3.7, .62, 'hvid', ['glas', 'Nu'], { ud: 'kar' });
-  K.gnist(-1.5, -.6, ['glas', 'fuld']);
-  // seks spande i badekarret
-  for (let i = 0; i < 6; i++) {
-    const x = -5.6 + i * 1.55, t = ts6[i];
-    const s = rund(x, 1.6, .5, .38, .85, { t: K.T(['kar', 'Så']) + i * .1, ud: 'plads', fyld: 1 }, [[t + .28, -1]], true);
-    s.flyt(t - .05, [1.9, .9, 1], .35, { bue: .35 }); s.drej(t + .15, [.22, 0, -1.9], .25); s.drej(t + .65, [.22, 0, 0], .2); s.flyt(t + .65, [x, 1.6, 0], .4);
-    straale([2.45, .95, .8], [3.3, -1.7, .8], t);
-    K.tekst(String(i + 1), x, 2.75, .85, 'gul', t + .15, { ud: 'plads', vaegt: 700 });
-  }
-  K.tekst('… og flere!', 4.6, 2.75, .65, 'hvid', ['kar', 'flere'], { ud: 'plads' });
-
-  // mere plads indeni = mere vand
-  K.side('plads', { sted: 'is' });
-  const P = K.T('plads'), P2 = K.T(['plads', 'vand']);
-  rund(-5, -1.9, .46, .36, 1.1, { t: P - .3 }, [[P2, 1]]);
-  rund(-1.8, -1.55, 1.05, .8, 1.8, { t: P - .2 }, [[P2 + .2, 1]], true);
-  badekar(3.3, -1.6, { t: P - .1 }, [[P2 + .4, 1]]);
-  K.tekst('Mere plads = mere vand', 0, 2.6, .9, 'gul', ['plads', 'Jo'], { ud: 'svar', vaegt: 700 });
-  K.skilt('mest', 3.3, .65, .9, 'groen', ['svar', 'mest']);
-  K.ring(3.3, -1.6, 3, 1.45, 'groen', ['svar', 'mest'], { ud: ['svar', 'Glasset'] });
-  K.skilt('mindst', -5, -.45, .7, 'orange', ['svar', 'mindst']);
-  K.ring(-5, -1.9, .85, .95, 'orange', ['svar', 'Glasset']);
-
-  K.side('proev_q', { sted: 'daek' });
-  K.proev(['Hvor er der mindst plads?'], ['En teske'], 'proev_q', 'proev_a', { y: 2.5, z: .8, ay: .6, ax: 0 });
-  const sk = new T3.Group(), solv = K.mat('#cfd9ee', { metalness: .85, roughness: .2, emissiveIntensity: .12 });
-  const hoved = net(sk, new T3.SphereGeometry(.42, 32, 20), solv); hoved.scale.set(1, .42, .7); hoved.position.x = -.8;
-  const skaft = net(sk, K.rundkasse(1.45, .13, .2, .06), solv); skaft.position.x = .2;
-  const TS = K.tre(sk, -3.6, -1.8, { t: ['proev_q', 'teske'], s: 1.15, rot: [.5, 0, .25], svaev: .04 });
-  rund(3, -1.5, 1.05, .8, 1.8, { t: ['proev_q', 'spand'] }, [], true);
-  K.tekst('teske', -3.6, -3.15, .55, 'hvid', ['proev_q', 'teske']); K.tekst('spand', 3, -3.15, .55, 'hvid', ['proev_q', 'spand']);
-  K.ring(-3.7, -1.8, 1.7, 1, 'groen', 'proev_a'); TS.puls('proev_a');
-  K.figur(6.4, -2, .9, 'proev_q', { vend: -.4, hop: ['proev_a'] });
-
-  K.slut('slut', ['Kig på pladsen indeni', 'Mere plads, mere vand']);
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · Lærerfigur: Vincent, Blender Studio (CC BY 4.0)</p></div>
+<script src="rum/klasse/klasse.js?v=e3f3fdbb"></script><script src="rum/tavle.js?v=2ccb11ba"></script><script src="rum/afspiller.js"></script>
+<script>BP.KLASSE='rum/klasse/';</script>
+<script>TFK.video({"header": "Mimbro"}, (K) => {
+  K.titel('Hvad kan der være mest i?', 'hej');
+  K.side('eks');
+  K.linje([[220, 300], [240, 460], [320, 460], [340, 300]], ['eks', 'glas'], 'blue', 3.4, 0.4); K.skriv('glas', 280, 520, 40, 'black', ['eks', 'glas'], null, { align: 'center' });
+  K.linje([[460, 260], [490, 460], [650, 460], [680, 260]], ['eks', 'spand'], 'blue', 3.4, 0.4); K.skriv('spand', 570, 520, 40, 'black', ['eks', 'spand'], null, { align: 'center' });
+  K.linje([[780, 340], [800, 460], [1180, 460], [1200, 340], [780, 340]], ['eks', 'badekar'], 'blue', 3.4, 0.5); K.skriv('badekar', 990, 520, 40, 'black', ['eks', 'badekar'], null, { align: 'center' });
+  K.ring(K.skriv('mest', 990, 620, 60, 'green', 'svar', null, { align: 'center' }), 'svar', 'green');
+  K.side('proev_q');
+  K.proev(['teske eller spand: mindst?'], ['teske'], 'proev_q', 'proev_a');
+  K.side('slut'); K.slut('slut', ['forestil dig vandet']);
 });
 </script>
-<script>BP.live({"duration":100.21,"audio":"m0-rm.mp3","order":["hej","tre","glas","kar","plads","svar","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.9,"end":12.122,"words":[["Hej",0.9,1.22],["Snuse",3.38,3.981],["er",4.661,4.741],["på",4.781,4.941],["isplaneten",5.241,6.061],["og",6.901,6.981],["skal",7.041,7.201],["gemme",7.241,7.461],["vand",7.601,7.861],["Hvad",10.162,10.302],["kan",10.342,10.462],["der",10.482,10.582],["mon",10.602,10.762],["være",10.802,11.022],["mest",11.442,11.802],["vand",11.842,12.042],["i",12.102,12.122]],"text":"Hej! Snuse er på isplaneten og skal gemme vand. Hvad kan der mon være mest vand i?","seg":[0.6,12.272]},"tre":{"start":14.003,"end":19.724,"words":[["Her",14.003,14.203],["er",14.323,14.403],["et",14.503,14.603],["glas",14.683,15.063],["en",16.563,16.663],["spand",16.803,17.163],["og",18.544,18.624],["et",18.744,18.844],["badekar",19.084,19.724]],"text":"Her er et glas, en spand og et badekar.","seg":[13.972,19.774]},"glas":{"start":21.444,"end":36.988,"words":[["Snuse",21.444,21.965],["hælder",22.025,22.285],["glas",22.585,22.965],["efter",23.265,23.565],["glas",23.665,24.005],["i",24.165,24.185],["spanden",24.305,24.705],["Et",26.865,28.406],["to",28.426,28.566],["tre",30.126,30.326],["fire",31.867,32.167],["fem",33.487,33.707],["Nu",35.607,35.707],["er",35.887,35.967],["spanden",36.087,36.507],["fuld",36.748,36.988]],"text":"Snuse hælder glas efter glas i spanden. Et, to, tre, fire, fem. Nu er spanden fuld!","seg":[21.274,38.028]},"kar":{"start":39.248,"end":57.152,"words":[["Så",39.248,39.388],["hælder",39.448,39.728],["Snuse",39.788,40.248],["spand",40.928,41.268],["efter",41.709,42.009],["spand",42.169,42.529],["i",42.869,42.889],["badekarret",42.989,43.689],["En",45.809,46.029],["to",47.21,47.37],["tre",48.67,48.87],["fire",50.25,50.57],["fem",51.891,52.071],["seks",53.371,53.691],["Og",55.311,55.371],["der",55.411,55.511],["er",55.531,55.571],["plads",55.611,55.971],["til",56.071,56.211],["endnu",56.532,56.732],["flere",56.832,57.152]],"text":"Så hælder Snuse spand efter spand i badekarret. En, to, tre, fire, fem, seks. Og der er plads til endnu flere!","seg":[39.118,57.222]},"plads":{"start":58.972,"end":63.853,"words":[["Jo",58.972,59.052],["mere",59.272,59.552],["plads",59.652,59.932],["der",60.012,60.112],["er",60.212,60.312],["indeni",60.813,61.133],["jo",62.073,62.133],["mere",62.373,62.673],["vand",62.813,63.033],["kan",63.293,63.413],["der",63.433,63.533],["være",63.593,63.853]],"text":"Jo mere plads der er indeni, jo mere vand kan der være.","seg":[58.922,63.923]},"svar":{"start":65.454,"end":71.155,"words":[["Badekarret",65.454,66.214],["kan",66.494,66.634],["rumme",66.734,67.014],["mest",67.154,67.534],["Glasset",69.174,69.654],["kan",70.114,70.255],["rumme",70.375,70.615],["mindst",70.775,71.155]],"text":"Badekarret kan rumme mest. Glasset kan rumme mindst.","seg":[65.423,71.225]},"proev_q":{"start":72.865,"end":81.127,"words":[["Prøv",72.865,73.085],["selv",73.185,73.405],["Hvad",75.706,75.846],["kan",75.866,75.986],["der",76.006,76.086],["være",76.126,76.326],["mindst",76.806,77.146],["vand",77.206,77.386],["i",77.446,77.466],["en",78.726,78.806],["teske",78.926,79.346],["eller",80.347,80.547],["en",80.627,80.727],["spand",80.847,81.127]],"text":"Prøv selv. Hvad kan der være mindst vand i, en teske eller en spand?","seg":[72.825,81.057]},"proev_a":{"start":85.537,"end":90.078,"words":[["En",85.537,85.637],["teske",85.737,86.158],["Der",87.918,88.058],["er",88.078,88.118],["næsten",88.178,88.538],["ikke",88.558,88.718],["plads",88.758,89.038],["til",89.098,89.238],["noget",89.418,89.758],["i",89.858,89.878],["den",89.978,90.078]],"text":"En teske. Der er næsten ikke plads til noget i den.","seg":[85.457,90.098]},"slut":{"start":91.679,"end":97.84,"words":[["Nu",91.679,91.759],["er",91.799,91.839],["det",91.859,91.959],["din",92.039,92.219],["tur",92.299,92.499],["Kig",94.359,94.559],["på",94.639,94.759],["pladsen",94.799,95.179],["indeni",95.359,95.679],["og",96.62,96.7],["forestil",96.82,97.32],["dig",97.36,97.46],["vandet",97.52,97.84]],"text":"Nu er det din tur. Kig på pladsen indeni, og forestil dig vandet.","seg":[91.598,98.16]}}},{audio:'m0-rm.mp3?v=4505cf0f',id:'rum-m0-rm'});</script></body></html>
+<script>BP.live({"duration":43.133,"audio":"m0-rm.mp3","order":["hej","eks","svar","tip","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.68,"end":5.681,"words":[["Hej",0.68,0.901],["Nogle",2.541,2.741],["ting",2.781,2.981],["kan",3.061,3.181],["rumme",3.221,3.421],["meget",3.521,3.781],["vand",3.821,4.001],["og",4.341,4.401],["andre",4.481,4.721],["kan",4.841,4.961],["kun",5.001,5.161],["rumme",5.261,5.441],["lidt",5.521,5.681]],"text":"Hej! Nogle ting kan rumme meget vand, og andre kan kun rumme lidt.","seg":[0.6,5.731]},"eks":{"start":7.481,"end":13.102,"words":[["Et",7.481,7.561],["glas",7.601,7.861],["en",8.661,8.741],["spand",8.801,9.041],["og",9.762,9.822],["et",9.842,9.922],["badekar",10.002,10.442],["Hvad",12.062,12.182],["kan",12.202,12.302],["der",12.302,12.382],["være",12.402,12.502],["mest",12.582,12.802],["vand",12.862,13.002],["i",13.082,13.102]],"text":"Et glas, en spand og et badekar. Hvad kan der være mest vand i?","seg":[7.431,13.132]},"svar":{"start":14.022,"end":19.463,"words":[["Badekarret",14.022,14.542],["Der",15.682,15.762],["kan",15.782,15.882],["være",15.902,16.042],["rigtig",16.202,16.502],["meget",16.542,16.762],["vand",16.782,16.982],["i",17.042,17.062],["I",18.262,18.283],["glasset",18.323,18.663],["er",18.963,19.043],["der",19.063,19.143],["kun",19.163,19.283],["lidt",19.343,19.463]],"text":"Badekarret! Der kan være rigtig meget vand i. I glasset er der kun lidt.","seg":[13.992,19.513]},"tip":{"start":20.033,"end":24.113,"words":[["Tænk",20.033,20.173],["på",20.213,20.313],["hvor",20.333,20.433],["mange",20.453,20.613],["glas",20.653,20.913],["du",20.973,21.033],["skulle",21.093,21.273],["hælde",21.273,21.473],["i",21.573,21.593],["for",21.813,21.933],["at",21.973,22.033],["fylde",22.073,22.293],["spanden",22.333,22.653],["Mange",23.733,24.113]],"text":"Tænk på, hvor mange glas du skulle hælde i for at fylde spanden. Mange!","seg":[19.963,24.193]},"proev_q":{"start":25.923,"end":31.944,"words":[["Prøv",25.923,26.123],["selv",26.183,26.363],["Hvad",27.763,27.883],["kan",27.903,28.003],["der",28.023,28.083],["være",28.123,28.243],["mindst",28.424,28.784],["i",28.864,28.884],["en",30.044,30.124],["teske",30.224,30.604],["eller",31.304,31.464],["en",31.484,31.564],["spand",31.664,31.944]],"text":"Prøv selv. Hvad kan der være mindst i: en teske eller en spand?","seg":[25.893,31.954]},"proev_a":{"start":35.224,"end":35.824,"words":[["En",35.224,35.324],["teske",35.404,35.824]],"text":"En teske.","seg":[35.154,35.894]},"slut":{"start":38.114,"end":41.023,"words":[["Nu",38.114,38.174],["er",38.194,38.234],["det",38.234,38.314],["din",38.334,38.474],["tur",38.514,38.694],["Forestil",39.702,40.062],["dig",40.082,40.182],["at",40.323,40.403],["du",40.443,40.503],["hælder",40.543,40.723],["vand",40.763,40.923],["i",41.003,41.023]],"text":"Nu er det din tur. Forestil dig, at du hælder vand i.","seg":[37.594,41.083]}}},{audio:'m0-rm.mp3?v=485c6393',id:'tavle-m0-rm'});</script></body></html>

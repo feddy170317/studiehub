@@ -23,21 +23,21 @@ const MC=(p,right,wr,L,hint,o)=>{const c=L===1?3:4,w=shuffle(wr.filter(x=>x&&x!=
 const B=(s,hint,o)=>{const rows=R(s);return nm((L,t,seen)=>first(rows,seen,r=>MC(r[0],r[1],[r[2],r[3],r[4]],L,r[5]||hint,o)),'bank')};
 /* Faktatekst med spørgsmål (læses af barnet selv, står i reading) */
 const TXT=(text,s,hint)=>{const rows=R(s);return nm((L,t,seen)=>first(rows,seen,r=>MC(r[0],r[1],[r[2],r[3],r[4]],L,r[5]||hint,{reading:`<p>${text}</p>`,rtype:'l'})),'tekst')};
-/* Fagord: rækker »ord|forklaring|sætning med ___« */
+/* Fagord: rækker »ord|forklaring|sætning med ___|ord, der også passer (valgfri, med komma)«. De nævnte ord bliver aldrig forkerte svar til sætningen */
 const TERM=s=>{const rows=R(s),ords=rows.map(r=>r[0]);
-  const hnt=r=>`Ordet starter med »${r[0][0]}« og har ${r[0].length} bogstaver.`;
+  const hnt=r=>r[2]?`Prøv ordene i denne sætning: ${r[2]}`:'Læs forklaringen igen, og tænk på et eksempel, du kender.',ud=r=>ords.filter(o=>!(r[3]||'').split(',').includes(o));
   return {
     ord:nm((L,t,seen)=>first(rows,seen,r=>MC(`Hvilket fagord passer? <b>${cap(r[1])}.</b>`,r[0],ords,L,hnt(r))),'tord'),
     def:nm((L,t,seen)=>first(rows,seen,r=>MC(`Hvad betyder fagordet <b>${r[0]}</b>?`,cap(r[1]),rows.map(x=>cap(x[1])),L,'Læs alle forklaringerne, og stryg dem, der handler om noget helt andet.')),'tdef'),
-    luk:nm((L,t,seen)=>first(rows.filter(r=>r[2]),seen,r=>MC(`Hvilket fagord mangler? <b>${r[2]}</b>`,r[0],ords,L,'Sig sætningen højt med hvert ord, og tænk på, hvad ordet betyder.')),'tluk')};
+    luk:nm((L,t,seen)=>first(rows.filter(r=>r[2]),seen,r=>MC(`Hvilket fagord mangler? <b>${r[2]}</b>`,r[0],ud(r),L,'Sig sætningen højt med hvert ord, og tænk på, hvad ordet betyder.')),'tluk')};
 };
-/* Sortér: rækker »ting|gruppe|emoji (valgfri)« */
-const SORT=(s,cp,hint)=>{const it=R(s).map(r=>({n:r[0],c:r[1],e:r[2]})),cats=uniq(it.map(x=>x.c)),vis=x=>x.e?{bigEmoji:x.e}:{};
+/* Sortér: rækker »ting|gruppe|emoji (valgfri)|grupper, der også passer (valgfri, med komma)«. sv = spørgsmål pr. gruppe, si = tekst, der skal læses først */
+const SORT=(s,cp,hint,sv,si)=>{const it=R(s).map(r=>({n:r[0],c:r[1],e:r[2],u:(r[3]||'').split(',')})),ej=(x,c)=>x.c!==c&&!x.u.includes(c),ls=si?{reading:'<p>'+si+'</p>',rtype:'l'}:{},fk=x=>{const o=cats.filter(c=>!x.u.includes(c));return o.length>2?o:cats},sq=c=>(typeof sv==='function'?sv(c):sv&&sv[c])||`Hvilken af disse passer til »<b>${c}</b>«?`,cats=uniq(it.map(x=>x.c)),vis=x=>x.e?{bigEmoji:x.e}:{};
   return {
-    find:nm((L,t,seen)=>first(it,seen,x=>MC((cp||'Hvilken gruppe hører <b>{x}</b> til?').replace('{x}',x.n),x.c,cats,L,hint,vis(x))),'sfind'),
-    vaelg:nm((L,t,seen)=>tries(()=>{const c=pick(cats),r=pick(it.filter(x=>x.c===c)),w=sample(it.filter(x=>x.c!==c),3).map(x=>x.n);return MC(`Hvilken af disse hører til gruppen <b>${c}</b>?`,r.n,w,L,hint)},seen),'svaelg'),
-    odd:nm((L,t,seen)=>tries(()=>{const c=pick(cats.filter(k=>it.filter(x=>x.c===k).length>=3)),same=sample(it.filter(x=>x.c===c),3).map(x=>x.n),o=pick(it.filter(x=>x.c!==c));
-      return MC('Hvilken af disse hører <b>ikke</b> med til de andre?',o.n,same,L,'Find de ting, der ligner hinanden. Den, der er anderledes, er svaret.',{explain:`De andre hører til gruppen »${c}«.`})},seen),'sodd')};
+    find:nm((L,t,seen)=>first(it,seen,x=>MC((cp||'Hvilken gruppe hører <b>{x}</b> til?').replace('{x}',x.n),x.c,fk(x),L,hint,Object.assign(vis(x),ls))),'sfind'),
+    vaelg:nm((L,t,seen)=>tries(()=>{const c=pick(cats),r=pick(it.filter(x=>x.c===c)),w=sample(it.filter(x=>ej(x,c)),3).map(x=>x.n);return MC(sq(c),r.n,w,L,hint,ls)},seen),'svaelg'),
+    odd:nm((L,t,seen)=>tries(()=>{const c=pick(cats.filter(k=>it.filter(x=>x.c===k).length>=3)),same=sample(it.filter(x=>x.c===c),3).map(x=>x.n),o=pick(it.filter(x=>ej(x,c)));
+      return MC(`Hvilken af disse hører <b>ikke</b> med til de andre? <br><small>(Grupper: ${cats.join(' · ')})</small>`,o.n,same,L,'Find de ting, der ligner hinanden. Den, der er anderledes, er svaret.',Object.assign({explain:`De andre hører til gruppen »${c}«.`},ls))},seen),'sodd')};
 };
 /* Sandt eller falsk: rækker »påstand|S eller F|forklaring« */
 const SFG=(s,hint)=>{const rows=R(s);return nm((L,t,seen)=>first(rows,seen,r=>{const t_=r[1]==='S';return q.mc('<b>Sandt eller falsk?</b> '+r[0],t_?'Sandt':'Falsk',[t_?'Falsk':'Sandt'],{count:2,hint:r[3]||hint,explain:r[2]||''})}),'sandt')};
@@ -47,25 +47,30 @@ const GAADE=(s,pre,hint)=>{const rows=R(s);return nm((L,t,seen)=>first(rows,seen
 /* Aflæs tabeller, søjlediagrammer og billeddiagrammer (nye tal hver gang) */
 const FOR=['border:2px solid #1f9a5d;padding:4px 14px'];
 const vTab=(sp,labs,vals)=>`<div style="text-align:center"><b>${sp.tit}</b><table style="margin:6px auto;border-collapse:collapse"><tr><th style="${FOR[0]};background:#e6f5ec">${sp.k0}</th><th style="${FOR[0]};background:#e6f5ec">${sp.k1}</th></tr>${labs.map((l,i)=>`<tr><td style="${FOR[0]}">${l}</td><td style="${FOR[0]};text-align:center">${vals[i]}</td></tr>`).join('')}</table></div>`;
-const vBar=(sp,labs,vals)=>{const sc=130/Math.max(...vals);return `<div style="text-align:center"><b>${sp.tit}</b><div style="display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:8px;border-bottom:3px solid #555;padding:0 10px">${labs.map((l,i)=>`<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end"><span style="font-weight:bold">${vals[i]}</span><div style="width:38px;height:${Math.round(vals[i]*sc)}px;background:#1f9a5d;border-radius:4px 4px 0 0"></div></div>`).join('')}</div><div style="display:flex;justify-content:center;gap:10px;font-size:.8em">${labs.map(l=>`<span style="width:38px;text-align:center">${l}</span>`).join('')}</div></div>`};
-const vPic=(sp,labs,vals,s)=>`<div style="text-align:center"><b>${sp.tit}</b><table style="margin:6px auto;border-collapse:collapse">${labs.map((l,i)=>`<tr><td style="${FOR[0]}">${l}</td><td style="${FOR[0]};text-align:left">${sp.e.repeat(vals[i]/s)}</td></tr>`).join('')}</table><div>${sp.e} = ${s}</div></div>`;
+const vBar=(sp,labs,vals)=>{const sc=130/Math.max(...vals);return `<div style="text-align:center"><b>${sp.tit}</b><div style="display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:8px;border-bottom:3px solid #555;padding:0 10px">${labs.map((l,i)=>`<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end"><span style="font-weight:bold">${vals[i]}</span><div style="width:38px;height:${Math.round(vals[i]*sc)}px;background:#1f9a5d;border-radius:4px 4px 0 0"></div></div>`).join('')}</div><div style="display:flex;justify-content:center;gap:10px;font-size:.8em">${labs.map(l=>`<span style="${labs.some(x=>x.split(' ').some(o=>o.replace(/m/g,'mm').length>7))?'width:38px;padding-bottom:3px;line-height:1.1;writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:flex-end':'width:38px;text-align:center'}">${l}</span>`).join('')}</div></div>`};
+const enh=(sp,s)=>s>1?sp.ting:({fugle:'fugl',timer:'time',minutter:'minut',arter:'art',grader:'grad',planter:'plante',personer:'person'}[sp.ting]||sp.ting);
+const vPic=(sp,labs,vals,s)=>`<div style="text-align:center"><b>${sp.tit}</b><table style="margin:6px auto;border-collapse:collapse">${labs.map((l,i)=>`<tr><td style="${FOR[0]}">${l}</td><td style="${FOR[0]};text-align:left">${sp.e.repeat(vals[i]/s)}</td></tr>`).join('')}</table><div>${sp.e} = ${s} ${enh(sp,s)}</div></div>`;
+/* f = led med forholdsord, nosum = tallene må ikke lægges sammen (temperatur, puls, samme plante), mix = rækkerne blandes, I = »hvornår var der N?« */
 const AFL=(sp,mode,adv)=>nm((L,t,seen)=>tries(()=>{
-  const P=sp.pic||{s:[1,2],lo:[1,1],hi:[7,7]},ai=adv?1:0,n=adv?6:5,labs=sp.lab.slice(0,n),s=mode==='pic'?P.s[ai]:1,pre=sp.pre||'',ting=sp.ting;
+  const P=sp.pic||{s:[1,2],lo:[1,1],hi:[7,7]},ai=adv?1:0,n=adv?6:5,s=mode==='pic'?P.s[ai]:1,F=sp.f||(l=>(sp.pre||'')+l),ting=sp.ting;let labs=sp.lab.slice(0,n);
   let vals;do{vals=labs.map(()=>mode==='pic'?s*rnd(P.lo[ai],P.hi[ai]):rnd(sp.lo,sp.hi));if(sp.gen)vals=sp.gen(n).map(v=>mode==='pic'?Math.max(s,Math.round(v/s)*s):v)}while(new Set(vals).size<n);if(sp.asc)vals.sort((p,c)=>p-c);if(sp.desc)vals.sort((p,c)=>c-p);
+  if(sp.mix){const oo=shuffle(labs.map((_,i)=>i));labs=oo.map(i=>labs[i]);vals=oo.map(i=>vals[i])}
   const vis=(mode==='tab'?vTab:mode==='bar'?vBar:vPic)(sp,labs,vals,s);
-  const kinds=adv?['diff','sum2','total','range','above']:L===1?['max','min','val']:['max','min','val','diff','sum2'];
+  const ser=sp.asc||sp.desc,kinds=(adv?['diff','range','above','sum2','total']:L===1?['max','min','val']:['max','min','val','diff','sum2']).filter(k=>!(sp.nosum&&(k==='sum2'||k==='total'))&&!(ser&&(k==='max'||k==='min'))&&!(sp.nomin&&k==='min')).concat(sp.I?['inv']:[]);
+  const bar=mode==='bar',pg=mode==='pic'&&s>1?`Tæl billederne i rækken, og gang med ${s}. `:mode==='pic'?'Tæl billederne i rækken. ':'';
   const kd=pick(kinds),ix=shuffle(labs.map((_,i)=>i)),a=ix[0],b=ix[1],hi=Math.max(...vals),lo=Math.min(...vals),o={visual:vis};
-  if(kd==='max')return MC(sp.mx,labs[vals.indexOf(hi)],labs,L,'Find det længste tal eller den højeste søjle. Hvilken række hører det til?',o);
-  if(kd==='min')return MC(sp.mn,labs[vals.indexOf(lo)],labs,L,'Find det mindste tal eller den laveste søjle. Hvilken række hører det til?',o);
+  if(kd==='max')return MC(sp.mx,labs[vals.indexOf(hi)],labs,L,bar?'Find den højeste søjle. Hvad står der under den?':mode==='pic'?'Find den længste række billeder. Hvad står der ud for den?':'Find det største tal i tabellen. Hvilken række står det i?',o);
+  if(kd==='min')return MC(sp.mn,labs[vals.indexOf(lo)],labs,L,bar?'Find den laveste søjle. Hvad står der under den?':mode==='pic'?'Find den korteste række billeder. Hvad står der ud for den?':'Find det mindste tal i tabellen. Hvilken række står det i?',o);
+  if(kd==='inv')return MC(sp.I(vals[a]),labs[a],labs,L,pg?pg+'Hvilken række passer?':bar?'Find tallet over en af søjlerne. Hvad står der under den?':'Find tallet i tabellen. Hvilken række står det i?',o);
   const num=(p,v,h)=>q.num(p,v,Object.assign({noEval:true,hint:h},o));
-  if(kd==='val')return num(sp.V?sp.V(labs[a]):`Hvor mange ${ting} var der ${pre}${labs[a]}?`,vals[a],'Find rækken med navnet, og aflæs tallet.');
+  if(kd==='val')return num(sp.V?sp.V(labs[a]):`Hvor mange ${ting} var der ${F(labs[a])}?`,vals[a],pg?'Find rækken med navnet. '+pg.trim():bar?'Find søjlen med navnet under, og aflæs tallet over den.':'Find rækken med navnet, og aflæs tallet.');
   const [x,y]=vals[a]>vals[b]?[a,b]:[b,a];
-  if(kd==='diff')return num(sp.D?sp.D(labs[x],labs[y]):`Hvor mange flere ${ting} var der ${pre}${labs[x]} end ${pre}${labs[y]}?`,vals[x]-vals[y],'Find begge tal. Træk det mindste fra det største.');
-  if(kd==='sum2')return num(sp.S2?sp.S2(labs[a],labs[b]):`Hvor mange ${ting} var der i alt ${pre}${labs[a]} og ${pre}${labs[b]}?`,vals[a]+vals[b],'Find de to tal, og læg dem sammen.');
-  if(kd==='total')return num(sp.T||`Hvor mange ${ting} var der i alt ${sp.all}?`,vals.reduce((p,c)=>p+c,0),'Læg alle tallene sammen. Tag dem ét ad gangen.');
-  if(kd==='range')return num(`Hvor stor er forskellen mellem det største og det mindste antal ${ting}?`,hi-lo,'Find det største og det mindste tal. Træk det mindste fra det største.');
-  const K=[...vals].sort((p,c)=>p-c)[Math.floor(n/2)-1];
-  return num(sp.kq?sp.kq(K):`${sp.kp[0]} hvor mange ${sp.kp[1]} var der mere end ${K} ${ting}?`,vals.filter(v=>v>K).length,'Gå ned ad rækkerne, og sæt et mærke ved hvert tal, der er større end tallet i spørgsmålet.');
+  if(kd==='diff')return num(sp.D?sp.D(labs[x],labs[y]):`Hvor mange flere ${ting} var der ${F(labs[x])} end ${F(labs[y])}?`,vals[x]-vals[y],pg+'Find begge tal. Træk det mindste fra det største.');
+  if(kd==='sum2')return num(sp.S2?sp.S2(labs[a],labs[b]):`Hvor mange ${ting} var der i alt ${F(labs[a])} og ${F(labs[b])}?`,vals[a]+vals[b],pg+'Find de to tal, og læg dem sammen.');
+  if(kd==='total')return num(sp.T||`Hvor mange ${ting} var der i alt ${sp.all}?`,vals.reduce((p,c)=>p+c,0),pg+'Læg alle tallene sammen. Tag dem ét ad gangen.');
+  if(kd==='range')return num(sp.R||`Hvor stor er forskellen mellem det største og det mindste antal ${ting}?`,hi-lo,pg+'Find det største og det mindste tal. Træk det mindste fra det største.');
+  const K=[...vals].sort((p,c)=>p-c)[rnd(0,n-2)];
+  return num(sp.kq?sp.kq(K):`${sp.kp[0]} hvor mange ${sp.kp[1]} var der mere end ${K} ${ting}?`,vals.filter(v=>v>K).length,pg+(bar?'Se på søjlerne én ad gangen':'Gå ned ad rækkerne')+`, og sæt et mærke ved hvert tal, der er større end ${K}.`);
 },seen),'aflaes');
 
 /* Skriv selv: min. 20 ord i Basis, 30 i Avanceret */
@@ -92,16 +97,16 @@ Hvad kaldes det, du måler i en fair test?|Resultatet|Det, du ændrer|Det, der s
 Du tester, hvilket papir der suger mest vand. Du bruger forskellige mængder vand på de tre ark. Hvad er der galt?|Mængden af vand skulle have været ens|Du skulle have brugt flere ark|Papiret skulle have været sort|Der er ikke noget galt|Hvad skal være ens i en fair test?
 Hvorfor skal man gentage en måling tre gange og finde et gennemsnit?|For at mindske tilfældige fejl|For at få flere tal i tabellen|Fordi man altid skal bruge tre|For at forsøget varer længere|Tænk på, om én måling kan være lidt forkert.
 Eva måler tre gange: 12 cm, 13 cm og 11 cm. Hvad er et godt bud på den rigtige længde?|12 cm|Mindre end 10 cm|Over 20 cm|Det kan man ikke sige|Se på tallet midt imellem de tre.
-Hvilken konklusion kan Omar drage? Planten i lys voksede 8 cm. Planten i mørke voksede 2 cm.|Lyset hjalp planten med at vokse|Mørke er bedst for planter|Planterne vokser lige meget|Planten i mørke er død|Sammenlign de to tal. Hvad var forskellen?
+Hvilken konklusion kan Omar drage? Planten, der fik vand, voksede 8 cm. Planten uden vand voksede 1 cm.|Vand hjalp planten med at vokse|Planter vokser bedst uden vand|Planterne voksede lige meget|Planten uden vand voksede mest|Sammenlign de to tal. Hvad var forskellen?
 Hvad er det bedste sted at skrive dine målinger?|I en tabel|På en løs seddel, der kan blive væk|Kun i hovedet|På bagsiden af hånden|Så andre kan se dem og sammenligne dem.
-Hvad betyder det, at et forsøg ikke er fair?|Der er mere end én ting, der er forskellig|Man har brugt en lineal|Man har skrevet resultatet ned|Man har haft en voksen med|Tænk på, hvor mange ting man må ændre.
+Hvad betyder det, at et forsøg ikke er fair?|Der er mere end én ting, der er forskellig|Man har brugt en lineal og et stopur til at måle|Man har skrevet resultatet ned|Man har haft en voksen med|Tænk på, hvor mange ting man må ændre.
 Hvorfor skal man bruge samme måleredskab hver gang?|Så målingerne kan sammenlignes|Fordi det ser pænere ud|Fordi man ikke må låne nye|Så forsøget bliver hurtigere|Tænk på, om to forskellige redskaber måler helt ens.`;
 const FB=B(FORSKB,'Tænk på, hvordan en rigtig forsker arbejder.'),FA=B(FORSKA,'Tænk på, hvad der skal være ens, og hvad der må være forskelligt.');
 
 /* En del = 8 sider i hvert spor */
 function DEL(d,X){
   const mk=(S,adv)=>{const o={};
-    o.tx=S.tx.map(t=>TXT(t[0],t[1],S.th));o.tm=TERM(S.ord);o.so=SORT(S.sort,S.sp,S.sh);
+    o.tx=S.tx.map(t=>TXT(t[0],t[1],S.th));o.tm=TERM(S.ord);o.so=SORT(S.sort,S.sp,S.sh,S.sv,S.si);
     const oe=R(S.oev),h=Math.ceil(oe.length/2);o.o1=B(oe.slice(0,h),S.th);o.o2=B(oe.slice(h),S.th);o.oa=B(oe,S.th);
     const fo=R(S.fors),g=Math.ceil(fo.length/2);o.f1=B(fo.slice(0,g),'Tænk på, hvad en forsker gør: gæt, undersøg, skriv ned og forklar.');o.f2=B(fo.slice(g),'Tænk på, hvad en forsker gør: gæt, undersøg, skriv ned og forklar.');
     o.ga=GAADE(S.gaade,'Gåde:','Læs ledetrådene igen. Hvilket svar passer til dem alle?');o.sf=SFG(S.sf,S.sfh);o.hv=GAADE(S.hvem,'Hvem er jeg?','Læs ledetrådene igen. Hvilket svar passer til dem alle?');
@@ -134,13 +139,13 @@ Hvilken fugl kan ikke flyve?|Pingvinen|Duen|Ørnen|Svalen|Læs de to sidste sæt
 ['Krybdyr har tør hud med skæl. De er vekselvarme, så kroppen får samme varme som omgivelserne. Derfor ligger firben og slanger ofte i solen for at blive varme. Padder som frøer og tudser har fugtig hud uden skæl. De lægger deres æg i vand. Ungerne hedder haletudser.',`Hvad er et krybdyrs krop dækket af?|Tør hud med skæl|Fjer|Pels|Fugtig hud uden skæl|Læs første sætning.
 Hvorfor ligger et firben i solen?|For at blive varmt|For at blive vådt|For at lægge æg|For at finde mad|Tænk på ordet vekselvarm.
 Hvad hedder en frøs unger?|Haletudser|Killinger|Kyllinger|Hvalpe|Find sætningen om ungerne.
-Hvor lægger padder deres æg?|I vand|På en gren|Under sneen|I en rede af strå|Find sætningen om frøerne.`]],
+Hvor lægger padder deres æg?|I vand|På en gren|Under sneen|I en rede af strå|Find sætningerne om padder.`]],
 ord:`pattedyr|dyr med pels, der får levende unger og giver dem mælk|Et ___ som en ko giver mælk til sin kalv.
 fugl|dyr med fjer og vinger, der lægger æg med hård skal|En ___ har fjer og lægger æg med hård skal.
 krybdyr|dyr med tør hud med skæl, fx slanger og firben|En slange er et ___ og har tør hud med skæl.
 padde|dyr med fugtig hud, der lægger æg i vand, fx en frø|En ___ som en frø lægger sine æg i vand.
 insekt|lille dyr med seks ben og tre kropsdele|Et ___ har altid seks ben.
-rovdyr|dyr, der jager og spiser andre dyr|Ræven er et ___ og jager mus.
+rovdyr|dyr, der jager og spiser andre dyr|Ræven er et ___ og jager mus.|pattedyr
 planteæder|dyr, der kun spiser planter|Koen er en ___ og spiser græs.
 tilpasning|noget, der gør, at dyret passer til stedet, det bor|Isbjørnens tykke pels er en ___ til kulden.
 dvale|en lang søvn om vinteren, hvor kroppen bruger meget lidt energi|Pindsvinet ligger i ___ hele vinteren.
@@ -185,7 +190,7 @@ fors:`Du vil se, hvilke smådyr der bor under en sten i haven. Hvad gør du med 
 Du gætter på, at fuglene kan lide solsikkefrø bedre end brød. Hvad kalder man dit gæt?|En hypotese|Et resultat|En konklusion|Et redskab|Gættet kommer før forsøget.
 Du tæller 12 fugle ved foderbrættet om mandagen og 5 om tirsdagen. Hvad er tallene?|Resultater|Hypoteser|Gæt|Spørgsmål|Det er tal, du fandt ved at tælle.
 Du vil se, om snegle foretrækker salat eller kartoffel. En voksen er med. Hvad skal du tælle?|Hvor mange snegle der kommer til hver slags|Hvor høj salaten er blevet i haven|Hvor mange blade der er på træet|Hvad klokken er, når sneglene kommer|Tænk på, hvad forsøget skal vise.
-Sneglene spiste mest af salaten. Hvad er konklusionen?|Sneglene kan lide salat bedre end kartoffel|Sneglene spiser kun om natten, når det er mørkt|Sneglene kan flyve hen til salaten|Salaten voksede på stedet af sig selv|Konklusionen skal passe til resultatet.
+Sneglene fik både salat og kartoffel. De spiste mest af salaten. Hvad er konklusionen?|Sneglene kan lide salat bedre end kartoffel|Sneglene spiser kun om natten, når det er mørkt|Sneglene kan flyve hen til salaten|Salaten voksede på stedet af sig selv|Konklusionen skal passe til resultatet.
 Du vil se en regnorm bevæge sig på fugtig jord, og en voksen hjælper. Hvad skal du sørge for?|At den ikke tørrer ud, og at du er forsigtig|At den ligger i solen i en hel time|At den får salt på ryggen|At den bliver kold og tør på jorden|Regnorme skal være fugtige.
 Hvorfor tegner du dyret, mens du kigger på det?|Man ser flere detaljer og husker det bedre|Så dyret bliver stille og rolig|Så man kan bytte det med en ven|Så dyret bliver stærkere og større|Tænk på, hvad man opdager, når man tegner.
 Du har talt benene på fem dyr og skrevet det i en tabel. Hvad gør du bagefter?|Ser efter mønstre, fx hvilke dyr der har seks ben|Sletter tabellen og starter forfra igen|Gætter på nye tal uden at se efter|Tegner kun halerne på alle dyrene|En tabel kan vise mønstre.`,
@@ -208,7 +213,7 @@ Slanger har pels.|F|De har tør hud med skæl.
 Mennesker er pattedyr.|S|Vi har hår, og babyer drikker mælk.
 Fisk trækker vejret med lunger.|F|Fisk bruger gæller.
 Flagermus er fugle.|F|De er pattedyr, der kan flyve.`,
-af:{tit:'Fugle ved foderbrættet',k0:'Dag',k1:'Antal fugle',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],pre:'på ',ting:'fugle',lo:2,hi:14,e:'🐦',mx:'På hvilken dag var der flest fugle?',mn:'På hvilken dag var der færrest fugle?',all:'på alle dagene',kp:['På','dage']}},
+af:{tit:'Fugle ved foderbrættet',k0:'Dag',k1:'Antal fugle',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],f:l=>'om '+l+'en',ting:'fugle',lo:2,hi:14,e:'🐦',mx:'På hvilken dag var der flest fugle?',mn:'På hvilken dag var der færrest fugle?',all:'på alle dagene',kp:['På','dage']}},
 A:{th:'Tænk på kendetegn, tilpasning og de steder, dyrene bor.',sh:'Tænk på, om tingen vokser, får unger eller frø, og om den en gang har haft liv.',sfh:'Tænk på kendetegnene ved levende ting og på tilpasninger.',
 tx:[['Forskere deler tingene i verden i levende og ikke-levende. Levende ting har brug for energi, trækker vejret, vokser, mærker omgivelserne og kan få unger eller frø. Et træ flytter sig ikke, men det er levende, for det vokser og laver frø. En ild kan vokse og bevæge sig, men den er ikke levende, for den får ikke unger og spiser ikke. En sten er ikke levende. Et frø ser dødt ud, men det er levende og kan spire, når det får vand.',`Hvorfor er et træ levende, selv om det ikke flytter sig?|Det vokser og laver frø|Det har ben og kan gå rundt|Det kan løbe om natten|Det er meget højt og gammelt|Se på, hvad levende ting kan.
 Hvorfor er en ild ikke levende?|Den får ikke unger og spiser ikke|Den er varm og lyser i mørke|Den kan ikke bevæge sig overhovedet|Den kan ikke vokse, selv om den får luft|Sammenlign med listen over, hvad levende ting gør.
@@ -225,7 +230,7 @@ bestemmelsesnøgle|en række ja/nej-spørgsmål, der hjælper dig med at finde e
 tilpasning|noget, der gør, at dyret klarer sig godt, hvor det bor|Kamelens lange øjenvipper er en ___ til ørkenens sand.
 habitat|det sted i naturen, hvor et dyr eller en plante bor|Skoven er egernets ___.
 camouflage|farver og mønstre, der får dyret til at ligne omgivelserne|Den grønne larve er svær at se, for den har ___.
-hvirveldyr|dyr med rygsøjle, fx fisk, fugle og pattedyr|Fisk, fugle og pattedyr er alle ___.
+hvirveldyr|dyr med rygsøjle, fx fisk, fugle og pattedyr|Dyr med rygsøjle kaldes ___.
 rygsøjle|rækken af knogler i ryggen|En fisk har en ___ af mange små knogler.`,
 oev:`Hvad har alle levende ting brug for?|Energi, vand og luft|Kun lys fra en lampe|Kun mad fra butikken|Kun sten og sand|Tænk på, hvad både planter og dyr skal have.
 Kan man sige, at en bil er levende, fordi den bevæger sig og bruger benzin?|Nej, den vokser ikke og får ikke unger|Ja, den bruger jo energi og bevæger sig|Ja, den bevæger sig, og det er nok|Ja, den larmer og har brug for brændstof|Tænk på, hvad levende ting kan.
@@ -239,26 +244,26 @@ Hvorfor har mange dyr, der er vågne om natten, store øjne?|De kan se bedre i m
 Hvilken tilpasning hjælper en pingvin i det kolde vand?|Et tykt lag fjer og fedt|En tynd pels uden fedt under|Skæl, som dem en fisk har|En lille krop uden noget fedt|Tænk på, hvad der holder varmen.
 Hvad er et habitat?|Det sted i naturen, hvor dyret bor og finder, hvad det har brug for|Dyrets yndlingsmad, som det spiser hver eneste dag, når det er sultent|Dyrets unger, som kommer til verden hos moren hvert eneste forår|Dyrets farver, som hjælper det med at skjule sig i skoven|Det er et sted.
 Hvilken tilpasning hjælper en and i vand?|Svømmehud mellem tæerne|Skarpe kløer til at klatre|Tykke ben til at løbe|Pigge på ryggen|Tænk på, hvad man bruger til at skubbe vandet.`,
-sort:`rosebusken|levende|🌹
-frøet|levende
-edderkoppen|levende|🕷️
-svampen|levende|🍄
-sneglen|levende|🐌
-stenen|ikke-levende|🪨
-sandet|ikke-levende
-bilen|ikke-levende|🚗
-ilden|ikke-levende|🔥
-vandet|ikke-levende|💧
+sort:`rosebusken|er levende|🌹
+frøet|er levende
+edderkoppen|er levende|🕷️
+svampen|er levende|🍄
+sneglen|er levende|🐌
+stenen|har aldrig været levende|🪨
+sandet|har aldrig været levende
+bilen|har aldrig været levende|🚗
+ilden|har aldrig været levende|🔥
+vandet|har aldrig været levende|💧
 bordpladen af træ|har engang været levende
 læderstøvlen|har engang været levende
 uldtrøjen|har engang været levende
 papiret|har engang været levende`,
-sp:'Hvor hører <b>{x}</b> hjemme?',
+sp:'Hvad passer på <b>{x}</b>?',sv:{'er levende':'Hvilken af disse er levende?','har engang været levende':'Hvilken af disse er lavet af noget, der engang var levende?','har aldrig været levende':'Hvilken af disse har aldrig været levende?'},
 fors:`Du vil undersøge, hvilke smådyr der bor i løv og i sand. Hvad skal være ens begge steder?|Du leder lige længe og i lige stor mængde jord|Du leder 2 minutter det ene sted og 20 det andet|Du leder kun det ene sted|Du leder kun om natten det ene sted|I en fair test ændrer man kun én ting.
 Du finder 12 myrer i løvet og 3 i sandet. Hvad kan du konkludere?|Der var flere myrer i løvet end i sandet|Myrer bor kun i løv og aldrig i sand|Der er ingen myrer i sandet overhovedet|Myrer kan ikke lide at bo i sand|Sammenlign de to tal.
 Hvorfor sætter du smådyrene tilbage, når du er færdig?|Så de ikke får det dårligt eller dør|Så de kan nå at spise dig i nat|Fordi de skal have et nyt navn|Fordi de er for tunge at bære hjem|Tænk på, at dyr er levende væsener.
 Du vil se, om en bille vælger mørke eller lys. Med en voksen lægger du den i en æske med en lys og en mørk ende. Hvad måler du?|Hvor lang tid billen er i hver ende|Hvor meget billen vejer, når den er træt|Hvor mange ben billen har på hver side|Hvilken farve billen har på ryggen|Tænk på, hvad der viser et valg.
-Du bruger kun én bille og kun én gang. Hvad gør dit resultat mere pålideligt?|At prøve med flere biller og flere gange|At prøve kun én gang til for en sikkerheds skyld|At gætte, hvad resultatet nok bliver|At vælge den største bille og stole på den|Ét resultat kan være tilfældigt.
+Du undersøger, om biller helst er i lys eller mørke, men du bruger kun én bille én gang. Hvad gør dit resultat mere pålideligt?|At prøve med flere biller og flere gange|At prøve kun én gang til for en sikkerheds skyld|At gætte, hvad resultatet nok bliver|At vælge den største bille og stole på den|Ét resultat kan være tilfældigt.
 Hvilket redskab hjælper dig med at se et insekts ben tydeligt?|En lup|En lineal|Et termometer|Et stopur|Tænk på, hvad der forstørrer.
 Din tabel viser: bøgetræ 14 smådyr, grantræ 6 smådyr. Hvad kan være en forklaring?|Der er mere skjul og føde i bøgens løv|Bøgen er højere end granen og har flere dyr|Granen er farligere at bo i for dyrene|Smådyr kan tælle, hvor de vil være|Tænk på, hvad smådyr har brug for.
 Hvad skal du skrive ned, når du undersøger smådyr?|Sted, tid, antal og hvilke dyr|Kun antallet og ikke noget andet|Kun dyrets navn, så det er nemt|Kun, hvad du synes om dyrene bagefter|Andre skal kunne bruge dine tal.`,
@@ -285,15 +290,15 @@ SK[2]={p:'Tegn en fødekæde med mindst tre led, og skriv om den. Skriv, hvem de
 DEL(2,{sk:'ndyr',ids:['n3_fk',null,'n3_vi'],
 t:['Opdag: Fødekæder','Lær fagordene: Hvem spiser hvem','Øv dig: Dyr om vinteren','Sortér: Planteædere, rovdyr og altædere','Undersøg som en forsker: Fuglefoder','Aflæs: Fugle på foderbrættet','Hav det sjovt: Hvem spiser hvad?','Skriv selv: Min fødekæde'],
 tA:['Opdag: Fødenet og energi','Lær fagordene: Producent og forbruger','Øv dig: Hvad hvis et led forsvinder?','Sortér: Producent, forbruger og nedbryder','Undersøg som en forsker: Nedbrydning af blade','Aflæs: Dyr talt i skoven','Hav det sjovt: Hvem spiser hvad?','Skriv selv: Et fødenet'],
-B:{th:'Tænk på, hvem der spiser hvem, og hvad dyrene gør om vinteren.',sh:'Tænk på, hvad dyret spiser, og hvordan dets tænder ser ud.',sfh:'Tænk på, hvad dyrene spiser, og hvad de gør om vinteren.',
-tx:[['I naturen spiser dyrene hinanden. Det kalder man en fødekæde. En fødekæde starter altid med en plante, for planter laver deres egen mad af sollys. Græsset bliver spist af en hare. Haren bliver spist af en ræv. Pilen i en fødekæde betyder »bliver spist af«.',`Hvad starter en fødekæde altid med?|En plante|Et rovdyr|En fisk|Et menneske|Læs anden sætning.
+B:{th:'Tænk på, hvem der spiser hvem, og hvad dyrene gør om vinteren.',sh:'Tænk på, hvad dyret spiser, og hvordan dets tænder eller næb ser ud.',sfh:'Tænk på, hvad dyrene spiser, og hvad de gør om vinteren.',
+tx:[['I naturen spiser dyrene hinanden. Det kalder man en fødekæde. En fødekæde starter altid med en plante, for planter laver deres egen mad af sollys. Græsset bliver spist af en hare. Haren bliver spist af en ræv. Pilen i en fødekæde betyder »bliver spist af«.',`Hvad starter en fødekæde altid med?|En plante|Et rovdyr|En fisk|Et menneske|Læs tredje sætning.
 Hvad betyder pilen i en fødekæde?|Bliver spist af|Går hen til|Bor sammen med|Er større end|Læs sidste sætning.
-Hvem spiser haren i teksten?|Ræven|Græsset|Koen|Fisken|Se på fødekæden i teksten.
+Hvilket dyr bliver haren spist af i teksten?|Ræven|Koen|Uglen|Hunden|Se på fødekæden i teksten.
 Hvorfor kan planter lave deres egen mad?|De bruger sollys|De jager|De spiser dyr|De graver i jorden|Læs sætningen om planter.`],
 ['Dyr, der kun spiser planter, kaldes planteædere. Køer, harer og rådyr er planteædere. Dyr, der spiser andre dyr, kaldes rovdyr. Uglen og løven er rovdyr. Nogle dyr spiser både planter og dyr. De kaldes altædere. Bjørnen, grisen og mennesket er altædere. Tænderne passer til maden: planteædere har flade tænder til at male med, og rovdyr har spidse tænder til at rive kød.',`Hvad spiser en planteæder?|Planter|Kun kød|Kun fisk|Sten|Læs første sætning.
 Hvilket dyr er en altæder?|Bjørnen|Koen|Uglen|Haren|Find sætningen om altædere.
 Hvilke tænder har et rovdyr?|Spidse tænder til at rive kød|Flade tænder til at male med|Slet ingen tænder i munden|Tænder, der er lavet af træ|Læs den sidste sætning.
-Hvorfor har køer flade tænder?|De skal male planter|De skal fange mus|De skal rive kød|De skal grave|Læs den sidste sætning.`],
+Hvorfor har køer flade tænder?|De skal knuse planter|De skal fange mus|De skal rive kød|De skal grave|Læs den sidste sætning.`],
 ['Om vinteren er det koldt, og der er lidt mad. Dyrene klarer det på tre måder. Nogle dyr sover vinteren væk. Pindsvinet og flagermusen ligger i dvale. Andre dyr rejser bort. Storken og svalen flyver til Afrika. Resten bliver, hvor de er. Haren har en tykkere pels om vinteren. Egernet har gemt nødder i efteråret og spiser af dem om vinteren.',`Hvor flyver storken hen om vinteren?|Til Afrika|Til Grønland|Ind i skoven|Ned i havet|Find sætningen om storken.
 Hvad hedder det, når et dyr sover vinteren væk?|Dvale|Træk|Pels|Rede|Find sætningen om pindsvinet.
 Hvorfor gemmer egernet nødder?|Så det har mad om vinteren|Så det kan lege med dem|Så de bliver til pynt|Så de kan tørre|Læs sidste sætning.
@@ -316,10 +321,10 @@ Hvad spiser en ko?|Græs|Mus|Fisk|Kød
 Hvad er en altæder?|Et dyr, der spiser både planter og dyr|Et dyr, der kun spiser planter og blade|Et dyr, der kun spiser kød og fisk|Et dyr, der slet ikke spiser noget|Ordet »alt« betyder, at dyret spiser det hele.
 Hvad sker der, hvis alle planter forsvinder?|Dyrene får ikke mad|Der sker ikke noget|Rovdyrene bliver planteædere|Der kommer flere dyr|Alle fødekæder starter med planter.
 Hvad gør pindsvinet om vinteren?|Sover i dvale|Flyver til Afrika|Spiser nødder|Svømmer i søen
-Hvad gør svalen om vinteren?|Flyver til varme lande|Ligger i dvale|Bliver i redet|Graver sig ned
+Hvad gør svalen om vinteren?|Flyver til varme lande|Ligger i dvale|Bliver i reden|Graver sig ned
 Hvad gør egernet om vinteren?|Spiser af sit madlager|Flyver til Afrika|Sover uden at vågne|Svømmer
 Hvilket dyr får tykkere pels om vinteren?|Haren|Slangen|Frøen|Fisken
-Hvorfor flyver trækfuglene sydpå?|Der er mere mad og varmere|De vil lege med andre fugle|De er trætte af at flyve|De vil male æg|Tænk på maden om vinteren.
+Hvorfor flyver trækfuglene sydpå?|Der er varmere og mere mad|De vil lege med andre fugle|De er trætte af at flyve|De vil male æg|Tænk på maden om vinteren.
 Hvilket dyr ligger i dvale?|Flagermusen|Storken|Svalen|Kragen
 Hvilket dyr er ikke en trækfugl?|Gråspurven|Storken|Svalen|Gøgen|Tænk på, hvem man ser i vinterhaven.
 Hvad spiser en bi?|Nektar fra blomster|Mus|Fisk|Kød
@@ -369,28 +374,28 @@ Alle dyr sover vinteren væk.|F|Mange er vågne, fx rådyr og ræve.
 Mennesket er en altæder.|S|Vi spiser både planter og dyr.`,
 af:{tit:'Fugle set på foderbrættet i en uge',k0:'Fugl',k1:'Antal',lab:['blåmejser','solsorte','spurve','duer','skader','musvitter'],pre:'',ting:'fugle',lo:2,hi:14,e:'🐦',mx:'Hvilken slags fugl blev der set flest af?',mn:'Hvilken slags fugl blev der set færrest af?',all:'af alle slags',kp:['For','slags fugle'],V:l=>`Hvor mange ${l} blev der set?`,D:(a,b)=>`Hvor mange flere ${a} end ${b} blev der set?`,S2:(a,b)=>`Hvor mange ${a} og ${b} blev der set i alt?`,T:'Hvor mange fugle blev der set i alt?',kq:K=>`Hvor mange slags fugle blev der set mere end ${K} af?`}},
 A:{th:'Tænk på, hvordan planter, dyr og nedbrydere hænger sammen.',sh:'Tænk på, om den laver sin egen mad, spiser andre, eller lever af noget dødt.',sfh:'Tænk på, hvordan energi og næring bevæger sig i naturen.',
-tx:[['En fødekæde viser én vej gennem naturen. Men de fleste dyr spiser flere slags mad. Derfor hænger fødekæderne sammen i et fødenet. Mus spiser korn og bær. Mus bliver spist af ræven, uglen og hugormen. Planterne kaldes producenter, fordi de selv laver mad af sollys. Dyrene kaldes forbrugere, fordi de spiser andre. Al energi kommer oprindelig fra Solen. Når et dyr bliver spist, går kun en lille del af energien videre. Derfor er der færre rovdyr end planteædere.',`Hvorfor er et fødenet bedre end en fødekæde til at vise naturen?|De fleste dyr spiser flere slags mad|Dyr spiser kun én slags mad hele livet|Det er kortere og nemmere at tegne|Det er pænere at hænge op på væggen|Læs de første sætninger.
+tx:[['En fødekæde viser én vej gennem naturen. Men de fleste dyr spiser flere slags mad. Derfor hænger fødekæderne sammen i et fødenet. Mus spiser korn og bær. Mus bliver spist af ræven, uglen og hugormen. Planterne kaldes producenter, fordi de selv laver mad af sollys. Dyrene kaldes forbrugere, fordi de spiser andre. Al energi kommer oprindelig fra Solen. Når et dyr bliver spist, går kun en lille del af energien videre. Derfor er der færre rovdyr end planteædere.',`Hvorfor er et fødenet bedre end en fødekæde til at vise naturen?|De fleste dyr spiser flere slags mad|Dyr spiser kun én slags mad hele livet|Det er kortere og nemmere at tegne|Det er pænere at hænge op på væggen|Læs anden sætning.
 Hvorfor kaldes planter producenter?|De laver selv mad af sollys|De spiser små dyr om natten|De rejser rundt i hele skoven|De sover hele vinteren igennem|Find ordet producenter i teksten.
 Hvor kommer al energi i et fødenet oprindelig fra?|Solen|Jorden|Månen|Vinden|Læs sætningen om energi.
 Hvorfor er der færre rovdyr end planteædere?|Kun lidt energi går videre fra led til led|Rovdyr er sjældne, fordi de er så små|Rovdyr kan ikke finde mad om vinteren|Rovdyr sover mere end alle planteædere|Læs de to sidste sætninger.`],
-['Nedbrydere er svampe og små dyr, der lever af døde planter og dyr. De bryder dem ned til næring i jorden. Planterne tager næringen op igen. Uden nedbrydere ville faldne blade og døde dyr hobe sig op. Regnorme, bakterier og svampe er nedbrydere. Hvis ét led forsvinder fra et fødenet, kan det påvirke alle de andre. Hvis alle harer forsvandt, ville ræven måske spise flere mus, og planterne ville ikke blive spist af harerne.',`Hvad gør nedbrydere?|Bryder døde planter og dyr ned til næring|Jager rovdyr og andre store dyr i skoven om natten|Laver mad af sollys og vand|Sover om vinteren i skjul i jorden|Læs første sætning.
-Hvilket af disse er en nedbryder?|Regnormen|Den store ugle|Græshoppen|Haren|Find sætningen med eksempler.
+['Nedbrydere er svampe og små dyr, der lever af døde planter og dyr. De bryder dem ned til næring i jorden. Planterne tager næringen op igen. Uden nedbrydere ville faldne blade og døde dyr hobe sig op. Regnorme, bakterier og svampe er nedbrydere. Hvis ét led forsvinder fra et fødenet, kan det påvirke alle de andre. Hvis alle harer forsvandt, ville ræven måske spise flere mus, og planterne ville ikke blive spist af harerne.',`Hvad gør nedbrydere?|Bryder døde planter og dyr ned til næring|Jager rovdyr og andre store dyr i skoven om natten|Laver mad af sollys og vand|Sover om vinteren i skjul i jorden|Læs anden sætning.
+Hvilket af disse er en nedbryder?|Regnormen|Uglen|Græshoppen|Haren|Find sætningen med eksempler.
 Hvad ville der ske uden nedbrydere?|Døde blade og dyr ville hobe sig op|Planterne ville vokse hurtigere|Rovdyrene ville forsvinde med det samme|Intet ville ændre sig|Læs sætningen om faldne blade.
 Hvorfor kan det påvirke hele fødenettet, hvis ét led forsvinder?|Dyrene er knyttet til hinanden|Alle dyr er helt ens i naturen|Det gælder kun planter, ikke dyr|Dyrene kan ikke tælle, hvor mange de er|Tænk på, hvad der sker med dem, der spiste leddet.`]],
 ord:`producent|plante, der selv laver mad af sollys|Græs er en ___, fordi det laver sin egen mad.
 forbruger|dyr, der spiser planter eller andre dyr|Haren er en ___ og spiser planter.
 nedbryder|svamp eller lille dyr, der lever af døde planter og dyr|En ___ som en regnorm hjælper med at skabe ny næring.
-fødenet|flere fødekæder, der hænger sammen|Mus indgår i flere fødekæder, så de er med i et ___.
-energi|det, kroppen bruger til at bevæge sig og vokse|Alt levende har brug for ___ fra maden.
+fødenet|flere fødekæder, der hænger sammen|Mus indgår i flere fødekæder, så de er med i et ___.|økosystem
+energi|det, kroppen bruger til at bevæge sig og vokse|Dyr får ___ fra maden, så de kan løbe og vokse.
 byttedyr|dyr, der bliver jaget og spist af et andet dyr|Musen er et ___ for uglen.
 rovdyr|dyr, der jager og spiser andre dyr|Hugormen er et ___ og tager mus.
-økosystem|planter, dyr og omgivelser, der hænger sammen|Skoven er et ___ med mange slags planter og dyr.
+økosystem|planter, dyr og omgivelser, der hænger sammen|Skoven er et ___ med mange slags planter og dyr.|fødenet
 dvale|tilstand om vinteren, hvor kroppen bruger næsten ingen energi|Pindsvinet er i ___ til foråret.`,
 oev:`Hvad er en producent i en skov?|Træerne|Ræven|Uglen|Regnormen|Tænk på, hvem der laver mad af sollys.
 Hvad er forskellen på en forbruger og en nedbryder?|Forbrugere spiser levende planter eller dyr, nedbrydere lever af døde|Forbrugere laver mad af sollys, mens nedbrydere spiser planteæderne|Nedbrydere jager store rovdyr, mens forbrugere nedbryder jord|Der er ingen forskel, for de gør helt det samme|Tænk på, hvad nedbrydere lever af.
 Hvad kan ske, hvis alle rovdyr forsvinder fra et sted?|Planteæderne bliver for mange og æder planterne|Der sker ikke noget som helst med dyrene|Planteæderne forsvinder, fordi de ikke får mad|Planterne holder op med at vokse helt|Tænk på, hvem der holder planteæderne nede.
-Fødenet: græs → hare → ræv. Græs → mus → ræv. Græs → mus → ugle. Hvem spiser musen?|Ræven og uglen|Kun haren og ræven|Kun græsset og haren|Ingen af dem, kun planter|Se på pilene, der peger væk fra musen.
-Samme fødenet: Der er ingen flere mus. Hvad kan ræven spise mere af?|Harer|Græs|Uglen|Sten|Hvad spiser ræven ellers?
+Fødenet: græs → hare → ræv. Græs → mus → ræv. Græs → mus → ugle. Hvilke dyr bliver musen spist af?|Ræven og uglen|Kun haren og ræven|Kun græsset og haren|Ingen af dem, kun planter|Se på pilene, der peger væk fra musen.
+Fødenet: græs → hare → ræv. Græs → mus → ræv. Græs → mus → ugle. Der er ikke flere mus. Hvad kan ræven spise mere af?|Harer|Græs|Ugler|Sten|Hvad spiser ræven ellers?
 Hvorfor er der flere planter end planteædere?|Der skal mange planter til at brødføde få dyr|Planter vokser kun om natten, når dyrene sover|Planteædere kan slet ikke spise planter|Planter spiser dyr, derfor er der færre dyr|Tænk på energien i hvert led.
 Hvad kan der ske, hvis et giftstof kommer i planterne?|Det kan ende hos rovdyrene i toppen|Det forsvinder af sig selv efter en uge|Det rammer kun planterne og ikke dyr|Det rammer kun nedbryderne nede i jorden|Følg stoffet gennem kæden.
 Hvad hjælper nedbryderne planterne med?|At få næring i jorden|At få sollys i løvet om dagen|At få regn om sommeren|At få vind, så de kan sprede frø|Tænk på, hvad der sker med blade, der falder.
@@ -410,13 +415,13 @@ regnormen|nedbryder|🪱
 svampen|nedbryder|🍄
 bakterierne|nedbryder`,
 fors:`Du vil undersøge, om blade rådner hurtigere i fugtig eller tør jord. Hvad ændrer du?|Kun fugtigheden|Bladenes slags|Mængden af jord|Både fugtighed og bladenes slags|I en fair test ændrer man kun én ting.
-Du lægger to ens blade i to ens krukker med jord. Hvad skal være ens?|Jordens mængde, bladenes slags og temperaturen|Jordens fugtighed, som du ændrer undervejs|Hvem der kigger efter krukkerne|Bladenes tilstand, når forsøget er slut|Alt andet end det, du ændrer, skal være ens.
+Du undersøger, om blade rådner hurtigst i fugtig eller tør jord. Hvad skal være ens i de to krukker?|Jordens mængde, bladenes slags og temperaturen|Hvor fugtig jorden er i krukkerne|Hvem der kigger efter krukkerne|Bladenes tilstand, når forsøget er slut|Alt andet end det, du ændrer, skal være ens.
 Du kigger efter bladene i 14 dage og tegner dem. Hvad kalder man det, du har tegnet og skrevet?|Resultater|Hypoteser|Konklusioner|Spørgsmål|Det er det, du fandt ud af ved at kigge.
 Bladet i fugtig jord var næsten væk efter 14 dage. Bladet i tør jord var næsten helt. Hvad er konklusionen?|Fugtig jord hjælper nedbryderne|Tør jord hjælper nedbryderne bedst|Blade rådner aldrig i nogen jord|Nedbrydere kan ikke lide jord|Konklusionen skal passe til resultatet.
-Hvorfor må du ikke smage på jord og svampe i forsøget?|De kan gøre dig syg|De smager af sten og sand|De er for dyre at købe|De er for varme til at spise|Tænk på sikkerhed.
-Du graver efter regnorme med en voksen. Hvad skal du gøre bagefter?|Sætte ormene tilbage og vaske hænder|Tage ormene med hjem i en æske|Lægge ormene i solen på bordet|Smide ormene væk i skraldespanden|Tænk på dyrene og på dig selv.
+Du undersøger blade, der rådner. Hvorfor må du ikke smage på jord og svampe?|De kan gøre dig syg|De smager af sten og sand|De er for dyre at købe|De er for varme til at spise|Tænk på sikkerhed.
+Du graver efter regnorme med en voksen. Hvad skal du gøre, når du har set på dem?|Sætte ormene tilbage og vaske hænder|Tage ormene med hjem i en æske|Lægge ormene i solen på bordet|Smide ormene væk i skraldespanden|Tænk på dyrene og på dig selv.
 Din tabel viser, at 5 krukker med fugtig jord mistede 4 g blad, men 5 krukker med tør jord mistede 1 g. Hvad ser du?|Et mønster: fugtig jord mistede mere|Der er intet mønster i tallene|Tør jord mistede mest af alle krukker|Alle krukker mistede lige meget blad|Sammenlign de to rækker.
-Hvorfor bruger du flere krukker i forsøget?|For at se, om resultatet går igen|For at få flere krukker at passe|For at slippe for at skrive tabel|Så forsøget bliver pænere at se på|Tænk på, om ét resultat kan være tilfældigt.`,
+Du undersøger, hvor hurtigt blade rådner i jord. Hvorfor bruger du flere krukker og ikke kun én?|For at se, om resultatet går igen|For at få flere krukker at passe|For at slippe for at skrive tabel|Så forsøget bliver pænere at se på|Tænk på, om ét resultat kan være tilfældigt.`,
 gaade:`Jeg laver min egen mad af sollys, og dyrene spiser mig. Jeg står først i alle fødenet.|Planten|Rovdyret|Nedbryderen|Hajen
 Jeg bor i jorden og spiser døde blade. Jeg er en nedbryder.|Regnormen|Ræven|Uglen|Haren
 Jeg spiser både korn og insekter. Ræven og uglen spiser mig.|Musen|Haren|Løven|Hajen
@@ -434,7 +439,7 @@ Et fødenet er flere fødekæder, der hænger sammen.|S|De fleste dyr spiser fle
 Der er flere rovdyr end planteædere i en skov.|F|Der er færre, for energien aftager.
 Uden nedbrydere ville døde blade hobe sig op.|S|De skaber ny næring til planterne.
 En producent er et dyr, der jager andre dyr.|F|En producent er en plante, der laver mad.`,
-af:{tit:'Dyr talt i skoven på en tur',k0:'Dyr',k1:'Antal',lab:['harer','mus','snegle','regnorme','ræve','ugler'],pre:'',ting:'dyr',lo:3,hi:26,e:'🐛',mx:'Hvilket dyr blev der talt flest af?',mn:'Hvilket dyr blev der talt færrest af?',all:'af alle slags',kp:['Af','arter'],V:l=>`Hvor mange ${l} blev der talt?`,D:(a,b)=>`Hvor mange flere ${a} end ${b} blev der talt?`,S2:(a,b)=>`Hvor mange ${a} og ${b} blev der talt i alt?`,T:'Hvor mange dyr blev der talt i alt?',kq:K=>`Hvor mange slags dyr blev der talt flere end ${K} af?`}}});
+af:{tit:'Smådyr talt på skovbunden',k0:'Dyr',k1:'Antal',lab:['bænkebidere','myrer','snegle','regnorme','edderkopper','biller'],pre:'',ting:'dyr',lo:3,hi:26,e:'🐛',mx:'Hvilket dyr blev der talt flest af?',mn:'Hvilket dyr blev der talt færrest af?',all:'af alle slags',kp:['Af','arter'],V:l=>`Hvor mange ${l} blev der talt?`,D:(a,b)=>`Hvor mange flere ${a} end ${b} blev der talt?`,S2:(a,b)=>`Hvor mange ${a} og ${b} blev der talt i alt?`,T:'Hvor mange dyr blev der talt i alt?',kq:K=>`Hvor mange slags dyr blev der talt mere end ${K} af?`}}});
 /* ===== Del 3: Planter og danske træer ===== */
 SK[3]={p:'Skriv om en plante, du kender, fx et træ, en blomst eller en bønne. Skriv, hvad den har brug for for at vokse, og hvad dens dele gør.',b:['Jeg har skrevet, hvad planten har brug for.','Jeg har skrevet mindst to plantedele og hvad de gør.'],a:['Jeg har forklaret, hvordan planten laver sin egen mad.','Jeg har brugt mindst tre fagord fra delen.']};
 DEL(3,{sk:'ndyr',ids:['n3_pl',null,'n3_tr'],
@@ -448,27 +453,27 @@ Hvad kan frøene i jorden blive til?|Nye planter|Sten|Vand|Rødder uden planter|
 ['Planter laver deres egen mad. Det hedder fotosyntese. Bladene bruger sollys, vand og luft til at lave sukker. Samtidig sender planterne ilt ud i luften. Dyr og mennesker trækker vejret med ilt. Uden planter ville vi ikke have nok ilt. Planterne får vand op gennem rødderne.',`Hvad hedder det, når planten laver sin egen mad?|Fotosyntese|Dvale|Nedbrydning|Fordøjelse|Læs anden sætning.
 Hvad bruger bladene til at lave sukker?|Sollys, vand og luft|Mælk og sukker fra køkkenet|Sten og sand fra stranden|Sne og is fra vinteren|Læs tredje sætning.
 Hvad sender planterne ud i luften?|Ilt|Støv|Sne|Lugt|Læs fjerde sætning.
-Hvorfor har vi brug for planter?|De giver ilt|De giver os varme|De larmer|De holder regnen væk|Læs om ilt.`],
+Hvorfor har vi brug for planter?|De giver ilt|De giver os varme|De larmer|De holder regnen væk|Find sætningen, der begynder med »Uden planter«.`],
 ['I Danmark vokser både løvtræer og nåletræer. Løvtræer som bøg, eg og birk har brede blade, der falder af om efteråret. Nåletræer som gran og fyr har nåle, som sidder på hele vinteren. Egetræet har agern, og granen har kogler. Man kan se et træs alder på årringene i stammen. Hver ring er ét år.',`Hvilket træ har nåle?|Granen|Bøgen|Egen|Birken|Find sætningen om nåle.
-Hvad har egetræet?|Agern|Kogler|Nåle|Bær|Find sætningen om agern.
+Hvad har egetræet?|Agern|Kogler|Nåle|Bær|Find sætningen om egetræet og granen.
 Hvordan kan man se et træs alder?|Ved at tælle årringene|Ved at måle bladene|Ved at veje stammen|Ved at lugte til barken|Læs de to sidste sætninger.
 Hvornår taber løvtræerne bladene?|Om efteråret|Om foråret|Om sommeren|Aldrig|Læs om løvtræer.`]],
-ord:`rod|plantens del under jorden, der suger vand op|Planten får vand gennem ___.
-stængel|plantens del, der bærer bladene og leder vand op|___ holder blomsten højt oppe.
-blad|plantens del, der fanger sollys|Planten fanger sollys med sine ___.
+ord:`rod|plantens del under jorden, der suger vand op|En plante suger vand op med sin ___.
+stængel|plantens del, der bærer bladene og leder vand op|En ___ holder blomsten højt oppe.
+blad|plantens del, der fanger sollys|Et grønt ___ på planten fanger sollys.|løvtræ,nåletræ,frø
 frø|lille del, der kan blive til en ny plante|Af et ___ kan der vokse en bønneplante.
-spire|den første lille plante, der kommer ud af frøet|En lille grøn ___ stikker op af jorden.
+spire|den første lille plante, der kommer ud af frøet|En lille grøn ___ stikker op af jorden.|stængel
 fotosyntese|når planten laver sukker af sollys, vand og luft|Planten laver mad ved ___.
-ilt|luftart, som dyr og mennesker trækker vejret med|Planter sender ___ ud i luften.
+ilt|luftart, som dyr og mennesker trækker vejret med|Planter sender ___ ud i luften.|frø
 løvtræ|træ med brede blade, der falder af om efteråret|En bøg er et ___.
 nåletræ|træ med nåle, der sidder på hele vinteren|En gran er et ___.
-årring|ring i en træstamme, der viser ét år|Man kan tælle ___ i en stub.`,
+årring|ring i en træstamme, der viser ét år|Hver ___ i en træstub viser ét år.`,
 oev:`Hvad skal en plante have for at vokse?|Vand og lys|Mælk og sukker|Sand og sten|Slik og salt|Tænk på, hvad du kan gøre for en plante i vindueskarmen.
 Hvad sker der med en plante, der ikke får vand?|Den visner|Den vokser hurtigere|Den bliver blå|Den får flere blade
 Hvor sidder rødderne?|Nede i jorden|I blomsten|På bladene|I luften
 Hvorfor bøjer en plante sig mod vinduet?|Den vokser mod lyset|Den vil se ud|Den er bange for mørket|Vinden skubber den|Tænk på, hvad bladene skal bruge.
 Hvilken del af planten laver frø?|Blomsten|Roden|Stænglen|Jorden
-Hvorfor er bladene grønne?|De indeholder et grønt stof, der fanger sollys|De er malet grønne med en pensel|De er kolde, så de bliver grønne|De er fulde af grønt vand|Tænk på, hvad bladene skal gøre.
+Hvorfor er bladene grønne?|De indeholder et grønt stof, der fanger sollys|De er malet grønne med en pensel|De er kolde om natten, så derfor bliver de grønne|De er fulde af grønt vand|Tænk på, hvad bladene skal gøre.
 Hvilket træ har agern?|Egetræet|Granen|Birken|Pilen
 Hvilket træ har kogler?|Granen|Bøgen|Egen|Lindetræet
 Hvilket træ taber bladene om efteråret?|Bøgen|Granen|Fyrren|Taksen
@@ -498,8 +503,8 @@ fors:`Du lægger bønner i fugtig vat i et glas, og en voksen hjælper. Hvad ska
 Du gætter på, at bønner spirer hurtigere i lys end i mørke. Hvad er det?|En hypotese|Et resultat|En konklusion|Et redskab|Gættet kommer før forsøget.
 Du har to glas med bønner. Det ene står i lys, det andet i en kasse. Hvad skal være ens?|Vandet, vattet og temperaturen|Lyset|Hvor mange du håber spirer|Glassets farve er ligegyldig... 
 Du måler bønnens spire hver dag med en lineal. Hvad skriver du i tabellen?|Længden i centimeter|Hvad du tror, at længden bliver|Farven på glasset og bønnen|Navnet på bønnen og dagen|Tænk på, hvad du måler.
-Efter en uge er spiren i lyset 6 cm, og spiren i mørket er 9 cm og bleg. Hvad ser du?|Spiren i mørket er højere, men bleg|Begge spirer er lige høje og lige gule|Spiren i lyset er højest og grønnest|Ingen af bønnerne er spiret endnu|Sammenlign tallene og farverne.
-Hvorfor må du ikke spise de spirede bønner fra forsøget?|De kan være beskidte, og du ved ikke, om de er sikre|De er for røde og for små at spise|De smager af sæbe og sand|De er for høje og for tunge|Tænk på sikkerhed.
+To bønner spirer. Efter en uge er spiren i lyset 6 cm, og spiren i mørket er 9 cm og bleg. Hvad ser du?|Spiren i mørket er højere, men bleg|Begge spirer er lige høje og lige gule|Spiren i lyset er højest og grønnest|Ingen af bønnerne er spiret endnu|Sammenlign tallene og farverne.
+Hvorfor må du ikke spise de spirede bønner fra forsøget?|De kan være beskidte, og du ved ikke, om de er sikre|De er for røde og for små at spise|De smager af sæbe og sand|De er for høje og tunge til at ligge på en tallerken|Tænk på sikkerhed.
 Du skriver ned, at planten døde. Hvad gør du?|Skriver det ærligt og tænker over hvorfor|Retter tallene, så de passer til mit gæt|Skjuler det og siger intet til nogen|Starter forfra og lader som om, der ikke skete noget|En forsker er ærlig.
 Hvorfor sår du flere bønner i hvert glas?|Så et tilfældigt resultat ikke narrer dig|Fordi glassene er store nok til flere|Fordi det er sjovt at se på mange|Så der bliver mere mad til alle bønnerne|Tænk på, om én bønne kan være tilfældig.`.replace('|Lyset|Hvor mange du håber spirer|Glassets farve er ligegyldig... ','|Lyset|Hvor mange du håber spirer|Det er ligegyldigt|Det eneste, der må være forskelligt, er lyset.').replace('Hvad hedder et lille træ, der lige er spiret?|Et træ i sin spirefase? |Plante\n',''),
 gaade:`Jeg sidder under jorden og suger vand op. Jeg holder planten fast.|Roden|Bladet|Blomsten|Frugten
@@ -508,11 +513,11 @@ Jeg er en lille ting, der kan blive til en hel plante, hvis jeg får vand.|Frøe
 Jeg har nåle og kogler og er grøn hele året.|Granen|Bøgen|Egen|Birken
 Jeg har agern og taber bladene om efteråret.|Egetræet|Granen|Fyrretræet|Taksen
 Jeg er luftarten, som planterne sender ud, og som du skal bruge for at leve.|Ilten|Støvet|Røgen|Dampen`,
-hvem:`Jeg er en rød frugt, som vokser på et træ, og jeg kan have et ormehul.|Æblet|Gulerod|Salat|Radisen
-Jeg er den orange rod, kaniner elsker.|Gulerod|Tomat|Majs|Ærte
+hvem:`Jeg er en rød frugt, som vokser på et træ, og jeg kan have et ormehul.|Æblet|Guleroden|Salaten|Radisen
+Jeg er den orange rod, kaniner elsker.|Guleroden|Tomaten|Majsen|Ærten
 Jeg er en høj gul blomst, der drejer hovedet mod solen.|Solsikken|Rosen|Tulipanen|Bellis
 Jeg er en lille grøn ting, der kommer op af frøet.|Spiren|Roden|Frugten|Årringen
-Jeg er en ring i en stamme. Hver ring viser ét år.|Årringen|Roden|Nålen|Konglen`,
+Jeg er en cirkel i en træstub. Tæl os alle sammen, så ved du, hvor gammelt træet blev.|Årringen|Roden|Nålen|Koglen`,
 sf:`Planter laver deres egen mad af sollys.|S|Det hedder fotosyntese.
 Roden fanger sollys.|F|Bladene fanger sollys.
 Planter sender ilt ud i luften.|S|Ilten bruger vi til at trække vejret.
@@ -521,57 +526,57 @@ Man kan tælle årringene for at se et træs alder.|S|Hver ring er ét år.
 Et frø kan spire uden vand.|F|Frøet skal have vand.
 Bøgetræet er et løvtræ.|S|Det har brede blade.
 En tomat er plantens rod.|F|Tomaten er plantens frugt.`,
-af:{tit:'Planters højde målt i centimeter',k0:'Plante',k1:'Højde (cm)',lab:['solsikken','bønnen','karsen','ærten','majsen','kløveren'],pre:'',ting:'cm',lo:3,hi:30,pic:{s:[5,5],lo:[1,1],hi:[6,6]},e:'🌱',mx:'Hvilken plante var højest?',mn:'Hvilken plante var lavest?',all:'for alle planterne',kp:['For','planter'],V:l=>`Hvor høj var ${l} i cm?`,D:(a,b)=>`Hvor mange cm højere var ${a} end ${b}?`,S2:(a,b)=>`Hvor mange cm er ${a} og ${b} tilsammen?`,T:'Hvor mange cm er alle planterne tilsammen?',kq:K=>`Hvor mange planter var højere end ${K} cm?`}},
+af:{tit:'Planters højde målt i centimeter',k0:'Plante',k1:'Højde (cm)',lab:['solsikken','bønnen','karsen','ærten','majsen','kløveren'],pre:'',nosum:1,ting:'cm',lo:3,hi:30,pic:{s:[5,5],lo:[1,1],hi:[6,6]},e:'🌱',mx:'Hvilken plante var højest?',mn:'Hvilken plante var lavest?',all:'for alle planterne',kp:['For','planter'],V:l=>`Hvor høj var ${l} i cm?`,D:(a,b)=>`Hvor mange cm højere var ${a} end ${b}?`,R:'Hvor mange cm er der mellem den højeste og den laveste plante?',kq:K=>`Hvor mange planter var højere end ${K} cm?`}},
 A:{th:'Tænk på, hvordan planter laver mad, får frø og vokser.',sh:'Tænk på, hvad delen gør for planten.',sfh:'Tænk på fotosyntese, frø og bestøvning.',
 tx:[['I bladene laver planten sukker af vand, kuldioxid og sollys. Det kaldes fotosyntese. Det grønne stof i bladene hedder klorofyl, og det fanger lyset. Sukkeret er plantens mad. Samtidig sender bladet ilt ud. Vandet kommer op gennem rødderne, og kuldioxiden kommer ind gennem små huller i bladene. Uden lys kan planten ikke lave sukker, og den bliver bleg og svag.',`Hvad laver planten sukker af?|Vand, kuldioxid og sollys|Jord, ilt og varme fra et ildsted|Sne, sand og vind fra nord|Mælk, mel og sukker i en skål|Læs første sætning.
-Hvad hedder det grønne stof i bladene?|Klorofyl|Kuldioxid|Nektar|Pollen|Læs anden sætning.
+Hvad hedder det grønne stof i bladene?|Klorofyl|Kuldioxid|Nektar|Pollen|Læs tredje sætning.
 Hvor kommer kuldioxiden ind i planten?|Gennem små huller i bladene|Gennem roden nede i jorden|Gennem blomsten oppe i toppen|Gennem frøet, når det spirer|Læs næstsidste sætning.
 Hvad sker der med en plante uden lys?|Den bliver bleg og svag|Den vokser meget hurtigere end før|Den får flere og flere blomster|Den bliver mørkere grøn i bladene|Læs den sidste sætning.`],
 ['Mange planter har brug for bier og andre insekter. Når en bi henter nektar i en blomst, sætter pollen sig på bien. Bien flyver videre til en anden blomst, og pollen falder af. Det kaldes bestøvning. Først efter bestøvning kan blomsten lave frø. Frøene skal flytte sig væk fra moderplanten. Mælkebøttens frø flyver med vinden. Burre hænger fast i pels. Hasselnødder bliver gemt af egern.',`Hvad kaldes det, når pollen flyttes fra blomst til blomst?|Bestøvning|Fotosyntese|Dvale|Spiring|Læs sætningen om pollen.
 Hvad kan blomsten først lave efter bestøvning?|Frø|Rødder|Nåle|Ilt|Find sætningen med »først«.
 Hvordan flytter mælkebøttens frø sig?|Med vinden|Med vandet i åen|Med egern, der gemmer dem|Med bier fra blomsterne|Find sætningen om mælkebøtten.
 Hvorfor skal frøene flytte sig væk fra moderplanten?|Så de får plads og lys|Så de kan blive fanget|Så de ikke bliver spist af bier|Så de kan blive vasket|Tænk på, hvad frøet skal bruge.`]],
-ord:`klorofyl|grønt stof i bladene, der fanger lyset|Bladene er grønne på grund af ___.
+ord:`klorofyl|grønt stof i bladene, der fanger lyset|Bladene er grønne på grund af ___.|fotosyntese
 fotosyntese|når planten laver sukker af vand, kuldioxid og lys|Planten laver sin mad ved ___.
-pollen|gult støv fra blomsten, der kan give nye frø|Bien har ___ på benene.
+pollen|gult støv fra blomsten, der kan give nye frø|Bien har ___ på benene.|nektar
 nektar|sød saft i blomsten, som insekter henter|Sommerfuglen drikker ___ fra blomsten.
-bestøvning|når pollen flyttes fra en blomst til en anden|Uden ___ laver blomsten ikke frø.
+bestøvning|når pollen flyttes fra en blomst til en anden|Når en bi flytter pollen fra blomst til blomst, hedder det ___.
 spiring|når et frø begynder at vokse til en ny plante|Ved ___ kommer først roden ud af frøet.
-kuldioxid|luftart, som planter optager gennem bladene|Planter bruger ___ til at lave sukker.
-frøspredning|når frø bliver flyttet væk fra moderplanten|Vindens hjælp til mælkebøttens frø er ___.
+kuldioxid|luftart, som planter optager gennem bladene|Planter optager ___ fra luften gennem bladene.
+frøspredning|når frø bliver flyttet væk fra moderplanten|Når vinden blæser mælkebøttens frø langt væk, hedder det ___.
 næring|stoffer i jorden, som planten suger op med roden|Rødderne optager vand og ___ fra jorden.`,
 oev:`Hvilke tre ting bruger planten til fotosyntese?|Vand, kuldioxid og lys|Sand, ilt og varme fra jorden|Jord, mælk og sne fra skyerne|Regn, sten og vind fra havet|Tænk på, hvad rødderne og bladene henter.
 Hvad producerer planten ved fotosyntese?|Sukker og ilt|Kun vand|Kuldioxid og sne|Sten og jord|Husk, hvad dyr og mennesker bruger.
 Hvorfor bliver en plante bleg uden lys?|Der laves ikke klorofyl og sukker|Den får for meget vand af regnen|Den er for varm i værelset|Den kan ikke trække vejret uden lys|Tænk på, hvad lys bruges til.
 Hvad sker der, hvis en bi flyver fra blomst til blomst?|Pollen flyttes, og blomsten kan lave frø|Blomsten bliver til en sten med tiden|Blomsten dør med det samme efter bien|Bien bliver selv til nektar i blomsten|Tænk på pollen på bien.
-Hvordan flytter bøgens frø sig væk fra træet?|De falder og bliver fløjet bort af vind og spist af dyr|De graver sig selv ned i jorden med rødderne|De svømmer hen over vandet til den anden bred og spirer der|De rykker rødderne op og går væk fra træet i flokke|Tænk på, hvordan frøene kommer ud i verden.
+Hvordan flytter bøgens frø sig væk fra træet?|De falder ned, og dyr gemmer nogle af dem andre steder|De graver sig selv ned i jorden med rødderne|De svømmer hen over vandet til den anden bred|De bliver hængende på træet hele livet|Tænk på et egern, der samler til vinteren.
 Hvorfor har mælkebøttens frø en lille »faldskærm«?|Så de kan svæve med vinden|Så de kan svømme over søer og åer|Så de kan skræmme dyrene væk|Så de kan grave sig ned i jorden|Tænk på, hvad vinden gør ved lette ting.
 Hvorfor hænger burrens frø fast i dyrs pels?|Så dyrene flytter frøene|Så dyrene får noget at spise|Så frøene bliver varme om natten|Så frøene lærer at gå selv|Tænk på, hvem der bærer frøene.
 Hvad er fordelen ved, at frøene spredes langt?|De får mere plads og lys|De bliver varmere|De bliver nemmere at finde|De bliver nemmere at spise|Tænk på konkurrence om lys.
-Hvad opsuger roden foruden vand?|Næring|Lys|Ilt|Sukker|Tænk på, hvad der er i jorden.
-Hvorfor visner en plante, der ikke får vand?|Den kan ikke lave sukker og transportere næring|Den bliver for kold og får frost i bladene|Den får for meget lys og brænder helt|Den får for lidt luft nede ved roden|Vand bruges til fotosyntese og transport.
+Hvad opsuger roden foruden vand?|Næring|Sollys|Grus|Sukker|Tænk på, hvad der er i jorden.
+Hvorfor visner en plante, der ikke får vand?|Cellerne mister vand, så planten bliver slap|Den bliver for kold og får frost i bladene|Den får for meget lys og brænder helt|Den får for lidt luft nede ved roden|Tænk på en ballon, der mister luft.
 Hvilke planter taber bladene om efteråret?|Løvtræer|Nåletræer|Alle planter|Ingen planter|Tænk på bøg og eg.
 Hvorfor sidder nåle på et nåletræ hele vinteren?|De er seje og tåler kulde|De er lavet af metal og kan ikke bøjes|De er spist af dyr hele sommeren|De er klistret fast med harpiks|Tænk på nålenes form og tykkelse.`,
 sort:`bien|bestøver blomster|🐝
 sommerfuglen|bestøver blomster|🦋
 humlebien|bestøver blomster
 svirrefluen|bestøver blomster
-vinden|spreder frø|💨
+skovmusen|spreder frø|🐭
 egernet|spreder frø|🐿️
 fuglene|spreder frø|🐦
 bladet|laver mad af lys|🍃
 nålene|laver mad af lys
 tangen|laver mad af lys`,
-sp:'Hvilket job har <b>{x}</b>?',
+sp:'Hvad gør <b>{x}</b>?',sv:{'bestøver blomster':'Hvilken af disse bestøver blomster?','spreder frø':'Hvilken af disse spreder frø?','laver mad af lys':'Hvilken af disse laver mad af lys?'},
 fors:`Du vil undersøge, om planter vokser bedst i lys eller mørke. Hvad ændrer du?|Kun lyset|Lyset og vandet|Jorden og vandet|Alt på én gang|I en fair test ændrer man kun én ting.
-Hvad skal være ens for alle planterne i forsøget?|Vand, jord, potte og temperatur|Mængden af lys, som skal være forskellig|Placeringen i lys eller i mørke|Hvem der vander planterne hver dag|Alt andet end det, du ændrer, skal være ens.
+Du undersøger, om planter vokser bedst i lys eller mørke. Hvad skal være ens for alle planterne?|Vand, jord, potte og temperatur|Hvor meget lys hver plante får om dagen|Placeringen i lys eller i mørke|Hvor høje planterne bliver til sidst|Alt andet end det, du ændrer, skal være ens.
 Du måler en plantes højde hver dag i 10 dage. Hvad bruger du?|En lineal og en tabel|Et termometer og et stopur til tiden|Et stopur og en lille vægt|En vægt og et termometer, så man kan måle|Hvad måler længde?
-Efter 10 dage er planten i lys 12 cm. Planten i mørke er 4 cm. Hvad er konklusionen?|Planten i lys voksede mest|Planten i mørke voksede mest|Begge voksede lige meget|Lys er skadeligt|Sammenlign tallene.
-Hvorfor har du to planter i lys og to i mørke?|For at se, om resultatet er det samme hver gang|For at få flere planter at passe på|Fordi det ser pænt ud på vindueskarmen|Fordi der skal være et lige antal planter|Ét resultat kan være tilfældigt.
-Hvad er den uafhængige variabel i forsøget (det, du ændrer)?|Lyset|Højden|Vandmængden|Jorden|Tænk på, hvad du selv ændrer.
-Hvad er det, du måler i forsøget?|Plantens højde|Mængden af lys|Pottens farve|Mængden af vand i potten|Det er det, du skriver i tabellen.
-Du glemmer at vande den ene plante. Hvad sker der med forsøget?|Det er ikke længere fair|Det bliver bedre og mere sikkert|Det bliver hurtigere at lave|Intet ændrer sig overhovedet|Vand skulle være ens.`,
-gaade:`Jeg er grønt og fanger lyset i bladene.|Klorofylet|Pollen|Nektaren|Roden
+Efter 10 dage har planten i lys 9 grønne blade. Planten i mørke har 3 blege blade. Hvad er konklusionen?|Planten i lys klarede sig bedst|Planten i mørke klarede sig bedst|Begge planter klarede sig lige godt|Lys er skadeligt for planter|Sammenlign bladenes antal og farve.
+Du undersøger, om planter vokser bedst i lys eller mørke. Hvorfor har du to planter i lys og to i mørke?|For at se, om resultatet er det samme hver gang|For at få flere planter at passe på|Fordi det ser pænt ud på vindueskarmen|Fordi der skal være et lige antal planter|Ét resultat kan være tilfældigt.
+Du undersøger, om en plante får flest blade i lys eller mørke. Hvad er den uafhængige variabel (det, du ændrer)?|Lyset|Antal blade|Vandmængden|Jorden|Tænk på, hvad du selv ændrer.
+Du undersøger, om en plante får flest blade i lys eller mørke. Hvad måler du?|Antallet af blade|Mængden af lys|Pottens farve|Mængden af vand i potten|Det er det, du skriver i tabellen.
+Du undersøger, om planter vokser bedst i lys eller mørke. Du glemmer at vande den ene plante. Hvad sker der med forsøget?|Det er ikke længere fair|Det bliver bedre og mere sikkert|Det bliver hurtigere at lave|Intet ændrer sig overhovedet|Vand skulle være ens.`,
+gaade:`Jeg er grøn og fanger lyset i bladene.|Klorofyllet|Pollen|Nektaren|Roden
 Jeg er gult støv, som bien tager med fra blomst til blomst.|Pollen|Klorofyl|Ilt|Nåle
 Jeg er det, planten udsender, når den laver sukker. Du bruger mig, når du trækker vejret.|Ilten|Kuldioxiden|Pollen|Nektaren
 Jeg er sød saft, som insekterne drikker i blomsten.|Nektar|Pollen|Klorofyl|Jord
@@ -588,17 +593,17 @@ Alle frø spredes ved, at de falder lige ned under planten.|F|Mange spredes af v
 Uden bier ville mange planter få færre frø.|S|Bier flytter pollen.
 Frøet skal have vand for at spire.|S|Vand starter spiringen.
 Fotosyntese sker i roden.|F|Det sker i bladene.`,
-af:{tit:'En planteforsøg: højde i cm over 6 uger',k0:'Uge',k1:'Højde (cm)',lab:['uge 1','uge 2','uge 3','uge 4','uge 5','uge 6'],asc:1,pre:'i ',ting:'cm',lo:2,hi:36,pic:{s:[5,5],lo:[1,1],hi:[7,7]},e:'🌱',mx:'I hvilken uge var planten højest?',mn:'I hvilken uge var planten lavest?',all:'i de seks uger',kp:['I','uger'],V:l=>`Hvor høj var planten i ${l}?`,D:(a,b)=>`Hvor mange cm højere var planten i ${a} end i ${b}?`,S2:(a,b)=>`Hvor mange cm er højderne i ${a} og ${b} tilsammen?`,T:'Hvor mange cm er alle seks målinger tilsammen?',kq:K=>`I hvor mange uger var planten højere end ${K} cm?`}}});
+af:{tit:'Et planteforsøg: højde i cm over 6 uger',k0:'Uge',k1:'Højde (cm)',lab:['uge 1','uge 2','uge 3','uge 4','uge 5','uge 6'],asc:1,pre:'i ',nosum:1,ting:'cm',lo:2,hi:36,pic:{s:[5,5],lo:[1,1],hi:[7,7]},e:'🌱',mx:'I hvilken uge var planten højest?',mn:'I hvilken uge var planten lavest?',all:'i de seks uger',kp:['I','uger'],V:l=>`Hvor høj var planten i ${l}?`,D:(a,b)=>`Hvor mange cm voksede planten fra ${b} til ${a}?`,I:v=>`I hvilken uge var planten ${v} cm høj?`,R:'Hvor mange cm voksede planten i alt fra uge 1 til uge 6?',kq:K=>`I hvor mange uger var planten højere end ${K} cm?`}}});
 /* ===== Del 4: Kroppens organer ===== */
 SK[4]={p:'Vælg et organ, fx hjertet, lungerne eller maven. Skriv, hvad det gør, hvor det sidder, og hvad kroppen ville mangle uden det.',b:['Jeg har skrevet, hvad organet gør.','Jeg har skrevet, hvor i kroppen det sidder.'],a:['Jeg har forklaret, hvordan organet arbejder sammen med et andet organ.','Jeg har brugt mindst tre fagord fra delen.']};
 DEL(4,{sk:'nkrop',ids:['n3_kr'],
 t:['Opdag: Kroppens organer','Lær fagordene: Kroppen','Øv dig: Hjerte, lunger og mave','Sortér: Hvad arbejder organet med?','Undersøg som en forsker: Puls','Aflæs: Puls efter bevægelse','Hav det sjovt: Kroppen','Skriv selv: Mit organ'],
 tA:['Opdag: Skelet og muskler','Lær fagordene: Led, sener og blodkar','Øv dig: Blodomløb og fordøjelse','Sortér: Knogler, muskler, led og organer','Undersøg som en forsker: Puls og motion','Aflæs: Pulsmåling i klassen','Hav det sjovt: Kroppen','Skriv selv: Kroppens samarbejde'],
-B:{th:'Tænk på, hvad du ved om kroppens organer.',sh:'Tænk på, hvad organet bruger kroppen til.',sfh:'Tænk på, hvad du har lært om kroppen.',
+B:{th:'Tænk på, hvad du ved om kroppens organer.',sh:'Tænk på, hvad kroppen bruger organet til.',sfh:'Tænk på, hvad du har lært om kroppen.',
 tx:[['Kroppen består af organer, som hver har sit job. Hjertet pumper blodet rundt. Lungerne tager ilt ind fra luften. Maven og tarmene nedbryder maden. Hjernen styrer kroppen og tænker. Huden beskytter udenpå. Skelettet holder os oppe, og musklerne får os til at bevæge os.',`Hvad gør hjertet?|Pumper blodet rundt|Tager ilt ind fra luften|Nedbryder maden i maven|Styrer tankerne og kroppen|Læs anden sætning.
 Hvad tager lungerne ind?|Ilt|Mad|Vand|Sollys|Læs tredje sætning.
 Hvilket organ styrer kroppen?|Hjernen|Huden|Maven|Hjertet|Find sætningen om at tænke.
-Hvad holder kroppen oppe?|Skelettet|Hjernen|Huden|Maven|Læs næstsidste sætning.`],
+Hvad holder kroppen oppe?|Skelettet|Hjernen|Huden|Maven|Læs sidste sætning.`],
 ['Blodet løber rundt i kroppen i små rør, der hedder blodkar. Hjertet er en kraftig muskel, der pumper blodet. Blodet henter ilt i lungerne og fører det ud til hele kroppen. Du kan mærke hjertet banke som puls på håndleddet. Når du løber, slår hjertet hurtigere, fordi musklerne har brug for mere ilt.',`Hvad hedder rørene, blodet løber i?|Blodkar|Tarme|Luftrør|Sener|Læs første sætning.
 Hvor kan du mærke din puls?|På håndleddet|På neglen|På øreflippen|På hårtotten|Find sætningen om puls.
 Hvorfor slår hjertet hurtigere, når du løber?|Musklerne har brug for mere ilt|Hjertet er blevet sultent af at løbe|Blodet er blevet koldt som vand|Lungerne er tomme for luft nu|Læs sidste sætning.
@@ -606,9 +611,9 @@ Hvad fører blodet ud til hele kroppen?|Ilt|Sne|Sand|Slik|Læs tredje sætning.`
 ['Maden skal nedbrydes, før kroppen kan bruge den. Det starter i munden, hvor tænderne tygger maden. Spyt gør maden blød. Maden går ned gennem spiserøret til maven. I maven bliver maden blandet med mavesaft. Bagefter kommer maden til tarmene, hvor næringen går over i blodet. Det, kroppen ikke kan bruge, forlader kroppen som afføring.',`Hvad sker der først med maden?|Tænderne tygger den|Den kommer i tarmene|Den går i blodet|Den bliver til afføring|Læs anden sætning.
 Hvad gør spyttet ved maden?|Gør den blød|Gør den kold|Gør den hård|Gør den blå|Find sætningen om spyt.
 Hvad går fra tarmene over i blodet?|Næringen|Afføringen|Spyttet|Luften|Læs sætningen om tarmene.
-Hvilken vej går maden efter munden?|Gennem spiserøret|Gennem luftrøret|Gennem et blodkar|Gennem næsen|Læs sætningen om spiserøret.`]],
-ord:`organ|del af kroppen, der har et bestemt job|Hjertet er et ___.
-hjerte|muskel, der pumper blodet rundt|Dit ___ slår, hele tiden.
+Hvilken vej går maden efter munden?|Gennem spiserøret|Gennem luftrøret|Gennem et blodkar|Gennem næsen|Læs sætningen lige efter den om spyt.`]],
+ord:`organ|del af kroppen, der har et bestemt job|Hjertet er et ___.|hjerte
+hjerte|muskel, der pumper blodet rundt|Dit ___ slår hele tiden.|organ
 lunger|organer, der tager ilt ind fra luften|Du trækker vejret med dine ___.
 hjerne|organ, der styrer kroppen og tænker|Med din ___ kan du huske og tænke.
 skelet|alle kroppens knogler|Dit ___ holder kroppen oppe.
@@ -636,24 +641,24 @@ Hvad er et organ?|En del af kroppen med et bestemt job|En slags mad, man spiser 
 sort:`lungerne|at trække vejret|🫁
 næsen|at trække vejret
 luftrøret|at trække vejret
-hjertet|at pumpe blod|❤️
-blodkarrene|at pumpe blod
-blodet|at pumpe blod
+hjertet|at føre blodet rundt|❤️
+blodkarrene|at føre blodet rundt
+blodet|at føre blodet rundt
 maven|at fordøje maden
 tarmene|at fordøje maden
 spiserøret|at fordøje maden
-musklerne|at bevæge kroppen|💪
+musklerne|at bevæge kroppen|💪|at trække vejret,at fordøje maden,at føre blodet rundt
 skelettet|at bevæge kroppen|🦴
 leddene|at bevæge kroppen`,
-sp:'Hvad arbejder <b>{x}</b> med?',
+sp:'Hvad arbejder <b>{x}</b> med?',sv:{'at trække vejret':'Hvilken af disse bruger du til at trække vejret?','at føre blodet rundt':'Hvilken af disse er med til at føre blodet rundt?','at fordøje maden':'Hvilken af disse er med til at fordøje maden?','at bevæge kroppen':'Hvilken af disse får kroppen til at bevæge sig?'},
 fors:`Du vil måle din puls. Hvor mærker du den bedst?|På håndleddet|På knæet|På øret|På tungen|Pulsen mærkes, hvor blodkarret ligger tæt ved huden.
 Du tæller pulsslag i 15 sekunder og ganger med 4. Hvad får du?|Pulsen pr. minut|Din vægt i kilo|Din højde i centimeter|Din alder i år|15 sekunder × 4 = 60 sekunder.
 Du gætter på, at din puls er højere efter 20 hop. Hvad er det?|En hypotese|Et resultat|En konklusion|En måling|Gættet kommer først.
-Hvad bruger du til at holde tiden?|Et stopur|En lineal|Et termometer|En vægt|Tænk på, hvad der måler tid.
+Du tæller dine pulsslag i 15 sekunder. Hvad bruger du til at holde øje med tiden?|Et stopur|En lineal|Et termometer|En vægt|Tænk på, hvad der måler tid.
 Din puls i hvile var 80, og efter hop var den 120. Hvad er resultatet?|Pulsen steg med 40|Pulsen faldt|Pulsen var den samme|Pulsen var 200|Træk 80 fra 120.
 Hvorfor skal du være helt i ro, før du måler pulsen i hvile?|Så pulsen ikke er hævet af bevægelse|Så du kan sove godt i nat|Så du bliver rigtig sulten|Så du kan løbe hurtigere bagefter|Tænk på, hvad bevægelse gør.
-Hvorfor må du ikke løbe, til du er helt udmattet, i et forsøg?|Det kan være usundt, og forsøget skal være sikkert|Fordi lærerne er trætte i dag|Fordi legepladsen er lukket i dag|Fordi pulsen så stopper helt|Sikkerhed først, og en voksen skal være med.
-Hvad kan du gøre, så målingen er mere pålidelig?|Måle flere gange og skrive det ned|Gætte tallene uden at måle|Kun måle én gang og stole på den|Tælle uden at bruge et ur|Tænk på, om én måling kan være lidt forkert.`,
+Hvorfor må du ikke løbe, til du er helt udmattet, i et forsøg?|Det kan være usundt, og forsøget skal være sikkert|Fordi lærerne er trætte i dag|Fordi legepladsen er lukket i dag|Fordi pulsen så stopper helt, når man løber så hurtigt|Sikkerhed først, og en voksen skal være med.
+Du måler din puls. Hvad kan du gøre, så målingen bliver mere pålidelig?|Måle flere gange og skrive det ned|Gætte tallene uden at måle|Kun måle én gang og stole på den|Tælle uden at bruge et ur|Tænk på, om én måling kan være lidt forkert.`,
 gaade:`Jeg er en kraftig muskel i dit bryst. Jeg pumper blodet rundt.|Hjertet|Maven|Lungen|Hjernen
 Jeg sidder i dit hoved og styrer hele kroppen.|Hjernen|Hjertet|Maven|Skelettet
 Du bruger mig til at trække vejret. Der er to af mig.|Lungerne|Nyrerne|Tænderne|Hænderne
@@ -673,35 +678,35 @@ Hjernen sidder i maven.|F|Hjernen sidder i hovedet.
 Musklerne får kroppen til at bevæge sig.|S|Musklerne trækker i knoglerne.
 Pulsen bliver langsommere, når man løber.|F|Den bliver hurtigere.
 Huden beskytter kroppen.|S|Den holder bakterier ude.`,
-af:{tit:'Mads\' puls målt i slag pr. minut',k0:'Hvornår',k1:'Puls',lab:['i hvile','efter at gå','efter at hoppe','efter at løbe','efter at cykle','efter at svømme'],pre:'',asc:1,ting:'slag',lo:70,hi:160,pic:{s:[10,20],lo:[6,3],hi:[15,7]},e:'❤️',mx:'Hvornår var pulsen højest?',mn:'Hvornår var pulsen lavest?',all:'ved alle målingerne',kp:['Ved','målinger'],V:l=>`Hvad var pulsen ${l}?`,D:(a,b)=>`Hvor mange slag flere pr. minut var pulsen ${a} end ${b}?`,S2:(a,b)=>`Hvor mange slag er pulsen ${a} og ${b} tilsammen?`,T:'Hvor mange slag er alle målingerne tilsammen?',kq:K=>`Ved hvor mange målinger var pulsen over ${K} slag pr. minut?`}},
+af:{tit:'Mads\' puls målt i slag pr. minut',k0:'Hvornår',k1:'Puls',gen:n=>[rnd(70,96),rnd(97,112),rnd(118,150),rnd(130,165),rnd(120,155),rnd(115,150)].slice(0,n),lab:['i hvile','efter at gå','efter at hoppe','efter at løbe','efter at cykle','efter at svømme'],pre:'',mix:1,nomin:1,nosum:1,ting:'slag',lo:70,hi:160,pic:{s:[10,10],lo:[7,7],hi:[15,15]},e:'❤️',mx:'Hvornår var pulsen højest?',mn:'Hvornår var pulsen lavest?',all:'ved alle målingerne',kp:['Ved','målinger'],V:l=>`Hvad var pulsen ${l}?`,D:(a,b)=>`Hvor mange slag flere pr. minut var pulsen ${a} end ${b}?`,R:'Hvor stor er forskellen mellem den højeste og den laveste puls?',kq:K=>`Ved hvor mange målinger var pulsen over ${K} slag pr. minut?`}},
 A:{th:'Tænk på, hvordan kroppens organer arbejder sammen.',sh:'Tænk på, hvad delen gør for kroppen.',sfh:'Tænk på skelet, muskler, blod og fordøjelse.',
 tx:[['Skelettet består af mange knogler. Et voksent menneske har 206 knogler. Knoglerne beskytter organerne: kraniet beskytter hjernen, og ribbenene beskytter hjerte og lunger. Knoglerne mødes i led, fx i knæ og albue. Musklerne sidder fast på knoglerne med sener. En muskel kan kun trække sig sammen. Derfor arbejder musklerne i par. Når biceps trækker sig sammen, bøjes armen. Når triceps trækker sig sammen, strækkes den.',`Hvad beskytter ribbenene?|Hjertet og lungerne|Maven og tarmene i bugen|Hjernen i hovedet|Øjnene i hovedet|Læs sætningen om ribbenene.
 Hvad kaldes det sted, hvor to knogler mødes?|Et led|En sene|En muskel|En nerve|Læs sætningen om knæ og albue.
-Hvorfor arbejder musklerne i par?|En muskel kan kun trække sig sammen|Muskler kan godt lide at have selskab|De er for små til at arbejde alene|De har ingen sener, der kan trække|Læs de to sætninger efter hinanden.
-Hvad forbinder musklerne med knoglerne?|Sener|Led|Blodkar|Hud|Find sætningen om sener.`],
-['Hjertet har to sider. Den højre side sender blod til lungerne, hvor blodet får ilt. Den venstre side pumper det iltrige blod ud til hele kroppen. Kar, der fører blod væk fra hjertet, hedder pulsårer. Kar, der fører blod tilbage til hjertet, hedder blodårer. Pulsen er hjertets slag, som man kan mærke i en pulsåre. Når du løber, slår hjertet hurtigere, og du trækker vejret hurtigere.',`Hvor får blodet ilt?|I lungerne|I mavesækken|I hjernen i hovedet|I huden på hænderne|Find sætningen om højre side.
-Hvad hedder karrene, der fører blod væk fra hjertet?|Pulsårer|Blodårer|Tarme|Sener|Læs sætningen om kar.
-Hvad er pulsen?|Hjertets slag, man kan mærke i en pulsåre|Lungernes størrelse, når man trækker vejret ind|Mavens lyde, når den er sulten og rumler|Hjernens vægt i gram hos et barn|Find ordet puls.
+Hvorfor arbejder musklerne i par?|En muskel kan kun trække sig sammen|Muskler kan godt lide at have selskab|De er for små til at arbejde alene|De har ingen sener, der kan trække|Find sætningen lige før »Derfor arbejder musklerne i par«.
+Hvad forbinder musklerne med knoglerne?|Sener|Led|Blodkar|Hud|Find sætningen om, hvor musklerne sidder fast.`],
+['Hjertet har to sider. Den højre side sender blod til lungerne, hvor blodet får ilt. Den venstre side pumper det iltrige blod ud til hele kroppen. Kar, der fører blod væk fra hjertet, hedder pulsårer. Kar, der fører blod tilbage til hjertet, hedder vener. Pulsen er hjertets slag, som man kan mærke i en pulsåre. Når du løber, slår hjertet hurtigere, og du trækker vejret hurtigere, fordi musklerne har brug for mere ilt.',`Hvor får blodet ilt?|I lungerne|I mavesækken|I hjernen i hovedet|I huden på hænderne|Find sætningen om højre side.
+Hvad hedder karrene, der fører blod væk fra hjertet?|Pulsårer|Vener|Tarme|Sener|Find sætningen om blod, der løber væk fra hjertet.
+Hvad er pulsen?|Hjertets slag, man kan mærke i en pulsåre|Lungernes størrelse, når man trækker vejret ind|Mavens lyde, når den er sulten og rumler|Hjernens vægt i gram hos et barn|Find sætningen, der begynder med »Pulsen er«.
 Hvorfor trækker du vejret hurtigere, når du løber?|Musklerne har brug for mere ilt|Lungerne er kolde og skal varmes op|Du er blevet meget sulten af at løbe|Blodet er tomt for ilt og skal fyldes|Læs den sidste sætning.`]],
 ord:`led|sted hvor to knogler mødes og kan bevæge sig i forhold til hinanden|Knæet er et ___.
 sene|stærk snor, der binder en muskel fast til en knogle|En ___ forbinder lægmusklen med hælen.
-kranium|knogler, der beskytter hjernen|Hjernen er beskyttet af ___.
+kranium|knogler, der beskytter hjernen|Et hårdt ___ beskytter hjernen.
 muskelpar|to muskler, der arbejder modsat hinanden|Biceps og triceps er et ___.
 pulsåre|blodkar, der fører blod væk fra hjertet|Pulsen kan mærkes i en ___.
-blodåre|blodkar, der fører blod tilbage til hjertet|Blodet vender tilbage til hjertet gennem en ___.
-tyndtarm|lang tarm, hvor næringen går over i blodet|Det meste af næringen optages i ___.
+vene|blodkar, der fører blod tilbage til hjertet|Blodet vender tilbage til hjertet gennem en ___.
+tyndtarm|lang tarm, hvor næringen går over i blodet|Din ___ optager det meste af næringen.
 mavesaft|væske i maven, der hjælper med at nedbryde maden|Maden bliver blandet med ___ i maven.
 puls|hjertets slag, som man kan mærke i en pulsåre|Efter løb er din ___ høj.`,
 oev:`Hvorfor har vi led i kroppen?|Så knoglerne kan bevæge sig i forhold til hinanden|Så vi kan veje mere, når vi går på vægten|Så vi kan være højere end alle andre|Så blodet kan løbe hurtigere gennem benene|Tænk på, hvad der sker i knæet, når du går.
 Hvad sker der med biceps, når du bøjer armen?|Den trækker sig sammen|Den bliver slap og lang|Den forsvinder|Den bliver til knogle|Husk muskelparrene.
 Hvorfor sidder triceps modsat biceps?|Så armen kan strækkes igen|Så armen bliver tungere at løfte|Så armen kan svømme hurtigere|Så armen kan blive varm om natten|Tænk på, at en muskel kun kan trække sig sammen.
-Hvad kaldes kar, der fører blod væk fra hjertet?|Pulsårer|Blodårer|Tarme|Sener|Husk, at pulsen mærkes i dem.
+Hvad kaldes kar, der fører blod væk fra hjertet?|Pulsårer|Vener|Tarme|Sener|Husk, at pulsen mærkes i dem.
 Hvilken side af hjertet pumper blod til lungerne?|Højre side|Venstre side|Begge sider hele tiden|Ingen af dem|Husk, hvor blodet får ilt.
 Hvad sker der i tyndtarmen?|Næringen går over i blodet|Maden bliver tygget i mundhulen|Luften kommer ind i kroppen|Hjertet pumper blodet rundt|Tænk på, hvor næringen går hen.
 Hvorfor er der mavesaft i maven?|Den hjælper med at nedbryde maden|Den gør maden varm, så vi kan tygge|Den gør maden til sukker med det samme|Den holder maven våd, så den ikke tørrer ud|Tænk på fordøjelse.
-Hvorfor beskytter kraniet hjernen?|Knoglerne er hårde|Hjernen er lille|Kraniet er blødt|Kraniet er fyldt med luft|Tænk på, hvordan et cykelhjelm virker.
+Hvorfor kan kraniet beskytte hjernen?|Knoglerne er hårde|Hjernen er lille|Kraniet er blødt|Kraniet er fyldt med luft|Tænk på, hvordan en cykelhjelm virker.
 Hvad sker der med vejrtrækningen, når du løber?|Du trækker vejret hurtigere|Du trækker vejret langsommere|Du holder op med at trække vejret|Den er den samme|Musklerne har brug for ilt.
-Hvad er det, der gør, at blodet kan hente ilt i lungerne?|Luft fra lungerne går over i blodet|Maden fra maven går over i blodet|Lyset fra øjnene går over i blodet|Spyttet fra munden går over i blodet|Tænk på, hvad lungerne tager ind.
+Hvad er det, der gør, at blodet kan hente ilt i lungerne?|Ilt fra luften i lungerne går over i blodet|Maden fra maven går over i blodet|Lyset fra øjnene går over i blodet|Spyttet fra munden går over i blodet|Tænk på, hvad lungerne tager ind.
 Hvorfor er en høj puls under motion sund?|Hjertet bliver stærkere og får mere ilt ud|Hjertet bliver slap og får mindre ilt ud|Blodet bliver koldt og løber langsomt|Musklerne bliver mindre og svagere af det|Tænk på, at hjertet er en muskel.
 Hvilken del af kroppen styrer musklerne?|Hjernen og nerverne|Maven og tarmene|Huden og håret på kroppen|Hjertet og blodkarrene|Tænk på, hvem der sender beskeder.`,
 sort:`lårbenet|knogle|🦴
@@ -719,33 +724,33 @@ leveren|organ
 knæet|led
 albuen|led
 skulderen|led`,
-sp:'Hvilken slags del af kroppen er <b>{x}</b>?',
+sp:'Hvilken slags del af kroppen er <b>{x}</b>?',sv:{knogle:'Hvilken af disse er en knogle?',muskel:'Hvilken af disse er en muskel?',organ:'Hvilken af disse er et organ inde i kroppen?',led:'Hvilken af disse er et led?'},
 fors:`Du vil undersøge, om pulsen stiger mere efter hop end efter gang. Hvad ændrer du?|Typen af bevægelse|Længden på tiden|Din alder|Hvem der tager tid|Kun én ting må ændres.
-Hvad skal være ens i begge forsøg?|Varigheden og måden at tælle pulsen på|Typen af bevægelse, som du ændrer|Hvor sulten du er, når du tæller|Navnet på ure, du bruger til tiden|Alt andet end det, du ændrer, skal være ens.
-Hvad er det, du måler?|Pulsen i slag pr. minut|Typen af bevægelse, du laver|Tiden på dagen, hvor du måler|Skoens størrelse og farve|Det er tallet, du skriver ned.
+Du undersøger, om pulsen stiger mest efter hop eller efter gang. Hvad skal være ens begge gange?|Varigheden og måden at tælle pulsen på|Den slags bevægelse, du laver|Hvor meget pulsen stiger bagefter|Farven på det ur, du bruger til tiden|Alt andet end det, du ændrer, skal være ens.
+Du undersøger, om pulsen stiger mest efter hop eller efter gang. Hvad måler du?|Pulsen i slag pr. minut|Den slags bevægelse, du laver|Tiden på dagen, hvor du hopper|Skoens størrelse og farve|Det er tallet, du skriver ned.
 Din puls i hvile er 82. Efter gang er den 98, og efter hop er den 126. Hvad er konklusionen?|Hop hæver pulsen mere end gang|Gang hæver pulsen mere end hop|Pulsen stiger ikke|Pulsen falder altid|Sammenlign 98 og 126.
-Hvorfor måler du i hvile først?|Du skal have noget at sammenligne med|Det er sjovere at starte i ro og mag|Pulsen er så lav, at den ikke tæller|Du bliver sulten af at vente så længe|Tænk på, hvad du vil sammenligne med.
-Hvorfor skal en voksen være med?|Så forsøget er sikkert|Fordi børn ikke kan tælle|Fordi kroppen er farlig|Fordi pulsen er hemmelig|Tænk på sikkerhed ved motion.
-Du gentager forsøget tre gange og tager et gennemsnit. Hvorfor?|For at mindske tilfældige fejl|For at få mere tid til at holde pause|For at gøre forsøget meget længere|For at få tre forskellige svar|Én måling kan være lidt forkert.
-Hvad kan du gøre med dine tal i en tabel?|Lave et søjlediagram og se mønstre|Slette dem og starte forfra igen|Gætte nye tal, der ligner de gamle|Gemme dem uden nogensinde at se på dem|En tabel kan blive til et diagram.`,
+Du vil vide, hvor meget pulsen stiger af at hoppe. Hvorfor måler du først pulsen i hvile?|Du skal have noget at sammenligne med|Det er sjovere at starte i ro og mag|Pulsen er så lav, at den ikke tæller|Du bliver sulten af at vente så længe|Tænk på, hvad du vil sammenligne med.
+Du skal hoppe og måle din puls i et forsøg. Hvorfor skal en voksen være med?|Så forsøget er sikkert|Fordi børn ikke kan tælle|Fordi kroppen er farlig|Fordi pulsen er hemmelig|Tænk på sikkerhed ved motion.
+Du måler din puls efter hop tre gange og regner et gennemsnit ud. Hvorfor?|For at mindske tilfældige fejl|For at få mere tid til at holde pause|For at gøre forsøget meget længere|For at få tre forskellige svar|Én måling kan være lidt forkert.
+Du har målt puls i hvile, efter gang og efter hop. Hvad kan du bruge tallene i tabellen til?|At lave et søjlediagram og se mønstre|At slette dem og starte forfra igen|At gætte nye tal, der ligner de gamle|At gemme dem uden nogensinde at se på dem|En tabel kan blive til et diagram.`,
 gaade:`Jeg er knoglerne, der beskytter hjernen.|Kraniet|Ribbenene|Rygsøjlen|Låret
-Jeg binder en muskel fast til en knogle.|Senen|Leddet|Blodåren|Huden
-Jeg er kroppens vej til at flytte ilt med blodet.|Blodkarret|Spiserøret|Luftrøret|Tarmen
+Jeg binder en muskel fast til en knogle.|Senen|Leddet|Venen|Huden
+Jeg er et rør, som blodet løber i.|Blodkarret|Spiserøret|Luftrøret|Tarmen
 Jeg sidder mellem to knogler og lader dem bevæge sig.|Leddet|Senen|Kraniet|Huden
 Jeg er tarmen, hvor næringen går over i blodet.|Tyndtarmen|Spiserøret|Luftrøret|Munden`,
 hvem:`Jeg sidder på forsiden af overarmen. Når jeg trækker mig sammen, bøjes armen.|Biceps|Triceps|Ribbenet|Kraniet
-Jeg er lyden af hjertet i en pulsåre.|Pulsen|Mavesaften|Spyttet|Sene
+Jeg er hjertets slag, som du kan mærke i en pulsåre.|Pulsen|Mavesaften|Spyttet|Senen
 Jeg er det, der gør maden til næring i maven.|Mavesaften|Pulsen|Kraniet|Leddet
 Jeg er to muskler, der arbejder modsat hinanden.|Et muskelpar|Et led|Et kranium|Et blodkar`,
 sf:`En muskel kan både trække sig sammen og skubbe.|F|En muskel kan kun trække sig sammen.
 Ribbenene beskytter hjertet og lungerne.|S|De danner et bur om brystet.
-Pulsårer fører blod væk fra hjertet.|S|Blodårer fører blod tilbage.
+Pulsårer fører blod væk fra hjertet.|S|Vener fører blod tilbage.
 Mavesaft hjælper med at nedbryde maden.|S|Den blandes med maden i maven.
 Næringen går over i blodet i munden.|F|Det sker i tarmene.
 Sener forbinder knogler med knogler.|F|De forbinder muskler med knogler.
 Knæet er et led.|S|Her mødes knoglerne.
 Pulsen falder, når man løber.|F|Den stiger.`,
-af:{tit:'Pulsmåling i klassen (slag pr. minut)',k0:'Hvornår',k1:'Puls',lab:['i hvile','efter at gå','efter 20 hop','efter at løbe','efter at cykle','efter at svømme'],pre:'',asc:1,ting:'slag',lo:70,hi:170,pic:{s:[10,20],lo:[6,3],hi:[15,8]},e:'❤️',mx:'Hvornår var pulsen højest?',mn:'Hvornår var pulsen lavest?',all:'ved alle målingerne',kp:['Ved','målinger'],V:l=>`Hvad var pulsen ${l}?`,D:(a,b)=>`Hvor mange slag flere pr. minut var pulsen ${a} end ${b}?`,S2:(a,b)=>`Hvor mange slag er pulsen ${a} og ${b} tilsammen?`,T:'Hvor mange slag er alle målingerne tilsammen?',kq:K=>`Ved hvor mange målinger var pulsen over ${K} slag pr. minut?`}}});
+af:{tit:'Pulsmåling i klassen (slag pr. minut)',k0:'Hvornår',k1:'Puls',gen:n=>[rnd(68,95),rnd(96,114),rnd(118,150),rnd(130,170),rnd(120,158),rnd(115,152)].slice(0,n),lab:['i hvile','efter at gå','efter 20 hop','efter at løbe','efter at cykle','efter at svømme'],pre:'',mix:1,nomin:1,nosum:1,ting:'slag',lo:70,hi:170,pic:{s:[10,10],lo:[7,7],hi:[15,16]},e:'❤️',mx:'Hvornår var pulsen højest?',mn:'Hvornår var pulsen lavest?',all:'ved alle målingerne',kp:['Ved','målinger'],V:l=>`Hvad var pulsen ${l}?`,D:(a,b)=>`Hvor mange slag flere pr. minut var pulsen ${a} end ${b}?`,R:'Hvor stor er forskellen mellem den højeste og den laveste puls?',kq:K=>`Ved hvor mange målinger var pulsen over ${K} slag pr. minut?`}}});
 /* ===== Del 5: Sundhed og sanser ===== */
 SK[5]={p:'Skriv om, hvordan du holder din krop sund. Skriv om mad, bevægelse og søvn, og om en af dine sanser.',b:['Jeg har skrevet mindst to ting, jeg gør for at være sund.','Jeg har skrevet om mindst én sans.'],a:['Jeg har forklaret, hvorfor en af tingene er sund.','Jeg har brugt mindst tre fagord fra delen.']};
 DEL(5,{sk:'nkrop',ids:['n3_su',null,'n3_sa'],
@@ -760,21 +765,21 @@ Hvad skal man kun spise en sjælden gang?|Slik|Brød|Gulerødder|Mælk|Find sæt
 Hvornår skal man vaske hænder?|Før man spiser og efter toilettet|Kun om lørdagen, når der er bad|Aldrig, for hænder er rene nok|Kun efter at have spist slik|Læs anden sætning.
 Hvor længe skal børn bevæge sig hver dag?|Mindst en time|Fem minutter|Ti minutter om ugen|Slet ikke|Læs næstsidste sætning.
 Hvor mange timer skal et barn cirka sove?|Ti|To|Fire|Tyve|Læs tredje sætning.`],
-['Vi har fem sanser. Med øjnene ser vi, og med ørerne hører vi. Næsen bruger vi til at lugte. Tungen smager sødt, surt, salt og bittert. Huden mærker, om noget er varmt, koldt, hårdt eller blødt. Sanserne sender beskeder til hjernen, og hjernen forstår dem. Smag og lugt arbejder sammen. Når du er forkølet, smager maden af mindre.',`Hvor mange sanser har vi?|Fem|To|Ti|Tre|Læs første sætning.
+['Vi har fem sanser. Med øjnene ser vi, og med ørerne hører vi. Næsen bruger vi til at lugte. Tungen kan for eksempel smage sødt, surt, salt og bittert. Huden mærker, om noget er varmt, koldt, hårdt eller blødt. Sanserne sender beskeder til hjernen, og hjernen forstår dem. Smag og lugt arbejder sammen. Når du er forkølet, smager maden af mindre.',`Hvor mange sanser har vi?|Fem|To|Ti|Tre|Læs første sætning.
 Hvad bruger vi til at lugte?|Næsen|Tungen|Ørerne|Øjnene|Find sætningen om lugt.
 Hvor sendes sansernes beskeder hen?|Til hjernen|Til maven|Til hjertet|Til fødderne|Læs sætningen om beskeder.
 Hvilken sans bruger du, når du mærker, at kakao er varm?|Følesansen|Smagssansen|Lugtesansen|Synet|Læs sætningen om huden.`]],
-ord:`vitamin|stof i maden, som kroppen har brug for for at være rask|Frugt og grønt giver ___.
+ord:`vitamin|stof i maden, som kroppen har brug for for at være rask|En gulerod indeholder et vigtigt ___, der er godt for øjnene.
 sukker|sødt stof, der er i slik og sodavand|For meget ___ kan give huller i tænderne.
 hygiejne|renlighed, der holder bakterier væk|At vaske hænder er god ___.
 motion|bevægelse, der gør kroppen stærk|Løb og leg er god ___.
-søvn|hvile om natten, hvor kroppen får ny energi|Børn skal have ti timers ___.
-sans|noget, der giver hjernen besked om verden|Syn er en ___.
+søvn|hvile om natten, hvor kroppen får ny energi|Børn skal have ti timers ___ hver nat.|motion
+sans|noget, der giver hjernen besked om verden|Synet er en ___.
 smagsløg|små sanseceller på tungen, der smager|Tungen har mange ___.
-pupil|det sorte hul midt i øjet, hvor lyset kommer ind|I mørke bliver ___ stor.
-hørelse|evnen til at opfatte lyd|Med ørerne bruger vi vores ___.
-bakterie|lille levende ting, der kan give sygdom|Håndvask fjerner ___.`,
-oev:`Hvad er sundt at spise hver dag?|Frugt og grønt|Slik|Chips|Kage|Tænk på, hvad der giver vitaminer.
+pupil|det sorte hul midt i øjet, hvor lyset kommer ind|I mørke bliver øjets ___ stor.
+hørelse|evnen til at opfatte lyd|Meget høj musik kan skade din ___.|søvn
+bakterie|lille levende ting, der kan give sygdom|En ___ er så lille, at du kun kan se den i et mikroskop.`,
+oev:`Hvad er sundt at spise hver dag?|Frugt og grønt|Slik|Chips og sodavand|Kage|Tænk på, hvad der giver vitaminer.
 Hvornår skal du børste tænder?|Morgen og aften|Kun til jul|Kun når de gør ondt|En gang om ugen
 Hvorfor vasker vi hænder, før vi spiser?|For at fjerne bakterier|For at få kolde hænder|For at blive sulten|For at gøre hænderne tørre
 Hvad er bedst at drikke, når du er tørstig?|Vand|Cola|Saft med sukker|Energidrik
@@ -786,7 +791,7 @@ Hvilken sans bruger du, når du smager på citron?|Smagssansen|Hørelsen|Synet|F
 Hvilken sans bruger du, når du lugter til en blomst?|Lugtesansen|Smagssansen|Hørelsen|Synet
 Hvilken sans bruger du, når du mærker, at en sten er kold?|Følesansen|Synet|Hørelsen|Lugtesansen
 Hvilken del af kroppen bruger du til at se?|Øjnene|Ørerne|Næsen|Tungen
-Hvad gør du, hvis du ser et skilt med et gult lyn?|Holder afstand, for det er farligt|Rører ved det og ser, hvad der sker|Leger ved det sammen med venner|Kravler på det for at se bedre|Tænk på, hvad et lyn betyder.
+Hvad gør du, hvis du ser et gult skilt med et sort lyn?|Holder afstand, for det er farligt|Rører ved det og ser, hvad der sker|Leger ved det sammen med venner|Kravler på det for at se bedre|Tænk på, hvad et lyn betyder.
 Hvad kan gøre ondt i ørerne?|Meget høj lyd|Stille musik|En kold sky|En lille snemand
 Hvorfor skal du bruge cykelhjelm?|Den beskytter hovedet|Den er pæn|Den er varm|Den gør cyklen hurtig
 Hvad er et sundt mellemmåltid?|En gulerod|Chips|En sodavand|En chokoladebar`,
@@ -802,15 +807,15 @@ ost|mælk og ost|🧀
 yoghurt|mælk og ost
 slik|kun en sjælden gang|🍬
 sodavand|kun en sjælden gang
-chips|kun en sjælden gang`,
+chips|kun en sjælden gang`,sv:{'frugt og grønt':'Hvilken af disse hører til frugt og grønt?','kød, fisk og æg':'Hvilken af disse hører til kød, fisk og æg?','mælk og ost':'Hvilken af disse hører til mælk og ost?','kun en sjælden gang':'Hvilken af disse skal man kun have en sjælden gang?'},
 fors:`Du vil undersøge, om man kan smage forskel med lukkede øjne. Hvem skal være med?|En voksen, der finder sikker mad|Ingen, for det kan man selv|Kun en bamse, der kan sidde med|En fremmed, som man lige har mødt|Tænk på allergier.
 Du gætter på, at du kan kende æble og pære ved smagen. Hvad er det?|En hypotese|Et resultat|En konklusion|Et redskab|Gættet kommer før forsøget.
 Du lukker øjnene og holder dig for næsen. Hvad sker der ofte med smagen?|Det er sværere at kende smagen|Det er lettere at kende smagen|Smagen bliver sød og pæn|Smagen forsvinder aldrig og kommer igen|Smag og lugt hænger sammen.
-Du skriver, hvor mange rigtige gæt du fik ud af 6. Hvad er det?|Et resultat|En hypotese|Et gæt før|Et spørgsmål|Det er tal efter forsøget.
+Du gætter 6 smage med lukkede øjne og skriver, hvor mange du gættede rigtigt. Hvad er tallet?|Et resultat|En hypotese|En konklusion|Et spørgsmål|Tallet kommer, efter du har lavet forsøget.
 Hvorfor må du ikke smage på ting, du ikke kender?|Det kan være farligt|Det smager dårligt|Det er for varmt|Det er forbudt at smage|Tænk på sikkerhed.
-Hvilken sans bruger du, når du kigger på kulør og form?|Synet|Hørelsen|Lugtesansen|Smagssansen
-Din ven fik 5 rigtige og du fik 3 rigtige. Hvem var bedst?|Din ven|Dig|Begge lige|Ingen|Sammenlign 5 og 3.
-Hvorfor er det en god idé at lade flere prøve?|Så man kan se, om resultatet går igen|Så alle kan få noget at spise|Så forsøget varer meget længere|Så man kan vinde en præmie|Tænk på, om én person kan være tilfældig.`,
+Hvilken sans bruger du, når du kigger på farve og form?|Synet|Hørelsen|Lugtesansen|Smagssansen|Hvilken sans virker ikke, når det er helt mørkt?
+Din ven gættede 5 smage rigtigt, og du gættede 3. Hvem gættede flest?|Din ven|Dig|Begge lige|Ingen|Sammenlign 5 og 3.
+Du undersøger, om man kan smage forskel på æble og pære med lukkede øjne. Hvorfor er det en god idé at lade flere prøve?|Så man kan se, om resultatet går igen|Så alle kan få noget at spise|Så forsøget varer meget længere|Så man kan vinde en præmie|Tænk på, om én person kan være tilfældig.`,
 gaade:`Jeg sidder i dit hoved og lader dig se.|Øjet|Foden|Hånden|Maven
 Jeg lader dig høre lyde. Der er to af mig.|Ørerne|Øjnene|Hænderne|Fødderne
 Jeg sidder midt i dit ansigt og lugter.|Næsen|Munden|Øret|Hagen
@@ -819,7 +824,7 @@ Jeg dækker kroppen og mærker varme og kulde.|Huden|Hjertet|Maven|Hjernen
 Jeg er det, du skal have ti timer af hver nat.|Søvn|Slik|Skærm|Sodavand`,
 hvem:`Jeg er et stof i frugt og grønt, som kroppen har brug for.|Vitaminet|Sukkeret|Støjen|Skyggen
 Jeg er den sans, der bruger ørerne.|Hørelsen|Synet|Lugtesansen|Smagssansen
-Jeg er det, du gør, når du renser hænder for bakterier.|Vasker hænder|Hopper|Spiser slik|Sover
+Jeg skummer, når du gnider mig mellem hænderne. Jeg fjerner bakterier.|Sæben|Tandbørsten|Kammen|Håndklædet
 Jeg er de små ting på tungen, der smager.|Smagsløgene|Tænderne|Tonsillerne|Hårene`,
 sf:`Frugt og grønt er sundt at spise hver dag.|S|De giver vitaminer.
 Man skal børste tænder en gang om måneden.|F|To gange om dagen.
@@ -829,25 +834,25 @@ Hjernen modtager beskeder fra sanserne.|S|Det sker gennem nerver.
 Det er sundt at spise slik hver dag.|F|Slik skal kun spises en sjælden gang.
 Det er vigtigt at sove nok.|S|Børn skal have cirka ti timer.
 Man smager med ørerne.|F|Man smager med tungen.`,
-af:{tit:'Saras søvn i timer',k0:'Nat til',k1:'Timer',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],pre:'natten til ',ting:'timer',lo:7,hi:13,e:'😴',mx:'Natten til hvilken dag sov Sara længst?',mn:'Natten til hvilken dag sov Sara kortest?',all:'i alle nætterne',kp:['I','nætter'],V:l=>`Hvor mange timer sov Sara natten til ${l}?`,D:(a,b)=>`Hvor mange timer længere sov Sara natten til ${a} end natten til ${b}?`,S2:(a,b)=>`Hvor mange timer sov Sara i alt natten til ${a} og natten til ${b}?`,T:'Hvor mange timer sov Sara i alt i de nætter?',kq:K=>`I hvor mange nætter sov Sara mere end ${K} timer?`,pic:{s:[1,2],lo:[7,4],hi:[12,7]}}},
+af:{tit:'Saras søvn i timer',k0:'Nat til',k1:'Timer',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],pre:'natten til ',ting:'timer',lo:7,hi:12,e:'😴',mx:'Natten til hvilken dag sov Sara længst?',mn:'Natten til hvilken dag sov Sara kortest?',all:'i alle nætterne',kp:['I','nætter'],V:l=>`Hvor mange timer sov Sara natten til ${l}?`,D:(a,b)=>`Hvor mange timer længere sov Sara natten til ${a} end natten til ${b}?`,S2:(a,b)=>`Hvor mange timer sov Sara i alt natten til ${a} og natten til ${b}?`,T:'Hvor mange timer sov Sara i alt i de nætter?',kq:K=>`I hvor mange nætter sov Sara mere end ${K} timer?`,pic:{s:[1,2],lo:[7,4],hi:[12,7]}}},
 A:{th:'Tænk på, hvordan sanserne sender beskeder til hjernen.',sh:'Tænk på, hvilken del af kroppen der arbejder med sansen.',sfh:'Tænk på øjet, øret, nerverne og reaktionstid.',
-tx:[['Lyset kommer ind gennem pupillen, som er et sort hul midt i øjet. I mørke bliver pupillen stor, så der kommer mere lys ind. I stærkt lys bliver den lille. Bag i øjet sidder nethinden. Den sender billedet til hjernen gennem synsnerven. Ørerne fanger lyd. Lyden får trommehinden til at vibrere, og små knogler i øret sender vibrationerne videre til hjernen.',`Hvad sker der med pupillen, når det er mørkt?|Den bliver stor|Den bliver lille|Den bliver rød|Den bliver firkantet|Læs anden og tredje sætning.
-Hvad sidder bag i øjet?|Nethinden|Trommehinden|Tungen|Næsen|Find sætningen om billedet.
-Hvad gør trommehinden, når lyd rammer den?|Vibrerer|Fryser|Smelter|Bliver hård|Læs den sidste sætning.
-Hvad sender billedet til hjernen?|Synsnerven|Trommehinden|Pupillen|Tungen|Læs om nethinden.`],
-['Alle sanser sender beskeder gennem nerver til hjernen. Reaktionstid er den tid, der går, fra du ser eller hører noget, til du gør noget. Man kan måle den ved at gribe en lineal, som en ven slipper. Jo kortere linealen når at falde, før du griber den, jo hurtigere er din reaktion. Træthed og støj kan gøre reaktionstiden længere. Smagsløgene på tungen kan skelne mellem sødt, surt, salt og bittert.',`Hvad er reaktionstid?|Tiden fra du ser noget, til du gør noget|Tiden du sover om natten i din seng|Tiden, maden tager at blive varm i ovnen|Tiden du bruger på at tænke på mad|Læs anden sætning.
+tx:[['Lyset kommer ind gennem pupillen, som er et sort hul midt i øjet. I mørke bliver pupillen stor, så der kommer mere lys ind. I stærkt lys bliver den lille. Bag i øjet sidder nethinden. Den sender billedet til hjernen gennem synsnerven. Ørerne fanger lyd. Lyden får trommehinden til at vibrere, og små knogler sender vibrationerne videre ind i øret. En nerve sender beskeden til hjernen.',`Hvad sker der med pupillen, når det er mørkt?|Den bliver stor|Den bliver lille|Den bliver rød|Den bliver firkantet|Læs anden og tredje sætning.
+Hvad sidder bag i øjet?|Nethinden|Trommehinden|Tungen|Næsen|Find sætningen, der begynder med »Bag i øjet«.
+Hvad gør trommehinden, når lyd rammer den?|Vibrerer|Fryser|Smelter|Bliver hård|Læs sætningen lige efter »Ørerne fanger lyd«.
+Hvad sender billedet til hjernen?|Synsnerven|Trommehinden|Pupillen|Tungen|Læs sætningen lige efter den om nethinden.`],
+['Alle sanser sender beskeder gennem nerver til hjernen. Reaktionstid er den tid, der går, fra du ser eller hører noget, til du gør noget. Man kan måle den ved at gribe en lineal, som en ven slipper. Jo kortere linealen når at falde, før du griber den, jo hurtigere er din reaktion. Træthed og støj kan gøre reaktionstiden længere. Smagsløgene på tungen kan skelne mellem sødt, surt, salt, bittert og umami, som er smagen i fx kød og ost.',`Hvad er reaktionstid?|Tiden fra du ser noget, til du gør noget|Tiden du sover om natten i din seng|Tiden, maden tager at blive varm i ovnen|Tiden du bruger på at tænke på mad|Læs anden sætning.
 Hvad betyder det, at linealen faldt kort?|Du reagerede hurtigt|Du reagerede langsomt|Du var ikke med|Linealen var kort|Læs sætningen om lineal.
 Hvad kan gøre reaktionstiden længere?|Træthed|Hvile|Motion|God søvn|Find næstsidste sætning.
-Hvilke fire smage kan tungen skelne mellem?|Sødt, surt, salt og bittert|Rødt, blåt, grønt og gult og lilla|Varmt, koldt, vådt og tørt og fugtigt|Hårdt, blødt, ru og glat og blankt|Læs sidste sætning.`]],
-ord:`pupil|sort hul midt i øjet, som lader lys komme ind|I mørke bliver ___ stor.
-nethinde|lag bag i øjet, der opfanger billedet|Billedet rammer ___ bag i øjet.
-synsnerve|nerve, der sender billedet fra øjet til hjernen|Billedet går gennem ___ til hjernen.
-trommehinde|tynd hinde i øret, der vibrerer, når lyd rammer den|Lyden får ___ til at vibrere.
-vibration|hurtig rystelse frem og tilbage|Lyd er ___ i luften.
+Hvilke smage kan tungen skelne mellem?|Sødt, surt, salt, bittert og umami|Rødt, blåt, grønt, gult og lilla|Varmt, koldt, vådt, tørt og fugtigt|Hårdt, blødt, ru, glat og blankt|Læs sidste sætning.`]],
+ord:`pupil|sort hul midt i øjet, som lader lys komme ind|I mørke bliver øjets ___ stor.
+nethinde|lag bag i øjet, der opfanger billedet|Bag i øjet sidder en ___, der opfanger billedet.|synsnerve,nerve
+synsnerve|nerve, der sender billedet fra øjet til hjernen|Øjets ___ sender billedet til hjernen.|nethinde,nerve,pupil
+trommehinde|tynd hinde i øret, der vibrerer, når lyd rammer den|Når lyd rammer øret, vibrerer en tynd ___.|nerve
+vibration|hurtig rystelse frem og tilbage|Lyd er en hurtig ___ i luften.
 nerve|tynd tråd, der sender beskeder mellem kroppen og hjernen|En ___ sender beskeder fra huden til hjernen.
-reaktionstid|tiden fra du opfatter noget, til du reagerer|Din ___ måles med en lineal.
+reaktionstid|tiden fra du opfatter noget, til du reagerer|Din ___ kan måles med en lineal, der falder.
 smagsløg|små sanseceller på tungen, der smager|Tungen smager med sine ___.
-lugtesans|evnen til at opfatte dufte|Nysen skyldes ofte, at ___ opfatter støv.`,
+lugtesans|evnen til at opfatte dufte|Med din ___ kan du opdage røg, før du ser ilden.|nerve`,
 oev:`Hvorfor bliver pupillen stor i mørke?|Der skal komme mere lys ind|Øjet vil lukke sig helt til|Pupillen er sulten efter lys|Øjet bliver koldt i mørket|Tænk på, hvad man gør i et mørkt rum.
 Hvorfor bliver pupillen lille i stærkt lys?|Så der ikke kommer for meget lys ind|Så øjet kan se mørkere billeder|Så øjet bliver koldt og trækker sig sammen|Så øjet kan lugte bedre i lys|Tænk på solbriller.
 Hvad sender nerverne?|Beskeder mellem kroppen og hjernen|Mad fra munden til maven og tarmene|Luft fra næsen til lungerne og blodet|Vand fra huden til hjernen og hjertet|Tænk på sanserne.
@@ -857,33 +862,33 @@ Hvilken sans bruger du til at mærke, om en overflade er ru?|Følesansen|Synet|H
 Hvad sker der med din reaktionstid, når du er meget træt?|Den bliver længere|Den bliver kortere|Den forsvinder|Den bliver et tal|Tænk på, hvordan man føler sig, når man er træt.
 Hvorfor kan et barn høre en lyd bag sig, selv om det ikke ser den?|Ørerne opfanger lyden fra alle sider|Øjnene kan se bagud i hovedet|Hjernen kan se rundt om hovedet|Huden hører lyden fra alle sider|Tænk på ørernes opgave.
 Hvilken sans advarer dig mod røg, før du ser flammerne?|Lugtesansen|Smagssansen|Hørelsen|Følesansen|Tænk på, hvad man mærker først.
-Hvorfor kan man nogle gange få svimmelhed af at dreje rundt?|Balancesansen i øret bliver forvirret|Øjnene bliver for store og tunge|Tungen bliver stiv af at dreje rundt|Hjertet stopper et øjeblik, når man drejer|Tænk på øret.
+Hvorfor kan man blive svimmel af at dreje rundt?|Balancesansen i øret bliver forvirret|Øjnene bliver for store og tunge|Tungen bliver stiv af at dreje rundt|Hjertet stopper et øjeblik, når man drejer|Tænk på øret.
 Hvorfor er det vigtigt, at hjernen kan sammenligne sansernes beskeder?|Så den forstår, hvad der sker omkring os|Så vi får større øjne og ører|Så vi kan sove mere om natten|Så vi kan glemme alt, hvad vi har set|Tænk på, at sanserne arbejder sammen.
 Hvorfor bruger man høreværn ved meget høj lyd?|For at beskytte hørelsen|For at høre bedre ting langt væk|For at få varme ører|For at tale højere|Tænk på, hvad meget høj lyd kan gøre.`,
-sort:`pupillen|syn|👁️
-nethinden|syn
-linsen|syn
-trommehinden|hørelse|👂
-øregangen|hørelse
-ørebenene|hørelse
-næsen|lugt|👃
-næsehulen|lugt
-lugtecellerne|lugt
-huden|følelse|✋
-fingerspidserne|følelse
-nerveenderne i huden|følelse`,
-sp:'Hvilken sans arbejder <b>{x}</b> med?',
+sort:`pupillen|synet|👁️
+nethinden|synet
+linsen|synet
+trommehinden|hørelsen|👂
+øregangen|hørelsen
+ørebenene|hørelsen
+næsen|lugtesansen|👃
+næsehulen|lugtesansen
+cellerne øverst i næsen|lugtesansen
+huden|følesansen|✋
+fingerspidserne|følesansen
+nerveenderne i huden|følesansen`,
+sp:'Hvilken sans arbejder <b>{x}</b> med?',sv:c=>`Hvilken del af kroppen hører til <b>${c}</b>?`,
 fors:`Du vil måle reaktionstid med en lineal. Hvad måler du?|Hvor langt linealen når at falde|Hvor tung linealen er i gram|Hvilken farve linealen har på ryggen|Hvad linealen koster i butikken|Jo kortere fald, jo hurtigere reaktion.
 Du vil sammenligne reaktionstiden med højre og venstre hånd. Hvad ændrer du?|Hånden|Linealen|Personen|Gulvet|Kun én ting ændres.
-Hvad skal være ens i begge forsøg?|Linealen, personen, og hvordan den slippes|Hånden, der griber linealen|Hvem der vinder, når man konkurrerer|Dagens vejr udenfor vinduerne|Alt andet end det, du ændrer, skal være ens.
-Du prøver 5 gange med hver hånd og skriver tallene i en tabel. Hvorfor?|Én måling kan være tilfældig|Fordi tabellen er stor|Fordi man altid skal bruge 5|Fordi det er pænere|Mange målinger giver sikrere resultat.
-Højre hånd: 14, 12, 15, 13, 11 cm. Venstre hånd: 18, 20, 17, 19, 21 cm. Hvad er konklusionen?|Højre hånd reagerede hurtigere|Venstre hånd reagerede hurtigere|Ingen forskel|Linealen var forkert|Sammenlign tallenes størrelse.
+Du undersøger, om højre eller venstre hånd griber en lineal hurtigst. Hvad skal være ens begge gange?|Linealen, personen, og hvordan den slippes|Hånden, der griber linealen|Hvor langt linealen når at falde|Hvor mange der ser på imens|Alt andet end det, du ændrer, skal være ens.
+Du måler reaktionstid med en lineal, 5 gange med hver hånd. Hvorfor måler du ikke kun én gang?|Én måling kan være tilfældig|Fordi tabellen er stor|Fordi man altid skal bruge 5|Fordi det er pænere|Mange målinger giver sikrere resultat.
+Du griber en lineal, der falder. Højre hånd: 14, 12, 15, 13, 11 cm. Venstre hånd: 18, 20, 17, 19, 21 cm. Hvad er konklusionen?|Højre hånd reagerede hurtigere|Venstre hånd reagerede hurtigere|Ingen forskel|Linealen var forkert|Sammenlign tallenes størrelse.
 Hvorfor er en lineal et godt redskab til at måle reaktionstid?|Man kan aflæse faldlængden i cm|Den kan lyse, når man tænder den|Den kan summe, når den falder|Den kan måle varme og kulde|Tænk på, hvad man aflæser på linealen.
-Hvorfor skal ens ven slippe linealen uden at give besked?|Så du ikke kan gætte tidspunktet|Så linealen bliver varm i hånden|Så det er sjovere at være med|Så linealen kan falde meget langt|Tænk på, hvad forsøget måler.
-Hvad kan du gøre for at gøre forsøget sikrere?|Sidde ned og have en voksen med|Stå på en stol og række op|Løbe rundt, mens man griber|Bruge en glasflaske i stedet for linealen|Tænk på sikkerhed.`,
+Du måler din reaktionstid. Hvorfor skal din ven slippe linealen uden at sige til?|Så du ikke kan gætte tidspunktet|Så linealen bliver varm i hånden|Så det er sjovere at være med|Så linealen kan falde meget langt|Tænk på, hvad forsøget måler.
+Du griber en lineal, der falder. Hvordan gør du forsøget mest sikkert?|Sidde ned og have en voksen med|Stå på en stol og række op|Løbe rundt, mens man griber|Bruge en glasflaske i stedet for linealen|Tænk på sikkerhed.`,
 gaade:`Jeg er det sorte hul i øjet, der bliver stort i mørke.|Pupillen|Nethinden|Linsen|Øjenlåget
 Jeg er en tynd hinde i øret, der vibrerer af lyd.|Trommehinden|Nethinden|Pupillen|Tungen
-Jeg er en tynd tråd, der sender beskeder til hjernen.|Nerven|Sener|Blodåren|Hårene
+Jeg er en tynd tråd, der sender beskeder til hjernen.|Nerven|Senen|Blodåren|Håret
 Jeg er det, der måles, når du griber en lineal.|Reaktionstiden|Højden|Vægten|Farven
 Jeg er små sanseceller, der sidder på tungen.|Smagsløgene|Nethinden|Tænderne|Næsen`,
 hvem:`Jeg er sansen, der gør, at du kan se billeder.|Synet|Hørelsen|Smagssansen|Følesansen
@@ -898,14 +903,14 @@ Nethinden opfanger billedet i øjet.|S|Den sender det videre.
 Lyd er vibrationer i luften.|S|De rammer trommehinden.
 Smagsløg sidder på hænderne.|F|De sidder på tungen.
 Tunge og næse arbejder sammen om smag.|S|Smag og lugt hænger tæt sammen.`,
-af:{tit:'Reaktionstid: hvor langt faldt linealen (cm)',k0:'Barn',k1:'Cm',lab:['Ali','Bea','Carl','Dina','Emil','Frida'],pre:'',ting:'cm',lo:6,hi:30,e:'📏',mx:'Hvem lod linealen falde længst?',mn:'Hvem greb hurtigst, altså fik linealen til at falde kortest?',all:'for alle børnene',kp:['For','børn'],V:l=>`Hvor mange cm faldt linealen for ${l}?`,D:(a,b)=>`Hvor mange cm længere faldt linealen for ${a} end for ${b}?`,S2:(a,b)=>`Hvor mange cm faldt linealen i alt for ${a} og ${b}?`,T:'Hvor mange cm faldt linealen i alt for alle børnene?',kq:K=>`Hvor mange børn lod linealen falde mere end ${K} cm?`,pic:{s:[2,4],lo:[2,2],hi:[9,7]}}}});
+af:{tit:'Reaktionstid: hvor langt faldt linealen (cm)',k0:'Barn',k1:'Cm',lab:['Ali','Bea','Carl','Dina','Emil','Frida'],pre:'',nosum:1,ting:'cm',lo:6,hi:30,e:'📏',mx:'Hvem lod linealen falde længst?',mn:'Hvem greb hurtigst? Hos det barn faldt linealen kortest.',all:'for alle børnene',kp:['For','børn'],V:l=>`Hvor mange cm faldt linealen for ${l}?`,D:(a,b)=>`Hvor mange cm længere faldt linealen for ${a} end for ${b}?`,R:'Hvor mange cm er der mellem det længste og det korteste fald?',kq:K=>`Hvor mange børn lod linealen falde mere end ${K} cm?`,pic:{s:[2,4],lo:[2,2],hi:[9,7]}}}});
 /* ===== Del 6: Stoffer og materialer ===== */
 SK[6]={p:'Vælg tre ting i dit hjem. Skriv, hvad de er lavet af, og hvorfor det materiale passer til tingen. Skriv også om vand som fast stof, væske og luftart.',b:['Jeg har skrevet tre ting og deres materialer.','Jeg har skrevet, hvorfor et materiale passer til tingen.'],a:['Jeg har forklaret, hvad der sker med vand, når det smelter eller fordamper.','Jeg har brugt mindst tre fagord fra delen.']};
 DEL(6,{sk:'nstof',ids:['n3_ma'],
 t:['Opdag: Materialer og deres egenskaber','Lær fagordene: Stoffer','Øv dig: Flyder eller synker?','Sortér: Hvad er det lavet af?','Undersøg som en forsker: Flyd og synk','Aflæs: Materialer i klassen','Hav det sjovt: Materialer','Skriv selv: Tingene i mit hjem'],
 tA:['Opdag: Partikler og tilstandsformer','Lær fagordene: Tilstandsændringer','Øv dig: Smelte, fryse og fordampe','Sortér: Fast, flydende eller luftart?','Undersøg som en forsker: Is og salt','Aflæs: Isen smelter','Hav det sjovt: Stoffer','Skriv selv: Vandets former'],
 B:{th:'Tænk på materialernes egenskaber og på stoffernes former.',sh:'Tænk på, hvad tingen bruges til, og hvordan den føles.',sfh:'Tænk på materialer, flyd og synk og vandets former.',
-tx:[['Alle ting er lavet af materialer. Metal er hårdt og leder varme. Træ er hårdt og kan saves. Plast er let, og den kan formes. Glas er hårdt og gennemsigtigt, men det kan gå i stykker. Gummi kan strækkes og springer tilbage. Stof er blødt og bøjeligt. Man vælger materiale efter, hvad tingen skal bruges til.',`Hvilket materiale kan man se igennem?|Glas|Træ|Metal|Gummi|Læs om glas.
+tx:[['Alle ting er lavet af materialer. Metal er hårdt og leder varme. Træ er hårdt og kan saves. Plast er let, og den kan formes. Glas er hårdt og gennemsigtigt, men det kan gå i stykker. Gummi kan strækkes og springer tilbage. Stof er blødt og bøjeligt. Man vælger materiale efter, hvad tingen skal bruges til.',`Hvilket materiale kan man se igennem?|Glas|Træ|Metal|Gummi|Find ordet gennemsigtigt.
 Hvilket materiale kan strækkes?|Gummi|Metal|Glas|Træ|Find sætningen om at springe tilbage.
 Hvorfor laver man gryder af metal?|Metal leder varme|Metal er blødt|Metal kan strækkes|Metal er gennemsigtigt|Læs sætningen om metal.
 Hvad vælger man materiale efter?|Hvad tingen skal bruges til|Hvad der er pænest at se på|Hvad der er tungest at løfte|Tilfældigt, hvad man lige har|Læs sidste sætning.`],
@@ -917,18 +922,18 @@ Hvad er sandt om et søm af jern?|Det synker|Det flyder altid|Det smelter|Det bl
 Hvad sker der, når is bliver varm?|Den smelter|Den fryser|Den vokser|Den bliver sort|Læs sætningen om varm is.
 Hvad er vanddamp?|En luftart|En væske|Et fast stof|En sten|Læs sætningen om damp.
 Hvad sker der, når damp møder noget koldt?|Den bliver til vanddråber|Den bliver til sne og falder|Den bliver til sten og synker|Den bliver sort og lugter|Læs sidste sætning.`]],
-ord:`materiale|det, en ting er lavet af|Træ og metal er ___.
+ord:`materiale|det, en ting er lavet af|Træ er et godt ___ til et bord.|fast stof
 egenskab|noget, der kendetegner et materiale, fx hård eller blød|At være hård er en ___ ved metal.
-gennemsigtig|man kan se igennem den|Glas er ___.
-bøjelig|kan bøjes uden at gå i stykker|Gummi er ___.
+gennemsigtig|man kan se igennem den|En vinduesrude er ___.|materiale,bøjelig
+bøjelig|kan bøjes uden at gå i stykker|En gummislange er ___ og kan rulles sammen.|materiale,gennemsigtig
 flyde|blive oppe på overfladen af vand|En kork kan ___ på vandet.
 synke|sænke sig ned i vandet|En sten vil ___ i vandet.
-fast stof|stof, der har sin egen form|En sten er et ___.
+fast stof|stof, der har sin egen form|En sten er et ___.|materiale
 væske|stof, der kan hældes, og som tager formen af karret|Vand er en ___.
 luftart|stof, der fylder hele rummet, fx luft|Vanddamp er en ___.
-smelte|blive fra fast til flydende, når det varmes|Is vil ___ i solen.`,
+smelte|blive fra fast til flydende, når det varmes|Is vil ___ i solen.|flyde`,
 oev:`Hvad er en blyant ofte lavet af?|Træ|Glas|Gummi|Sten|Tænk på, hvad den holdes af.
-Hvad er et vindue lavet af?|Glas|Træ|Gummi|Stof
+Hvad er en vinduesrude lavet af?|Glas|Træ|Gummi|Stof
 Hvad er en ballon lavet af?|Gummi|Metal|Glas|Træ
 Hvad er en T-shirt lavet af?|Stof|Metal|Glas|Træ
 Hvad er en nøgle lavet af?|Metal|Stof|Papir|Gummi
@@ -941,7 +946,7 @@ Flyder eller synker et æble?|Flyder|Synker|Smelter|Brænder|Der er luft inde i 
 Hvad sker der med en isterning i solen?|Den smelter|Den fryser|Den bliver til sten|Den bliver tungere
 Hvad sker der med vand i fryseren?|Det fryser til is|Det bliver til damp|Det bliver til sten|Det bliver til luft
 Hvad sker der med vand, der koger i en gryde?|Det bliver til damp|Det bliver til is|Det bliver til sten|Det bliver til mælk
-Hvad er salt i vand, hvis du rører rundt?|Det opløses|Det bliver til sten|Det flyder altid|Det bliver til damp|Saltet er der stadig, men man kan ikke se det.
+Hvad sker der med salt i vand, når du rører rundt?|Det opløses|Det bliver til sten|Det flyder altid|Det bliver til damp|Saltet er der stadig, men man kan ikke se det.
 Hvilket materiale kan genbruges igen og igen?|Glas|Hår|Sne|Duft`,
 sort:`ispinden|træ|🪵
 blyanten|træ|✏️
@@ -952,7 +957,7 @@ sømmet|metal
 legoklodsen|plast
 tandbørsten|plast|🪥
 yoghurtbægeret|plast
-vinduet|glas|🪟
+vinduesruden|glas|🪟
 spejlet|glas
 syltetøjsglasset|glas
 ballonen|gummi|🎈
@@ -961,24 +966,24 @@ cykeldækket|gummi
 sokken|stof|🧦
 T-shirten|stof|👕
 viskestykket|stof`,
-sp:'Hvad er <b>{x}</b> lavet af?',
+sp:'Hvad er <b>{x}</b> lavet af?',sv:c=>`Hvilken af disse er lavet af <b>${c}</b>?`,
 fors:`Du vil undersøge, hvilke ting der flyder i en balje vand. Hvad gætter du på om en træklods?|At den flyder|At den synker|At den bliver blå|At den smelter|Tænk på, hvad du har set i en balje.
-Hvad skal du gøre, før du lægger tingene i vandet?|Gætte på, om de flyder eller synker|Tørre dem i solen og lægge dem væk|Male dem med farver og lak|Give dem navne og tegne dem|Gæt først, og undersøg så.
-Du lægger tingene i vandet og skriver ned, hvad der sker. Hvad er det?|Resultater|Hypoteser|Spørgsmål|Redskaber|Det er det, du ser.
+Du undersøger, hvilke ting der flyder i en balje vand. Hvad gør du, før du lægger tingene i vandet?|Gætte på, om de flyder eller synker|Tørre dem i solen og lægge dem væk|Male dem med farver og lak|Give dem navne og tegne dem|Gæt først, og undersøg så.
+Du lægger ting i en balje vand og skriver ned, om de flyder. Hvad er det, du skriver?|Resultater|Hypoteser|Spørgsmål|Redskaber|Det er det, du ser.
 En ting af plast flød, og en ting af jern sank. Hvad er konklusionen?|Materialet er med til at afgøre, om noget flyder|Alt flyder altid på vand uden undtagelse|Alt synker altid i vand uden undtagelse|Plast er tungere end jern og synker|Sammenlign de to ting.
 Du lægger en tom plastikflaske med låg i vandet. Hvad sker der?|Den flyder, for den er fyldt med luft|Den synker straks som en sten|Den smelter ned til en tynd plade|Den bliver til damp med det samme|Luft er let.
 Hvorfor skal en voksen hjælpe, når du bruger vand og elektricitet i nærheden?|Så der ikke sker ulykker|Så vandet bliver varmt i baljen|Så tingene flyder bedre i vandet|Så der bliver mere vand i baljen|Vand og strøm er farligt sammen.
-Du vil sammenligne, om flere ting af samme størrelse flyder. Hvad skal være ens?|Vandmængden og tingens størrelse|Materialerne, som du ændrer|Navnene på tingene i baljen|Farverne på tingene i baljen|Tænk på, hvad der ikke må ændres.
+Du undersøger, om træ, plast og metal flyder i vand. Hvad skal være ens?|Vandmængden og tingenes størrelse|Materialet, som tingene er lavet af|Om tingene flyder eller synker|Farverne på tingene i baljen|Tænk på, hvad der ikke må ændres.
 Du får et resultat, du ikke havde gættet. Hvad gør du?|Skriver det ned og undrer dig|Retter det til dit gæt|Smider det ud|Lader som om, det aldrig skete|Overraskelser kan være spændende.`,
 gaade:`Jeg er hård og gennemsigtig. Man kan se igennem mig, men jeg kan gå i stykker.|Glas|Træ|Metal|Gummi
-Jeg er let og kan formes. Mange legetøj og flasker er lavet af mig.|Plast|Sten|Glas|Metal
+Jeg er let og kan formes. Meget legetøj og mange flasker er lavet af mig.|Plast|Sten|Glas|Metal
 Jeg kan strækkes og springe tilbage. Ballonen er lavet af mig.|Gummi|Metal|Træ|Glas
-Jeg er hårdt og leder varme. Gryder og nøgler er lavet af mig.|Metal|Papir|Stof|Gummi
-Jeg er blødt og bøjeligt. Tøjet er ofte lavet af mig.|Stof|Metal|Glas|Sten
+Jeg er hård og leder varme. Gryder og nøgler er lavet af mig.|Metal|Papir|Stof|Gummi
+Jeg er blød og bøjelig. Tøjet er ofte lavet af mig.|Stof|Metal|Glas|Sten
 Jeg er fast, men bliver til vand, når jeg bliver varm.|Isen|Stenen|Sandet|Træet`,
 hvem:`Jeg kommer fra træer. Du kan tegne på mig.|Papir|Glas|Metal|Gummi
 Jeg er et stof, der kan hældes og tager formen af karret.|Væsken|Stenen|Metallet|Papiret
-Jeg er luft i form af damp, når vand koger.|Vanddampen|Isen|Stenen|Mælken
+Jeg er vand som luftart. Jeg kommer, når vand koger.|Vanddampen|Isen|Stenen|Mælken
 Jeg er den form, en isterning har.|Fast|Flydende|Luftart|Damp`,
 sf:`Metal er gennemsigtigt.|F|Man kan ikke se igennem metal. Glas er gennemsigtigt.
 Træ kan flyde på vand.|S|Det er let i forhold til sin størrelse.
@@ -987,7 +992,7 @@ Is er et fast stof.|S|Isen har sin egen form.
 Vand er en luftart.|F|Vand er flydende. Vanddamp er en luftart.
 Et stålskib kan flyde, fordi det er hult.|S|Det er fyldt med luft.
 Gummi kan strækkes.|S|Det springer tilbage.
-Damp bliver til is, når den møder noget koldt.|F|Den bliver til vanddråber.`,
+Damp kan blive til vanddråber, når den møder noget koldt.|S|Det ser du på spejlet i et varmt badeværelse.`,
 af:{tit:'Ting i klassen fordelt på materiale',k0:'Materiale',k1:'Antal ting',lab:['træ','metal','plast','glas','papir','stof'],pre:'',ting:'ting',lo:2,hi:20,e:'🧱',mx:'Hvilket materiale var der flest ting af?',mn:'Hvilket materiale var der færrest ting af?',all:'i alt',kp:['Af','materialer'],V:l=>`Hvor mange ting var lavet af ${l}?`,D:(a,b)=>`Hvor mange flere ting var lavet af ${a} end af ${b}?`,S2:(a,b)=>`Hvor mange ting var lavet af ${a} og ${b} tilsammen?`,T:'Hvor mange ting var der i alt?',kq:K=>`Af hvor mange materialer var der mere end ${K} ting?`}},
 A:{th:'Tænk på partikler og på, hvad varme gør ved stoffer.',sh:'Tænk på, om stoffet har egen form, kan hældes eller fylder hele rummet.',sfh:'Tænk på partikler, smeltning, fordampning og opløsning.',
 tx:[['Alt stof er lavet af helt små dele, som man kalder partikler. I et fast stof sidder partiklerne tæt og holder fast i hinanden. De kan kun vibrere på stedet. I en væske kan partiklerne glide forbi hinanden, så væsken kan hældes. I en luftart er partiklerne langt fra hinanden og bevæger sig frit. Derfor fylder luft hele rummet. Varme får partiklerne til at bevæge sig hurtigere.',`Hvad er alt stof lavet af?|Helt små partikler|Kun luft og ingenting andet|Kun vand i forskellige former|Små lysglimt fra solen|Læs første sætning.
@@ -998,15 +1003,15 @@ Hvad gør varme ved partiklerne?|De bevæger sig hurtigere|De sidder helt stille
 Ved hvilken temperatur smelter is?|0 grader|50 grader|100 grader|20 grader|Læs sætningen om is.
 Hvad sker der med saltet, når det opløses i vand?|Det er der stadig, men man kan ikke se det|Det bliver til vand, og saltet er væk|Det forsvinder helt, når man rører rundt|Det bliver til sukker, når vandet er lunkent|Læs sætningen om salt.
 Hvad bliver tilbage, når saltvand fordamper?|Salt|Ingenting|Sukker|Sand|Læs sidste sætning.`]],
-ord:`partikel|helt lille del, som alt stof er lavet af|Alt stof består af små ___.
-tilstandsform|om et stof er fast, flydende eller luftart|Is og vand har to forskellige ___.
-smelte|gå fra fast til flydende ved varme|Smør vil ___ i en varm pande.
+ord:`partikel|helt lille del, som alt stof er lavet af|En ___ er så lille, at du ikke kan se den.
+tilstandsform|om et stof er fast, flydende eller luftart|Fast er én ___, og flydende er en anden.
+smelte|gå fra fast til flydende ved varme|Smør vil ___ på en varm pande.|fordampe
 størkne|gå fra flydende til fast ved kulde|Vand vil ___ til is i fryseren.
-fordampe|gå fra flydende til luftart ved varme|Vandpytten vil ___ i solen.
+fordampe|gå fra flydende til luftart ved varme|Vandpytten vil ___ i solen.|smelte
 kondensere|gå fra luftart til flydende ved afkøling|Dampen vil ___ på det kolde spejl.
 smeltepunkt|den temperatur, hvor et fast stof smelter|Vands ___ er 0 grader.
 kogepunkt|den temperatur, hvor en væske koger og bliver til damp|Vands ___ er 100 grader.
-opløse|blandes så fint, at man ikke kan se det|Sukker vil ___ i varm te.`,
+opløse|blande et stof så fint i en væske, at man ikke kan se det|Du kan ___ sukker i varm te.|smelte`,
 oev:`Hvad sker der med partiklerne, når is smelter?|De begynder at glide forbi hinanden|De sidder helt stille og tæt på hinanden|De bliver til sne og falder ned|De bliver større og tungere end før|Tænk på forskellen på fast stof og væske.
 Hvorfor fylder en luftart hele rummet?|Partiklerne bevæger sig frit og langt fra hinanden|Partiklerne sidder fast og tæt, men fylder meget|Partiklerne er store og fylder hele rummet ud|Der er ingen partikler i luft, kun tomrum|Tænk på, hvor tæt partiklerne sidder.
 Hvad kalder man det, når en væske bliver til fast stof?|Størkning|Smeltning|Fordampning|Opløsning
@@ -1020,7 +1025,7 @@ Hvilken tilstand har helium i en ballon?|Luftart|Fast|Flydende|Is
 Hvad sker der med vand ved 0 grader?|Det kan fryse til is|Det koger og bliver til damp|Det bliver til luft med det samme|Det bliver til olie
 Hvad sker der med vand ved 100 grader?|Det koger og bliver til damp|Det fryser og bliver hårdt som is|Det bliver til sne og falder ned|Det bliver til sten i bunden|Tænk på en gryde.`,
 sort:`stenen|fast|🪨
-isen|fast|🧊
+jernsømmet|fast
 træet|fast
 vandet|flydende|💧
 mælken|flydende|🥛
@@ -1029,15 +1034,15 @@ luften|luftart
 vanddampen|luftart
 ilten|luftart
 kuldioxiden|luftart`,
-sp:'I hvilken tilstand er <b>{x}</b> ved stuetemperatur?',
+sp:'I hvilken tilstand er <b>{x}</b> ved stuetemperatur?',sv:{fast:'Hvilken af disse er <b>fast</b> ved stuetemperatur?',flydende:'Hvilken af disse er <b>flydende</b> ved stuetemperatur?',luftart:'Hvilken af disse er en <b>luftart</b> ved stuetemperatur?'},
 fors:`Du vil undersøge, om en isterning smelter hurtigere på metal eller træ. Hvad ændrer du?|Underlaget|Isterningens størrelse|Rummets temperatur|Hvem der kigger|Kun én ting ændres.
-Hvad skal være ens i forsøget?|Isterningernes størrelse og temperaturen i rummet|Underlaget, som er det eneste, du ændrer med vilje|Hvilken isterning der smelter først|Farven på bordet og på tallerkenen|Alt andet end underlaget skal være ens.
-Du måler, hvor lang tid det tager, før isterningen er helt smeltet. Hvad bruger du?|Et stopur|En lineal|En vægt|Et termometer|Hvad måler tid?
+Du undersøger, om en isterning smelter hurtigst på metal eller træ. Hvad skal være ens?|Isterningernes størrelse og temperaturen i rummet|Underlaget, som isterningerne ligger på|Hvilken isterning der smelter først|Farven på bordet og på tallerkenen|Alt andet end underlaget skal være ens.
+Du måler, hvor lang tid det tager, før en isterning er helt smeltet. Hvad bruger du?|Et stopur|En lineal|En vægt|Et termometer|Hvad måler tid?
 Isterningen smeltede på 4 minutter på metal og 9 minutter på træ. Hvad er konklusionen?|Isen smeltede hurtigst på metal|Isen smeltede hurtigst på træ|Isen smeltede lige hurtigt overalt|Isen smeltede slet ikke på noget|Sammenlign 4 og 9.
-Metal leder varme godt. Hvordan kan det forklare resultatet?|Varmen fra rummet flyttede hurtigere ind i isen via metallet|Metal er altid koldere end træ, så det sparer isen for varme|Isen blev slidt af metallets ru overflade, så den smeltede|Træ er tungt og presser isen sammen, så den smelter hurtigere|Tænk på, hvad leder varme.
+En isterning smelter hurtigere på metal end på træ. Hvordan kan man forklare det?|Varmen fra rummet flytter sig hurtigere ind i isen via metallet|Metal er altid koldere end træ, så det sparer isen for varme|Isen bliver slidt af metallets ru overflade, så den smelter|Træ er tungt og presser isen sammen, så den smelter hurtigere|Tænk på, hvad der leder varme bedst.
 Du lader en voksen tage varmt vand til at opløse salt. Hvorfor?|Så ingen forbrænder sig|Så vandet bliver koldt|Så saltet kan fryse|Så det går hurtigere at drikke|Sikkerhed med varmt vand.
 Du opløser salt i koldt og i lunkent vand og måler tiden til alt salt er væk. Hvad ændrer du?|Vandets temperatur|Saltets mængde i skålene|Skålens størrelse og form|Hvem der rører rundt|Kun én ting ændres.
-Du gentager forsøget tre gange. Hvorfor?|For at se, om resultatet går igen|For at få flere salt at bruge|For at slippe for at skrive meget|Så vandet kan nå at fordampe helt|Tænk på tilfældigheder.`,
+Du måler, hvor hurtigt salt bliver opløst i vand, og gør det tre gange. Hvorfor?|For at se, om resultatet går igen|For at få flere salt at bruge|For at slippe for at skrive meget|Så vandet kan nå at fordampe helt|Tænk på tilfældigheder.`,
 gaade:`Jeg er fast ved 0 grader og flydende ved 10 grader. Hvad er jeg?|Vand|Sten|Træ|Jern
 Jeg er det, der sker, når en væske bliver til luftart ved varme.|Fordampning|Størkning|Smeltning|Opløsning
 Jeg er det, der sker, når salt forsvinder i vand, men stadig er der.|Opløsning|Fordampning|Størkning|Smeltning
@@ -1055,7 +1060,7 @@ Fordampning er, når en væske bliver til luftart.|S|Det sker ved varme.
 Damp bliver til is, når den kondenserer.|F|Den bliver til væske.
 Varme får partiklerne til at bevæge sig hurtigere.|S|Det er derfor, is smelter.
 Vand koger ved 50 grader.|F|Vand koger ved 100 grader.`,
-af:{tit:'Hvor mange minutter tog det at smelte isterningen?',k0:'Hvor',k1:'Minutter',lab:['på metal','på træ','på plast','på sten','i solen','i skyggen'],pre:'',ting:'minutter',lo:3,hi:24,e:'🧊',mx:'Hvor smeltede isterningen langsomst?',mn:'Hvor smeltede isterningen hurtigst?',all:'ved alle forsøg',kp:['Ved','forsøg'],V:l=>`Hvor mange minutter tog det at smelte isterningen ${l}?`,D:(a,b)=>`Hvor mange minutter længere tog det ${a} end ${b}?`,S2:(a,b)=>`Hvor mange minutter tog det i alt ${a} og ${b}?`,T:'Hvor mange minutter tog det i alt ved alle forsøg?',kq:K=>`Ved hvor mange forsøg tog det mere end ${K} minutter?`,pic:{s:[3,3],lo:[1,1],hi:[7,7]}}}});
+af:{tit:'Hvor mange minutter tog det at smelte isterningen?',k0:'Hvor',k1:'Minutter',mix:1,nosum:1,gen:n=>[rnd(3,7),rnd(12,18),rnd(11,17),rnd(8,11),rnd(4,9),rnd(19,24)].slice(0,n),lab:['på metal','på træ','på plast','på sten','i solen','i skyggen'],pre:'',ting:'minutter',lo:3,hi:24,e:'🧊',mx:'Hvor smeltede isterningen langsomst?',mn:'Hvor smeltede isterningen hurtigst?',all:'ved alle forsøg',kp:['Ved','forsøg'],V:l=>`Hvor mange minutter tog det at smelte isterningen ${l}?`,D:(a,b)=>`Hvor mange minutter længere tog det ${a} end ${b}?`,R:'Hvor mange minutter er der mellem den langsomste og den hurtigste?',kq:K=>`Ved hvor mange forsøg tog det mere end ${K} minutter?`,pic:{s:[3,3],lo:[1,1],hi:[7,7]}}}});
 /* ===== Del 7: Vand og varme ===== */
 SK[7]={p:'Fortæl om vandets rejse fra havet til skyen og tilbage igen. Skriv også om en ting, der er varm, og en ting, der holder på varmen.',b:['Jeg har skrevet, hvad der sker, når vand fordamper og bliver til regn.','Jeg har skrevet om en varm ting eller en varmekilde.'],a:['Jeg har forklaret, hvorfor en isolator holder på varmen.','Jeg har brugt mindst tre fagord fra delen.']};
 DEL(7,{sk:'nstof',ids:['n3_vk'],
@@ -1065,25 +1070,25 @@ B:{th:'Tænk på vandets rejse og på vejret.',sh:'Tænk på, hvor vandet er i s
 tx:[['Vandet i naturen går i ring. Solen varmer havet, og vandet fordamper op i luften som damp. Højt oppe er det koldt, så dampen bliver til små vanddråber og danner skyer. Når dråberne bliver store og tunge, falder de som regn. Om vinteren kan det blive til sne. Regnen løber ned i åer og søer og tilbage til havet. Så starter kredsløbet forfra.',`Hvad får vandet til at fordampe?|Solens varme|Månen|Kulden|Vinden alene|Læs anden sætning.
 Hvad dannes højt oppe, når dampen bliver kold?|Skyer|Sten|Is i havet|Jord|Læs tredje sætning.
 Hvad sker der, når dråberne bliver tunge?|De falder som regn|De bliver til damp|De flyver højere op|De fryser i havet|Læs fjerde sætning.
-Hvor løber regnen hen?|Til åer, søer og havet|Op i skyerne igen med det samme|Ind i solen og forsvinder der|Ned i en vulkan og forsvinder|Læs sætningen om åer.`],
+Hvor løber regnen hen?|Til åer, søer og havet|Op i skyerne igen med det samme|Ind i solen og forsvinder der|Ned i en vulkan og forsvinder|Læs næstsidste sætning.`],
 ['Vejret er, hvordan det er udenfor lige nu. Det kan være solskin, regn, sne, tåge eller blæst. Vejret måles med termometer, regnmåler og vindmåler. Et termometer måler temperaturen i grader Celsius. Vand fryser ved 0 grader. Meteorologer bruger måleinstrumenter og satellitter til at lave en vejrudsigt, der siger, hvordan vejret bliver.',`Hvad måler et termometer?|Temperaturen|Regnen|Vinden|Tiden|Læs fjerde sætning.
 Ved hvor mange grader fryser vand?|0 grader|10 grader|50 grader|100 grader|Læs femte sætning.
-Hvad er en vejrudsigt?|En forudsigelse af, hvordan vejret bliver|Et billede af skyer og sol|En måling af tid og dage|En tegning af sne og is|Læs sidste sætning.
+Hvad er en vejrudsigt?|En forudsigelse af, hvordan vejret bliver|Et billede af skyer og sol|En måling af tid og dage|En tegning af sne og is, som man selv har lavet|Læs sidste sætning.
 Hvad måler en regnmåler?|Hvor meget det har regnet|Hvor varmt det er|Hvor hurtigt vinden blæser|Hvor tungt vandet er|Tænk på navnet.`],
 ['Vi bruger vand hver dag. Vi drikker det, vasker os, laver mad og skyller ud. Rent drikkevand kommer fra grundvandet, som ligger langt nede i jorden. Vandværket pumper vandet op og sender det til husene i rør. Vi kan spare på vand ved at tage korte brusebade, lukke for hanen, mens vi børster tænder, og kun køre opvaskemaskinen, når den er fuld.',`Hvor kommer vores drikkevand fra?|Fra grundvandet|Fra stjernerne|Fra havet|Fra skyerne direkte|Læs sætningen om drikkevand.
 Hvem pumper vandet op og sender det til husene?|Vandværket|Bageren|Skolen|Biblioteket|Læs sætningen om rør.
 Hvordan kan du spare på vand?|Lukke for hanen, mens du børster tænder|Lade vandet løbe hele dagen lang|Tage tre bade hver eneste dag|Vande græsset midt om natten|Læs sidste sætning.
-Hvad er grundvand?|Vand langt nede i jorden|Vand oppe i skyerne på himlen|Vand i havet nede ved stranden|Vand i fryseren som is|Læs anden sætning.`]],
+Hvad er grundvand?|Vand langt nede i jorden|Vand oppe i skyerne på himlen|Vand i havet nede ved stranden|Vand i fryseren som is|Læs tredje sætning.`]],
 ord:`kredsløb|vej, der går i ring, så noget kommer tilbage til start|Vandets ___ går fra hav til sky til regn.
 fordampe|blive fra vand til damp ved varme|Vandet vil ___ i solen.
 vanddamp|vand, der er blevet til luftart|Når vand koger, bliver det til ___.
 sky|samling af små vanddråber højt oppe|Regnen falder ned fra en ___.
 nedbør|regn, sne og hagl, der falder ned|Regn og sne kaldes ___.
-grundvand|vand langt nede i jorden|Drikkevandet kommer fra ___.
-vandværk|sted, der pumper rent vand op og sender det til husene|___ sender drikkevand til husene.
-temperatur|hvor varmt eller koldt noget er|Termometeret viser ___.
+grundvand|vand langt nede i jorden|Drikkevandet kommer fra ___.|vandværk
+vandværk|sted, der pumper rent vand op og sender det til husene|Et ___ sender drikkevand til husene.
+temperatur|hvor varmt eller koldt noget er|I dag er der en ___ på 12 grader.
 termometer|redskab, der måler temperatur|Man bruger et ___ til at måle, hvor varmt det er.
-vejrudsigt|forudsigelse af, hvordan vejret bliver|Jeg ser ___ i fjernsynet.`,
+vejrudsigt|forudsigelse af, hvordan vejret bliver|Jeg ser en ___ i fjernsynet, så jeg ved, om det regner i morgen.|sky`,
 oev:`Hvad får vandet i havet til at fordampe?|Solens varme|Månen|Kulden|Sneen|Tænk på, hvad der varmer havet.
 Hvad er en sky lavet af?|Små vanddråber|Sne og sten|Luft og sand|Røg|Tænk på, hvad damp bliver til, når det bliver koldt.
 Hvad kaldes det, når regn og sne falder ned?|Nedbør|Fordampning|Kondensering|Frost
@@ -1093,7 +1098,7 @@ Hvorfor tørrer tøj på snoren?|Vandet fordamper|Vandet fryser|Vandet løber ud
 Hvilket tal viser frysepunktet for vand?|0 grader|10 grader|50 grader|100 grader
 Hvad bruger man til at måle, hvor meget det har regnet?|En regnmåler|Et termometer|En vindpose|Et stopur
 Hvad bruger man til at se, hvilken vej vinden blæser?|En vindpose|En regnmåler|Et termometer|En vægt
-Hvilket tøj skal du have på, når det regner?|Regntøj og gummistøvler|Badetøj|Solbriller|Skøjter
+Hvilket tøj skal du have på, når det regner?|Regntøj og gummistøvler|Badetøj og badesko|Solbriller og solhat|Skøjter og hjelm|Hvad holder dig tør?
 Hvad er tåge?|Meget lave skyer tæt ved jorden|Sne på jorden|En flod|En slags is
 Hvad sker der med regnen, når den falder på jorden?|Noget løber væk og noget siver ned|Alt bliver til damp med det samme|Alt bliver til sne|Det bliver til sten
 Hvorfor må man ikke spilde drikkevand?|Det er en dyrebar ressource|Det er farligt at spilde, fordi det er glat|Det er for varmt til at spilde|Det kan slet ikke bruges til noget
@@ -1103,21 +1108,21 @@ Hvor ligger grundvandet?|Langt nede i jorden|Oppe i skyerne|I et glas|I bjergene
 sort:`skyen|i luften|☁️
 vanddampen|i luften
 tågen|i luften|🌫️
-regnen|falder ned|🌧️
-sneen|falder ned|❄️
-haglene|falder ned
+regnen|på vej ned|🌧️
+snefaldet|på vej ned|❄️
+haglbygen|på vej ned
 åen|på jorden
 søen|på jorden
 havet|på jorden|🌊
 grundvandet|i jorden
-kilden|i jorden
+vandet ved planternes rødder|i jorden
 brønden|i jorden`,
-sp:'Hvor er <b>{x}</b> i vandets kredsløb?',
+sp:'Hvor er <b>{x}</b> i vandets kredsløb?',sv:{'i luften':'Hvilken af disse svæver i luften?','på vej ned':'Hvilken af disse er på vej ned fra skyen?','på jorden':'Hvilken af disse ligger oven på jorden?','i jorden':'Hvilken af disse er nede i jorden?'},
 fors:`Du hælder lidt vand i en gennemsigtig pose og hænger den i et solrigt vindue. En voksen hjælper. Hvad tror du, der sker?|Der kommer dråber på indersiden af posen|Posen smelter helt og bliver væk|Vandet bliver til sten i bunden|Posen bliver til is og bliver hård|Tænk på fordampning og kondensering.
 Hvad kalder man dit gæt, før du ser efter?|En hypotese|Et resultat|En konklusion|Et spørgsmål|Gættet kommer først.
-Du kigger efter hver time og skriver, hvad du ser. Hvad er det?|Resultater|Hypoteser|Gæt|Redskaber|Det er det, du ser.
-Der kom dråber på posens inderside. Hvad er konklusionen?|Vandet fordampede og blev til dråber igen|Posen lækkede og vandet løb ud|Solen blev til vand i posen|Vandet forsvandt og kom aldrig tilbage|Passer til vandets kredsløb.
-Hvorfor sætter du posen i solen?|Solens varme får vandet til at fordampe|Solen giver posen en flot farve|Solen gør posen koldere end før|Solen gør vandet tungere at bære|Tænk på, hvad varme gør ved vand.
+En pose med lidt vand hænger i vinduet. Du kigger hver time og skriver, hvad du ser. Hvad er det, du skriver?|Resultater|Hypoteser|Gæt|Redskaber|Det er det, du ser.
+En lukket pose med lidt vand hang i solen. Der kom dråber på posens inderside. Hvad er konklusionen?|Vandet fordampede og blev til dråber igen|Posen lækkede og vandet løb ud|Solen blev til vand i posen|Vandet forsvandt og kom aldrig tilbage|Passer til vandets kredsløb.
+Du vil se vandets kredsløb i en lukket pose med lidt vand. Hvorfor hænger du posen i solen?|Solens varme får vandet til at fordampe|Solen giver posen en flot farve|Solen gør posen koldere end før|Solen gør vandet tungere at bære|Tænk på, hvad varme gør ved vand.
 Du vil måle, hvor meget det regner, med en regnmåler. Hvad skal du skrive ned?|Millimeter regn og dagen|Kun navnet på den, der målte|Kun vejret, som det var i går|Intet, for det kan man huske|Tal og dag.
 Hvorfor stiller du regnmåleren udenfor, hvor der ikke er træer?|Træer kan skærme for regnen|Træer er farlige for regnmåleren|Regnen falder kun på græs og sand|Træer er varme og tørrer regnen|Tænk på, hvad der falder af bladene.
 Du har målt regn i 7 dage og skriver tallene i en tabel. Hvad kan du bagefter?|Se hvilken dag der regnede mest|Gætte på regnen i næste uge uden at se tabellen|Slette den|Tegne solen|En tabel viser mønstre.`,
@@ -1138,36 +1143,36 @@ Regn falder fra jorden og op til skyerne.|F|Regn falder ned fra skyerne.
 Man måler regn i grader.|F|Man måler regn i millimeter.
 Et termometer måler temperaturen.|S|Den måles i grader Celsius.
 Vand fryser ved 100 grader.|F|Vand fryser ved 0 grader.`,
-af:{tit:'Regn i millimeter hver dag',k0:'Dag',k1:'Regn (mm)',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],pre:'på ',ting:'mm regn',lo:1,hi:15,e:'🌧️',mx:'På hvilken dag regnede det mest?',mn:'På hvilken dag regnede det mindst?',all:'på alle dagene',kp:['På','dage'],pic:{s:[2,3],lo:[1,1],hi:[7,7]}}},
-A:{th:'Tænk på, hvordan varme flytter sig, og hvad der leder eller isolerer.',sh:'Tænk på, om materialet lader varmen gå let igennem.',sfh:'Tænk på varmekilder, ledere og isolatorer.',
+af:{tit:'Regn i millimeter hver dag',k0:'Dag',k1:'Regn (mm)',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],f:l=>'om '+l+'en',ting:'mm regn',lo:1,hi:15,e:'🌧️',mx:'På hvilken dag regnede det mest?',mn:'På hvilken dag regnede det mindst?',all:'på alle dagene',kp:['På','dage'],pic:{s:[2,3],lo:[1,1],hi:[7,7]}}},
+A:{th:'Tænk på, hvordan varme flytter sig, og hvad der leder eller isolerer.',sh:'Giver tingen selv varme? Eller lader den varmen gå let igennem, eller holder den varmen tilbage?',sfh:'Tænk på varmekilder, ledere og isolatorer.',
 tx:[['Varme er energi, der flytter sig fra noget varmt til noget koldt. Varmekilder er fx Solen, ild og en varmeovn. Temperaturen måler man med et termometer i grader Celsius. Når du rører ved en varm kop, flytter varmen sig fra koppen til din hånd. Nogle materialer leder varme godt. De hedder ledere. Metal er en god varmeleder. Andre materialer leder varmen dårligt. De hedder isolatorer. Træ, plast og uld er isolatorer. Derfor har gryder ofte håndtag af træ eller plast.',`Hvilken vej flytter varme sig?|Fra noget varmt til noget koldt|Fra noget koldt til noget varmt|Ingen vej|Kun opad|Læs første sætning.
 Hvad kaldes materialer, der leder varme godt?|Ledere|Isolatorer|Kilder|Dråber|Læs om metal.
-Hvorfor har gryder ofte håndtag af træ eller plast?|De er isolatorer og bliver ikke så varme|De er pæne at kigge på og lette|De er tunge og stærke nok til gryden|De leder varme godt og bliver varme|Læs den sidste sætning.
+Hvorfor har gryder ofte håndtag af træ eller plast?|De er isolatorer og bliver ikke så varme|De er pæne at kigge på og lette|De er tunge og stærke nok til gryden|De leder varme godt og bliver varme|Læs de to sidste sætninger.
 Hvad måler et termometer?|Temperaturen|Lysmængden i rummet|Tiden på dagen|Vægten af vandet|Find sætningen om grader.`],
 ['Uld og dun holder på varmen, fordi de indeholder meget luft, som er en dårlig varmeleder. En termokande holder drikken varm, fordi der er tomrum mellem to lag. Hvis man vil undersøge, hvilket materiale der isolerer bedst, kan man pakke varmt vand i forskellige materialer og måle temperaturen hvert 5. minut. Alt andet skal være ens, så det er en fair test. Jo langsommere temperaturen falder, jo bedre isolerer materialet.',`Hvorfor holder uld på varmen?|Der er meget luft i den, og luft leder varme dårligt|Uld er tung og holder varmen nede i huden|Uld leder varme meget godt, så den holder på varmen hele natten|Uld er varm i sig selv, ligesom en varmeovn|Læs første sætning.
 Hvad måler man hvert 5. minut?|Temperaturen|Vægten af vandet|Farven på vandet|Lydens styrke|Læs sætningen om at måle.
 Hvad betyder det, at temperaturen falder langsomt?|Materialet isolerer godt|Materialet leder varme godt|Der er ingen varme|Vandet er væk|Læs sidste sætning.
 Hvad skal være ens i en fair test?|Vandmængden og starttemperaturen|Materialerne, som er det, man ændrer|Hvem der vinder|Resultaterne i tabellen|Læs om fair test.`]],
 ord:`varmekilde|noget, der giver varme, fx Solen eller en varmeovn|Solen er en ___.
-varmeenergi|energi, der flytter sig fra varmt til koldt|___ flytter sig fra kaffen til koppen.
+varmeenergi|energi, der flytter sig fra varmt til koldt|Den varme kaffe giver ___ til den kolde kop.|temperatur
 temperatur|mål for, hvor varmt eller koldt noget er|Kaffens ___ er 80 grader.
 termometer|redskab, der måler temperatur|Du kan måle vandets temperatur med et ___.
 leder|materiale, der lader varme eller strøm gå let igennem|Metal er en god ___ af varme.
-isolator|materiale, der holder varmen tilbage|Uld er en god ___.
+isolator|materiale, der holder varmen tilbage|Uld er en god ___.|varmekilde
 isolere|holde på varmen, så den ikke slipper ud|Tykt tøj kan ___ kroppen mod kulden.
 fordampe|gå fra væske til luftart ved varme|Vandet kan ___ fra en varm kop.
-nedbør|regn, sne og hagl, der falder ned|Når damp bliver kold, kan det blive til ___.`,
+nedbør|regn, sne og hagl, der falder ned|Når dråberne i skyen bliver tunge, falder de som ___.`,
 oev:`Hvad er en varmekilde?|Solen|En isterning|Et termometer|En skygge|Tænk på, hvad der giver varme.
-Hvorfor føles metal koldere end træ, selv om de har samme temperatur?|Metal leder varmen hurtigere væk fra din hånd|Metal er altid koldere end træ, også i varme rum|Træ er altid varmere end metal, uanset temperaturen|Metal er tungere, så det føles koldere|Tænk på, hvad leder varme.
+Hvorfor føles metal koldere end træ, selv om de har samme temperatur?|Metal leder varmen hurtigere væk fra din hånd|Metal er altid koldere end træ, også i varme rum|Træ er altid varmere end metal, uanset temperaturen|Metal er tungere, så det føles koldere|Tænk på, hvad der leder varme bedst.
 Hvad er en god isolator?|Uld|Kobber|Aluminium|Jern|Tænk på en uldhue.
-Hvorfor har man dun i dynen?|Dun indeholder luft, som holder på varmen|Dun er så blød og lækker, at man glemmer kulden|Dun er hvid og pæn i sengen|Dun er let at vaske i maskinen|Luft leder varme dårligt.
+Hvorfor har man dun i dynen?|Dun indeholder luft, som holder på varmen|Dun er så bløde og lækre, at man glemmer kulden|Dun er hvide og pæne i sengen|Dun er lette at vaske i maskinen|Luft leder varme dårligt.
 Hvad sker der med varmen, når en kop med varm te står i et koldt rum?|Varmen flytter sig til rummet|Koppen bliver varmere og varmere|Teen bliver til is i koppen|Varmen forsvinder helt fra verden|Varme flytter sig fra varmt til koldt.
 Hvad skal du bruge for at måle temperaturen?|Et termometer|Et stopur med visere|En lineal af træ|En vægt til køkkenet
 Hvad står 0 grader for?|Vands frysepunkt|Vands kogepunkt|En varm sommerdag|Menneskets temperatur
 Hvad står 100 grader for?|Vands kogepunkt|Vands frysepunkt|Menneskets temperatur|En kold dag
 Hvilken er den bedste leder af varme?|Kobber|Skumgummi|Plast|Træ
-Hvad kan man gøre for at holde sin drik varm længst?|Hælde den i en termokande|Hælde den i en sølvkop|Hælde den i en glasskål|Lade den stå på et metalbord|En termokande isolerer.
-Hvorfor har en ovnhandske tykt stof?|Stoffet isolerer, så hånden ikke bliver brændt|Det er pænt at se på og passer til køkkenet|Det er tungt og stærkt, så gryden ikke vælter hvis man tabte den|Det leder varme godt, så hånden bliver varm|Tænk på isolatorer.
+Hvad kan man gøre for at holde sin drik varm længst?|Hælde den i en termokande|Hælde den i en sølvkop|Hælde den i en glasskål|Lade den stå på et metalbord|Hvad holder bedst på varmen?
+Hvorfor har en ovnhandske tykt stof?|Stoffet isolerer, så hånden ikke bliver brændt|Det er pænt at se på og passer til køkkenet|Det er tungt og stærkt, så gryden ikke går i stykker, hvis man taber den|Det leder varme godt, så hånden bliver varm|Tænk på isolatorer.
 Hvorfor må man ikke røre ved en varm kogeplade?|Man kan brænde sig|Den er for tung|Den er for stor|Den smager dårligt|Varme kan skade huden.`,
 sort:`solen|varmekilde|☀️
 ilden|varmekilde|🔥
@@ -1179,15 +1184,15 @@ aluminiumsfolien|god varmeleder
 uldhuen|isolator|🧢
 træskeen|isolator
 plastikbægeret|isolator
-skumplasten|isolator`,
+skumplasten|isolator`,sv:{varmekilde:'Hvilken af disse er en varmekilde?','god varmeleder':'Hvilken af disse er en god varmeleder?',isolator:'Hvilken af disse er en isolator?'},
 fors:`Du vil undersøge, hvilket materiale der isolerer bedst. Du pakker varmt vand i uld, plast og alufolie. Hvad ændrer du?|Materialet|Vandets mængde|Starttemperaturen|Glassets størrelse|Tænk på, hvad forsøget skal sammenligne.
-Hvad skal være ens for alle glas?|Vandmængden, starttemperaturen og glassets størrelse|Materialet, som er det, du ændrer|Resultatet, som du først får bagefter, når forsøget er slut|Hvem der kigger på termometeret hele tiden|Alt andet end materialet skal være ens.
-Hvad måler du hvert 5. minut?|Vandets temperatur|Glassets vægt i gram|Pakkens farve og form|Rummets lys, mens man måler|Det er det, der viser isoleringen.
-Temperaturen efter 20 minutter: uld 58, plast 45, alufolie 36. Hvad er konklusionen?|Uld isolerede bedst|Alufolie isolerede bedst|Plast isolerede bedst|De isolerede lige godt|Det materiale, der holdt på varmen mest, isolerer bedst.
-Hvorfor skal en voksen hælde det varme vand?|Så ingen forbrænder sig|Så vandet bliver koldt|Så vandet bliver mere varmt|Så der bliver mere vand|Tænk på sikkerhed.
-Hvorfor bruger man samme termometer hver gang?|Så målingerne kan sammenlignes|Så termometeret bliver varmt nok|Så man kan spare både tid og penge|Så man kan gætte resultatet bedre|Måleredskabet skal være ens.
-Hvorfor er det en god idé at lave forsøget to gange?|For at se, om resultatet går igen|For at få mere vand at arbejde med|For at få andre materialer at prøve|For at have noget at lave i timen|Én måling kan være tilfældig.
-Hvad kan du skrive i en tabel?|Tid og temperatur for hvert materiale|Kun materialernes navne og farver|Kun dit gæt om, hvem der vinder|Kun vejret på den dag, du målte|Tabellen skal have tal.`,
+Du undersøger, om uld, plast eller alufolie holder bedst på varmen i et glas varmt vand. Hvad skal være ens for alle glas?|Vandmængden, starttemperaturen og glassets størrelse|Materialet, som du pakker glassene ind i|Temperaturen i glassene, når forsøget er slut|Hvem der kigger på termometeret hele tiden|Alt andet end materialet skal være ens.
+Du undersøger, hvilket materiale der holder bedst på varmen i et glas varmt vand. Hvad måler du hvert 5. minut?|Vandets temperatur|Glassets vægt i gram|Pakkens farve og form|Rummets lys, mens man måler|Hvad viser, om materialet holder på varmen?
+Tre glas varmt vand er pakket ind. Efter 20 minutter er der 58 grader i det med uld, 45 grader i det med plast og 36 grader i det med alufolie. Hvad er konklusionen?|Uld isolerede bedst|Alufolie isolerede bedst|Plast isolerede bedst|De isolerede lige godt|Det materiale, der holdt på varmen mest, isolerer bedst.
+Du undersøger, hvordan varmt vand køler af. Hvorfor skal en voksen hælde vandet op?|Så ingen forbrænder sig|Så vandet bliver koldt|Så vandet bliver mere varmt|Så der bliver mere vand|Tænk på sikkerhed.
+Du måler, hvor hurtigt varmt vand køler af. Hvorfor bruger du samme termometer hver gang?|Så målingerne kan sammenlignes|Så termometeret bliver varmt nok|Så man kan spare både tid og penge|Så man kan gætte resultatet bedre|Måleredskabet skal være ens.
+Du undersøger, om uld eller plast holder bedst på varmen. Hvorfor er det en god idé at lave forsøget to gange?|For at se, om resultatet går igen|For at få mere vand at arbejde med|For at få andre materialer at prøve|For at have noget at lave i timen|Én måling kan være tilfældig.
+Du undersøger, om uld eller plast holder bedst på varmen. Hvad skriver du i tabellen?|Tid og temperatur for hvert materiale|Kun materialernes navne og farver|Kun dit gæt om, hvem der vinder|Kun vejret på den dag, du målte|Tabellen skal have tal.`,
 gaade:`Jeg er energi, der flytter sig fra noget varmt til noget koldt.|Varme|Lys|Lyd|Kulde
 Jeg er et materiale, der holder på varmen. Du kan få mig som hue.|Uld|Kobber|Aluminium|Jern
 Jeg er en god varmeleder. Mange gryder er lavet af mig.|Metal|Træ|Plast|Skum
@@ -1202,36 +1207,36 @@ Metal er en god leder af varme.|S|Derfor bruger man det i gryder.
 Luft leder varme dårligt.|S|Derfor isolerer uld og dun godt.
 Et termometer måler tid.|F|Et termometer måler temperatur.
 Plast er en god varmeleder.|F|Plast er en isolator.
-I en fair test må man ændre flere ting på én gang.|F|Man ændrer kun én ting.
+I en fair test må man ændre flere ting på én gang.|F|Man ændrer kun én ting.|Tænk på, hvad ordet fair betyder: at det er lige for alle.
 Solen er en varmekilde.|S|Den sender varme til Jorden.
 En termokande holder drikken varm.|S|Den isolerer.`,
-af:{tit:'Vandets temperatur, mens det køler af',k0:'Tid',k1:'Grader',lab:['0 min','5 min','10 min','15 min','20 min','25 min'],pre:'',ting:'grader',lo:20,hi:80,desc:1,pic:{s:[10,10],lo:[2,2],hi:[8,8]},e:'🌡️',mx:'Hvornår var vandet varmest?',mn:'Hvornår var vandet koldest?',all:'ved alle målingerne',kp:['Ved','målinger'],V:l=>`Hvad var temperaturen ved ${l}?`,D:(a,b)=>`Hvor mange grader varmere var vandet ved ${a} end ved ${b}?`,S2:(a,b)=>`Hvor mange grader er det ved ${a} og ${b} tilsammen?`,T:'Hvor mange grader er det tilsammen ved alle målingerne?',kq:K=>`Ved hvor mange målinger var vandet varmere end ${K} grader?`}}});
+af:{tit:'Vandets temperatur, mens det køler af',k0:'Tid',k1:'Grader',lab:['0 min','5 min','10 min','15 min','20 min','25 min'],pre:'',nosum:1,ting:'grader',lo:20,hi:80,desc:1,gen:n=>{let t=rnd(80,90);return [0,1,2,3,4,5].slice(0,n).map(i=>t-=i?rnd(11-i,16-i):0)},pic:{s:[10,10],lo:[2,2],hi:[8,8]},e:'🌡️',mx:'Hvornår var vandet varmest?',mn:'Hvornår var vandet koldest?',all:'ved alle målingerne',kp:['Ved','målinger'],V:l=>`Hvad var temperaturen ved ${l}?`,D:(a,b)=>`Hvor mange grader faldt temperaturen fra ${a} til ${b}?`,I:v=>`Hvornår var vandet ${v} grader varmt?`,R:'Hvor mange grader faldt temperaturen i alt fra første til sidste måling?',kq:K=>`Ved hvor mange målinger var vandet varmere end ${K} grader?`}}});
 /* ===== Del 8: Strøm, magneter og teknologi ===== */
 SK[8]={p:'Skriv om en ting derhjemme, der bruger strøm, og om en magnet. Skriv, hvordan de virker, og hvad man skal passe på.',b:['Jeg har skrevet om en ting, der bruger strøm.','Jeg har skrevet, hvad man skal passe på med strøm.'],a:['Jeg har forklaret, hvad et kredsløb er, eller hvordan en magnet virker.','Jeg har brugt mindst tre fagord fra delen.']};
 DEL(8,{sk:'nstof',ids:['n3_st',null,'n3_mg','n3_te'],
 t:['Opdag: Strøm og kredsløb','Lær fagordene: Strøm og magneter','Øv dig: Magneter','Sortér: Teknologi og redskaber','Undersøg som en forsker: Magnetens kraft','Aflæs: Hvad tager magneten?','Hav det sjovt: Strøm og teknologi','Skriv selv: Strøm og magneter'],
-tA:['Opdag: Kredsløb og energi','Lær fagordene: Strøm og magnetfelt','Øv dig: Magnetfelt og elektromagnet','Sortér: Leder, isolator og kredsløb','Undersøg som en forsker: Magnetens styrke og afstand','Aflæs: Magnetens rækkevidde','Hav det sjovt: Strøm og teknologi','Skriv selv: Hvordan virker det?'],
+tA:['Opdag: Kredsløb og energi','Lær fagordene: Strøm og magnetfelt','Øv dig: Magnetfelt og elektromagnet','Sortér: Leder, isolator eller strømkilde?','Undersøg som en forsker: Magnetens styrke og afstand','Aflæs: Magnetens rækkevidde','Hav det sjovt: Strøm og teknologi','Skriv selv: Hvordan virker det?'],
 B:{th:'Tænk på kredsløb, magneter og teknologi.',sh:'Tænk på, hvad tingen bruges til, og hvad den er lavet af.',sfh:'Tænk på strøm, magneter og teknologi.',
 tx:[['Strøm kan få en pære til at lyse. For at det virker, skal strømmen kunne løbe hele vejen rundt i et kredsløb. Et kredsløb har et batteri, ledninger og en pære. Hvis kredsløbet er brudt, lyser pæren ikke. En kontakt kan åbne og lukke kredsløbet. Metal leder strøm. Plast, træ og gummi leder ikke. Strøm fra stikkontakten er farlig. Du må aldrig stikke noget ind i en stikkontakt.',`Hvad skal strømmen kunne gøre, for at pæren lyser?|Løbe hele vejen rundt|Stå helt stille og vente|Gå ud i luften og forsvinde|Fryse til is i ledningerne|Læs anden sætning.
 Hvad gør en kontakt?|Åbner og lukker kredsløbet|Laver strøm til hele huset|Gemmer strøm til en anden dag|Gør pæren større og lysere|Find sætningen om kontakt.
-Hvilket materiale leder strøm?|Metal|Plast|Træ|Gummi|Læs sætningen om metal.
+Hvilket materiale leder strøm?|Metal|Plast|Træ|Gummi|Find sætningen, der begynder med »En kontakt«, og læs den næste.
 Hvad gør du, når du ser en stikkontakt?|Lader den være i fred|Stikker en gaffel i den|Putter vand i den|Putter en blyant i den|Læs de to sidste sætninger.`],
 ['En magnet kan trække i ting af jern og stål. Magneten har to poler: nordpol og sydpol. Ens poler skubber hinanden væk. Forskellige poler trækker mod hinanden. Magneter trækker ikke i træ, plast, glas eller papir. Aluminium er et metal, men en magnet trækker ikke i det. Et kompas har en lille magnet, der peger mod nord.',`Hvad trækker en magnet i?|Jern og stål|Træ|Plast|Glas|Læs første sætning.
 Hvad sker der, når to nordpoler mødes?|De skubber hinanden væk|De trækker mod hinanden|De bliver varme|De smelter|Find sætningen om ens poler.
 Hvilket metal trækker magneten ikke i?|Aluminium|Jern|Stål|Et søm af jern|Læs næstsidste sætning.
 Hvad peger kompasnålen mod?|Nord|Syd|Øst|Vest|Læs sidste sætning.`],
-['Teknologi er ting, som mennesker har opfundet for at gøre livet lettere. Redskaber som hammer, sav og saks er teknologi. Maskiner som cykler og biler er også teknologi. Computere og tablets bruger strøm. En robot er en maskine, der kan udføre opgaver. Mange robotter bruger sensorer til at mærke omgivelserne, fx lys eller afstand. En ingeniør tegner og bygger ting, der løser et problem.',`Hvad er teknologi?|Ting, mennesker har opfundet for at gøre livet lettere|Kun ting i naturen, som ikke er lavet|Kun legetøj, som børn leger med|Kun mad, som man spiser hver dag|Læs første sætning.
+['Teknologi er ting, som mennesker har opfundet for at gøre livet lettere. Redskaber som hammer, sav og saks er teknologi. Maskiner som cykler og biler er også teknologi. Computere og tablets bruger strøm. En robot er en maskine, der kan udføre opgaver. Mange robotter bruger sensorer til at mærke omgivelserne, fx lys eller afstand. En ingeniør tegner og bygger ting, der løser et problem.',`Hvad er teknologi?|Ting, mennesker har opfundet for at gøre livet lettere|Ting i naturen, som ingen mennesker nogensinde har rørt ved|Kun legetøj, som børn leger med|Kun mad, som man spiser hver dag|Læs første sætning.
 Hvad bruger mange robotter til at mærke omgivelserne?|Sensorer|Blade|Rødder|Næb|Læs næstsidste sætning.
-Hvad gør en ingeniør?|Tegner og bygger ting, der løser et problem|Fanger fisk i havet hver dag|Bager brød og kager i en bager|Passer syge mennesker på et hospital|Læs sidste sætning.
+Hvad gør en ingeniør?|Tegner og bygger ting, der løser et problem|Fanger fisk i havet hver dag|Bager brød og kager i et bageri|Passer syge mennesker på et hospital|Læs sidste sætning.
 Hvilket redskab bruger man til at save træ?|En sav|En saks|En lineal|En ske|Tænk på navnet.`]],
 ord:`kredsløb|lukket vej, som strømmen kan løbe rundt i|Pæren lyser, når strømmen kan løbe i et ___.
-batteri|ting, der giver strøm til en pære|Lommelygten har et ___.
+batteri|ting, der giver strøm til en pære|Når lommelygten ikke lyser, skal den måske have et nyt ___.
 kontakt|del, der åbner og lukker kredsløbet|Jeg tænder lampen med en ___.
 leder|materiale, der lader strøm gå igennem|Metal er en ___ af strøm.
 magnet|ting, der kan trække i jern og stål|En ___ trækker i et søm.
-pol|ende af en magnet, hvor kraften er stærkest|Magneten har en nordpol og en sydpol, altså to ___.
-kompas|redskab med en magnetnål, der peger mod nord|Med et ___ kan du finde vej.
-teknologi|ting, mennesker har lavet for at gøre livet lettere|En computer er ___.
+pol|ende af en magnet, hvor kraften er stærkest|Nord er den ene ___ på en magnet, og syd er den anden.
+kompas|redskab med en magnetnål, der peger mod nord|Med et ___ kan du finde nord.|redskab
+teknologi|ting, mennesker har lavet for at gøre livet lettere|En computer er ___.|redskab
 redskab|ting, man bruger til at lave noget med|En hammer er et ___.
 sensor|del, der kan mærke fx lys, varme eller afstand|Robotten bruger en ___ til at se afstanden.`,
 oev:`Hvad skal en lommelygte have for at lyse?|Batterier|Vand|Sand|Mel|Tænk på, hvad der leverer strøm.
@@ -1240,18 +1245,18 @@ Hvilken ting bruger strøm?|Et køleskab|En blyant|En bog|En bold
 Hvad sker der, hvis ledningen går i stykker?|Pæren slukker|Pæren lyser mere|Batteriet bliver større|Der sker ingenting|Kredsløbet er brudt.
 Hvilket materiale leder strøm?|Metal|Plast|Træ|Gummi
 Hvorfor er der plast om en ledning?|Det beskytter mod strømmen|Det gør den tungere og sværere at bære|Det gør den pænere og mere farverig|Det holder den varm og lun|Plast leder ikke strøm.
-Hvad trækker en magnet i?|Et søm|En blyant|En glaskugle|Et stykke papir
+Hvad trækker en magnet i?|Et søm|En blyant|En glaskugle|Et stykke papir|Tænk på, hvad tingene er lavet af.
 Hvad sker der, når to ens poler mødes?|De skubber væk fra hinanden|De trækker mod hinanden og hænger sammen|De bliver varme og begynder at lyse|De smelter sammen til én stor magnet
 Hvad sker der, når to forskellige poler mødes?|De trækker mod hinanden|De skubber væk fra hinanden og løber|De forsvinder helt og aldeles|De bliver til to pærer og lyser
-Hvilket redskab bruger du til at slå et søm i?|En hammer|En saks|En ske|En lineal
-Hvilket redskab bruger du til at klippe papir?|En saks|En hammer|En sav|En tang
-Hvilket redskab måler længder?|Et målebånd|Et termometer|Et stopur|En vægt
-Hvad er et kompas godt til?|At finde nord|At måle tid|At måle temperatur|At veje mel
+Hvilket redskab bruger du til at slå et søm i?|En hammer|En saks|En ske|En lineal|Redskabet er tungt i den ene ende.
+Hvilket redskab bruger du til at klippe papir?|En saks|En hammer|En sav|En tang|Redskabet har to blade, der mødes.
+Hvilket redskab måler længder?|Et målebånd|Et termometer|Et stopur|En vægt|Hvad ville du bruge til at finde ud af, hvor bredt et bord er?
+Hvad er et kompas godt til?|At finde nord|At måle tid|At måle temperatur|At veje mel|Tænk på en, der er gået vild i skoven.
 Hvilken energi bliver aldrig brugt op?|Sol og vind|Olie|Kul|Gas|Tænk på, hvad naturen laver igen og igen.
-Hvad laver en vindmølle?|Strøm af vinden|Vind af strøm fra stikket|Vand af vind i en å|Varme af sne og is
-Hvad laver et solcellepanel?|Strøm af sollys|Lys af strøm fra stikket|Varme af vand i en gryde|Vind af lys fra solen`,
-sort:`søm|trækkes af en magnet|🔩
-papirclips|trækkes af en magnet|📎
+Hvad laver en vindmølle?|Strøm af vinden|Vind af strøm fra stikket|Vand af vind i en å|Varme af sne og is|Tænk på, hvad der får vingerne til at dreje.
+Hvad laver et solcellepanel?|Strøm af sollys|Lys af strøm fra stikket|Varme af vand i en gryde|Vind af lys fra solen|Tænk på, hvor panelerne sidder, og hvad de vender op mod.`,
+sort:`sømmet|trækkes af en magnet|🔩
+papirclipsen|trækkes af en magnet|📎
 skruen|trækkes af en magnet
 sikkerhedsnålen|trækkes af en magnet
 aluminiumsfolien|metal, men trækkes ikke|
@@ -1260,14 +1265,14 @@ kobbertråden|metal, men trækkes ikke
 blyanten|ikke metal|✏️
 glasset|ikke metal
 legoklodsen|ikke metal
-træklodsen|ikke metal`.replace('|metal, men trækkes ikke|\n','|metal, men trækkes ikke\n'),
+træklodsen|ikke metal`,sv:{'trækkes af en magnet':'Hvilken af disse trækker en magnet i?','metal, men trækkes ikke':'Hvilken af disse er metal, men trækkes <b>ikke</b> af en magnet?','ikke metal':'Hvilken af disse er <b>ikke</b> lavet af metal?'},
 fors:`Du vil undersøge, hvilke ting en magnet kan trække i. En voksen hjælper. Hvad er din hypotese om et søm?|Magneten trækker i det|Magneten trækker ikke i det|Sømmet flyder på vandet|Sømmet bliver varmt og rødt|Tænk på, hvad sømmet er lavet af.
-Du prøver 8 ting og skriver dem i to rækker: trækkes og trækkes ikke. Hvad er det?|Resultater|Hypoteser|Spørgsmål|Redskaber|Det er det, du ser.
-Det viste sig, at kun ting af jern og stål blev trukket. Hvad er konklusionen?|Magneter trækker i jern og stål|Magneter trækker i alt, de kan komme i nærheden af|Magneter trækker i plast og træ|Magneter trækker slet ikke i noget|Konklusionen passer til resultatet.
+Du prøver 8 ting med en magnet og skriver dem i to rækker: trækkes og trækkes ikke. Hvad er det?|Resultater|Hypoteser|Spørgsmål|Redskaber|Det er det, du ser.
+Du prøver en magnet på mange ting. Den trak kun i ting af jern og stål. Hvad er konklusionen?|Magneter trækker i jern og stål|Magneter trækker i alt, de kan komme i nærheden af|Magneter trækker i plast og træ|Magneter trækker slet ikke i noget|Konklusionen passer til resultatet.
 Du vil se, hvor mange papirclips en magnet kan løfte. Hvad bruger du til at holde styr på tallet?|En tabel|Et termometer|Et stopur|En vægt|Tæl og skriv ned.
-Du bruger samme magnet og samme clips hver gang. Hvorfor?|Så forsøget er rimeligt|Så det er kedeligt|Så magneten bliver svagere|Så tallene bliver tilfældige|Det skal være ens.
+Du undersøger, hvor mange papirclips forskellige magneter kan løfte. Hvorfor bruger du samme slags clips hver gang?|Så forsøget er rimeligt|Så forsøget tager længere tid|Så magneten bliver svagere|Så tallene bliver tilfældige|Det skal være ens.
 Hvorfor må du ikke holde magneter tæt ved mobil eller kreditkort?|De kan blive beskadiget|De kan blive varme og farlige|De bliver tunge og svære at bære|De bliver til guld og sølv|Tænk på, hvad magneter kan påvirke.
-Hvorfor må man ikke sætte batterier i munden?|De er farlige|De smager sødt|De er for store|De er for tunge|Tænk på sikkerhed.
+Hvorfor må man ikke sætte batterier i munden?|De er farlige at sluge|De smager sødt|De er for store|De er for tunge|Tænk på sikkerhed.
 Hvorfor skal en voksen hjælpe med batteri og pære?|Så det er sikkert|Fordi børn ikke kan lide pærer|Fordi pæren er for tung|Fordi batteriet er for lille|Tænk på sikkerhed med strøm.`,
 gaade:`Jeg er en lille lysende ting i en lampe. Jeg skal have strøm for at lyse.|Pæren|Batteriet|Kontakten|Ledningen
 Jeg kan trække i et søm uden at røre det.|Magneten|Pæren|Bolden|Sneen
@@ -1286,8 +1291,8 @@ Man må gerne stikke en gaffel i en stikkontakt.|F|Det er farligt.
 Et kompas peger mod nord.|S|Nålen er en lille magnet.
 En vindmølle laver strøm af vinden.|S|Vinden får vingerne til at dreje.
 En hammer er en maskine, der bruger strøm.|F|En hammer er et redskab.`,
-af:{tit:'Hvad samlede magneten op?',k0:'Slags ting',k1:'Antal',lab:['søm','papirclips','skruer','sikkerhedsnåle','nøgler','møtrikker'],pre:'',ting:'ting',lo:2,hi:14,e:'🧲',mx:'Hvilken slags ting samlede magneten flest af?',mn:'Hvilken slags ting samlede magneten færrest af?',all:'i alt',kp:['Af','slags ting'],V:l=>`Hvor mange ${l} samlede magneten op?`,D:(a,b)=>`Hvor mange flere ${a} end ${b} samlede magneten op?`,S2:(a,b)=>`Hvor mange ${a} og ${b} samlede magneten op i alt?`,T:'Hvor mange ting samlede magneten op i alt?',kq:K=>`Af hvor mange slags blev der samlet mere end ${K} op?`}},
-A:{th:'Tænk på, hvordan strøm løber, og hvordan magneter virker.',sh:'Tænk på, om tingen lader strøm gå igennem, eller om den stopper den.',sfh:'Tænk på kredsløb, ledere, isolatorer og magnetfelt.',
+af:{tit:'Hvad samlede magneten op?',k0:'Slags ting',k1:'Antal',lab:['søm','papirclips','skruer','sikkerhedsnåle','stålkugler','møtrikker'],pre:'',ting:'ting',lo:2,hi:14,e:'🧲',mx:'Hvilken slags ting samlede magneten flest af?',mn:'Hvilken slags ting samlede magneten færrest af?',all:'i alt',kp:['Af','slags ting'],V:l=>`Hvor mange ${l} samlede magneten op?`,D:(a,b)=>`Hvor mange flere ${a} end ${b} samlede magneten op?`,S2:(a,b)=>`Hvor mange ${a} og ${b} samlede magneten op i alt?`,T:'Hvor mange ting samlede magneten op i alt?',kq:K=>`Af hvor mange slags blev der samlet mere end ${K} op?`}},
+A:{th:'Tænk på, hvordan strøm løber, og hvordan magneter virker.',sh:'Tænk på, om tingen lader strømmen gå igennem, stopper den eller laver den.',sfh:'Tænk på kredsløb, ledere, isolatorer og magnetfelt.',
 tx:[['I et kredsløb løber strøm fra batteriets ene pol gennem ledningen og pæren og tilbage til den anden pol. Med en kontakt kan man bryde kredsløbet. Sætter man to pærer efter hinanden i samme kredsløb, deler de energien, og begge lyser svagere. Ledere som kobber lader strømmen gå let igennem, mens isolatorer som plast stopper den. Et batteri har kun en vis mængde energi. Når den er brugt, er batteriet fladt.',`Hvad sker der, hvis man sætter to pærer efter hinanden i samme kredsløb?|De lyser begge svagere|De lyser begge kraftigere|Kun den ene lyser|Begge slukkes|Læs tredje sætning.
 Hvad stopper strømmen?|En isolator|En leder af strøm|Kobbertråden|Batteriet i lommelygten|Læs fjerde sætning.
 Hvad gør en kontakt?|Bryder eller lukker kredsløbet|Laver strøm til hele huset|Gør pæren større og lysere|Gemmer strøm til senere brug i en pose|Læs anden sætning.
@@ -1297,16 +1302,16 @@ Hvad sker der med magnetens kraft, når afstanden vokser?|Den bliver svagere|Den
 Hvad kaldes området, hvor magnetens kraft virker?|Magnetfeltet|Elektromagneten|Kontakten|Kredsløbet|Læs fjerde sætning.
 Hvad sker der med en elektromagnet, når strømmen slukkes?|Den mister sin kraft|Den bliver stærkere og stærkere|Den bliver til sten med det samme|Den bliver varm og begynder at lyse|Læs sidste sætning.`]],
 ord:`kredsløb|lukket vej, som strømmen kan løbe rundt i|Strømmen løber rundt i et ___.
-leder|materiale, der lader strøm gå let igennem|Kobber er en god ___.
+leder|materiale, der lader strøm gå let igennem|Kobber er en god ___.|elektromagnet
 isolator|materiale, der stopper strømmen|Plast om en ledning er en ___.
 kontakt|del, der åbner og lukker et kredsløb|Med en ___ kan man tænde pæren.
 seriekobling|pærer sat efter hinanden i samme kredsløb|Ved en ___ lyser pærerne svagere.
-magnetfelt|området omkring en magnet, hvor kraften virker|Jernfilspåner viser ___ om magneten.
-elektromagnet|magnet, der laves med strøm i en ledning om jern|En ___ kan slås til og fra.
-pol|ende af en magnet med størst kraft|Magnetens kraft er størst ved ___.
+magnetfelt|området omkring en magnet, hvor kraften virker|Jernspåner kan vise en magnets ___.|pol
+elektromagnet|magnet, der laves med strøm i en ledning om jern|En ___ er kun magnetisk, når strømmen er tændt.
+pol|ende af en magnet med størst kraft|Hver ende af en magnet kaldes en ___.|elektromagnet
 sensor|del, der kan måle eller mærke lys, varme eller afstand|En robot bruger en ___ til at opdage vægge.`,
-oev:`Hvorfor lyser to pærer svagere i serie end én pære alene?|De deler energien|Batteriet er flad|Ledningen er for lang|Pærerne er store|Tænk på, at energien skal fordeles.
-Hvad sker der, hvis en ledning i kredsløbet er sløjfet af?|Strømmen kan ikke løbe, og pæren slukker|Pæren lyser stærkere, fordi der er mere plads|Batteriet vokser, fordi strømmen samles|Intet sker, for strøm løber altid videre|Kredsløbet er brudt.
+oev:`Hvorfor lyser to pærer svagere i serie end én pære alene?|De deler energien|Batteriet er fladt|Ledningen er for lang|Pærerne er store|Tænk på, at energien skal fordeles.
+Hvad sker der, hvis en ledning i kredsløbet er knækket?|Strømmen kan ikke løbe, og pæren slukker|Pæren lyser stærkere, fordi der er mere plads|Batteriet vokser, fordi strømmen samles|Intet sker, for strøm løber altid videre|Kredsløbet er brudt.
 Hvorfor er plast brugt om en ledning?|Det er en isolator, der beskytter|Det leder strøm bedre end metal gør|Det er billigt, men leder strøm|Det er blødt og leder varme|Tænk på sikkerhed.
 Hvad er en god leder af strøm?|Kobber|Plastik|Træ|Glas|Tænk på ledninger.
 Hvorfor tager man fat i et stik og ikke i ledningen, når man trækker det ud?|Så ledningen ikke går i stykker|Fordi stikket er pænere at holde|Fordi det er varmt at røre ved|Fordi ledningen er for tung at trække i|Tænk på, hvad der kan gå i stykker.
@@ -1314,9 +1319,9 @@ Hvor er en magnet stærkest?|Ved polerne|I midten|Alle steder lige|Udenfor magne
 Hvad sker der med en magnets kraft, når man går længere væk?|Den bliver svagere|Den bliver stærkere|Den holder op med at virke|Den bliver til lys|Tænk på magnetfeltet.
 Hvad får en elektromagnet til at virke?|Strøm i ledningen|Vand i ledningen og stikket|Sollys fra vinduet i stuen|Vind fra en stor blæser|Tænk på ordet »elektro«.
 Hvad er forskellen på en almindelig magnet og en elektromagnet?|Elektromagneten kan slås til og fra|En almindelig magnet kan slås til og fra|De er helt ens|Elektromagneten er altid svagere|Tænk på batteriet.
-Hvad er en fordel ved sol- og vindenergi?|De bliver ikke brugt op|De giver kun lys om natten|De er altid gratis i bunden|De fylder meget lidt|Tænk på, hvor energien kommer fra.
+Hvad er en fordel ved sol- og vindenergi?|De bliver ikke brugt op|De giver kun lys om natten|De er helt gratis at bygge|De fylder meget lidt|Tænk på, hvor energien kommer fra.
 Hvilket forskel på en robot og et redskab?|En robot kan udføre opgaver selv|En robot er altid billigere end et redskab|Et redskab bruger altid strøm og batterier|En robot er altid lille nok til en lomme|Tænk på, hvem der bestemmer.
-Hvad bruger en robot sensorer til?|At mærke lys, afstand eller varme|At tygge og slugte maden for robotten|At lave rød farve til sine ører|At gemme strøm til om natten i en sæk|Tænk på sanser.`.replace('Hvilket forskel på','Hvad er forskellen på'),
+Hvad bruger en robot sensorer til?|At mærke lys, afstand eller varme|At tygge og sluge maden for robotten|At lave rød farve til sine ører|At gemme strøm til om natten i en sæk|Tænk på sanser.`.replace('Hvilket forskel på','Hvad er forskellen på'),
 sort:`kobbertråden|leder strøm|
 stålskeen|leder strøm
 aluminiumsfolien|leder strøm
@@ -1325,15 +1330,15 @@ gummihandsken|isolerer mod strøm
 plastlinealen|isolerer mod strøm
 træpinden|isolerer mod strøm
 glasstangen|isolerer mod strøm
-batteriet|del af et kredsløb|🔋
-pæren|del af et kredsløb|💡
-kontakten|del af et kredsløb`,
+batteriet|giver strøm|🔋|leder strøm
+solcellen|giver strøm
+vindmøllen|giver strøm`,sv:{'leder strøm':'Hvilken af disse leder strøm godt?','isolerer mod strøm':'Hvilken af disse isolerer mod strøm?','giver strøm':'Hvilken af disse kan give strøm til en pære?'},sp:'Hvad gør <b>{x}</b>?',
 fors:`Du vil undersøge, hvordan afstand påvirker en magnets kraft. Hvad ændrer du?|Afstanden mellem magnet og clips|Magnetens størrelse og farve på bordet|Clipsenes antal i æsken|Hvem der kigger på forsøget|Kun én ting ændres.
-Hvad skal være ens i alle forsøg?|Samme magnet og samme slags clips|Afstanden mellem magnet og clips|Resultatet, når forsøget er slut|Tidspunktet for gætningen i klassen|Alt andet end afstanden skal være ens.
-Hvad måler du i forsøget?|Hvor mange clips magneten løfter|Afstanden mellem magnet og clips|Magnetens farve og størrelse|Hvor højt det lyder, når den slipper|Det er det, du tæller.
-Resultater: 0 cm: 9 clips, 2 cm: 5 clips, 4 cm: 1 clip. Hvad er konklusionen?|Jo længere væk, jo svagere kraft|Jo længere væk, jo stærkere kraft|Afstanden er ligegyldig|Magneten er ødelagt|Sammenlign tallene.
-Hvorfor gentager du forsøget flere gange?|For at se, om resultatet går igen|For at spilde en masse tid i timen|For at få større og pænere tal|For at ændre magneten undervejs i forsøget|Én måling kan være tilfældig.
-Hvorfor må du ikke bruge stikkontakten i forsøget?|Det er farligt, så vi bruger batterier|Den er for langsom til at lave forsøg med|Den er for tung at flytte rundt|Den har ikke strøm nok til forsøget|Tænk på sikkerhed.
+Du undersøger, hvor mange clips en magnet løfter fra forskellige afstande. Hvad skal være ens hver gang?|Samme magnet og samme slags clips|Afstanden mellem magnet og clips|Resultatet, når forsøget er slut|Hvor mange clips der bliver løftet|Alt andet end afstanden skal være ens.
+Du undersøger, om en magnets kraft bliver svagere, når den er længere væk. Hvad måler du?|Hvor mange clips magneten løfter|Afstanden mellem magnet og clips|Magnetens farve og størrelse|Hvor højt det lyder, når den slipper|Det er det, du tæller.
+En magnet løfter 9 clips fra 0 cm, 5 clips fra 2 cm og 1 clip fra 4 cm. Hvad er konklusionen?|Jo længere væk, jo svagere kraft|Jo længere væk, jo stærkere kraft|Afstanden er ligegyldig|Magneten er ødelagt|Sammenlign tallene.
+Du måler, hvor mange clips en magnet kan løfte. Hvorfor gentager du målingen flere gange?|For at se, om resultatet går igen|For at spilde en masse tid i timen|For at få større og pænere tal|For at ændre magneten undervejs i forsøget|Én måling kan være tilfældig.
+Du bygger et kredsløb med en pære. Hvorfor må du ikke bruge strøm fra stikkontakten?|Det er farligt, så vi bruger batterier|Den er for langsom til at lave forsøg med|Den er for tung at flytte rundt|Den har ikke strøm nok til forsøget|Tænk på sikkerhed.
 Du vil bygge en elektromagnet med en ledning, et jernstykke og et batteri. Hvem skal hjælpe?|En voksen|Ingen|Kun en ven|Kun en robot|Tænk på sikkerhed og varme.
 Hvad tegner du, før du bygger dit kredsløb?|Et diagram over, hvordan delene sidder|Et dyr, som er kommet forbi|En by med mange huse i|Et landskab med bjerge og søer og skov|En plan viser, hvordan det skal bygges.`.replace('|Den har ikke nok strøm...|','|Den har ikke strøm nok|'),
 gaade:`Jeg kan trække i jern uden at røre det. Jeg har to poler.|Magneten|Pæren|Kontakten|Termometeret
@@ -1349,11 +1354,11 @@ sf:`To pærer i serie lyser svagere end én alene.|S|De deler energien.
 Gummi er en god leder af strøm.|F|Gummi er en isolator.
 Magnetens kraft er stærkest ved polerne.|S|Her samler jernspåner sig.
 En elektromagnet bliver ved med at virke, selv om man slukker for strømmen.|F|Den mister sin kraft.
-Magnetfeltet er områdets kraft omkring magneten.|S|Det kan man se med jernfilspåner.
+Magnetfeltet er området omkring magneten, hvor kraften virker.|S|Det kan man se med jernfilspåner.
 Et batteri kan blive fladt.|S|Så er dets energi brugt.
 Kobber er en isolator.|F|Kobber er en god leder.
 En sensor kan måle lys og afstand.|S|Robotter bruger dem.`,
-af:{tit:'Hvor mange papirclips løftede magneten?',k0:'Afstand',k1:'Clips',lab:['0 cm','1 cm','2 cm','3 cm','4 cm','5 cm'],pre:'',ting:'clips',lo:0+1,hi:14,desc:1,pic:{s:[2,2],lo:[1,1],hi:[7,7]},e:'📎',mx:'Ved hvilken afstand løftede magneten flest clips?',mn:'Ved hvilken afstand løftede magneten færrest clips?',all:'ved alle afstandene',kp:['Ved','afstande'],V:l=>`Hvor mange clips løftede magneten ved ${l}?`,D:(a,b)=>`Hvor mange flere clips løftede magneten ved ${a} end ved ${b}?`,S2:(a,b)=>`Hvor mange clips løftede magneten i alt ved ${a} og ${b}?`,T:'Hvor mange clips løftede magneten i alt ved alle afstandene?',kq:K=>`Ved hvor mange afstande løftede magneten mere end ${K} clips?`}}});
+af:{tit:'Hvor mange papirclips løftede magneten?',k0:'Afstand',k1:'Clips',lab:['0 cm','1 cm','2 cm','3 cm','4 cm','5 cm'],pre:'',nosum:1,I:v=>`Ved hvilken afstand løftede magneten ${v} clips?`,ting:'clips',lo:0+1,hi:14,desc:1,pic:{s:[2,2],lo:[1,1],hi:[7,7]},e:'📎',mx:'Ved hvilken afstand løftede magneten flest clips?',mn:'Ved hvilken afstand løftede magneten færrest clips?',all:'ved alle afstandene',kp:['Ved','afstande'],V:l=>`Hvor mange clips løftede magneten ved ${l}?`,D:(a,b)=>`Hvor mange flere clips løftede magneten ved ${a} end ved ${b}?`,R:'Hvor stor er forskellen mellem det største og det mindste antal clips?',kq:K=>`Ved hvor mange afstande løftede magneten mere end ${K} clips?`}}});
 /* ===== Del 9: Jorden og rummet ===== */
 SK[9]={p:'Forestil dig, at du er en astronaut på vej gennem solsystemet. Skriv om Solen, planeterne og Jorden, og om hvorfor vi har dag og nat.',b:['Jeg har skrevet mindst to planeter ved navn.','Jeg har skrevet, hvorfor vi har dag og nat.'],a:['Jeg har forklaret, hvordan Jordens rotation giver dag og nat.','Jeg har brugt mindst tre fagord fra delen.']};
 DEL(9,{sk:'njord',ids:['n3_so',null,'n3_aa'],
@@ -1368,22 +1373,22 @@ Hvad kredser om Jorden?|Månen|Solen|Mars|Saturn|Læs sidste sætning.`],
 Hvorfor er det nat?|Vores side vender væk fra Solen|Solen slukker og tænder igen i morgen|Månen skjuler Solen helt om natten|Skyerne er blevet så tykke|Læs sætningen om nat.
 Hvor lang tid tager det Jorden at komme rundt om Solen?|Et år|Et døgn|En måned|En uge|Læs sætningen om at bevæge sig rundt om Solen.
 Hvorfor får vi årstider?|Jordens akse hælder|Solen bliver større og mindre|Månen skifter|Skyerne rejser|Læs sætningen om aksen.`],
-['Månen lyser ikke selv. Den kaster sollys tilbage. Månen kredser om Jorden på cirka en måned. Fra Jorden ser vi forskellige dele af den oplyste side, så Månen ser ud til at skifte form. Det kaldes månefaser. Solen står op i øst og går ned i vest. Klokken 12 står den mod syd. Et kompas viser, hvor nord er.',`Lyser Månen selv?|Nej, den kaster sollys tilbage|Ja, den er en stjerne som Solen|Ja, den har lamper, der lyser hver nat|Nej, den bruger strøm fra Jorden|Læs anden sætning.
-Hvor står Solen op?|I øst|I vest|I nord|I syd|Læs sætningen om øst.
+['Månen lyser ikke selv. Den kaster sollys tilbage. Månen kredser om Jorden på cirka en måned. Fra Jorden ser vi forskellige dele af den oplyste side, så Månen ser ud til at skifte form. Det kaldes månefaser. Solen står op i øst og går ned i vest. Midt på dagen står den mod syd. Et kompas viser, hvor nord er.',`Lyser Månen selv?|Nej, den kaster sollys tilbage|Ja, den er en stjerne som Solen|Ja, den har lamper, der lyser hver nat|Nej, den bruger strøm fra Jorden|Læs anden sætning.
+Hvor står Solen op?|I øst|I vest|I nord|I syd|Find sætningen, der begynder med »Solen«.
 Hvad kaldes det, at Månen ser ud til at skifte form?|Månefaser|Årstider|Dag og nat|Kredsløb|Læs fjerde og femte sætning.
-Hvor står Solen klokken 12 i Danmark?|Mod syd|Mod nord|Mod øst|Mod vest|Læs sætningen om klokken 12.`]],
+Hvor står Solen midt på dagen i Danmark?|Mod syd|Mod nord|Mod øst|Mod vest|Læs næstsidste sætning.`]],
 ord:`stjerne|stor gaskugle, der lyser selv|Solen er en ___.
 planet|stor kugle, der kredser om en stjerne|Jorden er en ___.
-måne|himmellegeme, der kredser om en planet|Jorden har én ___.
+måne|himmellegeme, der kredser om en planet|Jorden har én ___, der kredser om den.
 solsystem|Solen og alt det, der kredser om den|Jorden er en del af vores ___.
 kredse|bevæge sig rundt om noget i en bane|Månen vil ___ om Jorden.
 døgn|24 timer, dag og nat sammen|Jorden bruger et ___ på at dreje rundt.
-akse|tænkt linje gennem Jorden fra pol til pol|Jorden hælder på sin ___.
-årstid|forår, sommer, efterår eller vinter|Sommeren er min yndlings___.
-månefase|den form, som Månen ser ud til at have|Fuldmåne er en ___.
+akse|tænkt linje gennem Jorden fra pol til pol|Jordens ___ hælder lidt til den ene side.
+årstid|forår, sommer, efterår eller vinter|Sommer er en ___.
+månefase|den form, som Månen ser ud til at have|Fuldmåne er en ___.|måne
 verdenshjørne|retning: nord, syd, øst eller vest|Syd er et ___.`,
 oev:`Hvad er Solen?|En stjerne|En planet|En måne|En komet|Tænk på, at den lyser selv.
-Hvilken planet bor vi på?|Jorden|Mars|Venus|Saturn
+Hvilken planet bor vi på?|Jorden|Mars|Venus|Saturn|Tænk på, hvor Danmark ligger.
 Hvilken planet kaldes den røde planet?|Mars|Venus|Jupiter|Neptun
 Hvilken planet er størst?|Jupiter|Jorden|Mars|Merkur
 Hvilken planet er nærmest Solen?|Merkur|Neptun|Saturn|Mars
@@ -1391,12 +1396,12 @@ Hvilken planet har store ringe?|Saturn|Mars|Venus|Merkur
 Hvad kredser om Jorden?|Månen|Solen|Mars|Saturn
 Hvor lang tid tager det Jorden at dreje en gang rundt om sig selv?|Et døgn|Et år|En måned|En time
 Hvor lang tid tager det Jorden at komme en gang rundt om Solen?|Et år|Et døgn|En måned|En uge
-Hvad kommer efter sommer?|Efterår|Vinter|Forår|Sommer igen
-Hvilken årstid har de korteste dage i Danmark?|Vinter|Sommer|Forår|Efterår
-Hvilken årstid har de længste dage i Danmark?|Sommer|Vinter|Efterår|Forår
-Hvilken måned er den første i året?|Januar|Marts|Juni|December
-Hvilken retning går Solen ned i?|Vest|Øst|Nord|Syd
-Hvilken retning viser et kompas?|Nord|Syd|Øst|Vest
+Hvad kommer efter sommer?|Efterår|Vinter|Forår|Sommer igen|Hvilken årstid er det, når bladene falder af træerne?
+Hvilken årstid har de korteste dage i Danmark?|Vinter|Sommer|Forår|Efterår|Hvornår er det mørkt, når du går i skole?
+Hvilken årstid har de længste dage i Danmark?|Sommer|Vinter|Efterår|Forår|Hvornår er det lyst, når du går i seng?
+Hvilken måned er den første i året?|Januar|Marts|Juni|December|Hvilken måned begynder lige efter nytårsaften?
+Hvilken retning går Solen ned i?|Vest|Øst|Nord|Syd|Solen går ned modsat det sted, den står op.
+Hvilken retning viser et kompas?|Nord|Syd|Øst|Vest|På et kort er det retningen opad.
 Hvorfor ser Månen ud til at skifte form?|Vi ser forskellige dele af den oplyste side|Månen smelter lidt hver dag og vokser så igen|Månen vokser og skrumper som en ballon|Skyerne dækker den en bid ad gangen|Tænk på, at Månen kredser om Jorden.`,
 sort:`Merkur|klippeplanet|
 Venus|klippeplanet
@@ -1408,14 +1413,14 @@ Uranus|gasplanet
 Neptun|gasplanet
 Solen|ikke en planet|☀️
 Månen|ikke en planet|🌙
-stjernen Sirius|ikke en planet|⭐`.replace(/\|\n/g,'\n'),
+stjernen Sirius|ikke en planet|⭐`,sv:{klippeplanet:'Hvilken af disse er en klippeplanet?',gasplanet:'Hvilken af disse er en gasplanet?','ikke en planet':'Hvilken af disse er <b>ikke</b> en planet?'},
 fors:`Du vil lave en model af Jorden og Solen med en globus og en lommelygte i et mørkt rum. Hvad forestiller lommelygten?|Solen|Månen|Mars|Jorden|Lommelygten lyser.
-Du drejer globussen langsomt. Hvad forestiller det?|At Jorden drejer rundt om sig selv|At Månen kredser om Jorden hver dag|At Solen går ned for natten|At Mars drejer rundt om Solen|Hvad gør Jorden hvert døgn?
-Hvilken del af globussen er oplyst af lommelygten?|Den del, der vender mod lyset, og som har dag|Hele globussen, hele tiden og alle steder|Den del, der vender væk fra lyset, og som har dag|Ingen del af globussen overhovedet|Tænk på, hvad der er dag.
-Du sætter et klistermærke på Danmark og drejer. Hvad sker der, når det vender væk fra lyset?|Det bliver nat|Det bliver sommer|Det bliver dag|Det bliver forår|Tænk på, hvad der sker, når stedet ikke får lys.
+En lommelygte lyser på en globus, som Solen lyser på Jorden. Du drejer globussen langsomt. Hvad viser det?|At Jorden drejer rundt om sig selv|At Månen kredser om Jorden hver dag|At Solen går ned for natten|At Mars drejer rundt om Solen|Hvad gør Jorden hvert døgn?
+En lommelygte lyser på en globus, som Solen lyser på Jorden. Hvor på globussen er det dag?|På den side, der vender mod lyset|På hele globussen på samme tid|På den side, der vender væk fra lyset|Ingen steder på hele globussen|Tænk på, hvornår det er lyst hos dig.
+En lommelygte lyser på en globus, som Solen lyser på Jorden. Du drejer Danmark væk fra lyset. Hvad bliver det i Danmark?|Nat|Sommer|Dag|Forår|Tænk på, hvad der sker, når stedet ikke får lys.
 Hvorfor må du aldrig kigge direkte på Solen?|Det kan skade øjnene|Det er kedeligt|Det gør Solen mindre|Det gør dig forkølet|Tænk på sikkerhed.
-Hvad kalder man en model som denne?|En model af virkeligheden|En rigtig planet i rummet, bare mindre|Et spil uden regler og vindere|En tegning af en blomst i haven|Den ligner noget, men er mindre.
-Du skriver, at lyset kun ramte den ene side af globussen. Hvad er det?|Et resultat|En hypotese|Et spørgsmål|Et redskab|Det er, hvad du så.
+Du viser dag og nat med en globus og en lommelygte. Hvad kalder man sådan en opstilling?|En model|En konklusion|En hypotese|En måling|Den ligner virkeligheden, men er meget mindre.
+Du lyser på en globus og skriver, at lyset kun ramte den ene side. Hvad er det, du skriver?|Et resultat|En hypotese|Et spørgsmål|Et redskab|Det er, hvad du så.
 Hvorfor bruger forskerne modeller?|Fordi rummet er for stort til at prøve|Fordi de er sjove at lege med hver dag|Fordi de er meget billigere end alt andet|Fordi de ikke tør tage ud i rummet|Tænk på, at man ikke kan flytte planeter.`,
 gaade:`Jeg er en stjerne. Jeg giver Jorden lys og varme.|Solen|Månen|Mars|Saturn
 Jeg er en planet med store ringe.|Saturn|Mars|Jorden|Venus
@@ -1425,7 +1430,7 @@ Jeg er den tredje planet og den eneste med liv, vi kender.|Jorden|Venus|Mars|Jup
 Jeg er den største planet, og jeg er lavet af gas.|Jupiter|Merkur|Jorden|Mars`,
 hvem:`Jeg er en ting, der kredser om en planet.|En måne|En stjerne|En sol|En komet
 Jeg er det, Jorden bruger et år på at gøre rundt om Solen.|Kredsløbet|Rotationen|Fasen|Retningen
-Jeg er Solens retning kl. 12 i Danmark.|Syd|Nord|Øst|Vest
+Jeg er den retning, Solen står i midt på dagen i Danmark.|Syd|Nord|Øst|Vest
 Jeg er Månens skiftende form.|Månefaserne|Årstiderne|Døgnet|Aksen
 Jeg er en retning, hvor Solen står op.|Øst|Vest|Nord|Syd`,
 sf:`Solen er en planet.|F|Solen er en stjerne.
@@ -1436,55 +1441,55 @@ Der er ti planeter i solsystemet.|F|Der er otte.
 Solen står op i vest.|F|Solen står op i øst.
 Jordens akse hælder, og det giver årstider.|S|Hældningen ændrer, hvor meget sollys vi får.
 Saturn har store ringe.|S|De består af is og sten.`,
-af:{tit:'Timer med solskin hver dag',k0:'Dag',k1:'Timer',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],pre:'på ',ting:'timer',lo:0,hi:12,e:'☀️',mx:'På hvilken dag skinnede solen længst?',mn:'På hvilken dag skinnede solen kortest?',all:'på alle dagene',kp:['På','dage'],V:l=>`Hvor mange timer skinnede solen ${l}?`,D:(a,b)=>`Hvor mange flere timer skinnede solen ${a} end ${b}?`,S2:(a,b)=>`Hvor mange timer skinnede solen i alt ${a} og ${b}?`,T:'Hvor mange timer skinnede solen i alt på alle dagene?',kq:K=>`På hvor mange dage skinnede solen mere end ${K} timer?`,pic:{s:[1,2],lo:[1,1],hi:[7,6]}}},
+af:{tit:'Timer med solskin hver dag',k0:'Dag',k1:'Timer',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],f:l=>'om '+l+'en',ting:'timer',lo:0,hi:12,e:'☀️',mx:'På hvilken dag skinnede solen længst?',mn:'På hvilken dag skinnede solen kortest?',all:'på alle dagene',kp:['På','dage'],V:l=>`Hvor mange timer skinnede solen om ${l}en?`,D:(a,b)=>`Hvor mange flere timer skinnede solen om ${a}en end om ${b}en?`,S2:(a,b)=>`Hvor mange timer skinnede solen i alt om ${a}en og om ${b}en?`,T:'Hvor mange timer skinnede solen i alt på alle dagene?',kq:K=>`På hvor mange dage skinnede solen mere end ${K} timer?`,pic:{s:[1,2],lo:[1,1],hi:[7,6]}}},
 A:{th:'Tænk på, hvordan Jorden drejer, og hvordan Solen ser ud til at bevæge sig.',sh:'Tænk på, hvor længe det tager, og hvad der bevæger sig.',sfh:'Tænk på rotation, dag og nat og skygger.',
 tx:[['Jorden drejer rundt om en tænkt linje, som hedder aksen. Det kaldes rotation. Jorden roterer mod øst, så Solen ser ud til at bevæge sig fra øst til vest over himlen. Det er Jordens rotation, der giver dag og nat. På et sted er det dag, når stedet vender mod Solen, og nat, når det vender væk. Når det er dag i Danmark, kan det være nat i Australien, for landene ligger på hver sin side af Jorden.',`Hvad kaldes det, at Jorden drejer rundt om sin akse?|Rotation|Kredsløb|Fordampning|Fotosyntese|Læs anden sætning.
 Hvorfor ser det ud, som om Solen bevæger sig over himlen?|Jorden roterer|Solen går i ring om Jorden|Skyerne skubber den|Månen trækker i den|Læs tredje sætning.
 Hvad giver dag og nat?|Jordens rotation|Månens kredsløb|Planeternes ringe|Vindens retning|Læs fjerde sætning.
-Hvorfor kan det være nat i Australien, når det er dag i Danmark?|Landene vender mod hver sin side af Jorden|Solen er slukket i Australien, når den er tændt her|Australien er mørkere end Danmark|Månen dækker Australien hele dagen|Læs den sidste sætning.`],
-['Når lys rammer en ting, der ikke lader lyset igennem, opstår der en skygge. Skyggens længde afhænger af Solens højde på himlen. Om morgenen og aftenen står Solen lavt, og skyggerne er lange. Midt på dagen står Solen højest, og skyggerne er korte. Skyggen peger væk fra Solen. Man kan bruge en solur til at se tiden. Skyggen fra en pind flytter sig i løbet af dagen, fordi Solens placering på himlen ændrer sig.',`Hvornår er skyggerne længst?|Om morgenen og aftenen|Midt på dagen, når solen står højt|Når solen står højest på himlen|Aldrig, for skyggerne er altid lige lange|Læs tredje sætning.
+Hvorfor kan det være nat i Australien, når det er dag i Danmark?|Landene ligger på hver sin side af Jorden|Solen er slukket i Australien, når den er tændt her|Australien er mørkere end Danmark|Månen dækker Australien hele dagen|Læs den sidste sætning.`],
+['Når lys rammer en ting, der ikke lader lyset igennem, opstår der en skygge. Skyggens længde afhænger af Solens højde på himlen. Om morgenen og aftenen står Solen lavt, og skyggerne er lange. Midt på dagen står Solen højest, og skyggerne er korte. Skyggen peger væk fra Solen. Man kan bruge et solur til at se tiden. Skyggen fra en pind flytter sig i løbet af dagen, fordi Solens placering på himlen ændrer sig.',`Hvornår er skyggerne længst?|Om morgenen og aftenen|Midt på dagen, når solen står højt|Når solen står højest på himlen|Aldrig, for skyggerne er altid lige lange|Læs tredje sætning.
 Hvorfor er skyggen kort midt på dagen?|Solen står højt|Solen står lavt|Solen er slukket|Skyggen er spist|Læs fjerde sætning.
-Hvad peger skyggen mod?|Væk fra Solen|Mod Solen|Op mod himlen|Mod Månen|Læs femte sætning.
+Hvilken vej peger skyggen?|Væk fra Solen|Mod Solen|Op mod himlen|Mod Månen|Læs femte sætning.
 Hvorfor kan man bruge en pind som solur?|Skyggen flytter sig, når Solens placering ændrer sig|Pinden vokser lidt hver time i løbet af dagen|Solen står stille, og skyggen drejer rundt alene|Pinden bliver gennemsigtig, når solen står højt oppe på himlen|Læs sidste sætning.`]],
 ord:`rotation|at noget drejer rundt om sin egen akse|Jordens ___ giver dag og nat.
 akse|tænkt linje, som Jorden drejer om|Jorden roterer om sin ___.
-kredsløb|vej, en planet eller måne følger rundt om noget|Månens ___ om Jorden tager en måned.
+kredsløb|vej, en planet eller måne følger rundt om noget|Månens ___ om Jorden tager en måned.|rotation
 døgn|24 timer, dag og nat sammen|Jorden bruger et ___ på at dreje en gang rundt.
 skygge|mørkt område bag en ting, der blokerer lyset|En ___ opstår, når lyset ikke kan komme igennem.
 solur|ur, der viser tiden med skyggen fra en pind|Skyggen på et ___ flytter sig i løbet af dagen.
-solhøjde|hvor højt Solen står over horisonten|Når ___ er stor, er skyggerne korte.
-horisont|stedet, hvor himlen møder jorden eller havet|Solen stiger op fra ___.
+solhøjde|hvor højt Solen står over horisonten|Midt på dagen er der størst ___, og skyggerne er korte.
+horisont|stedet, hvor himlen møder jorden eller havet|Om aftenen synker Solen ned bag en lige ___ ude over havet.|akse,skygge
 årstid|forår, sommer, efterår eller vinter|Sommer er en ___.`,
 oev:`Hvorfor er det nat?|Stedet vender væk fra Solen|Solen er slukket om natten|Månen dækker Solen helt|Skyerne er blevet meget tykke|Tænk på rotationen.
-Hvad drejer Jorden om?|Sin akse|Planeten Mars|Månen|Solen
+Hvad drejer Jorden rundt om på et døgn?|Sin akse|Planeten Mars|Månen|Nordstjernen|Tænk på en snurretop.
 Hvorfor ser det ud, som om Solen går fra øst til vest?|Jorden roterer mod øst|Solen går rundt om Jorden|Månen skubber Solen|Skyerne trækker i Solen|Tænk på, hvad der egentlig bevæger sig.
 Hvorfor er skyggen længst om morgenen?|Solen står lavt|Solen står højt|Solen er stor|Der er flere skyer|Tænk på solhøjden.
 Hvorfor er skyggen kortest midt på dagen?|Solen står højest|Solen står lavest|Solen er væk|Månen står højt|Tænk på solhøjden.
 Hvorfor ligger skyggen på den modsatte side af en ting end Solen?|Tingen blokerer lyset|Solen skubber skyggen|Skyggen gemmer sig|Lyset bøjer rundt|Lys bevæger sig i rette linjer.
-Hvad viser en solur?|Tiden ud fra skyggen|Temperaturen i luften|Vindhastigheden på marken|Vægten af tingene|Tænk på pinden.
-Hvorfor er det sommer i Danmark, når nordpolen hælder mod Solen?|Solen står højere og dagene er længere|Månen er tættere på Jorden|Der er flere planeter på himlen|Jorden er meget tættere på Solen end ellers|Tænk på hældningen.
+Hvad viser et solur?|Tiden ud fra skyggen|Temperaturen i luften|Vindhastigheden på marken|Vægten af tingene|Tænk på pinden.
+Hvorfor er det sommer i Danmark, når nordpolen hælder mod Solen?|Solen står højere, og dagene er længere|Månen er tættere på Jorden|Der er flere planeter på himlen|Jorden er meget tættere på Solen end ellers|Tænk på hældningen.
 Hvorfor er der årstider?|Jordens akse hælder, mens den kredser om Solen|Jorden kommer meget tæt på og langt væk fra Solen|Månen skifter plads med Solen|Solen skifter størrelse hver tredje måned|Tænk på aksen.
 Hvor lang tid tager en rotation?|Et døgn|En måned|Et år|En uge
 Hvor lang tid tager Jordens kredsløb om Solen?|Et år|Et døgn|En måned|En time
-Hvor lang tid tager Månens kredsløb om Jorden?|Cirka en måned|Cirka et halvt år|Cirka en uge|Cirka et døgn`,
+Hvor lang tid tager Månens kredsløb om Jorden?|Cirka en måned|Cirka et halvt år|Cirka en uge|Cirka et døgn|Så lang tid går der fra fuldmåne til fuldmåne.`,
 sort:`Jorden drejer en gang rundt om sig selv|et døgn
-Solen står op og går ned igen|et døgn
-skyggen fra en pind bliver lang og kort igen|et døgn
+Solen står op, går ned og står op igen|et døgn
+der går fra middag til middag næste dag|et døgn
 Månen kredser en gang om Jorden|en måned
 Månen går fra fuldmåne til fuldmåne|en måned
 månefaserne gentages|en måned
 Jorden kredser en gang om Solen|et år
 årstiderne er gået hele vejen rundt|et år
 sommeren kommer igen|et år`,
-sp:'Hvor lang tid tager det, at <b>{x}</b>?',
+sp:'Hvor lang tid tager det: <b>{x}</b>?',sv:c=>`Hvad tager <b>${c}</b>?`,
 fors:`Du vil undersøge, hvordan skyggen fra en pind ændrer sig i løbet af dagen. Hvad gætter du på om middag?|Skyggen er kortest|Skyggen er længst|Der er ingen skygge|Skyggen peger mod Solen|Tænk på, hvor højt Solen står.
-Hvad skal du måle med en lineal?|Skyggens længde|Pindens farve|Solens størrelse|Himlens farve|Det er det, du ændrer.
-Hvad skal være ens hver gang?|Samme pind, samme sted og samme måde at måle på|Tidspunktet, som du ændrer undervejs|Skyggens længde, som du måler|Solens placering på himlen, som ændrer sig hele tiden|Alt andet end tidspunktet skal være ens.
-Du måler skyggen kl. 8, 12 og 16: 40 cm, 12 cm og 35 cm. Hvad ser du?|Skyggen er kortest ved kl. 12|Skyggen er længst ved kl. 12|Skyggen er lige lang hele dagen|Der er ingen skygge ved nogen tid|Sammenlign tallene.
-Hvorfor er skyggen kortest, når Solen står højest?|Lyset kommer mere ovenfra|Solen er varmere om middagen|Pinden vokser lidt om middagen|Skyen bliver mindre og mindre|Tænk på, hvor lyset kommer fra.
-Hvorfor må man ikke se direkte på Solen under forsøget?|Det kan skade øjnene|Det gør forsøget forkert|Det gør Solen svag|Man kan ikke se skyggen|Se kun på skyggen.
+Du undersøger, hvordan skyggen fra en pind ændrer sig i løbet af dagen. Hvad måler du med en lineal?|Skyggens længde|Pindens farve|Solens størrelse|Himlens farve|Det er det, der bliver kortere og længere i løbet af dagen.
+Du måler skyggen fra en pind flere gange på en dag. Hvad skal være ens hver gang?|Samme pind, samme sted og samme måde at måle på|Tidspunktet på dagen, når du måler|Skyggens længde på jorden|Hvor højt Solen står på himlen, når du måler|Alt andet end tidspunktet skal være ens.
+Du måler skyggen fra en pind kl. 9, 13 og 17: 40 cm, 12 cm og 38 cm. Hvad ser du?|Skyggen er kortest kl. 13|Skyggen er længst kl. 13|Skyggen er lige lang hele dagen|Der er ingen skygge ved nogen tid|Sammenlign tallene.
+Hvorfor er skyggen kortest, når Solen står højest?|Lyset kommer mere ovenfra|Solen er varmere om middagen|Pinden vokser lidt om middagen|Himlen bliver mindre og mindre|Tænk på, hvor lyset kommer fra.
+Du måler skygger udenfor. Hvorfor må du ikke se direkte på Solen?|Det kan skade øjnene|Det gør forsøget forkert|Det gør Solen svag|Man kan ikke se skyggen|Se kun på skyggen.
 Du tegner pindens skygge med kridt hver time. Hvad kan du bagefter?|Se, hvordan skyggen bevæger sig|Gætte på, hvad dagen i går var|Måle Solens størrelse i cm|Måle Månens afstand til Jorden|Kridtstreger viser bevægelsen.
-Hvorfor er det en god idé at gentage forsøget en anden dag?|For at se, om det går på samme måde|For at skifte pind og få en ny|For at få solen til at skinne mere|Fordi læreren siger, at man altid skal|Tænk på, om vejret kan påvirke.`,
+Du har målt skyggen fra en pind hele dagen. Hvorfor er det en god idé at gøre det igen en anden dag?|For at se, om det går på samme måde|For at skifte pind og få en ny|For at få solen til at skinne mere|Fordi læreren siger, at man altid skal|Tænk på, om vejret kan påvirke.`,
 gaade:`Jeg er den tænkte linje, som Jorden drejer rundt om.|Aksen|Skyggen|Døgnet|Solen
 Jeg er 24 timer lang. Jeg indeholder en dag og en nat.|Et døgn|Et år|En måned|En uge
 Jeg opstår, når lyset ikke kan komme igennem en ting.|Skyggen|Dagen|Solen|Lyset
@@ -1500,36 +1505,36 @@ Skyggen er kortest, når Solen står højest.|S|Det er midt på dagen.
 Skyggen peger mod Solen.|F|Den peger væk fra Solen.
 Når det er dag i Danmark, kan det være nat i Australien.|S|Landene vender mod hver sin side.
 Månen kredser om Jorden på et døgn.|F|Det tager cirka en måned.
-En solur bruger skyggen til at vise tiden.|S|Skyggen flytter sig.
+Et solur bruger skyggen til at vise tiden.|S|Skyggen flytter sig.
 Årstiderne skyldes, at Jorden er tæt på Solen om sommeren.|F|De skyldes Jordens hældning.`,
-af:{tit:'Skyggens længde gennem dagen (cm)',k0:'Tid',k1:'Skygge (cm)',lab:['kl. 8','kl. 10','kl. 12','kl. 14','kl. 16','kl. 18'],pre:'',ting:'cm',lo:10,hi:60,gen:n=>{const m=rnd(8,16);return [0,1,2,3,4,5].map(i=>m+14*Math.abs(i-2)+rnd(0,4))},pic:{s:[5,5],lo:[1,1],hi:[7,7]},e:'📏',mx:'Hvornår var skyggen længst?',mn:'Hvornår var skyggen kortest?',all:'ved alle målingerne',kp:['Ved','målinger'],V:l=>`Hvor lang var skyggen ${l}?`,D:(a,b)=>`Hvor mange cm længere var skyggen ${a} end ${b}?`,S2:(a,b)=>`Hvor mange cm er skyggerne ${a} og ${b} tilsammen?`,T:'Hvor mange cm er alle skyggerne tilsammen?',kq:K=>`Ved hvor mange målinger var skyggen længere end ${K} cm?`}}});
+af:{tit:'Skyggen fra en pind en sommerdag (cm)',k0:'Tid',k1:'Skygge (cm)',lab:['kl. 9','kl. 11','kl. 13','kl. 15','kl. 17','kl. 19'],pre:'',nosum:1,ting:'cm',lo:10,hi:60,gen:n=>{const m=rnd(8,16);return [0,1,2,3,4,5].map(i=>m+14*Math.abs(i-2)+rnd(0,4))},pic:{s:[5,5],lo:[1,1],hi:[7,7]},e:'📏',mx:'Hvornår var skyggen længst?',mn:'Hvornår var skyggen kortest?',all:'ved alle målingerne',kp:['Ved','målinger'],V:l=>`Hvor lang var skyggen ${l}?`,D:(a,b)=>`Hvor mange cm længere var skyggen ${a} end ${b}?`,R:'Hvor mange cm er der mellem den længste og den korteste skygge?',kq:K=>`Ved hvor mange målinger var skyggen længere end ${K} cm?`}}});
 /* ===== Del 10: Danmark og verden, affald og klima, undersøg som en forsker ===== */
 SK[10]={p:'Skriv om, hvad du selv kan gøre for at passe på miljøet og klimaet. Skriv om affald, strøm og transport, og hvad du kan undersøge som en forsker.',b:['Jeg har skrevet mindst to ting, jeg kan gøre for miljøet.','Jeg har skrevet, hvordan man sorterer affald.'],a:['Jeg har beskrevet en lille fair test, jeg kunne lave.','Jeg har brugt mindst tre fagord fra delen.']};
 DEL(10,{sk:'njord',ids:['n3_dk',null,'n3_kl',null,'n3_fo'],
-t:['Opdag: Danmark og verden','Lær fagordene: Affald og klima','Øv dig: Affald og klima','Sortér: Hvor skal affaldet hen?','Undersøg som en forsker: Fra spørgsmål til svar','Aflæs: Affald i klassen','Hav det sjovt: Danmark, verden og miljø','Skriv selv: Mig og miljøet'],
+t:['Opdag: Danmark og verden','Lær fagordene: Affald og klima','Øv dig: Affald og klima','Sortér: Hvor skal affaldet hen?','Undersøg som en forsker: Fra spørgsmål til svar','Aflæs: Affald på skolen','Hav det sjovt: Danmark, verden og miljø','Skriv selv: Mig og miljøet'],
 tA:['Opdag: Fair test og målinger','Lær fagordene: At undersøge','Øv dig: Faktorer og data','Sortér: Ændre, måle eller holde ens?','Undersøg som en forsker: Planlæg en fair test','Aflæs: Mønstre i data','Hav det sjovt: Forskere','Skriv selv: Min undersøgelse'],
-B:{th:'Tænk på, hvad du ved om Danmark, verden, affald og klima.',sh:'Tænk på, hvad tingen er lavet af.',sfh:'Tænk på Danmark, verden og miljøet.',
+B:{th:'Tænk på, hvad du ved om Danmark, verden, affald og klima.',sh:'Tænk på, hvad tingen er lavet af, og om den er farlig eller beskidt.',sfh:'Tænk på Danmark, verden og miljøet.',
 tx:[['Danmark er et lille land i Europa. Hovedstaden hedder København. Danmark består af halvøen Jylland og mange øer, fx Sjælland, Fyn og Bornholm. Syd for Danmark ligger Tyskland. Verden er delt i syv verdensdele: Europa, Asien, Afrika, Nordamerika, Sydamerika, Oceanien og Antarktis. Et kort viser, hvordan et sted ser ud oppefra.',`Hvad hedder Danmarks hovedstad?|København|Aarhus|Odense|Aalborg|Læs anden sætning.
 Hvad er Jylland?|En halvø|En ø|En sø|Et land|Læs tredje sætning.
 Hvilket land ligger syd for Danmark?|Tyskland|Sverige|Norge|England|Find sætningen om syd.
 Hvor mange verdensdele er der?|Syv|Tre|Tolv|Tyve|Læs sætningen om verdensdele.`],
-['Vi sorterer affald, så det kan bruges igen. Madaffald kan blive til biogas og gødning. Papir og pap kan blive til nyt papir. Glas og metal kan smeltes om og blive til nye ting. Plast kan blive til ny plast. Batterier og maling er farligt affald og skal afleveres på genbrugspladsen. Det, der ikke kan genbruges, hedder restaffald, og det bliver brændt. Det bedste er at lave mindre affald og bruge tingene igen.',`Hvad kan madaffald blive til?|Biogas og gødning|Plast og flasker af mange slags|Glas, som man kan drikke af|Papir, som man kan skrive på|Læs anden sætning.
-Hvor skal batterier hen?|På genbrugspladsen|I madaffaldet sammen med bananskræl|I papirkassen sammen med aviser|I restaffaldet sammen med bleer|Læs sætningen om batterier.
+['Vi sorterer affald, så det kan bruges igen. Madaffald kan blive til biogas og gødning. Papir og pap kan blive til nyt papir. Glas og metal kan smeltes om og blive til nye ting. Plast kan blive til ny plast. Batterier og maling er farligt affald og skal sorteres for sig, fx på genbrugspladsen. Det, der ikke kan genbruges, hedder restaffald, og det bliver brændt. Det bedste er at lave mindre affald og bruge tingene igen.',`Hvad kan madaffald blive til?|Biogas og gødning|Plast og flasker af mange slags|Glas, som man kan drikke af|Papir, som man kan skrive på|Læs anden sætning.
+Hvordan skal batterier sorteres?|Som farligt affald for sig|Som madaffald med bananskræl|Som papir med aviser|Som restaffald med bleer|Læs sætningen om batterier.
 Hvad sker der med restaffald?|Det bliver brændt|Det bliver til glas|Det bliver til ny plast|Det bliver til mad|Læs sætningen om restaffald.
 Hvad er det bedste at gøre med affald?|At lave mindre af det|At smide mere ud|At grave det ned|At sende det til havet|Læs sidste sætning.`],
 ['Vejret er, hvordan det er i dag. Klimaet er, hvordan vejret plejer at være over mange år. Når vi brænder olie, kul og gas, kommer der CO2 i luften. CO2 holder på varmen, så Jorden bliver varmere. Det kaldes global opvarmning. Vi kan hjælpe klimaet ved at cykle, spare strøm og bruge vindmøller og solceller. Træer optager CO2.',`Hvad er klima?|Hvordan vejret plejer at være over mange år|Vejret i dag, når man ser ud ad vinduet|Vejret i morgen, som i vejrudsigten|En regnbue efter et kraftigt regnvejr|Læs anden sætning.
 Hvad kommer der i luften, når vi brænder olie og kul?|CO2|Sne|Sand|Lys|Læs tredje sætning.
 Hvad kan hjælpe klimaet?|At cykle i stedet for at køre bil|At lade lyset være tændt hele dagen|At køre mere i bil til skole|At smide mere ud og bruge mere|Læs sætningen om at hjælpe klimaet.
 Hvad optager træer?|CO2|Sne|Kød|Plast|Læs sidste sætning.`]],
-ord:`affald|ting, vi smider ud|Vi sorterer vores ___.
+ord:`affald|ting, vi smider ud|Vi sorterer vores ___.|restaffald,farligt affald
 genbrug|at bruge noget igen eller lave det om til noget nyt|Gamle flasker kan blive til nyt glas ved ___.
-restaffald|affald, der ikke kan genbruges|Bleer hører til ___.
-farligt affald|affald, der kan skade mennesker og natur, fx batterier|Maling er ___.
+restaffald|affald, der ikke kan genbruges|Bleer hører til ___.|affald
+farligt affald|affald, der kan skade mennesker og natur, fx batterier|Maling er ___.|affald
 biogas|gas, der laves af madaffald|Af madaffald kan man lave ___.
 klima|hvordan vejret plejer at være over mange år|Danmark har et mildt ___.
-CO2|luftart, der holder på varmen og kommer fra olie og kul|Biler udleder ___.
-global opvarmning|at Jorden langsomt bliver varmere|CO2 er med til ___.
-verdensdel|stort område på Jorden, fx Europa eller Asien|Asien er en ___.
+CO2|luftart, der holder på varmen og kommer fra olie og kul|Benzinbiler udleder ___.
+global opvarmning|at Jorden langsomt bliver varmere|CO2 er med til at give ___.|klima
+verdensdel|stort område på Jorden, fx Europa eller Asien|Asien er en ___.|halvø
 halvø|land med vand på tre sider|Jylland er en ___.`.replace(/CO2/g,'CO2'),
 oev:`Hvad hedder Danmarks hovedstad?|København|Aarhus|Odense|Aalborg
 Hvilken verdensdel ligger Danmark i?|Europa|Asien|Afrika|Antarktis
@@ -1553,96 +1558,96 @@ kaffegrumsen|madaffald
 avisen|papir|📰
 tegnepapiret|papir
 kuverten|papir|✉️
-sodavandsflasken|plast|🧴
+den tomme shampooflaske|plast|🧴
 yoghurtbægeret|plast
 sandspanden|plast
 syltetøjsglasset|glas
 vinflasken|glas|🍾
-konserveglasset|glas
+marmeladekrukken|glas
 konservesdåsen|metal|🥫
-sodavandsdåsen|metal
+makreldåsen|metal
 cykelkæden|metal
 batteriet|farligt affald|🔋
 malingen|farligt affald
-lysstofrøret|farligt affald
+neglelakken|farligt affald|💅
 bleen|restaffald
 støvsugerposen|restaffald
-den brugte serviet|restaffald`,
-sp:'Hvor skal <b>{x}</b> sorteres?',
+den brugte vatpind|restaffald`,
+sp:'Hvordan skal <b>{x}</b> sorteres?',sv:c=>c==='farligt affald'?'Hvilken af disse er <b>farligt affald</b>?':`Hvilken af disse sorteres som <b>${c}</b>?`,
 fors:`Hvad er det første, du gør, når du vil undersøge noget?|Stiller et spørgsmål|Skriver konklusionen|Rydder op|Gætter resultatet bagefter|Man starter med at undre sig.
 Du vil se, om en bold hopper højere fra 1 m end fra 2 m. Hvad er dit gæt, før du prøver?|En hypotese|Et resultat|En konklusion|En fejl|Gættet kommer først.
-Hvad skal være ens, når du tester to boldes hop fra forskellige højder?|Bolden og underlaget|Højden|Hvem der vinder|Tidspunktet for gættet|I et forsøg skal næsten alt være ens.
-Du skriver målingerne i en tabel. Hvad er fordelen?|Det er nemt at sammenligne tallene|Tallene bliver højere, når man skriver dem|Man behøver ikke at måle noget som helst|Man kan ændre tallene, hvis de ikke passer|Tænk på overblikket.
-Tallene viser, at bolden hoppede højere fra 2 m. Hvad er konklusionen?|Jo højere man taber bolden fra, jo højere hopper den|Bolden er ødelagt og kan ikke bruges|Højde har ingen betydning for hoppet|Bolden hopper lavere fra to meter|Konklusionen følger af tallene.
-Hvorfor gentager du forsøget flere gange?|Så resultatet bliver sikrere|Så det tager meget længere tid|Så bolden bliver varm og blød|Så du kan skifte bold hver gang|Tænk på tilfældigheder.
+Du undersøger, om en bold hopper højere, når den tabes højere fra. Hvad skal være ens hver gang?|Bolden og underlaget|Højden, bolden tabes fra|Hvor højt bolden hopper|Tidspunktet for gættet|I et forsøg skal næsten alt være ens.
+Du måler, hvor højt en bold hopper, og skriver tallene i en tabel. Hvad er fordelen?|Det er nemt at sammenligne tallene|Tallene bliver højere, når man skriver dem|Man behøver ikke at måle noget som helst|Man kan ændre tallene, hvis de ikke passer|Tænk på overblikket.
+En bold hoppede højere, når den blev tabt fra 2 m, end når den blev tabt fra 1 m. Hvad er konklusionen?|Jo højere man taber bolden fra, jo højere hopper den|Jo højere man taber bolden fra, jo lavere hopper den|Højde har ingen betydning for hoppet|Bolden hopper lavere fra to meter|Konklusionen følger af tallene.
+Du måler, hvor højt en bold hopper. Hvorfor gentager du målingen flere gange?|Så resultatet bliver sikrere|Så det tager meget længere tid|Så bolden bliver varm og blød|Så du kan skifte bold hver gang|Tænk på tilfældigheder.
 Hvem skal være med, hvis forsøget bruger varme, ild eller kemikalier?|En voksen|Ingen|En kammerat på din egen alder|Din bamse|Tænk på sikkerhed.
 Hvilket redskab bruger du til at måle, hvor højt en bold hopper?|En lineal eller et målebånd|Et termometer, der måler varme|En vægt, der måler tyngde|Et stopur, der måler tid|Hvad måler længde?`,
-gaade:`Jeg er et land, du bor i. Min hovedstad hedder København.|Danmark|Sverige|Norge|Tyskland
-Jeg er land med vand på tre sider. Jylland er mig.|En halvø|En ø|En sø|Et bjerg
+gaade:`Jeg er et lille land i Europa. Min hovedstad hedder København.|Danmark|Sverige|Norge|Tyskland
+Jeg er land med vand på tre sider. Jylland er et eksempel på mig.|En halvø|En ø|En sø|Et bjerg
 Jeg er det, du gør med affald, for at det kan blive til nye ting.|Sorterer|Gemmer|Smider i naturen|Brænder
 Jeg er luftarten, der holder på varmen og kommer fra olie og kul.|CO2|Ilt|Sne|Kvælstof
 Jeg viser, hvordan et sted ser ud oppefra.|Et kort|En klokke|Et termometer|En vægt`,
 hvem:`Jeg er de to ting, der laves af madaffald, og som gør noget godt for jorden.|Biogas og gødning|Plast og glas|Sne og regn|Papir og pap
 Jeg er det, du kan gøre med affald i stedet for at smide ud. Jeg bruger tingene igen.|Genbrug|Forbrug|Spild|Brænde
-Jeg er et farligt affald, som skal på genbrugspladsen. Jeg har plus og minus.|Batteriet|Papiret|Banansskrællen|Plastikflasken
+Jeg er farligt affald og skal sorteres for sig. Jeg har plus og minus.|Batteriet|Papiret|Banansskrællen|Plastikflasken
 Jeg er et stort område på Jorden, fx Europa og Asien.|En verdensdel|En ø|En å|En sø`.replace('Banansskrællen','Bananskrællen'),
 sf:`Danmark er et stort land i Europa.|F|Danmark er et lille land.
 Jylland er en halvø.|S|Der er vand på tre sider.
 Madaffald kan blive til biogas.|S|Det kan også blive til gødning.
-Batterier må smides i restaffaldet.|F|De skal på genbrugspladsen.
+Batterier må smides i restaffaldet.|F|De er farligt affald og skal sorteres for sig.
 Træer optager CO2.|S|De bruger det til at lave sukker.
 Vi har seks verdensdele.|F|Man siger syv.
 Man kan spare strøm ved at slukke lyset.|S|Når man forlader et rum.
 Plast forsvinder af sig selv på en uge i naturen.|F|Det tager mange hundrede år.`,
-af:{tit:'Affald i klassen på en uge (kg)',k0:'Slags affald',k1:'Kg',lab:['madaffald','papir','plast','glas','metal','restaffald'],pre:'',ting:'kg',lo:2,hi:20,e:'♻️',mx:'Hvilken slags affald var der mest af?',mn:'Hvilken slags affald var der mindst af?',all:'i alt',kp:['Af','slags affald'],V:l=>`Hvor mange kg ${l} var der?`,D:(a,b)=>`Hvor mange kg mere ${a} end ${b} var der?`,S2:(a,b)=>`Hvor mange kg ${a} og ${b} var der tilsammen?`,T:'Hvor mange kg affald var der i alt?',kq:K=>`Af hvor mange slags var der mere end ${K} kg?`,pic:{s:[2,3],lo:[1,1],hi:[7,7]}}},
+af:{tit:'Affald på skolen på en uge (kg)',k0:'Slags affald',k1:'Kg',lab:['madaffald','papir','plast','glas','metal','restaffald'],pre:'',ting:'kg',lo:2,hi:20,e:'♻️',mx:'Hvilken slags affald var der mest af?',mn:'Hvilken slags affald var der mindst af?',all:'i alt',kp:['Af','slags affald'],V:l=>`Hvor mange kg ${l} var der?`,D:(a,b)=>`Hvor mange kg mere ${a} end ${b} var der?`,S2:(a,b)=>`Hvor mange kg ${a} og ${b} var der tilsammen?`,T:'Hvor mange kg affald var der i alt?',kq:K=>`Af hvor mange slags var der mere end ${K} kg?`,pic:{s:[2,3],lo:[1,1],hi:[7,7]}}},
 A:{th:'Tænk på, hvordan en fair test og en tabel hjælper dig.',sh:'Tænk på, hvad man ændrer, måler eller holder ens.',sfh:'Tænk på fair test, tal og konklusioner.',
 tx:[['En fair test er et forsøg, hvor man kun ændrer én ting. Det, man ændrer, kaldes den ændrede faktor. Det, man måler, kaldes den målte faktor. Alt andet holdes ens. Det kaldes de faste faktorer. Vil man undersøge, hvilken papirflyver der flyver længst, kan man ændre vingernes form, måle flyvelængden og holde papiret, kastestyrken og stedet ens. Man gentager forsøget flere gange og regner et gennemsnit.',`Hvor mange ting ændrer man i en fair test?|Kun én|Alle ting|Ingen ting|To ting|Læs første sætning.
 Hvad kaldes det, man måler?|Den målte faktor|Den ændrede faktor|De faste faktorer|Hypotesen|Læs tredje sætning.
 Hvad er en fast faktor i papirflyverforsøget?|Papiret|Vingernes form|Flyvelængden|Resultatet|Læs sætningen om at holde ens.
 Hvorfor gentager man forsøget flere gange?|For at få et mere pålideligt resultat|For at forsøget varer længere tid|For at skifte flyver hele tiden|For at få flere tal at glemme bagefter|Én måling kan være tilfældig.`],
-['En tabel og et søjlediagram kan vise tal tydeligt. I en tabel står målingerne i rækker. I et søjlediagram viser søjlens højde størrelsen. Et mønster er noget, der går igen, fx at tallene stiger, når man ændrer noget. Gennemsnittet finder man ved at lægge alle tal sammen og dele med antallet af tal. En konklusion skal passe til resultaterne. Hvis man kun har prøvet forsøget få gange, skal man være forsigtig med at konkludere.',`Hvad viser højden af en søjle?|Størrelsen af tallet|Antal søjler i diagrammet|Farven på tallet og søjlen|Navnet på forsøget og dagen|Læs anden sætning.
+['En tabel og et søjlediagram kan vise tal tydeligt. I en tabel står målingerne i rækker. I et søjlediagram viser søjlens højde størrelsen. Et mønster er noget, der går igen, fx at tallene stiger, når man ændrer noget. Gennemsnittet finder man ved at lægge alle tal sammen og dele med antallet af tal. En konklusion skal passe til resultaterne. Hvis man kun har prøvet forsøget få gange, skal man være forsigtig med at konkludere.',`Hvad viser højden af en søjle?|Størrelsen af tallet|Antal søjler i diagrammet|Farven på tallet og søjlen|Navnet på forsøget og dagen|Læs tredje sætning.
 Hvordan finder man et gennemsnit?|Lægger tallene sammen og deler med antallet|Trækker tallene fra hinanden og deler|Ganger det mindste med det største tal|Tager det mindste tal og det største tal|Læs sætningen om gennemsnit.
-Hvad er et mønster?|Noget, der går igen i tallene|Et tilfældigt tal uden betydning|En fejl, der er sluppet ind i tabellen|En farve, der bruges i diagrammet|Læs tredje sætning.
+Hvad er et mønster?|Noget, der går igen i tallene|Et tilfældigt tal uden betydning|En fejl, der er sluppet ind i tabellen|En farve, der bruges i diagrammet|Læs fjerde sætning.
 Hvad skal en konklusion passe til?|Resultaterne|Hypotesen alene|Lærerens mening|Et ønske|Læs næstsidste sætning.`]],
 ord:`fair test|forsøg, hvor man kun ændrer én ting|I en ___ ændrer man kun én ting.
-ændret faktor|det, man ændrer med vilje i et forsøg|Lysmængden er den ___ i planteforsøget.
-målt faktor|det, man måler i et forsøg|Plantens højde er den ___.
-fast faktor|noget, der holdes ens i hele forsøget|Vandmængden er en ___.
-hypotese|et begrundet gæt, før man undersøger|Min ___ er, at planten vokser bedst i lys.
-resultat|de tal og iagttagelser, man får af forsøget|Tabellen viser mine ___.
-konklusion|det, man finder ud af ud fra resultaterne|Min ___ er, at lys hjælper planten.
-gennemsnit|summen af tallene delt med antallet af tal|___ af 4, 6 og 8 er 6.
+ændret faktor|det, man ændrer med vilje i et forsøg|Jeg giver planterne forskelligt lys. Lyset er en ___.
+målt faktor|det, man måler i et forsøg|Jeg måler, hvor højt bolden hopper. Hoppets højde er en ___.
+fast faktor|noget, der holdes ens i hele forsøget|Jeg giver alle planterne lige meget vand. Vandmængden er en ___.
+hypotese|et begrundet gæt, før man undersøger|Før forsøget skriver jeg en ___: Jeg tror, at planten vokser bedst i lys.
+resultat|de tal og iagttagelser, man får af forsøget|Når jeg har målt, skriver jeg mit ___ i tabellen.|gennemsnit,mønster
+konklusion|det, man finder ud af ud fra resultaterne|Til sidst i forsøget skriver jeg en ___: Lys hjalp planten.
+gennemsnit|summen af tallene delt med antallet af tal|Tallene 4, 6 og 8 har et ___ på 6.
 mønster|noget, der går igen i data|Jeg kan se et ___: tallene stiger.`,
 oev:`Hvad er en fair test?|Et forsøg, hvor man kun ændrer én ting|Et forsøg, hvor man ændrer alt på én gang|Et forsøg uden nogen form for måling|Et forsøg uden noget som helst resultat|Tænk på, hvad ordet fair betyder.
 Du vil undersøge, om en bil kører længere ned ad en høj rampe. Hvad ændrer du?|Rampens højde|Bilen|Underlaget|Hvem der kigger|Det er den ændrede faktor.
-Hvad måler du i samme forsøg?|Hvor langt bilen kører|Rampens højde, som vi ændrer|Bilens farve og størrelse|Underlaget, som er det samme|Det er den målte faktor.
-Hvad skal holdes ens i samme forsøg?|Bilen og underlaget|Rampens højde|Hvor langt bilen kører|Resultatet|Det er de faste faktorer.
+Du undersøger, om en bil kører længere ned ad en høj rampe. Hvad måler du?|Hvor langt bilen kører|Rampens højde over gulvet|Bilens farve og størrelse|Underlaget, bilen kører på|Det er den målte faktor.
+Du undersøger, om en bil kører længere ned ad en høj rampe. Hvad skal være ens hver gang?|Bilen og underlaget|Rampens højde|Hvor langt bilen kører|Resultatet|Det er de faste faktorer.
 Hvad er gennemsnittet af 4, 6 og 8?|6|4|8|18|Læg sammen og del med tre.
-Hvad er gennemsnittet af 10 og 20?|15|10|20|30
+Hvad er gennemsnittet af 10 og 20?|15|10|20|30|Læg tallene sammen, og del med to.
 Hvad viser et søjlediagram?|Hvor stor hver måling er|Hvordan vejret bliver i morgen|Hvem der vinder, når man spiller|Hvilke ord der rimer på hinanden|Tænk på højden.
-Hvad er et mønster i tallene 2, 4, 6, 8?|De stiger med 2 hver gang|De er alle lige store tal|De falder med 2 hver gang|De er tilfældige, uden mønster|Se på forskellen mellem tallene.
-Hvad er en god konklusion, hvis planten i lys voksede 10 cm og planten i mørke 3 cm?|Lys hjalp planten med at vokse|Mørke er bedst for planter|Planter vokser lige meget i lys og mørke|Planter vokser slet ikke uden jord|Sammenlign tallene.
+Hvad er et mønster i tallene 2, 4, 6, 8?|De stiger med 2 hver gang|De er alle sammen ulige tal|De falder med 2 hver gang|De er tilfældige, uden mønster|Se på forskellen mellem tallene.
+Hvad er en god konklusion, hvis planten i lys fik 10 blade og planten i mørke fik 3 blade?|Lys hjalp planten med at få blade|Mørke hjalp planten med at få blade|Planter får lige mange blade i lys og mørke|Planter får slet ingen blade uden jord|Sammenlign tallene.
 Hvorfor skal konklusionen passe til resultaterne?|Så den ikke bare er et gæt|Så den bliver kort|Så alle bliver enige|Så man slipper for at skrive|Tænk på at være ærlig.
 Hvorfor skriver man ned, hvordan forsøget blev lavet?|Så andre kan gentage det|Så det ser pænt ud på papiret|Så man kan skjule sine fejl|Så man kan snyde med tallene|Andre skal kunne lave det samme.
 Hvad kan gøre et forsøg upålideligt?|At man kun prøver én gang|At man bruger samme redskab hver gang|At man gentager forsøget|At man skriver tal ned|Tænk på tilfældigheder.`,
-sort:`Tabehøjden (bold-forsøget)|det, jeg ændrer
-Hvor højt bolden hopper (bold-forsøget)|det, jeg måler
-Selve bolden (bold-forsøget)|det, jeg holder ens
-Mængden af lys (plante-forsøget)|det, jeg ændrer
-Plantens højde (plante-forsøget)|det, jeg måler
-Mængden af vand (plante-forsøget)|det, jeg holder ens
-Underlaget (is-forsøget)|det, jeg ændrer
-Smeltetiden (is-forsøget)|det, jeg måler
-Isterningens størrelse (is-forsøget)|det, jeg holder ens`,
-sp:'Hvilken rolle har <b>{x}</b>?',
+sort:`tabehøjden i bold-forsøget|det, jeg ændrer
+hoppets højde i bold-forsøget|det, jeg måler
+selve bolden i bold-forsøget|det, jeg holder ens
+mængden af lys i plante-forsøget|det, jeg ændrer
+plantens højde i plante-forsøget|det, jeg måler
+mængden af vand i plante-forsøget|det, jeg holder ens
+underlaget i is-forsøget|det, jeg ændrer
+smeltetiden i is-forsøget|det, jeg måler
+isterningens størrelse i is-forsøget|det, jeg holder ens`,
+sp:'Hvilken rolle har <b>{x}</b>?',sv:c=>`Hvilken af disse er <b>${c}</b>?`,si:'<b>Bold-forsøget:</b> Hopper en bold højere, når den tabes højere fra?<br><b>Plante-forsøget:</b> Hvor høj bliver en plante i meget og i lidt lys?<br><b>Is-forsøget:</b> På hvilket underlag smelter en isterning hurtigst?',
 fors:`Du vil undersøge, om en papirflyver flyver længere med store vinger end med små. Hvad ændrer du?|Vingernes størrelse|Papirets kvalitet og størrelse|Kastestyrken, som er den samme|Stedet, som er det samme|Kun én ting ændres.
-Hvad skal du holde ens?|Papiret, kastestyrken og stedet|Vingernes størrelse, som du ændrer|Flyvelængden, som du måler|Resultatet, som du får bagefter|Alt andet end vingerne skal være ens.
-Hvad bruger du til at måle flyvelængden?|Et målebånd|Et termometer|Et stopur|En vægt|Hvad måler længde?
-Du kaster hver flyver tre gange og skriver flyvelængderne ned. Hvorfor?|For at få et mere sikkert resultat|For at få flere flyvere at kaste|For at skifte papir hver gang|For at gøre det så svært som muligt|Én kastning kan være tilfældig.
-Store vinger: 4, 5, 6 m. Små vinger: 3, 3, 4 m. Hvad er gennemsnittet for store vinger?|5 m|6 m|15 m|4 m|Læg tallene sammen og del med tre.
-Hvad er konklusionen?|Store vinger fløj længst i dette forsøg|Små vinger fløj længst i alle forsøg|Vingerne betyder ikke noget for flyvningen|Papiret var forkert, derfor fløj de skævt|Sammenlign gennemsnittene.
-Hvorfor bør du være forsigtig med at konkludere, hvis du kun har kastet én gang?|Resultatet kan være tilfældigt|Man må kun kaste én gang i alt|Papiret er for let til at flyve|Solen skinner og forstyrrer målingen|Mange målinger giver sikrere resultat.
-Hvad kan du undersøge næste gang for at blive klogere?|Om en anden vingeform ændrer resultatet|Om flyveren kan snakke og synge sammen med dig|Hvor gammelt papiret er blevet|Hvem der har lavet den første flyver|Tænk på næste spørgsmål.`,
+Du undersøger, om en papirflyver flyver længst med store eller små vinger. Hvad skal du holde ens?|Papiret, kastestyrken og stedet|Vingernes størrelse på flyverne|Hvor langt papirflyverne flyver|Kun farven på papiret|Alt andet end vingerne skal være ens.
+Du undersøger, hvor langt en papirflyver flyver. Hvad bruger du til at måle længden?|Et målebånd|Et termometer|Et stopur|En vægt|Hvad måler længde?
+Du kaster hver papirflyver tre gange og skriver flyvelængderne ned. Hvorfor?|For at få et mere sikkert resultat|For at få flere flyvere at kaste|For at skifte papir hver gang|For at gøre det så svært som muligt|Ét kast kan være tilfældigt.
+Papirflyvere med store vinger fløj 4, 5 og 6 m. Flyvere med små vinger fløj 3, 3 og 4 m. Hvad er gennemsnittet for store vinger?|5 m|6 m|15 m|4 m|Læg tallene sammen og del med tre.
+Papirflyvere med store vinger fløj 4, 5 og 6 m. Flyvere med små vinger fløj 3, 3 og 4 m. Hvad er konklusionen?|Store vinger fløj længst i dette forsøg|Små vinger fløj længst i alle forsøg|Vingerne betyder ikke noget for flyvningen|Papiret var forkert, derfor fløj de skævt|Hvilke flyvere har de største tal?
+Hvorfor bør du være forsigtig med at konkludere, hvis du kun har kastet hver papirflyver én gang?|Resultatet kan være tilfældigt|Man må kun kaste én gang i alt|Papiret er for let til at flyve|Solen skinner og forstyrrer målingen|Mange målinger giver sikrere resultat.
+Du har undersøgt papirflyvere med store og små vinger. Hvad kan du undersøge næste gang for at blive klogere?|Om en anden vingeform ændrer resultatet|Om flyveren kan synge|Hvor gammelt papiret er blevet|Hvem der har lavet den første flyver|Tænk på næste spørgsmål.`,
 gaade:`Jeg er det, du ændrer i en fair test.|Den ændrede faktor|Den målte faktor|Konklusionen|Gennemsnittet
 Jeg er det, du måler i en fair test.|Den målte faktor|Den ændrede faktor|Hypotesen|Fejlen
 Jeg er et gæt, du laver, før du undersøger noget.|Hypotesen|Konklusionen|Resultatet|Gennemsnittet
@@ -1660,7 +1665,7 @@ Et søjlediagram viser størrelser med søjlernes højde.|S|Jo højere søjle, d
 En hypotese skrives efter forsøget.|F|Den skrives før forsøget.
 I en fair test må man ændre flere ting på én gang.|F|Man ændrer kun én.
 Et mønster i data er noget, der går igen.|S|Fx at tallene stiger.`,
-af:{tit:'Boldens hop i cm for forskellige tabehøjder',k0:'Tabt fra',k1:'Hop (cm)',lab:['50 cm','75 cm','100 cm','125 cm','150 cm','175 cm'],pre:'',ting:'cm',lo:30,hi:110,asc:1,pic:{s:[10,10],lo:[3,3],hi:[11,11]},e:'⚽',mx:'Fra hvilken højde hoppede bolden højest?',mn:'Fra hvilken højde hoppede bolden lavest?',all:'ved alle højderne',kp:['Fra','højder'],V:l=>`Hvor højt hoppede bolden, når den blev tabt fra ${l}?`,D:(a,b)=>`Hvor mange cm højere hoppede bolden fra ${a} end fra ${b}?`,S2:(a,b)=>`Hvor mange cm hoppede bolden i alt, når den blev tabt fra ${a} og fra ${b}?`,T:'Hvor mange cm hoppede bolden tilsammen ved alle højderne?',kq:K=>`Fra hvor mange højder hoppede bolden højere end ${K} cm?`}}});
+af:{tit:'Boldens hop i cm for forskellige tabehøjder',k0:'Tabt fra',k1:'Hop (cm)',lab:['50 cm','75 cm','100 cm','125 cm','150 cm','175 cm'],pre:'',nosum:1,ting:'cm',lo:30,hi:110,asc:1,gen:n=>{const k=rnd(55,72)/100;return [50,75,100,125,150,175].slice(0,n).map(h=>Math.round(h*k)+rnd(-1,1))},I:v=>`Fra hvilken højde blev bolden tabt, da den hoppede ${v} cm op?`,pic:{s:[10,10],lo:[3,3],hi:[11,11]},e:'⚽',mx:'Fra hvilken højde hoppede bolden højest?',mn:'Fra hvilken højde hoppede bolden lavest?',all:'ved alle højderne',kp:['Fra','højder'],V:l=>`Hvor højt hoppede bolden, når den blev tabt fra ${l}?`,D:(a,b)=>`Hvor mange cm højere hoppede bolden fra ${a} end fra ${b}?`,R:'Hvor mange cm er der mellem det højeste og det laveste hop?',kq:K=>`Fra hvor mange højder hoppede bolden højere end ${K} cm?`}}});
 TF.regHaefte(PB,PA,{sid:'nat',grade:3,old:'ng3',id:'ng3',prefix:'n3',title:'3. klasse',temaB:'Dyr, planter, krop, stoffer, strøm, rummet og undersøgelser',temaA:'Avanceret natur/teknologi: nøgler, varme, tilstande, Jordens rotation og fair test'});
 TF.NH[3]={B:PB,A:PA};
 })();

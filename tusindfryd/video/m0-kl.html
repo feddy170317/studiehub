@@ -1,64 +1,21 @@
 <!doctype html>
 <html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hvor lang er den? · Mimbro</title>
-<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}</style>
-<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#060a1e;--blaek:#cfe0ff}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
-<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Hvor lang er den?"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Rumskibet gør klar …</div></div>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}@font-face{font-family:'Gloria Hallelujah';src:url(rum/kridt.woff2) format("woff2");font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#1f3a30;--blaek:#e8f3ea}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Hvor lang er den?"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Gør klar …</div></div>
 <div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
-<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro</p></div>
-<script src="rum/three.min.js"></script><script src="rum/rum.js?v=30fa3989"></script><script src="rum/afspiller.js"></script>
-<script>RUM.dele='rum/';</script>
-<script>RUM.film({
-  id: 'm0-kl', titel: 'Hvor lang er den?', sider: ['m0_kl'],
-  replikker: [
-    ['hej', 'Hej! Snuse vil vide, hvor lang blyanten er. Vi måler med klodser.'],
-    ['eks', 'Den første klods skal starte ved enden. Så lægger vi klodser helt ud til spidsen.', { pause: 1 }],
-    ['hul', 'Hov, der er huller! Klodserne skal røre hinanden. Nu er der plads til en til.', { pause: 1.2 }],
-    ['tael', 'Nu tæller vi. Et. To. Tre. Fire. Fem. Seks.', { pause: 1.2 }],
-    ['svar', 'Blyanten er seks klodser lang.', { pause: 1.2 }],
-    ['proev_q', 'Prøv selv. Hvor mange klodser lang er den grønne blyant?', { pause: 6 }],
-    ['proev_a', 'Et. To. Tre. Fire. Den er fire klodser lang.', { pause: 1.2 }],
-    ['slut', 'Nu er det din tur. Start ved enden, og tæl klodserne.']]
-}, K => {
-  const THREE = K.THREE, ORD = ['et', 'to', 'tre', 'fire', 'fem', 'seks'];
-  /* blyant med længden L, midte i 0 */
-  const blyant = (L, farve) => {
-    const g = new THREE.Group(), A = (ge, m, x) => { const q = new THREE.Mesh(ge, m); q.rotation.z = -Math.PI / 2; q.position.x = x; g.add(q); return q }, r = .42, a = -L / 2;
-    A(new THREE.CylinderGeometry(r, r, .45, 32), K.mat('pink'), a + .225);
-    A(new THREE.CylinderGeometry(r * 1.04, r * 1.04, .25, 32), K.mat('#c9d4ea', { metalness: .7 }), a + .575);
-    A(new THREE.CylinderGeometry(r, r, L - 1.7, 8), K.mat(farve), a + .7 + (L - 1.7) / 2);
-    A(new THREE.ConeGeometry(r, .75, 8), K.mat('#f0c89a'), L / 2 - .625);
-    A(new THREE.ConeGeometry(r * .26, .26, 8), K.mat('#2a2a34'), L / 2 - .13);
-    return g;
-  };
-  const klods = (x, i, t) => K.klods(x, -.55, 1.14, 1.14, .8, i % 2 ? 'blaa' : 'orange', { t: t, svaev: 0 });
-  const ender = (a, b, t) => [a, b].forEach(x => K.linje([[x, 2.1], [x, -1.45]], 'gul', t, .5, { stiplet: true, w: 5 }));
-
-  K.titel('Hvor lang er den?', 'hej', { planet: 'is' });
-
-  K.side('eks', { sted: 'is' });
-  K.tre(blyant(7.2, 'gul'), 0, 1.1, { t: K.T('eks') - .4, svaev: 0 });
-  ender(-3.6, 3.6, ['eks', 'enden']);
-  const F = []; for (let i = 0; i < 5; i++) { const x = -3 + i * 1.5; const h = klods(x, i, i ? ['eks', 'klodser', (i - 1) * .4] : ['eks', 'første']); h.flyt(['hul', 'røre'], [-3 + i * 1.2, -.55], .8); F.push(h) }
-  [0, 1, 2, 3].forEach(i => K.tekst('!', -2.25 + i * 1.5, -.55, .9, 'roed', ['hul', 'huller', i * .12], { vaegt: 700, ud: ['hul', 'røre'] }));
-  const s = klods(7.5, 5, ['hul', 'plads', -.2]); s.flyt(['hul', 'plads'], [3, -.55], .7, { bue: 1 }); F.push(s);
-  F.forEach((h, i) => { const t = ['tael', ORD[i]]; h.puls(t); K.tekst(String(i + 1), -3 + i * 1.2, -1.75, .9, 'gul', t, { vaegt: 700 }) });
-  K.figur(-6.3, -1.9, 1.05, 'eks', { vend: .45, peg: [[['eks', 'enden'], 'h', 105, 'hul']] });
-  K.klamme(-3.6, 3.6, 1.85, 'groen', ['svar', 'blyanten'], { op: true, tekst: '6', tz: 1.1 });
-  K.gnist(0, 1.1, ['svar', 'seks']);
-
-  K.side('proev_q', { sted: 'is' });
-  K.tre(blyant(4.8, 'groen'), 0, .55, { t: K.T('proev_q') - .3, svaev: 0 });
-  ender(-2.4, 2.4, 'proev_q');
-  for (let i = 0; i < 4; i++) { const h = klods(-1.8 + i * 1.2, i, ['proev_q', 'klodser', i * .2 - .3]), t = ['proev_a', ORD[i]]; h.puls(t); K.tekst(String(i + 1), -1.8 + i * 1.2, -1.75, .9, 'gul', t, { vaegt: 700 }) }
-  K.figur(-6.3, -1.9, 1.05, 'proev_q', { vend: .45 });
-  K.proev([], [], 'proev_q', 'proev_a', { y: 2.1, ax: 5.2, ay: .3 });
-  K.klamme(-2.4, 2.4, 1.15, 'groen', ['proev_a', 'den'], { op: true, tekst: '4', tz: 1 });
-
-  K.slut('slut', []);
-  K.tre(blyant(3.6, 'gul'), 1.2, .5, { t: ['slut', 0], svaev: 0 });
-  for (let i = 0; i < 3; i++) K.klods(0 + i * 1.2, -.7, 1.14, 1.14, .8, i % 2 ? 'blaa' : 'orange', { t: ['slut', 'start', i * .4], svaev: 0 });
-  for (let i = 0; i < 3; i++) K.tekst(String(i + 1), i * 1.2, -1.85, .75, 'gul', ['slut', 'tæl', i * .4], { vaegt: 700 });
-  K.linje([[-.6, 1.3], [-.6, -1.4]], 'gul', ['slut', 'enden'], .4, { stiplet: true, w: 5 });
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · Lærerfigur: Vincent, Blender Studio (CC BY 4.0)</p></div>
+<script src="rum/klasse/klasse.js?v=e3f3fdbb"></script><script src="rum/tavle.js?v=2ccb11ba"></script><script src="rum/afspiller.js"></script>
+<script>BP.KLASSE='rum/klasse/';</script>
+<script>TFK.video({"header": "Mimbro"}, (K) => {
+  K.titel('Hvor lang er den?', 'hej');
+  K.side('eks');
+  K.linje([[220, 260], [920, 260], [990, 290], [920, 320], [220, 320], [220, 260]], 'eks', 'blue', 4, 0.8);
+  for (let i = 0; i < 6; i++) { K.linje([[220 + i * 128, 360], [340 + i * 128, 360], [340 + i * 128, 460], [220 + i * 128, 460], [220 + i * 128, 360]], K.T(['eks', 'klodser']) + i * 0.2, i % 2 ? 'red' : 'green', 3, 0.3); K.skriv(String(i + 1), 280 + i * 128, 430, 48, 'black', K.T(['tael', ['et', 'to', 'tre', 'fire', 'fem', 'seks'][i]]), null, { align: 'center' }); }
+  K.skriv('6 klodser', 640, 600, 80, 'green', 'svar', null, { align: 'center' });
+  K.side('proev_q');
+  K.proev(['4 klodser under'], ['4 klodser lang'], 'proev_q', 'proev_a');
+  K.side('slut'); K.slut('slut', ['tæl klodserne']);
 });
 </script>
-<script>BP.live({"duration":64.476,"audio":"m0-kl.mp3","order":["hej","eks","hul","tael","svar","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.681,"end":7.201,"words":[["Hej",0.681,0.901],["Snuse",2.501,2.981],["vil",3.021,3.121],["vide",3.181,3.421],["hvor",3.581,3.701],["lang",3.781,3.961],["blyanten",4.041,4.521],["er",4.621,4.721],["Vi",6.161,6.241],["måler",6.361,6.661],["med",6.681,6.781],["klodser",6.821,7.201]],"text":"Hej! Snuse vil vide, hvor lang blyanten er. Vi måler med klodser.","seg":[0.6,7.231]},"eks":{"start":8.961,"end":14.662,"words":[["Den",8.961,9.101],["første",9.241,9.541],["klods",9.601,9.861],["skal",10.061,10.222],["starte",10.262,10.622],["ved",10.662,10.742],["enden",10.902,11.182],["Så",12.622,12.722],["lægger",12.742,12.922],["vi",12.942,12.982],["klodser",13.042,13.382],["helt",13.622,13.902],["ud",14.022,14.122],["til",14.182,14.302],["spidsen",14.322,14.662]],"text":"Den første klods skal starte ved enden. Så lægger vi klodser helt ud til spidsen.","seg":[8.931,14.702]},"hul":{"start":15.762,"end":22.323,"words":[["Hov",15.762,15.922],["der",16.242,16.362],["er",16.362,16.402],["huller",16.482,16.802],["Klodserne",18.182,18.622],["skal",18.682,18.822],["røre",18.902,19.142],["hinanden",19.202,19.622],["Nu",21.103,21.183],["er",21.223,21.263],["der",21.263,21.363],["plads",21.383,21.603],["til",21.643,21.763],["en",21.943,22.063],["til",22.163,22.323]],"text":"Hov, der er huller! Klodserne skal røre hinanden. Nu er der plads til en til.","seg":[15.702,22.333]},"tael":{"start":23.573,"end":34.674,"words":[["Nu",23.573,23.633],["tæller",23.713,23.973],["vi",23.993,24.053],["Et",25.593,25.813],["To",27.233,27.393],["Tre",28.913,29.093],["Fire",30.753,31.093],["Fem",32.634,32.814],["Seks",34.374,34.674]],"text":"Nu tæller vi. Et. To. Tre. Fire. Fem. Seks.","seg":[23.533,34.774]},"svar":{"start":35.994,"end":37.734,"words":[["Blyanten",35.994,36.534],["er",36.594,36.674],["seks",36.854,37.094],["klodser",37.174,37.534],["lang",37.554,37.734]],"text":"Blyanten er seks klodser lang.","seg":[35.974,37.684]},"proev_q":{"start":38.914,"end":42.475,"words":[["Prøv",38.914,39.114],["selv",39.174,39.354],["Hvor",39.354,40.434],["mange",40.474,40.694],["klodser",40.734,41.034],["lang",41.074,41.214],["er",41.414,41.474],["den",41.494,41.574],["grønne",41.695,42.035],["blyant",42.075,42.475]],"text":"Prøv selv. Hvor mange klodser lang er den grønne blyant?","seg":[38.884,42.515]},"proev_a":{"start":48.605,"end":56.565,"words":[["Et",48.605,48.825],["To",50.225,50.365],["Tre",51.925,52.085],["Fire",53.705,54.005],["Den",55.345,55.465],["er",55.485,55.565],["fire",55.685,56.005],["klodser",56.065,56.385],["lang",56.405,56.565]],"text":"Et. To. Tre. Fire. Den er fire klodser lang.","seg":[48.515,56.525]},"slut":{"start":57.786,"end":62.086,"words":[["Nu",57.786,57.866],["er",57.926,57.966],["det",57.966,58.066],["din",58.166,58.346],["tur",58.406,58.606],["Start",59.986,60.246],["ved",60.286,60.366],["enden",60.526,60.806],["og",61.226,61.286],["tæl",61.386,61.586],["klodserne",61.666,62.086]],"text":"Nu er det din tur. Start ved enden, og tæl klodserne.","seg":[57.725,62.426]}}},{audio:'m0-kl.mp3?v=2207fa5d',id:'rum-m0-kl'});</script></body></html>
+<script>BP.live({"duration":42.555,"audio":"m0-kl.mp3","order":["hej","eks","tael","svar","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.66,"end":6.181,"words":[["Hej",0.66,0.88],["Vi",2.62,2.68],["kan",2.76,2.98],["måle",3.28,3.66],["hvor",3.86,4.0],["lang",4.08,4.28],["en",4.46,4.54],["blyant",4.62,5.061],["er",5.161,5.261],["med",5.541,5.681],["klodser",5.841,6.181]],"text":"Hej! Vi kan måle, hvor lang en blyant er, med klodser.","seg":[0.6,6.221]},"eks":{"start":7.951,"end":12.091,"words":[["Vi",7.951,8.011],["lægger",8.051,8.271],["klodser",8.311,8.691],["under",8.851,9.031],["blyanten",9.071,9.591],["helt",10.031,10.331],["fra",10.451,10.571],["den",10.631,10.751],["ene",10.871,11.071],["ende",11.211,11.411],["til",11.551,11.671],["den",11.671,11.751],["anden",11.851,12.091]],"text":"Vi lægger klodser under blyanten, helt fra den ene ende til den anden.","seg":[7.921,12.161]},"tael":{"start":13.452,"end":21.513,"words":[["Så",13.452,13.592],["tæller",13.792,14.012],["vi",14.012,14.072],["klodserne",14.132,14.532],["et",16.032,17.012],["to",17.032,17.172],["tre",18.072,18.272],["fire",19.172,19.512],["fem",20.292,20.472],["seks",21.233,21.513]],"text":"Så tæller vi klodserne: et, to, tre, fire, fem, seks.","seg":[13.361,21.663]},"svar":{"start":22.733,"end":24.893,"words":[["Blyanten",22.733,23.293],["er",23.513,23.593],["seks",23.793,24.073],["klodser",24.273,24.653],["lang",24.713,24.893]],"text":"Blyanten er seks klodser lang.","seg":[22.723,24.873]},"proev_q":{"start":26.573,"end":31.694,"words":[["Prøv",26.573,26.733],["selv",26.813,26.993],["Hvis",28.633,28.773],["der",28.813,28.893],["er",28.933,29.013],["fire",29.134,29.434],["klodser",29.514,29.894],["under",29.954,30.114],["blyanten",30.154,30.634],["hvor",31.074,31.174],["lang",31.214,31.334],["er",31.374,31.434],["den",31.454,31.534],["så",31.574,31.694]],"text":"Prøv selv. Hvis der er fire klodser under blyanten, hvor lang er den så?","seg":[26.573,31.754]},"proev_a":{"start":35.164,"end":36.164,"words":[["Fire",35.164,35.504],["klodser",35.584,35.944],["lang",36.004,36.164]],"text":"Fire klodser lang.","seg":[34.954,36.154]},"slut":{"start":37.914,"end":40.455,"words":[["Nu",37.914,37.974],["er",38.034,38.094],["det",38.094,38.174],["din",38.194,38.334],["tur",38.394,38.574],["Tæl",39.795,39.975],["klodserne",40.035,40.455]],"text":"Nu er det din tur. Tæl klodserne.","seg":[37.854,40.505]}}},{audio:'m0-kl.mp3?v=1787ae29',id:'tavle-m0-kl'});</script></body></html>

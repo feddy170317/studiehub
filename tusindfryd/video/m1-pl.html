@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Over, under, venstre og højre · Mimbro</title>
+<style>@font-face{font-family:Fredoka;src:url(rum/fredoka.woff2) format("woff2");font-weight:300 700;font-display:block}@font-face{font-family:'Gloria Hallelujah';src:url(rum/kridt.woff2) format("woff2");font-display:block}</style>
+<link rel="stylesheet" href="rum/afspiller.css"><style>:root{--papir:#1f3a30;--blaek:#e8f3ea}#big{background:rgba(255,178,46,.95);color:#1b1230}#cap{font-family:Fredoka,system-ui,sans-serif}</style></head><body>
+<div id="vid"><div id="scr"><canvas id="cv" width="1280" height="720" aria-label="Video: Over, under, venstre og højre"></canvas><div id="cap" aria-live="polite"></div><button id="big" aria-label="Afspil" hidden>▶</button><div id="load">Gør klar …</div></div>
+<div id="bar"><button id="play" aria-label="Afspil">▶</button><button id="back" title="10 sekunder tilbage">↺ 10</button><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Tidslinje"><span id="time">0:00</span><select id="rate" aria-label="Hastighed"><option value="0.75">0,75×</option><option value="1" selected>1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select><button id="cc" title="Undertekster (c)">CC</button><button id="fs" title="Fuld skærm (f)">⛶</button></div></div>
+<div class="under"><p style="font-size:13px;color:#9a9aa3">Mimbro · Lærerfigur: Vincent, Blender Studio (CC BY 4.0)</p></div>
+<script src="rum/klasse/klasse.js?v=e3f3fdbb"></script><script src="rum/tavle.js?v=2ccb11ba"></script><script src="rum/afspiller.js"></script>
+<script>BP.KLASSE='rum/klasse/';</script>
+<script>TFK.video({"header": "Mimbro"}, (K) => {
+  K.titel('Over og under', 'hej', 'venstre og højre');
+  K.side('over');
+  const x0 = 420, y0 = 140, s = 150; K.gitter(x0, y0, 3, 3, s, 'over');
+  const c = (r, cc) => [x0 + cc * s + s / 2, y0 + r * s + s / 2 + 22];
+  K.skriv('fisk', ...c(1, 1), 44, 'blue', 'over', null, { align: 'center' });
+  K.skriv('sol', ...c(0, 1), 44, 'red', ['over', 'sol'], null, { align: 'center' });
+  K.skriv('bil', ...c(2, 1), 44, 'black', ['over', 'bil'], null, { align: 'center' });
+  K.skriv('æble', ...c(1, 0), 44, 'green', ['venstre', 'æble'], null, { align: 'center' });
+  K.skriv('stjerne', ...c(1, 2), 40, 'red', ['hoejre', 'stjerne'], null, { align: 'center' });
+  K.pil([c(1, 1)[0], c(1, 1)[1] - 60], [c(0, 1)[0], c(0, 1)[1] + 10], ['over', 'over'], 'red', 0.4);
+  K.pil([c(1, 1)[0] - 60, c(1, 1)[1] - 15], [c(1, 0)[0] + 60, c(1, 0)[1] - 15], ['venstre', 'venstre'], 'green', 0.4);
+  K.side('proev_q');
+  K.proev(['Hvad er under fisken?'], ['bilen'], 'proev_q', 'proev_a');
+  K.side('slut'); K.slut('slut', ['peg med fingeren']);
+});
+</script>
+<script>BP.live({"duration":40.672,"audio":"m1-pl.mp3","order":["hej","over","venstre","hoejre","proev_q","proev_a","slut"],"lines":{"hej":{"start":0.66,"end":4.841,"words":[["Hej",0.66,0.82],["Nu",2.36,2.42],["skal",2.48,2.64],["vi",2.66,2.72],["finde",2.78,2.98],["vej",3.04,3.22],["på",3.42,3.54],["et",3.56,3.64],["lille",3.68,3.86],["kort",3.94,4.24],["med",4.361,4.481],["felter",4.521,4.841]],"text":"Hej! Nu skal vi finde vej på et lille kort med felter.","seg":[0.6,4.881]},"over":{"start":6.691,"end":14.231,"words":[["Fisken",6.691,7.091],["er",7.191,7.271],["i",7.311,7.331],["midten",7.391,7.671],["Over",9.351,9.531],["fisken",9.571,9.891],["er",10.251,10.311],["der",10.331,10.411],["en",10.451,10.511],["sol",10.591,10.831],["Under",12.651,12.871],["fisken",12.911,13.251],["er",13.651,13.731],["der",13.751,13.851],["en",13.871,13.951],["bil",14.011,14.231]],"text":"Fisken er i midten. Over fisken er der en sol. Under fisken er der en bil.","seg":[6.581,14.271]},"venstre":{"start":15.811,"end":22.171,"words":[["Til",15.811,15.931],["venstre",15.991,16.331],["for",16.391,16.491],["fisken",16.531,16.891],["er",17.371,17.451],["der",17.471,17.551],["et",17.551,17.631],["æble",17.791,18.091],["Venstre",19.791,20.131],["er",20.511,20.571],["den",20.611,20.731],["side",20.871,21.091],["hvor",21.151,21.291],["vi",21.291,21.351],["begynder",21.391,21.691],["at",21.731,21.791],["læse",21.831,22.171]],"text":"Til venstre for fisken er der et æble. Venstre er den side, hvor vi begynder at læse.","seg":[15.771,22.231]},"hoejre":{"start":23.591,"end":25.652,"words":[["Til",23.591,23.711],["højre",23.751,24.072],["for",24.092,24.192],["fisken",24.232,24.552],["er",24.952,25.012],["der",25.032,25.112],["en",25.132,25.212],["stjerne",25.252,25.652]],"text":"Til højre for fisken er der en stjerne.","seg":[23.551,25.732]},"proev_q":{"start":27.462,"end":30.482,"words":[["Prøv",27.462,27.642],["selv",27.722,27.902],["Hvad",29.382,29.522],["er",29.582,29.682],["under",29.842,30.062],["fisken",30.142,30.482]],"text":"Prøv selv. Hvad er under fisken?","seg":[27.432,30.542]},"proev_a":{"start":33.772,"end":34.092,"words":[["Bilen",33.772,34.092]],"text":"Bilen.","seg":[33.742,34.172]},"slut":{"start":35.912,"end":38.572,"words":[["Nu",35.912,35.972],["er",35.992,36.032],["det",36.032,36.112],["din",36.152,36.272],["tur",36.312,36.472],["Peg",37.892,38.072],["med",38.112,38.192],["fingeren",38.232,38.572]],"text":"Nu er det din tur. Peg med fingeren.","seg":[35.872,38.622]}}},{audio:'m1-pl.mp3?v=dbe349fc',id:'tavle-m1-pl'});</script></body></html>
