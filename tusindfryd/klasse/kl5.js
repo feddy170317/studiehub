@@ -1587,31 +1587,36 @@ const MC=(p,right,wr,L,hint,o)=>{const c=L===1?3:4,w=shuffle(wr.filter(x=>x&&x!=
 const B=(s,hint,o)=>{const rows=R(s);return nm((L,t,seen)=>first(rows,seen,r=>MC(r[0],r[1],[r[2],r[3],r[4]],L,r[5]||hint,o)),'bank')};
 /* Faktatekst med spørgsmål (læses af barnet selv, står i reading) */
 const TXT=(text,s,hint)=>{const rows=R(s);return nm((L,t,seen)=>first(rows,seen,r=>MC(r[0],r[1],[r[2],r[3],r[4]],L,r[5]||hint,{reading:`<p>${text}</p>`,rtype:'l'})),'tekst')};
-/* Fagord: rækker »ord|forklaring|sætning med ___« */
+/* Fagord: rækker »ord|forklaring|sætning med ___|ord, der også passer (valgfri, med komma)«. De nævnte ord vises aldrig som forkerte svar */
 const TERM=s=>{const rows=R(s),ords=rows.map(r=>r[0]);
-  const hnt=r=>`Ordet starter med »${r[0][0]}« og har ${r[0].length} bogstaver.`;
+  const hnt=r=>r[2]?`Prøv ordene i denne sætning: ${r[2]}`:'Læs forklaringen igen, og tænk på et eksempel, du kender.',ud=r=>ords.filter(o=>!(r[3]||'').split(',').includes(o));
   return {
-    ord:nm((L,t,seen)=>first(rows,seen,r=>MC(`Hvilket fagord passer? <b>${cap(r[1])}.</b>`,r[0],ords,L,hnt(r))),'tord'),
-    def:nm((L,t,seen)=>first(rows,seen,r=>MC(`Hvad betyder fagordet <b>${r[0]}</b>?`,cap(r[1]),rows.map(x=>cap(x[1])),L,'Læs alle forklaringerne, og stryg dem, der handler om noget helt andet.')),'tdef'),
-    luk:nm((L,t,seen)=>first(rows.filter(r=>r[2]),seen,r=>MC(`Hvilket fagord mangler? <b>${r[2]}</b>`,r[0],ords,L,'Sig sætningen højt med hvert ord, og tænk på, hvad ordet betyder.')),'tluk')};
+    ord:nm((L,t,seen)=>first(rows,seen,r=>MC(`Hvilket fagord passer? <b>${cap(r[1])}.</b>`,r[0],ud(r),L,hnt(r))),'tord'),
+    def:nm((L,t,seen)=>first(rows,seen,r=>MC(`Hvad betyder fagordet <b>${r[0]}</b>?`,cap(r[1]),rows.filter(x=>ud(r).includes(x[0])).map(x=>cap(x[1])),L,'Læs alle forklaringerne, og stryg dem, der handler om noget helt andet.')),'tdef'),
+    luk:nm((L,t,seen)=>first(rows.filter(r=>r[2]),seen,r=>MC(`Hvilket fagord mangler? <b>${r[2]}</b>`,r[0],ud(r),L,'Sig sætningen højt med hvert ord, og tænk på, hvad ordet betyder.')),'tluk')};
 };
-/* Sortér: rækker »ting|gruppe|emoji (valgfri)« */
+/* Sortér: rækker »ting|gruppe|emoji (valgfri)|grupper, der også passer (valgfri, med komma)«. sv = spørgsmål pr. gruppe */
 const fotoNavn=n=>{if(!(TF.FOTO))return null;const w=n.replace(/^(en|et) /,'').toLowerCase(),c=[w,w.replace(/(en|et|n)$/,''),w.replace(/er$/,'')];return c.find(k=>TF.FOTO[k])||null};
-const SORT=(s,cp,hint)=>{const it=R(s).map(r=>({n:r[0],c:r[1],e:r[2]})),cats=uniq(it.map(x=>x.c)),vis=x=>x.e?{bigEmoji:x.e}:(fotoNavn(x.n)?{foto:fotoNavn(x.n)}:{});
+const SORT=(s,cp,hint,sv)=>{const it=R(s).map(r=>({n:r[0],c:r[1],e:r[2],u:(r[3]||'').split(',')})),ej=(x,c)=>x.c!==c&&!x.u.includes(c),sq=c=>sv?sv(c):`Hvilken af disse passer til »<b>${c}</b>«?`,cats=uniq(it.map(x=>x.c)),vis=x=>x.e?{bigEmoji:x.e}:(fotoNavn(x.n)?{foto:fotoNavn(x.n)}:{});
   return {
-    find:nm((L,t,seen)=>first(it,seen,x=>MC((cp||'Hvilken gruppe hører <b>{x}</b> til?').replace('{x}',x.n),x.c,cats,L,hint,vis(x))),'sfind'),
-    vaelg:nm((L,t,seen)=>tries(()=>{const c=pick(cats),r=pick(it.filter(x=>x.c===c)),w=sample(it.filter(x=>x.c!==c),3).map(x=>x.n);return MC(`Hvilken af disse hører til gruppen <b>${c}</b>?`,r.n,w,L,hint)},seen),'svaelg'),
-    odd:nm((L,t,seen)=>tries(()=>{const c=pick(cats.filter(k=>it.filter(x=>x.c===k).length>=3)),same=sample(it.filter(x=>x.c===c),3).map(x=>x.n),o=pick(it.filter(x=>x.c!==c));
-      return MC('Hvilken af disse hører <b>ikke</b> med til de andre?',o.n,same,L,'Find de ting, der ligner hinanden. Den, der er anderledes, er svaret.',{explain:`De andre hører til gruppen »${c}«.`})},seen),'sodd')};
+    find:nm((L,t,seen)=>first(it.filter(x=>cats.some(c=>ej(x,c))),seen,x=>MC((cp||'Hvilken gruppe hører <b>{x}</b> til?').replace('{x}',x.n),x.c,cats.filter(c=>c===x.c||ej(x,c)),L,hint,vis(x))),'sfind'),
+    vaelg:nm((L,t,seen)=>tries(()=>{const c=pick(cats),r=pick(it.filter(x=>x.c===c)),w=shuffle(it.filter(x=>ej(x,c))).map(x=>x.n);return MC(sq(c),r.n,w,L,hint)},seen),'svaelg'),
+    odd:nm((L,t,seen)=>tries(()=>{const c=pick(cats.filter(k=>it.filter(x=>x.c===k).length>=3)),same=sample(it.filter(x=>x.c===c),3).map(x=>x.n),o=pick(it.filter(x=>ej(x,c)));
+      return MC(`Hvilken af disse hører <b>ikke</b> med til de andre? <br><small>(Grupper: ${cats.join(' · ')})</small>`,o.n,same,L,'Find de ting, der ligner hinanden. Den, der er anderledes, er svaret.',{explain:`De andre hører til gruppen »${c}«.`})},seen),'sodd')};
 };
 /* Sandt eller falsk: rækker »påstand|S eller F|forklaring« */
 const SFG=(s,hint)=>{const rows=R(s);return nm((L,t,seen)=>first(rows,seen,r=>{const t_=r[1]==='S';return q.mc('<b>Sandt eller falsk?</b> '+r[0],t_?'Sandt':'Falsk',[t_?'Falsk':'Sandt'],{count:2,hint:r[3]||hint,explain:r[2]||''})}),'sandt')};
-/* Gåder og »Hvem er jeg?«: rækker »ledetråde|svar|forkert|forkert|forkert« */
-const GAADE=(s,pre,hint)=>{const rows=R(s);return nm((L,t,seen)=>first(rows,seen,r=>MC(`<b>${pre}</b> ${r[0]}`,r[1],[r[2],r[3],r[4]],L,hint)),'gaade')};
+/* Gåder og »Hvem er jeg?«: rækker »ledetråde|svar|forkert|forkert|forkert|ledetråd (valgfri)« */
+const GAADE=(s,pre,hint)=>{const rows=R(s);return nm((L,t,seen)=>first(rows,seen,r=>MC(`<b>${pre}</b> ${r[0]}`,r[1],[r[2],r[3],r[4]],L,r[5]||hint)),'gaade')};
 const FOR=['border:2px solid #1f9a5d;padding:4px 14px'];
 const vTab=(sp,labs,vals)=>`<div style="text-align:center"><b>${sp.tit}</b><table style="margin:6px auto;border-collapse:collapse"><tr><th style="${FOR[0]};background:#e6f5ec">${sp.k0}</th><th style="${FOR[0]};background:#e6f5ec">${sp.k1}</th></tr>${labs.map((l,i)=>`<tr><td style="${FOR[0]}">${l}</td><td style="${FOR[0]};text-align:center">${vals[i]}</td></tr>`).join('')}</table></div>`;
-const vBar=(sp,labs,vals)=>{const sc=130/Math.max(...vals);return `<div style="text-align:center"><b>${sp.tit}</b><div style="display:flex;align-items:flex-end;justify-content:center;gap:10px;margin-top:8px;border-bottom:3px solid #555;padding:0 10px">${labs.map((l,i)=>`<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end"><span style="font-weight:bold">${vals[i]}</span><div style="width:38px;height:${Math.round(vals[i]*sc)}px;background:#1f9a5d;border-radius:4px 4px 0 0"></div></div>`).join('')}</div><div style="display:flex;justify-content:center;gap:10px;font-size:.8em">${labs.map(l=>`<span style="width:38px;text-align:center">${l}</span>`).join('')}</div></div>`};
-const vPic=(sp,labs,vals,s)=>`<div style="text-align:center"><b>${sp.tit}</b><table style="margin:6px auto;border-collapse:collapse">${labs.map((l,i)=>`<tr><td style="${FOR[0]}">${l}</td><td style="${FOR[0]};text-align:left">${sp.e.repeat(vals[i]/s)}</td></tr>`).join('')}</table><div>${sp.e} = ${s}</div></div>`;
+/* Søjler: korte navne giver stående søjler, lange navne giver liggende, så ingen tekst støder sammen */
+const vBar=(sp,labs,vals)=>{const mx=Math.max(...vals)||1;
+  if(labs.some(l=>l.split(' ').some(w=>w.length>7)))return `<div style="text-align:center"><b>${sp.tit}</b><table style="margin:8px auto;border-collapse:collapse">${labs.map((l,i)=>`<tr><td style="text-align:right;padding:4px 8px;border-right:3px solid #555">${l}</td><td style="text-align:left;padding:4px 0;white-space:nowrap"><span style="display:inline-block;vertical-align:middle;width:${Math.max(2,Math.round(vals[i]/mx*150))}px;height:20px;background:#1f9a5d;border-radius:0 4px 4px 0"></span> <span style="font-weight:bold">${vals[i]}</span></td></tr>`).join('')}</table></div>`;
+  return `<div style="text-align:center"><b>${sp.tit}</b><div style="display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-top:8px;border-bottom:3px solid #555;padding:0 6px">${labs.map((l,i)=>`<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:46px"><span style="font-weight:bold">${vals[i]}</span><div style="width:36px;height:${Math.round(vals[i]/mx*130)}px;background:#1f9a5d;border-radius:4px 4px 0 0"></div></div>`).join('')}</div><div style="display:flex;justify-content:center;gap:6px;font-size:.8em">${labs.map(l=>`<span style="width:46px;text-align:center">${l}</span>`).join('')}</div></div>`};
+const TI=l=>(l==='0 min'?'ved ':'efter ')+l;
+const enh=(sp,s)=>s>1?sp.ting:(sp.en||{fugle:'fugl',timer:'time',minutter:'minut',arter:'art',grader:'grad',lamper:'lampe',slag:'slag'}[sp.ting]||sp.ting);
+const vPic=(sp,labs,vals,s)=>`<div style="text-align:center"><b>${sp.tit}</b><table style="margin:6px auto;border-collapse:collapse">${labs.map((l,i)=>`<tr><td style="${FOR[0]}">${l}</td><td style="${FOR[0]};text-align:left">${sp.e.repeat(vals[i]/s)}</td></tr>`).join('')}</table><div>${sp.e} = ${s} ${enh(sp,s)}</div></div>`;
 /* Tal-opgaver: en fabrik giver (L) => q.num(...) */
 const NUM=fn=>nm((L,t,seen)=>tries(()=>fn(L,t),seen),'tal');
 const nq=(p,v,h,o)=>q.num(p,v,Object.assign({noEval:true,hint:h},o));
@@ -1620,39 +1625,57 @@ const SV=(w,h,inner)=>`<div style="text-align:center"><svg viewBox="0 0 ${w} ${h
 const R2=n=>Math.round(n*10+Math.sign(n)*1e-9)/10;
 const mc2=(p,right,wrong,hint,vis)=>q.mc(p,right,wrong,{hint,count:wrong.length+1,visual:vis});
 
-/* Aflæs tabeller, søjlediagrammer, billeddiagrammer og kurver (nye tal hver gang). Avanceret har også gennemsnit */
-const vLin=(sp,labs,vals)=>{const hv=Math.max(...vals);let g_=1;for(const c of [1,2,5,10,20,50,100,200,500,1000])if(hv/c<=10){g_=c;break}
-  const top=Math.ceil(hv/g_)*g_,W=380,H=210,x0=46,y0=170,y1=18,xs=i=>x0+20+i*((W-x0-40)/(labs.length-1)),ys=v=>y0-(v/top)*(y0-y1);
-  let s=`<text x="${W/2}" y="12" font-size="13" font-weight="bold" text-anchor="middle" fill="#234">${sp.tit}</text>`;
-  for(let v=0;v<=top;v+=g_)s+=`<line x1="${x0}" y1="${R2(ys(v))}" x2="${W-10}" y2="${R2(ys(v))}" stroke="${v?'#dde':'#555'}" stroke-width="${v?1:2}"/><text x="${x0-6}" y="${R2(ys(v)+4)}" font-size="11" text-anchor="end" fill="#234">${v}</text>`;
-  s+=`<polyline points="${vals.map((v,i)=>R2(xs(i))+','+R2(ys(v))).join(' ')}" fill="none" stroke="#1f9a5d" stroke-width="3"/>`+vals.map((v,i)=>`<circle cx="${R2(xs(i))}" cy="${R2(ys(v))}" r="4.5" fill="#1f9a5d" stroke="#fff" stroke-width="1.5"/>`).join('')+labs.map((l,i)=>`<text x="${R2(xs(i))}" y="${y0+16}" font-size="11" text-anchor="middle" fill="#234">${l}</text>`).join('')+`<text x="${x0-34}" y="${y1-4}" font-size="11" fill="#234">${sp.k1}</text>`;
+/* Aflæs tabeller, søjlediagrammer, billeddiagrammer og kurver (nye tal hver gang). Avanceret har også gennemsnit.
+   Felter ud over de gamle: nosum/nomean = tallene må ikke lægges sammen (temperatur, puls, dB), kat = navne uden rækkefølge (søjler i stedet for kurve),
+   gen = virkelighedsnære tal, mix = rækkerne blandes, I = »hvornår var der N?«, F = »hvornår for første gang over N?«, st/fd = »mellem hvilke to steg/faldt det mest?« */
+const linG=hv=>[1,2,5,10,20,50,100,200,500].find(c=>hv/c<=15)||1000;
+const linU=hv=>{const g=linG(hv);return g%2===0&&hv/g<=10?g/2:g};
+const delLab=l=>{if(l.length<8||!l.includes(' '))return [l];const w=l.split(' '),k=w.length>2?w.length-2:1;return [w.slice(0,k).join(' '),w.slice(k).join(' ')]};
+const vLin=(sp,labs,vals)=>{const hv=Math.max(...vals),g_=linG(hv),top=Math.ceil(hv/g_)*g_,W=400,H=labs.some(l=>delLab(l).length>1)?272:260,x0=48,y0=236,y1=44,xs=i=>x0+28+i*((W-x0-62)/(labs.length-1)),ys=v=>y0-(v/top)*(y0-y1);
+  let s=`<text x="${W/2}" y="13" font-size="13" font-weight="bold" text-anchor="middle" fill="#234">${sp.tit}</text><text x="${x0-34}" y="31" font-size="11" fill="#234">${sp.k1}</text>`;
+  for(let v=0;v<=top;v+=g_)s+=`<line x1="${x0}" y1="${R2(ys(v))}" x2="${W-10}" y2="${R2(ys(v))}" stroke="${v?'#ccd':'#555'}" stroke-width="${v?1:2}"/><text x="${x0-6}" y="${R2(ys(v)+4)}" font-size="11" text-anchor="end" fill="#234">${v}</text>`;
+  s+=`<polyline points="${vals.map((v,i)=>R2(xs(i))+','+R2(ys(v))).join(' ')}" fill="none" stroke="#1f9a5d" stroke-width="3"/>`+vals.map((v,i)=>`<circle cx="${R2(xs(i))}" cy="${R2(ys(v))}" r="4" fill="#1f9a5d" stroke="#fff" stroke-width="1"/>`).join('')+labs.map((l,i)=>delLab(l).map((w,k)=>`<text x="${R2(xs(i))}" y="${y0+16+k*13}" font-size="11" text-anchor="middle" fill="#234">${w}</text>`).join('')).join('');
   return SV(W,H,s)};
-const AFL=(sp,mode,adv)=>nm((L,t,seen)=>tries(()=>{
-  const P=sp.pic||{s:[1,2],lo:[1,1],hi:[7,7]},ai=adv?1:0,n=adv?6:5,labs=sp.lab.slice(0,n),s=mode==='pic'?P.s[ai]:1,ting=sp.ting,pre=sp.pre||'';
-  const kinds=adv?['diff','sum2','total','range','above','mean']:L===1?['max','min','val']:['max','min','val','diff','sum2','total'];
+const AFL=(sp,mode0,adv)=>nm((L,t,seen)=>tries(()=>{
+  const mode=mode0==='lin'&&sp.kat?'bar':mode0,P=sp.pic||{s:[1,2],lo:[1,1],hi:[7,7]},ai=adv?1:0,n=adv?6:5,s=mode==='pic'?P.s[ai]:1,ting=sp.ting,ser=(sp.asc||sp.desc)&&!sp.mix;
+  let labs=sp.lab.slice(0,n);const f=sp.f||(l=>(sp.pre||'')+l);
+  const kinds=(adv?['diff','sum2','total','range','above','mean']:L===1?['max','min','val']:['max','min','val','diff','sum2','total']).filter(k=>!(sp.nosum&&(k==='sum2'||k==='total'))&&!(sp.nomean&&k==='mean')&&!(ser&&(k==='max'||k==='min')))
+    .concat(sp.I?['inv']:[],sp.F&&(adv||L>1)?['F']:[],sp.st&&(adv||L>1)?['st']:[],sp.fd&&(adv||L>1)?['fd']:[],ser&&L===1?['val']:[]);
   let kd=pick(kinds),vals,ok=false;
-  for(let k=0;k<40&&!ok;k++){
-    vals=labs.map(()=>mode==='pic'?s*rnd(P.lo[ai],P.hi[ai]):rnd(sp.lo,sp.hi));
-    if(mode==='lin'){/* Værdier på en gitterlinje eller midt imellem, så de kan aflæses præcist */let g=1;for(const c of [1,2,5,10,20,50,100,200,500,1000])if(sp.hi/c<=10){g=c;break}const u=g%2?g:g/2;vals=vals.map(v=>Math.max(u,Math.round(v/u)*u))}
-    if(new Set(vals).size<n)continue;
-    if(sp.asc)vals.sort((p,c)=>p-c);if(sp.desc)vals.sort((p,c)=>c-p);
-    if(kd==='mean'){const r=vals.reduce((p,c)=>p+c,0)%n;if(r){const j=vals.indexOf(Math.max(...vals));vals[j]-=r;if(sp.asc)vals.sort((p,c)=>p-c);if(sp.desc)vals.sort((p,c)=>c-p);if(new Set(vals).size<n||Math.min(...vals)<1)continue}}
+  for(let k=0;k<400&&!ok;k++){
+    vals=sp.gen?sp.gen().slice(0,n):labs.map(()=>mode==='pic'?s*rnd(P.lo[ai],P.hi[ai]):rnd(sp.lo,sp.hi));
+    if(!sp.gen){if(sp.asc)vals.sort((p,c)=>p-c);if(sp.desc)vals.sort((p,c)=>c-p)}
+    /* Værdier på en gitterlinje eller midt imellem to, så de kan aflæses præcist */
+    const u=mode==='lin'?linU(Math.max(...vals)):mode==='pic'?s:1;vals=vals.map(v=>Math.round(v/u)*u);
+    if(mode==='lin'&&linU(Math.max(...vals))!==u)continue;
+    if(new Set(vals).size<n||(!sp.gen&&mode==='lin'&&Math.min(...vals)<sp.lo)||(mode==='pic'&&(Math.min(...vals)<s||Math.max(...vals)>s*16)))continue;
+    if(ser&&vals.some((v,i)=>i&&(sp.desc?v>=vals[i-1]:v<=vals[i-1])))continue;
+    if(kd==='mean'&&vals.reduce((p,c)=>p+c,0)%n)continue;
+    if(kd==='st'||kd==='fd'){const d=vals.slice(1).map((v,i)=>(v-vals[i])*(kd==='st'?1:-1)),m=Math.max(...d);if(m<=0||d.filter(x=>x>=m*.85).length>1)continue}
     ok=true}
-  if(!ok){vals=labs.map((_,i)=>(i+2)*3);kd='range'}
+  if(!ok)return null;
+  if(sp.mix){const oo=shuffle(labs.map((_,i)=>i));labs=oo.map(i=>labs[i]);vals=oo.map(i=>vals[i])}
   const vis=(mode==='tab'?vTab:mode==='bar'?vBar:mode==='lin'?vLin:vPic)(sp,labs,vals,s);
   const ix=shuffle(labs.map((_,i)=>i)),a=ix[0],b=ix[1],hi=Math.max(...vals),lo=Math.min(...vals),o={visual:vis};
-  if(kd==='max')return MC(sp.mx,labs[vals.indexOf(hi)],labs,L,'Find det højeste tal eller den højeste søjle. Hvilken række hører det til?',o);
-  if(kd==='min')return MC(sp.mn,labs[vals.indexOf(lo)],labs,L,'Find det mindste tal eller det laveste punkt. Hvilken række hører det til?',o);
+  /* Ledetråden passer til den tegning, barnet ser */
+  const M=mode==='tab'?0:mode==='bar'?1:mode==='lin'?2:3,find=[`Find rækken med »${labs[a]}«, og aflæs tallet.`,`Find søjlen med »${labs[a]}«, og aflæs tallet ved den.`,`Find punktet lige over »${labs[a]}«, og gå vandret hen til tallene på aksen.`,s>1?`Find rækken med »${labs[a]}«. Tæl symbolerne, og gang med ${s}.`:`Find rækken med »${labs[a]}«, og tæl symbolerne.`][M],
+    alle=['','Tallene står ved søjlerne. ','Aflæs hvert punkt på aksen. ',s>1?`Tæl symbolerne i hver række, og gang med ${s}. `:'Tæl symbolerne i hver række. '][M];
+  if(kd==='max')return MC(sp.mx,labs[vals.indexOf(hi)],labs,L,['Find det største tal i tabellen. Hvad står der i samme række?','Find den største søjle. Hvad står der ved den?','Find det højeste punkt på kurven. Hvad står der lige under det?','Find rækken med flest symboler. Hvad står der ud for den?'][M],o);
+  if(kd==='min')return MC(sp.mn,labs[vals.indexOf(lo)],labs,L,['Find det mindste tal i tabellen. Hvad står der i samme række?','Find den mindste søjle. Hvad står der ved den?','Find det laveste punkt på kurven. Hvad står der lige under det?','Find rækken med færrest symboler. Hvad står der ud for den?'][M],o);
+  if(kd==='inv')return MC(sp.I(vals[a]),labs[a],labs,L,['Find tallet i tabellen. Hvad står der i samme række?','Find tallet ved en af søjlerne. Hvilken søjle er det?','Find tallet på aksen, og gå vandret hen til kurven. Hvad står der under punktet?',s>1?`Hvert symbol er ${s}. Tæl symbolerne i rækkerne, til du finder den rigtige.`:'Tæl symbolerne i rækkerne, til du finder den rigtige.'][M],o);
+  if(kd==='st'||kd==='fd'){const d=vals.slice(1).map((v,i)=>(v-vals[i])*(kd==='st'?1:-1)),N=d.map((_,i)=>`${labs[i]} og ${labs[i+1]}`),r=d.indexOf(Math.max(...d));
+    return MC(kd==='st'?sp.st:sp.fd,N[r],N,L,[`Regn ud, hvor meget tallet ${kd==='st'?'stiger':'falder'} fra hver række til den næste.`,`Sammenlign hver søjle med den næste. Hvor er springet ${kd==='st'?'op':'ned'} størst?`,`Se på linjen mellem to punkter. Hvor går den stejlest ${kd==='st'?'op':'ned'}?`,`Sammenlign hver række med den næste. Hvor er forskellen størst?`][M],o)}
+  if(kd==='F'){const K=[...vals].sort((p,c)=>p-c)[rnd(0,n-2)];return MC(sp.F(K),labs[vals.findIndex(v=>v>K)],labs,L,[`Gå ned gennem tallene, til du møder det første, der er større end ${K}.`,`Gå hen langs søjlerne, til du møder den første, der er større end ${K}.`,`Find ${K} på aksen. Hvilket punkt er det første, der ligger højere?`,`${alle}Hvilken række er den første med mere end ${K}?`][M],o)}
   const num=(p,v,h)=>q.num(p,v,Object.assign({noEval:true,hint:h},o));
-  if(kd==='val')return num(sp.V?sp.V(labs[a]):`Hvor mange ${ting} var der ${pre}${labs[a]}?`,vals[a],'Find rækken med navnet, og aflæs tallet.');
+  if(kd==='val')return num(sp.V?sp.V(labs[a]):`Hvor mange ${ting} var der ${f(labs[a])}?`,vals[a],find);
   const [x,y]=vals[a]>vals[b]?[a,b]:[b,a];
-  if(kd==='diff')return num(sp.D?sp.D(labs[x],labs[y]):`Hvor mange flere ${ting} var der ${pre}${labs[x]} end ${pre}${labs[y]}?`,vals[x]-vals[y],'Find begge tal. Træk det mindste fra det største.');
-  if(kd==='sum2')return num(sp.S2?sp.S2(labs[a],labs[b]):`Hvor mange ${ting} var der i alt ${pre}${labs[a]} og ${pre}${labs[b]}?`,vals[a]+vals[b],'Find de to tal, og læg dem sammen.');
-  if(kd==='total')return num(sp.T||`Hvor mange ${ting} var der i alt?`,vals.reduce((p,c)=>p+c,0),'Læg alle tallene sammen. Tag dem ét ad gangen.');
-  if(kd==='range')return num(sp.R||`Hvor stor er forskellen mellem det største og det mindste tal?`,hi-lo,'Find det største og det mindste tal. Træk det mindste fra det største.');
-  if(kd==='mean')return num(sp.M||`Hvad er gennemsnittet af de ${n} tal i ${mode==='lin'?'kurven':mode==='bar'?'diagrammet':'tabellen'}?`,vals.reduce((p,c)=>p+c,0)/n,'Læg alle tallene sammen, og del med antallet af tal.');
-  const K=[...vals].sort((p,c)=>p-c)[Math.floor(n/2)-1];
-  return num(sp.kq?sp.kq(K):`På hvor mange rækker er tallet større end ${K}?`,vals.filter(v=>v>K).length,'Gå ned ad rækkerne, og sæt et mærke ved hvert tal, der er større end tallet i spørgsmålet.');
+  if(kd==='diff')return num(sp.D?sp.D(labs[x],labs[y]):`Hvor mange flere ${ting} var der ${f(labs[x])} end ${f(labs[y])}?`,vals[x]-vals[y],alle+'Find de to tal. Træk det mindste fra det største.');
+  if(kd==='sum2')return num(sp.S2?sp.S2(labs[Math.min(a,b)],labs[Math.max(a,b)]):`Hvor mange ${ting} var der i alt ${f(labs[Math.min(a,b)])} og ${f(labs[Math.max(a,b)])}?`,vals[a]+vals[b],alle+'Find de to tal, og læg dem sammen.');
+  if(kd==='total')return num(sp.T||`Hvor mange ${ting} var der i alt?`,vals.reduce((p,c)=>p+c,0),alle+'Læg alle tallene sammen. Tag dem ét ad gangen.');
+  if(kd==='range')return num(sp.R||`Hvor stor er forskellen mellem det største og det mindste tal?`,hi-lo,alle+'Find det største og det mindste tal. Træk det mindste fra det største.');
+  if(kd==='mean')return num(sp.M||`Hvad er gennemsnittet af de ${n} tal i ${mode==='lin'?'kurven':mode==='bar'?'diagrammet':'tabellen'}?`,vals.reduce((p,c)=>p+c,0)/n,alle+`Læg alle ${n} tal sammen, og del med ${n}.`);
+  const K=[...vals].sort((p,c)=>p-c)[rnd(0,n-2)];
+  return num(sp.kq?sp.kq(K):`Hvor mange af tallene er større end ${K}?`,vals.filter(v=>v>K).length,[`Gå ned gennem tallene, og sæt et mærke ved hvert tal, der er større end ${K}.`,`Gå fra søjle til søjle, og tæl dem, der er større end ${K}.`,`Find ${K} på aksen. Tæl de punkter, der ligger højere.`,`${alle}Tæl de rækker, der har mere end ${K}.`][M]);
 },seen),'aflaes');
 
 /* Skriv selv: min. 30 ord i Basis, 50 i Avanceret */
@@ -1663,17 +1686,17 @@ const {PB,PA,side2,NT,sk}=TF.dHaefte('n5',skriv);
 const skA=d=>[skriv(d),3,3,1,NT];
 
 /* Fælles opgaver til »Undersøg som en forsker« */
-const FORSKB=`Du vil undersøge, om en ispind bliver varmere i sol end i skygge. Hvad skal være ens for de to ispinde?|Ispindens størrelse og det tidspunkt, du måler|Hvor meget sol de får|Hvor varme de bliver|Om de ligger i sol eller skygge|I en fair test må kun én ting være forskellig.
+const FORSKB=`Du vil undersøge, om en ispind bliver varmere i sol end i skygge. Hvad skal være ens for de to ispinde?|Ispindens størrelse og det tidspunkt, du måler|Hvor meget sol de får|Hvor varme ispindene er, når forsøget er helt slut|Om de ligger i sol eller skygge|I en fair test må kun én ting være forskellig.
 Hvad kalder man det, du ændrer med vilje i en fair test?|Den ændrede faktor|Den målte faktor|En fast faktor|Konklusionen|Tænk på, hvad forsøget handler om at ændre.
 Hvad kalder man det, du måler i en fair test?|Den målte faktor|Den ændrede faktor|En fast faktor|Hypotesen|Det er det, du skriver ned i tabellen.
-Hvorfor måler man flere gange og regner et gennemsnit?|For at mindske virkningen af tilfældige fejl|For at få flere tal i tabellen|Fordi man altid skal måle tre gange|For at forsøget varer længere|Tænk på, om én måling kan være lidt forkert.
+Hvorfor måler man flere gange og regner et gennemsnit?|For at mindske virkningen af tilfældige fejl|For at få flere tal i tabellen|Fordi man altid skal måle tre gange|For at forsøget varer længere, end det ellers ville|Tænk på, om én måling kan være lidt forkert.
 Mia måler tre gange: 14 cm, 15 cm og 16 cm. Hvad er gennemsnittet?|15 cm|14 cm|16 cm|45 cm|Læg sammen og del med tre.
-Hvad er en hypotese?|Et begrundet gæt, man laver før forsøget|Resultatet af forsøget|En måling i en tabel|Et redskab til at måle med|Den kommer før forsøget.
-Hvad skal en forsker gøre, hvis resultatet ikke passer med hypotesen?|Skrive resultatet ærligt ned og tænke over hvorfor|Rette tallene, så de passer|Lade som om forsøget ikke fandt sted|Lave en ny hypotese og skjule den gamle|En god forsker er ærlig.
+Hvad er en hypotese?|Et begrundet gæt, man laver før forsøget|Resultatet af forsøget|En måling, man skriver ned i en tabel|Et redskab til at måle med|Den kommer før forsøget.
+Hvad skal en forsker gøre, hvis resultatet ikke passer med hypotesen?|Skrive resultatet ærligt ned og tænke over hvorfor|Rette tallene i tabellen, så de passer med hypotesen|Lade som om forsøget ikke fandt sted|Lave en ny hypotese og skjule den gamle|En god forsker er ærlig.
 Hvilket redskab måler tid?|Et stopur|En lineal|Et termometer|En vægt|Tænk på, hvad man måler med: længde, varme, tyngde eller tid.
-Hvilken enhed bruger man til at måle masse?|Gram eller kilogram|Meter|Liter|Sekunder|Tænk på, hvad en vægt viser.
+Hvilken enhed bruger man til at måle masse?|Gram eller kilogram|Meter eller centimeter|Liter|Sekunder|Tænk på, hvad en vægt viser.
 Hvorfor skal en voksen være med, hvis forsøget bruger varmt vand eller ild?|Fordi forsøget kan være farligt|Fordi voksne kender resultatet på forhånd|Fordi børn ikke må måle|Fordi det går hurtigere|Sikkerhed kommer først.
-Hvad skal du gøre, for at en anden kan gentage dit forsøg?|Skrive præcist ned, hvordan du gjorde|Gætte, hvad der skete|Fortælle, at det gik godt|Gemme tallene for dig selv|Andre skal kunne gøre det samme.
+Hvad skal du gøre, for at en anden kan gentage dit forsøg?|Skrive præcist ned, hvordan du gjorde|Gætte på, hvad der skete, og skrive det ned|Fortælle, at det gik godt|Gemme tallene for dig selv|Andre skal kunne gøre det samme.
 Et forsøg viser, at en bil kører længst ned ad den højeste rampe. Hvilken konklusion passer?|Jo højere rampe, desto længere kører bilen|Jo lavere rampe, desto længere kører bilen|Rampens højde betyder ikke noget|Bilen kører længst på et fladt bord|En konklusion skal passe til resultaterne.`;
 const FORSKA=`Du vil undersøge, om mængden af sukker påvirker, hvor hurtigt sukker opløses i vand. Hvad er den ændrede faktor?|Mængden af sukker|Vandets mængde|Vandets temperatur|Tiden, det tager|Det er det, du ændrer med vilje.
 I sukkerforsøget måler du, hvor lang tid det tager at opløse sukkeret. Hvad kaldes det, du måler?|Den afhængige variabel|Den uafhængige variabel|En kontrolleret variabel|Hypotesen|Resultatet afhænger af det, du ændrer.
@@ -1681,13 +1704,13 @@ Hvad kaldes en ting, du holder ens i hele forsøget?|En kontrolleret variabel|De
 Hvorfor skal du gentage forsøget flere gange?|Fordi en enkelt måling kan være en tilfældig fejl|Fordi den første måling aldrig tæller|Fordi forsøget så bliver sjovere|Fordi man ellers ikke må lave en konklusion|Mere data gør resultatet mere pålideligt.
 Fem målinger: 12, 14, 13, 12 og 24. Hvilken måling skiller sig mest ud?|24|12|13|14|Den afviger meget fra de andre og bør tjekkes for fejl.
 Tre elever måler 20, 24 og 22 sekunder. Hvad er gennemsnittet?|22 sekunder|20 sekunder|24 sekunder|66 sekunder|Læg sammen og del med tre.
-Hvad betyder det, at et forsøg er pålideligt?|Man får næsten samme resultat, hver gang man gentager det|Det er hurtigt at udføre|Alle vil synes om resultatet|Man bruger dyre redskaber|Tænk på ordet pålidelig: at kunne stole på.
+Hvad betyder det, at et forsøg er pålideligt?|Man får næsten samme resultat, hver gang man gentager det|Det er hurtigt at udføre, og alle kan lave det på et kvarter|Alle vil synes om resultatet|Man bruger dyre redskaber|Tænk på ordet pålidelig: at kunne stole på.
 Emil tester, hvilken tøjtype der tørrer hurtigst. Han bruger forskellig mængde vand i hver. Hvad er galt?|Vandmængden skulle have været ens|Han skulle have brugt flere farver|Der er ikke noget galt|Han skulle have målt i meter|Kun den ene faktor må ændres.
-Hvorfor er et søjlediagram bedre end en lang liste af tal?|Man kan se forskellene med det samme|Det indeholder flere tal|Det er altid mere præcist|Det kræver ingen måling|Tænk på, hvad øjet ser hurtigt.
-Hvad kan en kurve vise bedre end en tabel?|Hvordan noget ændrer sig over tid|Hvad noget hedder|Hvem der har målt|Hvor mange der deltager|Kurver viser udvikling.
+Hvorfor er et søjlediagram bedre end en lang liste af tal?|Man kan se forskellene med det samme|Det indeholder flere tal|Det er altid mere præcist|Det kræver ikke, at nogen måler noget|Tænk på, hvad øjet ser hurtigt.
+Hvad kan en kurve vise bedre end en tabel?|Hvordan noget ændrer sig over tid|Hvad de ting, man måler på, hedder|Hvem der har målt|Hvor mange der deltager|Kurver viser udvikling.
 Hvad betyder det, at en konklusion skal være støttet af data?|Den skal passe til de målinger, du har lavet|Den skal passe til din hypotese uanset hvad|Den skal være så kort som muligt|Den skal ligne en andens konklusion|Konklusionen kommer af tallene.
-Hvad er en fejlkilde i et forsøg?|Noget, der kan gøre målingerne upræcise|Et redskab, der altid virker|Et resultat, man er glad for|Et andet ord for en hypotese|Tænk på, hvad der kan gå galt, når man måler.
-Hvad kan du gøre for at mindske fejlkilder?|Bruge samme redskab og måle på samme måde hver gang|Måle hurtigt og uden at skrive ned|Skifte redskab midt i forsøget|Lade være med at gentage forsøget|Ens fremgangsmåde giver mere pålidelige tal.`;
+Hvad er en fejlkilde i et forsøg?|Noget, der kan gøre målingerne upræcise|Et redskab, der altid virker, som det skal|Et resultat, man er glad for|Et andet ord for en hypotese|Tænk på, hvad der kan gå galt, når man måler.
+Hvad kan du gøre for at mindske fejlkilder?|Bruge samme redskab og måle på samme måde hver gang|Måle hurtigt og uden at skrive ned|Skifte til et nyt redskab midt i forsøget for en sikkerheds skyld|Lade være med at gentage forsøget|Ens fremgangsmåde giver mere pålidelige tal.`;
 const FB=B(FORSKB,'Tænk på, hvordan en rigtig forsker arbejder.'),FA=B(FORSKA,'Tænk på, hvad der skal være ens, og hvad der må være forskelligt.');
 
 /* Fødekæde med et manglende led */
@@ -1695,11 +1718,11 @@ const FKGEN=(chains,hint)=>nm((L,t,seen)=>tries(()=>{
   const ch=pick(chains),i=rnd(0,ch.length-1),alt=uniq(chains.flat().map(x=>x[1])),nv=n=>chains.reduce((r,c)=>{c.forEach((x,k)=>{if(x[1]===n)r[k]=1});return r},{}),fj=alt.filter(n=>n===ch[i][1]||!nv(n)[i]),all=fj.length>=4?fj:alt.filter(n=>n===ch[i][1]||i>0||!nv(n)[0]),W=ch.length*100;
   let g='';ch.forEach((c,k)=>{const x=8+k*100;
     g+=k===i?`<rect x="${x}" y="8" width="70" height="78" rx="10" fill="#fff8e1" stroke="#e08a00" stroke-width="2.5" stroke-dasharray="6 4"/><text x="${x+35}" y="60" font-size="34" text-anchor="middle" fill="#e08a00">?</text>`
-      :`<rect x="${x}" y="8" width="70" height="78" rx="10" fill="#e8f5e9" stroke="#1f9a5d" stroke-width="2"/><text x="${x+35}" y="50" font-size="30" text-anchor="middle">${c[0]}</text><text x="${x+35}" y="76" font-size="12" text-anchor="middle" fill="#234">${c[1]}</text>`;
+      :`<rect x="${x}" y="8" width="70" height="78" rx="10" fill="#e8f5e9" stroke="#1f9a5d" stroke-width="2"/><text x="${x+35}" y="50" font-size="30" text-anchor="middle">${c[0]}</text><text x="${x+35}" y="${c[0]?76:52}" font-size="12" text-anchor="middle" fill="#234">${c[1]}</text>`;
     if(k<ch.length-1)g+=`<line x1="${x+74}" y1="47" x2="${x+96}" y2="47" stroke="#555" stroke-width="3"/><polygon points="${x+98},47 ${x+89},41 ${x+89},53" fill="#555"/>`});
   return MC('Hvad mangler i fødekæden? (Pilen betyder »bliver spist af«.)',ch[i][1],all,L,hint,{visual:SV(W,96,g)})},seen),'fkgen');
 const FKB=[[['🌱','græs'],['🐇','hare'],['🦊','ræv']],[['🌾','korn'],['🐭','mus'],['🦉','ugle']],[['🍃','blade'],['🐌','snegl'],['🦔','pindsvin']],[['🌾','korn'],['🐭','mus'],['🐍','snog']],[['🌿','planter'],['🐛','larve'],['🐦','fugl']]];
-const FKA=[[['🌱','græs'],['🦗','græshoppe'],['🐸','frø'],['🐍','snog']],[['🌿','alger'],['🦐','vandloppe'],['🐟','aborre'],['🐦','fiskehejre']],[['🌾','korn'],['🐭','mus'],['🐍','snog'],['🦅','rovfugl']],[['🌿','planter'],['🐛','larve'],['🐦','fugl'],['🦅','rovfugl']]];
+const FKA=[[['🌱','græs'],['🦗','græshoppe'],['🐸','frø'],['🐍','snog']],[['','alger'],['','vandloppe'],['🐟','aborre'],['🐦','fiskehejre']],[['🌾','korn'],['🐭','mus'],['🐍','snog'],['🦅','rovfugl']],[['🌿','planter'],['🐛','larve'],['🐦','fugl'],['🦅','rovfugl']]];
 /* Elektriske kredsløb */
 const bulb=(x,y,lit)=>`<circle cx="${x}" cy="${y}" r="13" fill="${lit?'#ffe14d':'#fff'}" stroke="#444" stroke-width="2"/><path d="M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}" stroke="#444" stroke-width="1.5"/>${lit?[0,1,2,3,4,5,6,7].map(a=>{const r=a*Math.PI/4;return `<line x1="${R2(x+17*Math.cos(r))}" y1="${R2(y+17*Math.sin(r))}" x2="${R2(x+24*Math.cos(r))}" y2="${R2(y+24*Math.sin(r))}" stroke="#f0b400" stroke-width="2"/>`}).join(''):''}`;
 const batt=(x,y)=>`<line x1="${x-14}" y1="${y}" x2="${x+14}" y2="${y}" stroke="#222" stroke-width="4"/><line x1="${x-8}" y1="${y+9}" x2="${x+8}" y2="${y+9}" stroke="#222" stroke-width="4"/><text x="${x+20}" y="${y+4}" font-size="12" fill="#c00">+</text>`;
@@ -1714,8 +1737,8 @@ const CIRCA=nm((L,t,seen)=>tries(()=>{
   else{const xs=n===2?[110,190]:[90,140,190];g=`<g stroke="#333" stroke-width="3" fill="none"><path d="M40 30H${xs[0]-13}${xs.slice(0,-1).map((x,i)=>`M${x+13} 30H${xs[i+1]-13}`).join('')}M${xs[n-1]+13} 30H240V110H40M40 30V59M40 77V110"/></g>${xs.map(x=>bulb(x,30,true)).join('')}${batt(40,64)}`}
   const vis=SV(280,130,g);
   if(Math.random()<.4)return mc2('Hvilken slags kredsløb er tegnet?',par?'parallelt':'i serie',[par?'i serie':'parallelt'],'I serie sidder pærerne efter hinanden på én vej. Parallelt har hver pære sin egen vej.',vis);
-  const right=par?'Den lyser videre':'Den slukker';
-  return MC(`Én pære skrues ud${n===3?' af de tre':''}. Hvad sker der med de andre pærer?`,par?'De lyser videre':'De slukker',['De lyser videre','De slukker','De lyser stærkere','De lyser svagere'],L,'Tænk på, om strømmen stadig har en vej hele vejen rundt, når en pære mangler.',{visual:vis})},seen),'circa');
+  if(n===2)return MC('Den ene pære skrues ud. Hvad sker der med den anden pære?',par?'Den lyser videre':'Den slukker',['Den lyser videre','Den slukker','Den lyser stærkere','Den lyser svagere'],L,'Tænk på, om strømmen stadig har en vej hele vejen rundt, når en pære mangler.',{visual:vis});
+  return MC(`Én af de tre pærer skrues ud. Hvad sker der med de andre pærer?`,par?'De lyser videre':'De slukker',['De lyser videre','De slukker','De lyser stærkere','De lyser svagere'],L,'Tænk på, om strømmen stadig har en vej hele vejen rundt, når en pære mangler.',{visual:vis})},seen),'circa');
 /* Planeter */
 const PL=[['Merkur','#9a9a9a',4],['Venus','#e0b878',7],['Jorden','#3a7bd5',7.5],['Mars','#c1440e',5],['Jupiter','#d8a56a',17],['Saturn','#e3c987',13],['Uranus','#8fd3e0',10],['Neptun','#3b5bdb',10]];
 const PX=[78,108,142,176,226,288,342,394];
@@ -1731,23 +1754,23 @@ const moon=(f,right)=>{const lit='#f5e8a8';let g='<circle cx="50" cy="50" r="45"
 const MB=[['nymåne',0,1],['fuldmåne',1,1],['halvmåne',.5,1],['halvmåne',.5,0]],MA=[['nymåne',0,1],['fuldmåne',1,1],['tiltagende halvmåne',.5,1],['aftagende halvmåne',.5,0],['tiltagende sigd',.2,1],['aftagende sigd',.2,0]];
 const MOONGEN=(D,names,hint)=>nm((L,t,seen)=>tries(()=>{const m=pick(D);return MC('Hvilken fase har Månen? (Set fra Danmark.)',m[0],names,L,hint,{visual:moon(m[1],m[2])})},seen),'moon');
 /* Termometer */
-const therm=(T,lo,hi,minor,major)=>{const y=v=>190-(v-lo)/(hi-lo)*170;let g=`<rect x="50" y="18" width="14" height="172" rx="7" fill="#fff" stroke="#555" stroke-width="2"/><circle cx="57" cy="200" r="15" fill="#e53935" stroke="#555" stroke-width="2"/><rect x="53.5" y="${R2(y(T))}" width="7" height="${R2(190-y(T)+4)}" fill="#e53935"/>`;
+const therm=(T,lo,hi,minor,major)=>{const y=v=>190-(v-lo)/(hi-lo)*170;let g=`<rect x="50" y="18" width="14" height="190" rx="7" fill="#fff" stroke="#555" stroke-width="2"/><circle cx="57" cy="222" r="15" fill="#e53935" stroke="#555" stroke-width="2"/><rect x="53.5" y="${R2(y(T))}" width="7" height="${R2(212-y(T))}" fill="#e53935"/>`;
   for(let v=lo;v<=hi;v+=minor){const m=v%major===0;g+=`<line x1="${m?66:66}" y1="${R2(y(v))}" x2="${m?82:74}" y2="${R2(y(v))}" stroke="#333" stroke-width="${m?2:1}"/>${m?`<text x="86" y="${R2(y(v)+4)}" font-size="11" fill="#234">${v}</text>`:''}`}
-  return SV(130,220,g+'<text x="86" y="14" font-size="11" fill="#234">°C</text>')};
+  return SV(130,242,g+'<text x="86" y="14" font-size="11" fill="#234">°C</text>')};
 const THREAD=(lo,hi,minor,major,stepv)=>nm((L,t,seen)=>tries(()=>{const T=lo+stepv*rnd(1,Math.floor((hi-lo)/stepv)-1),vis=therm(T,lo,hi,minor,major);
   if(L>1&&Math.random()<.5&&T<hi-stepv){const g=T+stepv*rnd(1,Math.min(4,Math.floor((hi-T)/stepv)));return nq(`Hvor mange grader mangler der, før termometeret viser ${g} °C?`,g-T,'Aflæs først, hvad termometeret viser nu. Find derefter forskellen.',{visual:vis})}
   return nq(lo<0?'Hvad viser termometeret? Svar i °C. Brug minustasten, hvis det er under 0.':'Hvad viser termometeret? Svar i °C.',T,lo<0?'Find det mærke, hvor den røde væske stopper. Under 0 tæller man nedad: −1, −2, −3 …':'Find det mærke, hvor den røde væske stopper, og tæl op fra et tal, du kan læse.',{visual:vis,neg:lo<0})},seen),'therm');
 /* Refleksion i et spejl */
-const REFL=nm((L,t,seen)=>tries(()=>{const a=rnd(2,16)*5,rd=a*Math.PI/180,sx=R2(130-95*Math.sin(rd)),sy=R2(115-95*Math.cos(rd)),ex=R2(130+95*Math.sin(rd));
-  const g=`<line x1="20" y1="115" x2="240" y2="115" stroke="#555" stroke-width="5"/>${Array.from({length:12},(_,i)=>`<line x1="${28+i*18}" y1="116" x2="${20+i*18}" y2="126" stroke="#888" stroke-width="2"/>`).join('')}<line x1="130" y1="115" x2="130" y2="15" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${sx}" y1="${sy}" x2="130" y2="115" stroke="#f0a000" stroke-width="3"/><line x1="130" y1="115" x2="${ex}" y2="${sy}" stroke="#2d7dd2" stroke-width="3" stroke-dasharray="2 0"/><text x="${R2(130-34*Math.sin(rd/2)-14)}" y="82" font-size="12" fill="#c77700">${a}°</text><text x="${R2(130+30*Math.sin(rd/2)+4)}" y="82" font-size="14" fill="#2d7dd2">?</text>`;
+const REFL=nm((L,t,seen)=>tries(()=>{const a=rnd(4,16)*5,rd=a*Math.PI/180,ud=a<40,tx=33*Math.tan(rd),sx=R2(130-95*Math.sin(rd)),sy=R2(115-95*Math.cos(rd)),ex=R2(130+95*Math.sin(rd));
+  const g=`<line x1="20" y1="115" x2="240" y2="115" stroke="#555" stroke-width="5"/>${Array.from({length:12},(_,i)=>`<line x1="${28+i*18}" y1="116" x2="${20+i*18}" y2="126" stroke="#888" stroke-width="2"/>`).join('')}<line x1="130" y1="115" x2="130" y2="15" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${sx}" y1="${sy}" x2="130" y2="115" stroke="#f0a000" stroke-width="3"/><line x1="130" y1="115" x2="${ex}" y2="${sy}" stroke="#2d7dd2" stroke-width="3" stroke-dasharray="2 0"/><text x="${R2(ud?130-tx-30:130-34*Math.sin(rd/2)-14)}" y="82" font-size="12" fill="#c77700">${a}°</text><text x="${R2(ud?130+tx+9:130+30*Math.sin(rd/2)+4)}" y="82" font-size="14" fill="#2d7dd2">?</text>`;
   if(L>=3&&Math.random()<.5)return nq(`Hvor stor er vinklen mellem den orange stråle og spejlet? (Den stiplede linje står vinkelret på spejlet.)`,90-a,'Den stiplede linje og spejlet danner en ret vinkel, 90°. Træk vinklen fra den.',{visual:SV(260,135,g)});
   return nq('Hvor stor er udfaldsvinklen, den blå stråles vinkel til den stiplede linje?',a,'Tænk på, hvad du ved om, hvordan lyset kastes tilbage fra et plant spejl.',{visual:SV(260,135,g)})},seen),'refl');
 /* Kræfter på en kasse */
 const FORCE=nm((L,t,seen)=>tries(()=>{const l=rnd(1,6)*10,r=Math.random()<.35?l:rnd(1,6)*10,u=L>=3;
-  const g=`<rect x="105" y="45" width="60" height="45" rx="4" fill="#c8a060" stroke="#7a5a20" stroke-width="2"/><line x1="105" y1="68" x2="${105-l*1.5}" y2="68" stroke="#d32f2f" stroke-width="5"/><polygon points="${105-l*1.5-10},68 ${105-l*1.5},60 ${105-l*1.5},76" fill="#d32f2f"/><line x1="165" y1="68" x2="${165+r*1.5}" y2="68" stroke="#1565c0" stroke-width="5"/><polygon points="${165+r*1.5+10},68 ${165+r*1.5},60 ${165+r*1.5},76" fill="#1565c0"/><text x="${105-l*.75}" y="55" font-size="12" text-anchor="middle" fill="#d32f2f">${l} N</text><text x="${165+r*.75}" y="55" font-size="12" text-anchor="middle" fill="#1565c0">${r} N</text><line x1="20" y1="90" x2="250" y2="90" stroke="#555" stroke-width="3"/>`;
+  const g=`<rect x="105" y="45" width="60" height="45" rx="4" fill="#c8a060" stroke="#7a5a20" stroke-width="2"/><line x1="105" y1="68" x2="${105-l*1.5}" y2="68" stroke="#d32f2f" stroke-width="5"/><polygon points="${105-l*1.5-10},68 ${105-l*1.5},60 ${105-l*1.5},76" fill="#d32f2f"/><line x1="165" y1="68" x2="${165+r*1.5}" y2="68" stroke="#1565c0" stroke-width="5"/><polygon points="${165+r*1.5+10},68 ${165+r*1.5},60 ${165+r*1.5},76" fill="#1565c0"/><text x="${105-Math.max(l*.75,18)}" y="55" font-size="12" text-anchor="middle" fill="#d32f2f">${l} N</text><text x="${165+Math.max(r*.75,18)}" y="55" font-size="12" text-anchor="middle" fill="#1565c0">${r} N</text><line x1="20" y1="90" x2="250" y2="90" stroke="#555" stroke-width="3"/>`;
   if(u)return nq('Kassen trækkes til begge sider. Hvor mange newton er den samlede kraft? (Svar 0, hvis kræfterne er balancerede.)',Math.abs(l-r),'Kræfter i modsat retning trækkes fra hinanden.',{visual:SV(270,100,g)});
   const right=l===r?'Den bliver stående':r>l?'Den bevæger sig mod højre':'Den bevæger sig mod venstre';
-  return MC('Hvad sker der med kassen?',right,['Den bliver stående','Den bevæger sig mod højre','Den bevæger sig mod venstre'],L,'Sammenlign de to kræfters størrelse. Hvem er størst?',{visual:SV(270,100,g)})},seen),'force');
+  return MC('Hvad sker der med kassen?',right,['Den bliver stående','Den bevæger sig mod højre','Den bevæger sig mod venstre'],L,'Sammenlign de to tal. Er en af kræfterne størst, eller er de lige store?',{visual:SV(270,100,g)})},seen),'force');
 /* Dyrefotos */
 const GR={pattedyr:['ko','hund','kat','hest','hare','ræv','egern','pindsvin','flagermus','hval','delfin','sæl','elefant','mus','rådyr'],fugle:['solsort','stork','ugle','svane','pingvin','ørn','spurv','måge','høne','struds'],fisk:['torsk','laks','gedde','ørred','hornfisk','sild','haj','rødspætte','ål'],krybdyr:['snog','hugorm','firben','krokodille','skildpadde','stålorm'],padder:['frø','skrubtudse','salamander'],insekter:['bi','myre','sommerfugl','hveps','mariehøne','flue','myg','oldenborre','guldsmed'],edderkopdyr:['edderkop','skovflåt','mejer']};
 const FOTOGR=nm((L,t,seen)=>tries(()=>{const g=pick(Object.keys(GR)),d=pick(GR[g]);return MC('Hvilken dyregruppe hører dyret på billedet til?',g,Object.keys(GR),L,'Tænk på, hvad dyrets krop er dækket af, hvor mange ben det har, og hvordan det trækker vejret.',{foto:d,visual:`<span hidden>${d}</span>`})},seen),'fotogr');
@@ -1766,16 +1789,16 @@ const plantSvg=i=>{const pts=[[110,205],[110,150],[165,112],[110,42]];
 const PLANTDEL=LBL({names:['rod','stængel','blad','blomst'],q:'Hvad hedder den del af planten, der er markeret med det røde spørgsmålstegn?',hint:'Tænk på, hvor delen sidder: nede i jorden, midt på planten eller øverst.',svg:plantSvg});
 const digSvg=i=>{const N=['1','2','3','4','5'];let g='';[0,1,2,3,4].forEach(k=>{const x=10+k*74;g+=`<rect x="${x}" y="30" width="62" height="54" rx="12" fill="${k===i?'#fff3f3':'#fff8e1'}" stroke="${k===i?'#e53935':'#e0a000'}" stroke-width="2.5" ${k===i?'stroke-dasharray="5 3"':''}/><text x="${x+31}" y="64" font-size="22" font-weight="bold" text-anchor="middle" fill="${k===i?'#e53935':'#a67c00'}">${k===i?'?':N[k]}</text>`;if(k<4)g+=arrow(x+64,57,x+72,57,'#555',3)});
   return SV(380,100,`<text x="190" y="18" font-size="12" text-anchor="middle" fill="#234">Maden går gennem kroppen i pilenes retning</text>`+g)};
-const DIGEST=names=>LBL({names,q:'Billedet viser madens vej gennem kroppen fra munden til endetarmen. Hvilken del er markeret med spørgsmålstegnet?',hint:'Maden starter i munden og går derefter videre i rækkefølge. Tæl boksene.',svg:digSvg});
+const DIGEST=names=>LBL({names,q:'Billedet viser madens vej gennem kroppen fra munden til tyktarmen. Hvilken del er markeret med spørgsmålstegnet?',hint:'Maden starter i munden og går derefter videre i rækkefølge. Tæl boksene.',svg:digSvg});
 const earthSvg=i=>{const R=[100,92,66,36],C=['#7b5b3a','#e07b2c','#f5b73c','#ffe08a'],ang=[-50,-40,-35,-30];
   let g='';R.forEach((r,k)=>{g+=`<circle cx="110" cy="110" r="${r}" fill="${C[k]}" stroke="#533" stroke-width="1"/>`});
   const rm=[96,79,51,16][i],a=ang[i]*Math.PI/180;return SV(220,220,g+`<line x1="${R2(110+rm*Math.cos(a))}" y1="${R2(110+rm*Math.sin(a))}" x2="190" y2="${R2(110+rm*Math.sin(a)-30)}" stroke="#e53935" stroke-width="2.5"/><circle cx="${R2(110+rm*Math.cos(a))}" cy="${R2(110+rm*Math.sin(a))}" r="4" fill="#e53935"/>`+mark(200,R2(110+rm*Math.sin(a)-36),12))};
 const EARTHLAG=LBL({names:['skorpen','kappen','ydre kerne','indre kerne'],q:'Billedet viser et snit gennem Jorden. Hvilket lag peger den røde streg på? (Tegningen er ikke i målestok.)',hint:'Tæl lagene fra overfladen og ind mod midten.',svg:earthSvg});
-const photoSvg=i=>{const ar=[[[45,45],[112,86]],[[150,215],[150,148]],[[285,60],[210,88]],[[210,122],[285,152]],[[130,128],[98,185]]];
+const photoSvg=i=>{const ar=[[[45,45],[112,86]],[[139,214],[139,146]],[[285,60],[210,88]],[[210,122],[285,152]],[[162,128],[162,208]]];
   let g='<rect y="168" width="320" height="52" fill="#8d6e4a"/><rect y="164" width="320" height="8" fill="#6fae4f"/><path d="M150 170V140" stroke="#3a8d3a" stroke-width="6"/><ellipse cx="150" cy="105" rx="62" ry="34" fill="#4caf50" stroke="#2e7d32" stroke-width="2"/><path d="M95 105H205" stroke="#2e7d32" stroke-width="2"/><text x="26" y="34" font-size="30">☀️</text>';
   ar.forEach((a,k)=>{g+=arrow(a[0][0],a[0][1],a[1][0],a[1][1],k===i?'#e53935':'#555',k===i?5:3)});
-  const m=ar[i][0],e=ar[i][1];return SV(320,220,g+mark(R2((m[0]+e[0])/2+(i===1?22:0)),R2((m[1]+e[1])/2-(i===0?0:0)),13))};
-const PHOTOARR=names=>LBL({names,q:'Billedet viser en plante i sollys. Hvad viser den røde pil?',hint:'Tænk på, hvad planten tager ind i bladene, og hvad den sender ud igen.',svg:i=>photoSvg(i)});
+  const m=ar[i][0],e=ar[i][1];return SV(320,220,g+mark(R2((m[0]+e[0])/2+(i===1?-22:i===4?22:0)),R2((m[1]+e[1])/2-(i===0?0:0)),13))};
+const PHOTOARR=names=>LBL({names,q:'Billedet viser en plante i sollys. Hvad viser den røde pil?',hint:'Se, om pilen går ind i planten, ud af planten eller gennem stænglen. Hvad har planten brug for, og hvad laver den?',svg:i=>photoSvg(i)});
 const plateSvg=i=>{let g='<rect x="10" y="40" width="130" height="50" fill="#a0764a" stroke="#533" stroke-width="2"/><rect x="170" y="40" width="130" height="50" fill="#c49a6c" stroke="#533" stroke-width="2"/><rect x="10" y="90" width="290" height="40" fill="#e07b2c" opacity=".85"/><text x="155" y="116" font-size="12" text-anchor="middle" fill="#fff">varm, sejtflydende kappe</text>';
   if(i===0)g+=arrow(135,65,95,65,'#c00',4)+arrow(175,65,215,65,'#c00',4);else if(i===1)g+=arrow(55,65,125,65,'#c00',4)+arrow(255,65,185,65,'#c00',4);else g+=arrow(75,100,75,55,'#c00',4).replace('y1="100"','y1="100"')+arrow(235,45,235,85,'#c00',4);
   return SV(310,140,g+`<text x="75" y="30" font-size="13" text-anchor="middle" fill="#234">plade A</text><text x="235" y="30" font-size="13" text-anchor="middle" fill="#234">plade B</text>`)};
@@ -1788,22 +1811,25 @@ const cirkSvg=i=>{const bx=(x,y,w,t)=>`<rect x="${x}" y="${y}" width="${w}" heig
 const CIRK=nm((L,t,seen)=>tries(()=>{const i=rnd(0,3),N=['Iltfattigt blod pumpes fra hjertet til lungerne','Iltrigt blod strømmer fra lungerne til hjertet','Iltrigt blod pumpes fra hjertet ud til kroppen','Iltfattigt blod strømmer fra kroppen tilbage til hjertet'];
   return MC('Billedet viser blodets vej. Hvad sker der i den røde pil?',N[i],N,L,'Blodet henter ilt i lungerne og afleverer det i kroppen. Følg pilen: hvor kommer den fra, og hvor går den hen?',{visual:cirkSvg(i)})},seen),'cirk');
 /* Fødenet: en pil går fra det, der bliver spist, til det, der spiser */
-const WEBS=[{n:[['🌱','græs',60,200],['🌿','urter',230,200],['🐇','hare',40,140],['🐭','mus',135,140],['🐛','larve',250,140],['🦊','ræv',45,80],['🐦','fugl',250,80],['🦉','ugle',140,26]],
+const WEBS=[{n:[['🌱','græs',70,268,'græsset'],['','urter',262,268,'urterne'],['🐇','hare',42,190,'haren'],['🐭','mus',152,190,'musen'],['🐛','larve',280,190,'larven'],['🦊','ræv',52,112,'ræven'],['🐦','sangfugl',280,112,'sangfuglen'],['🦉','ugle',160,30,'uglen']],
   e:[[0,2],[0,3],[1,3],[1,4],[2,5],[3,5],[3,7],[4,6],[6,7]]},
- {n:[['🌿','alger',60,200],['🪴','vandpest',225,200],['🦐','dyreplankton',45,140],['🐌','snegl',140,140],['🐟','skalle',70,80],['🐸','frø',215,80],['🐠','gedde',90,26],['🐦','hejre',210,26]],
+ {n:[['','alger',70,268,'algerne'],['','vandpest',262,268,'vandpesten'],['','dafnie',45,190,'dafnien'],['🐌','snegl',160,190,'sneglen'],['🐟','skalle',75,112,'skallen'],['🐸','frø',250,112,'frøen'],['','gedde',95,30,'gedden'],['','hejre',240,30,'hejren']],
   e:[[0,2],[0,3],[1,3],[2,4],[3,4],[3,5],[4,6],[5,6],[4,7],[5,7]]}];
-const FNET=(adv)=>nm((L,t,seen)=>tries(()=>{const W=pick(WEBS),N=W.n,E=W.e;let g='';
-  E.forEach(([a,b])=>{const p=N[a],q_=N[b],dx=q_[2]-p[2],dy=q_[3]-p[3],d=Math.hypot(dx,dy);g+=arrow(R2(p[2]+dx/d*21),R2(p[3]+dy/d*21),R2(q_[2]-dx/d*23),R2(q_[3]-dy/d*23),'#666',2.5)});
-  N.forEach(n=>{g+=`<circle cx="${n[2]}" cy="${n[3]}" r="20" fill="#e8f5e9" stroke="#1f9a5d" stroke-width="2"/><text x="${n[2]}" y="${n[3]+7}" font-size="21" text-anchor="middle">${n[0]}</text><text x="${n[2]+(n[2]>200?-2:0)}" y="${n[3]+33}" font-size="11" text-anchor="middle" fill="#234" stroke="#fff" stroke-width="3" paint-order="stroke">${n[1]}</text>`});
-  const vis=SV(300,240,g),ids=N.map((n,i)=>i),eat=i=>E.filter(e=>e[0]===i).map(e=>e[1]),food=i=>E.filter(e=>e[1]===i).map(e=>e[0]);
+const FNET=(adv)=>nm((L,t,seen)=>tries(()=>{const W=pick(WEBS),N=W.n,E=W.e,bw=36,bh=21;let g='';
+  /* afstand fra midten af en kasse til kanten i retningen (ux,uy) */
+  const kant=(ux,uy)=>Math.min(ux?bw/Math.abs(ux):1e9,uy?bh/Math.abs(uy):1e9);
+  E.forEach(([a,b])=>{const p=N[a],q_=N[b],dx=q_[2]-p[2],dy=q_[3]-p[3],d=Math.hypot(dx,dy),k=kant(dx/d,dy/d);g+=arrow(R2(p[2]+dx/d*(k+1)),R2(p[3]+dy/d*(k+1)),R2(q_[2]-dx/d*(k+2)),R2(q_[3]-dy/d*(k+2)),'#666',2.5)});
+  N.forEach(n=>{g+=`<rect x="${n[2]-bw}" y="${n[3]-bh}" width="${2*bw}" height="${2*bh}" rx="9" fill="#e8f5e9" stroke="#1f9a5d" stroke-width="2"/>${n[0]?`<text x="${n[2]}" y="${n[3]+1}" font-size="18" text-anchor="middle">${n[0]}</text>`:''}<text x="${n[2]}" y="${n[3]+(n[0]?16:4)}" font-size="12" text-anchor="middle" fill="#234">${n[1]}</text>`});
+  const vis=SV(322,296,g),ids=N.map((n,i)=>i),eat=i=>E.filter(e=>e[0]===i).map(e=>e[1]),food=i=>E.filter(e=>e[1]===i).map(e=>e[0]);
   const note='(En pil går fra det, der bliver spist, til det, der spiser.) ';
   const k=adv?pick(['two','prod','herb','two']):pick(['one','one','prod']);
   const prods=ids.filter(i=>!food(i).length);
   if(k==='prod')return MC('Hvilket led i fødenettet er en producent?',N[pick(prods)][1],ids.filter(i=>!prods.includes(i)).map(i=>N[i][1]),L,'En producent laver selv sin næring af lys. Den spiser ikke andre led, så ingen pile går ind til den.',{visual:vis});
-  if(k==='one'){const x=pick(ids.filter(i=>eat(i).length===1)),r=eat(x)[0];return MC(`${note}Hvem spiser ${N[x][1]}?`,N[r][1],ids.filter(i=>i!==x&&!eat(x).includes(i)).map(i=>N[i][1]),L,`Find ${N[x][1]} på billedet, og følg pilen ud fra det.`,{visual:vis})}
-  if(k==='two'){const x=pick(ids.filter(i=>eat(i).length>=2));return nq(`${note}Hvor mange led i fødenettet spiser ${N[x][1]}?`,eat(x).length,`Tæl pilene, der går ud fra ${N[x][1]}.`,{visual:vis})}
+  if(k==='one'){const x=pick(ids.filter(i=>eat(i).length===1)),r=eat(x)[0];return MC(`${note}Hvem bliver ${N[x][4]} spist af?`,N[r][1],ids.filter(i=>i!==x&&!eat(x).includes(i)).map(i=>N[i][1]),L,`Find kassen med ordet ${N[x][1]}, og følg pilen væk fra den.`,{visual:vis})}
+  if(k==='two'){if(Math.random()<.5){const x=pick(ids.filter(i=>eat(i).length));return nq(`${note}Hvor mange slags dyr i fødenettet kan ${N[x][4]} blive spist af?`,eat(x).length,`Tæl de pile, der går væk fra kassen med ordet ${N[x][1]}.`,{visual:vis})}
+    const x=pick(ids.filter(i=>food(i).length));return nq(`${note}Hvor mange af de andre led er føde for ${N[x][4]}?`,food(x).length,`Tæl de pile, der går ind til kassen med ordet ${N[x][1]}.`,{visual:vis})}
   const hb=ids.filter(i=>food(i).length&&food(i).every(f=>prods.includes(f)));
-  return MC('Hvilket led er en planteæder, der kun spiser producenter?',N[pick(hb)][1],ids.filter(i=>!hb.includes(i)).map(i=>N[i][1]),L,'En planteæder spiser kun planter eller alger. Alle pile ind til den kommer fra producenter.',{visual:vis})},seen),'fnet');
+  return MC('Hvilket led i fødenettet spiser kun producenter?',N[pick(hb)][1],ids.filter(i=>!hb.includes(i)).map(i=>N[i][1]),L,'Producenterne har ingen pile ind til sig. Find et dyr, hvor alle pile ind kommer fra producenter.',{visual:vis})},seen),'fnet');
 /* Vejrkort med fire eller seks byer */
 const BYER=['Aalborg','Aarhus','Odense','København','Esbjerg','Rønne'];
 const VEJR=(adv)=>nm((L,t,seen)=>tries(()=>{const sm=adv||Math.random()<.6,n=adv?4:6,by=adv?sample(BYER,4):BYER;let T;
@@ -1817,7 +1843,7 @@ const VEJR=(adv)=>nm((L,t,seen)=>tries(()=>{const sm=adv||Math.random()<.6,n=adv
   if(kind==='warm')return MC('Hvor er det varmest?',by[T.indexOf(hi)],by,L,'Find det højeste tal. Husk, at −5 er koldere end 0.',o);
   if(kind==='cold')return MC('Hvor er det koldest?',by[T.indexOf(lo)],by,L,'Find det laveste tal. Tal under 0 er koldere end tal over 0.',o);
   if(kind==='rain'){const c=sy.filter(prec).length;return nq('I hvor mange af byerne er der nedbør (regn, sne eller slud)?',c,'Tæl symbolerne med regn eller sne.',o)}
-  if(kind==='umb'){const i=rnd(0,n-1),y=prec(sy[i]);return MC(`Skal du have regntøj eller paraply med i ${by[i]}?`,y?'Ja, der er nedbør':'Nej, der er ingen nedbør',[y?'Nej, der er ingen nedbør':'Ja, der er nedbør'],L,'Se på vejrsymbolet ved byen. Er der regn eller sne?',o)}
+  if(kind==='umb'){const i=rnd(0,n-1),y=prec(sy[i]);return MC(`Er der nedbør i ${by[i]}?`,y?'Ja, der er nedbør':'Nej, der er ingen nedbør',[y?'Nej, der er ingen nedbør':'Ja, der er nedbør'],L,'Se på vejrsymbolet ved byen. Regn, slud og sne er alle nedbør.',o)}
   if(kind==='mean')return nq('Hvad er gennemsnitstemperaturen i de fire byer? Svar i °C.',T.reduce((a,b)=>a+b,0)/n,'Læg de fire temperaturer sammen, og del med fire.',o);
   const [a,b]=shuffle(ids5(n));const x=Math.max(T[a],T[b]),y=Math.min(T[a],T[b]);
   return nq(`Hvor mange grader varmere er det i ${by[T[a]>T[b]?a:b]} end i ${by[T[a]>T[b]?b:a]}?`,x-y,'Find begge temperaturer. Træk den laveste fra den højeste. Pas på minus.',Object.assign({neg:false},o))},seen),'vejr');
@@ -1838,31 +1864,31 @@ const CIRCX=nm((L,t,seen)=>tries(()=>{const m=Math.random()<.6,a=Math.random()<.
   const r=!m?N[3]:(a&&b)?N[0]:a?N[1]:b?N[2]:N[3];
   return MC('Kontakterne står som på billedet: lige streg betyder lukket, skrå streg betyder åben. Hvilke pærer lyser?',r,N,L,'Strømmen skal have en lukket vej hele vejen rundt. Hovedkontakten skal være lukket, og hver pære har sin egen kontakt.',{visual:vis})},seen),'circx');
 /* Energiomsætning: hvor meget bliver til nyttig energi? */
-const ENERGY=(adv)=>nm((L,t,seen)=>tries(()=>{const tot=pick([20,40,50,100,200]),pc=pick([5,10,20,25,50,60,75,80,90]),u=tot*pc/100;if(u!==Math.round(u))return null;
-  const dev=pick([['LED-pæren','lys','varme','💡'],['glødepæren','lys','varme','💡'],['elmotoren','bevægelse','varme','⚙️'],['kedlen','varme i vandet','varme, der går tabt','♨️'],['højttaleren','lyd','varme','🔊']]);
-  const g=`<rect x="10" y="30" width="300" height="34" fill="#ef9a9a" stroke="#555" stroke-width="2"/><rect x="10" y="30" width="${R2(300*u/tot)}" height="34" fill="#81c784" stroke="#555" stroke-width="2"/><text x="160" y="22" font-size="13" text-anchor="middle" fill="#234">Den energi, ${dev[0]} får (hele søjlen)</text><text x="${R2(10+150*u/tot)}" y="52" font-size="12" text-anchor="middle" fill="#234">${dev[1]}</text><text x="${R2(10+300*u/tot+(300-300*u/tot)/2)}" y="52" font-size="12" text-anchor="middle" fill="#234">${pc>=75?'':'resten'}</text>`;
-  const o={visual:SV(320,80,g)};
+const ENERGY=(adv)=>nm((L,t,seen)=>tries(()=>{const dev=pick([['LED-pæren','lys','varme',[30,40,50]],['glødepæren','lys','varme',[5,10]],['elmotoren','bevægelse','varme',[60,75,80,90]],['elkedlen','varme i vandet','varme, der går tabt',[80,85,90,95]],['højttaleren','lyd','varme',[1,2,5]]]),tot=pick([20,40,50,100,200]),pc=pick(dev[3]),u=tot*pc/100;if(u!==Math.round(u))return null;
+  const g=`<rect x="10" y="30" width="300" height="34" fill="#ef9a9a" stroke="#555" stroke-width="2"/><rect x="10" y="30" width="${R2(300*u/tot)}" height="34" fill="#81c784" stroke="#555" stroke-width="2"/><text x="160" y="22" font-size="13" text-anchor="middle" fill="#234">Den energi, ${dev[0]} får (hele bjælken)</text><rect x="40" y="74" width="14" height="14" fill="#81c784" stroke="#555"/><text x="60" y="86" font-size="12" fill="#234">${dev[1]}</text><rect x="190" y="74" width="14" height="14" fill="#ef9a9a" stroke="#555"/><text x="210" y="86" font-size="12" fill="#234">resten</text>`;
+  const o={visual:SV(320,94,g)};
   if(!adv)return nq(`${cap(dev[0])} får ${tot} J energi og giver ${u} J ${dev[1]}. Resten bliver til ${dev[2]}. Hvor mange J bliver til ${dev[2]}?`,tot-u,'Træk den nyttige energi fra den samlede energi.',o);
   return nq(`${cap(dev[0])} får ${tot} J energi og giver ${u} J ${dev[1]}. Hvor mange procent af energien bliver til ${dev[1]}? (Det kaldes virkningsgraden.)`,pc,'Del den nyttige energi med den samlede energi, og gang med 100.',o)},seen),'energy');
 /* Bølger: tonehøjde og lydstyrke */
 const wave=(cy,cyc,amp,col)=>{let p='';for(let x=0;x<=300;x+=3)p+=(x?'L':'M')+(10+x)+' '+R2(cy-amp*Math.sin(x/300*cyc*2*Math.PI));return `<path d="${p}" fill="none" stroke="${col}" stroke-width="2.5"/>`};
 const WAVE=(adv)=>nm((L,t,seen)=>tries(()=>{
   const k=adv?pick(['hz','pitch','loud','hz']):pick(['pitch','loud','pitch']);
-  const box=(y,lab)=>`<rect x="6" y="${y}" width="308" height="74" fill="#f7fbff" stroke="#9bc"/><line x1="10" y1="${y+37}" x2="310" y2="${y+37}" stroke="#ccd"/><text x="14" y="${y+14}" font-size="13" font-weight="bold" fill="#234">${lab}</text>`;
-  if(k==='hz'){const c=rnd(2,8);return nq('Billedet viser nøjagtig 0,01 sekund af en lyd. Hvor mange hertz (svingninger pr. sekund) har tonen?',c*100,'Tæl de hele bølger. 0,01 sekund er en hundrededel af et sekund, så gang med 100.',{visual:SV(320,86,box(6,'0,01 s')+wave(43,c,28,'#d32f2f'))})}
+  /* navnet står over rammen, så det ikke dækker kurven */
+  const box=(y,lab)=>`<rect x="6" y="${y}" width="308" height="74" fill="#f7fbff" stroke="#9bc"/><line x1="10" y1="${y+37}" x2="310" y2="${y+37}" stroke="#ccd"/><text x="8" y="${y-5}" font-size="13" font-weight="bold" fill="#234">${lab}</text>`;
+  if(k==='hz'){const c=rnd(2,8);return nq('Billedet viser nøjagtig 0,01 sekund af en lyd. Hvor mange hertz (svingninger pr. sekund) har tonen?',c*100,'Tæl de hele bølger. 0,01 sekund er en hundrededel af et sekund, så gang med 100.',{visual:SV(320,98,box(20,'Hele billedet: 0,01 s')+wave(57,c,28,'#d32f2f'))})}
   if(k==='pitch'){const c1=rnd(2,5),c2=c1+rnd(1,3),f=Math.random()<.5,a=f?c2:c1,b=f?c1:c2;
-    return MC('Begge lyde har samme styrke. Hvilken lyd har den højeste tone?',a>b?'Lyd A':'Lyd B',['Lyd A','Lyd B'],L,'Jo flere svingninger på samme tid, desto højere tone. Tæl bølgerne.',{visual:SV(320,170,box(4,'Lyd A')+wave(41,a,24,'#1565c0')+box(88,'Lyd B')+wave(125,b,24,'#e65100'))})}
+    return MC('Begge lyde har samme styrke. Hvilken lyd har den højeste tone?',a>b?'Lyd A':'Lyd B',['Lyd A','Lyd B'],L,'Jo flere svingninger på samme tid, desto højere tone. Tæl bølgerne.',{visual:SV(320,196,box(20,'Lyd A')+wave(57,a,24,'#1565c0')+box(118,'Lyd B')+wave(155,b,24,'#e65100'))})}
   const a1=pick([10,16,22]),a2=a1+pick([8,12]),f=Math.random()<.5,A=f?a2:a1,Bb=f?a1:a2;
-  return MC('Begge lyde har samme tone. Hvilken lyd er kraftigst (højest lydstyrke)?',A>Bb?'Lyd A':'Lyd B',['Lyd A','Lyd B'],L,'Jo højere bølgerne er, desto kraftigere er lyden.',{visual:SV(320,170,box(4,'Lyd A')+wave(41,3,A,'#1565c0')+box(88,'Lyd B')+wave(125,3,Bb,'#e65100'))})},seen),'wave');
+  return MC('Begge lyde har samme tone. Hvilken lyd er kraftigst (højest lydstyrke)?',A>Bb?'Lyd A':'Lyd B',['Lyd A','Lyd B'],L,'Jo højere bølgerne er, desto kraftigere er lyden.',{visual:SV(320,196,box(20,'Lyd A')+wave(57,3,A,'#1565c0')+box(118,'Lyd B')+wave(155,3,Bb,'#e65100'))})},seen),'wave');
 /* Vippe: vægtstangsloven */
-const wippe=(m1,d1,m2,d2,q2)=>{let g='<polygon points="160,120 140,150 180,150" fill="#8d6e4a"/><rect x="10" y="112" width="300" height="8" fill="#a67c52" stroke="#533"/>';
+const wippe=(m1,d1,m2,d2,q2)=>{let g='<polygon points="160,120 140,150 180,150" fill="#8d6e4a"/><rect x="-3" y="112" width="326" height="8" fill="#a67c52" stroke="#533"/>';
   for(let i=-6;i<=6;i++)g+=`<line x1="${160+i*24}" y1="120" x2="${160+i*24}" y2="${i?126:130}" stroke="#555" stroke-width="${i?1.5:2.5}"/><text x="${160+i*24}" y="142" font-size="9" text-anchor="middle" fill="#555">${Math.abs(i)||''}</text>`;
   const blk=(d,m,l,s)=>{const x=160+s*d*24;return `<rect x="${x-17}" y="${112-34}" width="34" height="34" rx="3" fill="#c8a060" stroke="#7a5a20" stroke-width="2"/><text x="${x}" y="${112-12}" font-size="12" font-weight="bold" text-anchor="middle">${l}</text>`};
-  return SV(320,160,g+blk(d1,m1,m1+' kg',-1)+blk(d2,m2,q2?'? kg':m2+' kg',1)+'<text x="160" y="158" font-size="10" text-anchor="middle" fill="#555">Tallene er afstand fra midten i meter</text>')};
+  return SV(340,98,`<g transform="translate(10,-66)">${g}${blk(d1,m1,m1+' kg',-1)}${blk(d2,m2,q2?'? kg':m2+' kg',1)}<text x="160" y="159" font-size="10" text-anchor="middle" fill="#555">Tallene er afstand fra midten i meter</text></g>`)};
 const WIPPEB=nm((L,t,seen)=>tries(()=>{const m1=rnd(2,8)*5,d1=rnd(1,5),m2=rnd(2,8)*5,d2=rnd(1,5),T1=m1*d1,T2=m2*d2;
   const r=T1===T2?'Vippen er i balance':T1>T2?'Venstre side går ned':'Højre side går ned';
   return MC('To klodser sidder på en vippe. Hvad sker der?',r,['Vippen er i balance','Venstre side går ned','Højre side går ned'],L,'Gang hver klods\' masse med dens afstand fra midten. Den side med det største tal går ned.',{visual:wippe(m1,d1,m2,d2,false)})},seen),'wippeb');
-const WIPPEA=nm((L,t,seen)=>tries(()=>{const d1=rnd(2,6),d2=rnd(1,6),m2=rnd(2,12)*5;if(d1===d2)return null;const m1x=m2*d2/d1;if(m1x!==Math.round(m1x))return null;
+const WIPPEA=nm((L,t,seen)=>tries(()=>{const d1=rnd(2,6),d2=rnd(1,6),m2=rnd(2,12)*5;if(d1===d2)return null;const m1x=m2*d2/d1;if(m1x!==Math.round(m1x)||m1x>100)return null;
   return nq('Vippen er i balance. Hvor mange kg vejer klodsen til højre? Brug, at masse × afstand er ens på begge sider.',m2,'Regn masse × afstand ud for venstre side. Højre side skal give det samme tal, så del med afstanden til højre.',{visual:wippe(m1x,d1,m2,d2,true)})},seen),'wippea');
 /* Årstider: Jordens skråtstillede akse. Nordpolen er markeret med N */
 const seasonSvg=(letters)=>{const P=[[50,105],[140,48],[230,105],[140,162]],tl=23*Math.PI/180;let g='<ellipse cx="140" cy="105" rx="90" ry="57" fill="none" stroke="#99a" stroke-dasharray="4 4"/><circle cx="140" cy="105" r="19" fill="#ffc107" stroke="#f57f17" stroke-width="2"/><text x="140" y="109" font-size="10" text-anchor="middle">Solen</text>';
@@ -1870,7 +1896,7 @@ const seasonSvg=(letters)=>{const P=[[50,105],[140,48],[230,105],[140,162]],tl=2
   return SV(280,205,g)};
 const SEASON=(adv)=>nm((L,t,seen)=>tries(()=>{const lt=shuffle(['A','B','C','D']),vis=seasonSvg(lt),sum=Math.random()<.5;
   const note='Jordens akse hælder, og den peger altid samme vej. N er Nordpolen. ';
-  if(adv&&Math.random()<.5){const s=Math.random()<.5;return MC(note+`Det er ${s?'vinter':'sommer'} i Danmark. Hvilken årstid er det samtidig i Australien?`,s?'sommer':'vinter',['sommer','vinter'],L,'Australien ligger på den sydlige halvkugle. Når Nordpolen vender væk fra Solen, vender Sydpolen mod den.',{visual:vis})}
+  if(adv&&Math.random()<.5){const s=Math.random()<.5;return MC(note+`Jorden står ved <b>${lt[s?2:0]}</b>. Hvilken årstid er det så i Australien?`,s?'sommer':'vinter',['sommer','vinter'],L,`Find ${lt[s?2:0]} på tegningen. Australien ligger på den sydlige halvkugle. Når Nordpolen vender væk fra Solen, vender Sydpolen mod den.`,{visual:vis})}
   return MC(note+`Hvor på banen er det ${sum?'sommer':'vinter'} i Danmark?`,lt[sum?0:2],lt,L,sum?'Om sommeren peger den nordlige halvdel af Jorden hen mod Solen.':'Om vinteren peger den nordlige halvdel af Jorden væk fra Solen.',{visual:vis})},seen),'season');
 /* Dag og nat */
 const dagSvg=(a)=>{const cx=150,cy=100,r=62,px=R2(cx+r*Math.cos(a)),py=R2(cy+r*Math.sin(a));let g=`<defs><clipPath id="hl"><rect x="${cx-r-2}" y="${cy-r-2}" width="${r+2}" height="${2*r+4}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="#1a237e"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffe082" clip-path="url(#hl)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#555" stroke-width="2"/>`;
@@ -1906,9 +1932,9 @@ const ROBOT=(adv)=>nm((L,t,seen)=>tries(()=>{const N=6,col='ABCDEF',dx=[0,1,0,-1
   const right=cell(x,y),wr=new Set();while(wr.size<4){const a=cell(rnd(0,5),rnd(0,5));if(a!==right)wr.add(a)}
   return MC(`Robotten starter på ${cell(sx,sy)} og vender opad (mod højere tal). Program: ${out.join(', ')}. Hvilket felt står robotten på til sidst?`,right,[...wr],L,'Gå programmet igennem et skridt ad gangen med en finger på gitteret. Husk, at drej ændrer retningen, ikke feltet.',{visual:SV(250,230,g)})},seen),'robot');
 /* Dyr og kost (foto) */
-const KOSTB={planteæder:['ko','hest','hare','rådyr','elefant','svane'],kødæder:['ørn','ugle','haj','snog','hugorm','delfin','krokodille','gedde'],altæder:['høne','solsort','spurv','mus']};
-const KOSTA={planteæder:['ko','hest','hare','rådyr','elefant','svane'],rovdyr:['ørn','ugle','haj','snog','hugorm','delfin','krokodille','gedde'],insektæder:['pindsvin','flagermus','muldvarp','firben','skrubtudse','frø'],altæder:['høne','solsort','spurv','mus']};
-const FOTOKOST=(K)=>nm((L,t,seen)=>tries(()=>{const g=pick(Object.keys(K)),d=pick(K[g]);return MC(`Hvad spiser dyret på billedet hovedsageligt? Hvilken kosttype er det?`,g,Object.keys(K),L,'Tænk på dyrets tænder og næb og på, hvad det plejer at spise.',{foto:d,visual:`<span hidden>${d}</span>`})},seen),'fotokost');
+const KOSTB={planteæder:['ko','hest','hare','rådyr','elefant','svane'],kødæder:['ørn','ugle','haj','snog','hugorm','delfin','krokodille','gedde'],altæder:['høne','solsort','mus']};
+const KOSTA={planteæder:['ko','hest','hare','rådyr','elefant','svane'],rovdyr:['ørn','ugle','haj','snog','hugorm','delfin','krokodille','gedde'],insektæder:['pindsvin','flagermus','muldvarp','firben','skrubtudse','frø'],altæder:['høne','solsort','mus']};
+const FOTOKOST=(K)=>nm((L,t,seen)=>tries(()=>{const g=pick(Object.keys(K)),d=pick(K[g]);return MC(`Hvad spiser dyret på billedet hovedsageligt? Hvilken kosttype er det?`,g,Object.keys(K).filter(x=>!(g==='insektæder'&&x==='rovdyr')),L,'Tænk på dyrets tænder og næb og på, hvad det plejer at spise.',{foto:d,visual:`<span hidden>${d}</span>`})},seen),'fotokost');
 /* Dekoration: et tema-emoji på opgaver uden billede */
 const ICO={1:['🌳','🦎'],2:['🌱','☀️'],3:['🫀','🧬'],4:['🧂','⚗️'],5:['🌦️','🌪️'],6:['🔋','⚡'],7:['💡','🔊'],8:['⚙️','🔧'],9:['🌍','🌋'],10:['🛠️','♻️']};
 const deco=(g,e)=>nm((L,t,seen)=>{const x=g(L,t,seen);if(x&&!x.visual&&!x.bigEmoji&&!x.foto&&x.kind!=='skriv'){x.bigEmoji=e;x.decoEmoji=true}return x},'deco');
@@ -1916,10 +1942,10 @@ const deco=(g,e)=>nm((L,t,seen)=>{const x=g(L,t,seen);if(x&&!x.visual&&!x.bigEmo
 /* En del = 8 sider i hvert spor */
 function DEL(d,X){
   const mk=(S,adv)=>{const o={};
-    o.tx=S.tx.map(t=>TXT(t[0],t[1],S.th));o.tm=TERM(S.ord);o.so=SORT(S.sort,S.sp,S.sh);
+    o.tx=S.tx.map(t=>TXT(t[0],t[1],S.th));o.tm=TERM(S.ord);o.so=SORT(S.sort,S.sp,S.sh,S.sv);
     const oe=R(S.oev),h=Math.ceil(oe.length/2);o.o1=B(oe.slice(0,h),S.th);o.o2=B(oe.slice(h),S.th);o.oa=B(oe,S.th);
     const fo=R(S.fors),g=Math.ceil(fo.length/2);o.f1=deco(B(fo.slice(0,g),'Tænk på, hvad en forsker gør: gæt, undersøg, skriv ned og forklar.'),'🔬');o.f2=deco(B(fo.slice(g),'Tænk på, hvad en forsker gør: gæt, undersøg, skriv ned og forklar.'),'🔬');
-    o.ga=GAADE(S.gaade,'Gåde:','Læs ledetrådene igen. Hvilket svar passer til dem alle?');o.sf=SFG(S.sf,S.sfh);o.hv=GAADE(S.hvem,'Hvem er jeg?','Læs ledetrådene igen. Hvilket svar passer til dem alle?');
+    o.ga=GAADE(S.gaade,'Gåde:','Læs gåden igen, og prøv hvert svar. Hvilke kan du stryge?');o.sf=SFG(S.sf,S.sfh);o.hv=GAADE(S.hvem,'Hvem er jeg?','Læs teksten igen, og prøv hvert svar. Hvilke kan du stryge?');
     o.at=AFL(S.af,'tab',adv);o.ab=AFL(S.af,'bar',adv);o.ap=AFL(S.af,adv?'lin':'pic',adv);o.nu=S.num||o.tm.ord;const e=ICO[d][adv?1:0],w=x=>typeof x==='function'?deco(x,e):x;for(const k of Object.keys(o)){if(Array.isArray(o[k]))o[k]=o[k].map(w);else if(typeof o[k]==='function')o[k]=w(o[k]);else{for(const j of Object.keys(o[k]))o[k][j]=w(o[k][j])}}return o};
   const sv=X.sv||{},b=mk(X.B,false),a=mk(X.A,true),T=X.t,TA=X.tA||X.t,I=X.ids||[],k=i=>`d${d}p${i}`;
   const pg=(i,sec,secA)=>side2(I[i-1]||null,k(i),T[i-1],TA[i-1],X.sk,sec,secA);
@@ -1932,8 +1958,9 @@ function DEL(d,X){
   pg(7,[[b.ga,1,2,4],[b.sf,1,2,4],[(sv.B&&sv.B[1])||b.hv,1,2,4]],[[a.ga,3,3,4],[a.sf,3,3,4],[(sv.A&&sv.A[1])||a.hv,3,3,4]]);
   pg(8,[sk(d),[b.oa,1,2,4],[b.nu,1,2,4],[(sv.B&&sv.B[2])||b.so.find,1,2,4]],[skA(d),[a.oa,3,3,4],[a.nu,3,3,4],[(sv.A&&sv.A[2])||a.so.find,3,3,4]]);
 }
-const FK5B=[[['🌱','græs'],['🦗','græshoppe'],['🐸','frø'],['🐍','snog']],[['🌿','alger'],['🦐','dyreplankton'],['🐟','skalle'],['🐠','gedde']],[['🌿','planteplankton'],['🦐','krill'],['🐟','sild'],['🦭','sæl']]];
-const FK5A=[[['🌿','alger'],['🦐','dyreplankton'],['🐟','skalle'],['🐠','gedde'],['🦅','havørn']],[['🌱','græs'],['🦗','græshoppe'],['🐸','frø'],['🐍','snog'],['🦅','rovfugl']],[['🌿','planteplankton'],['🦐','krill'],['🐟','sild'],['🐬','marsvin'],['🦈','haj']]];
+const MDN5=l=>({'jan.':'januar','feb.':'februar','mar.':'marts','apr.':'april'}[l]||l);
+const FK5B=[[['🌱','græs'],['🦗','græshoppe'],['🐸','frø'],['🐍','snog']],[['','alger'],['','dafnie'],['🐟','skalle'],['','gedde']],[['','alger'],['🦐','krill'],['🐟','sild'],['🦭','sæl']]];
+const FK5A=[[['','alger'],['','dafnie'],['🐟','skalle'],['','gedde'],['🦅','havørn']],[['🌱','græs'],['🦗','græshoppe'],['🐸','frø'],['🐍','snog'],['🦅','rovfugl']],[['','alger'],['🦐','krill'],['🐟','sild'],['🐬','marsvin'],['🦈','haj']]];
 /* ===== Del 1: Økosystemer og fødenet (Basis) · Tilpasning og overlevelse (Avanceret) ===== */
 SK[1]={p:'Vælg et økosystem, fx skov, sø eller eng, og skriv om det. Skriv om mindst tre levende ting og hvem der spiser hvem, og om en ting uden liv, som de har brug for.',b:['Jeg har beskrevet en fødekæde med mindst tre led.','Jeg har brugt ordene producent, konsument og nedbryder rigtigt.'],a:['Jeg har forklaret, hvad der sker, hvis ét led i fødenettet forsvinder.','Jeg har beskrevet en tilpasning og forklaret, hvorfor den hjælper.']};
 DEL(1,{sk:'ndyr',sv:{B:[FKGEN(FK5B,'Tænk på, hvem der spiser hvem. Planten eller algen står først.'),FNET(false),FOTOKOST(KOSTB)],A:[FNET(true),FKGEN(FK5A,'Tænk på, hvem der spiser hvem. Producenten står først.'),FOTOKOST(KOSTA)]},
@@ -1943,44 +1970,44 @@ B:{th:'Tænk på, hvordan planter, dyr og nedbrydere hænger sammen.',sh:'Tænk 
 tx:[['Et økosystem er et område, hvor planter, dyr og andre levende ting lever sammen og påvirker hinanden. Også det, der ikke lever, hører med, fx lys, vand, luft, jord og temperatur. En skov, en sø og en eng er hver sit økosystem. De levende ting kaldes biotiske faktorer, og det ikke-levende kaldes abiotiske faktorer. Alle dyr af samme art i et område kaldes en bestand. Hvis én ting ændrer sig, fx vandmængden, kan det få følger for hele økosystemet.',`Hvad hører med til et økosystem?|Både levende og ikke-levende ting|Kun dyr og planter|Kun planter og vand|Kun det, mennesker har skabt|Læs de to første sætninger.
 Hvilket eksempel er en abiotisk (ikke-levende) faktor?|Lyset fra Solen|En regnorm|Et egetræ|En skrubtudse|Er det noget, der lever?
 Hvad kalder man alle dyr af samme art i et område?|En bestand|Et økosystem|En fødekæde|En naturtype|Læs om bestande.
-Hvorfor kan en ændring i vandmængden få følger for hele økosystemet?|Alt levende er afhængigt af hinanden og af vandet|Vand betyder kun noget for fisk|Alle dyr flytter væk med det samme|Planter bruger slet ikke vand|Læs den sidste sætning.
-Hvilket af disse er et økosystem?|En sø med planter, fisk og insekter|En enkelt ko i en stald|Et stykke sten på vejen|En myre i et glas|Der skal både liv og omgivelser til.`],
-['Al mad i et økosystem starter med producenter, altså planter og alger, som selv laver næring ved hjælp af lys. Dyr, der spiser andre, kaldes konsumenter. Planteædere spiser planter, og rovdyr spiser andre dyr. Altædere spiser både planter og dyr. Nedbrydere som svampe og bakterier lever af døde planter og dyr og gør dem til næring, som planterne kan bruge igen. En fødekæde viser, hvem der spiser hvem. Flere fødekæder, der hænger sammen, kalder man et fødenet.',`Hvorfor kaldes planter for producenter?|De laver selv næring ved hjælp af lys|De bliver spist af alle dyr|De giver ikke noget til andre|De spiser små dyr|Læs første sætning.
-Hvad lever nedbrydere af?|Døde planter og dyr|Levende planter|Kun sollys|Sten og sand|Tænk på, hvad der ligger på skovbunden.
+Hvorfor kan en ændring i vandmængden få følger for hele økosystemet?|Alt levende er afhængigt af hinanden og af vandet|Vand betyder kun noget for fisk|Alle dyr flytter væk med det samme|Planter bruger ikke vand, så kun dyrene bliver påvirket|Læs den sidste sætning.
+Hvilket af disse er et økosystem?|En sø med planter, fisk og insekter|En enkelt ko i en stald|Et stykke sten på vejen|En myre, der er fanget i et lukket glas|Der skal både liv og omgivelser til.`],
+['Al mad i et økosystem starter med producenter, altså planter og alger, som selv laver næring ved hjælp af lys. Dyr, der spiser andre, kaldes konsumenter. Planteædere spiser planter, og rovdyr spiser andre dyr. Altædere spiser både planter og dyr. Nedbrydere som svampe og bakterier lever af døde planter og dyr og gør dem til næring, som planterne kan bruge igen. En fødekæde viser, hvem der spiser hvem. Flere fødekæder, der hænger sammen, kalder man et fødenet.',`Hvorfor kaldes planter for producenter?|De laver selv næring ved hjælp af lys|De bliver spist af alle dyr|De giver ikke noget til andre|De lever af små dyr, som de fanger i jorden|Læs første sætning.
+Hvad lever nedbrydere af?|Døde planter og dyr|Levende planter|Kun lyset fra Solen|Sten og sand|Tænk på, hvad der ligger på skovbunden.
 Hvad hedder et dyr, der både spiser planter og dyr?|En altæder|En planteæder|Et rovdyr|En producent|Læs om altædere.
 Hvad kaldes flere fødekæder, der hænger sammen?|Et fødenet|En bestand|Et økosystem|En kreds|Læs den sidste sætning.
 Hvad viser en fødekæde?|Hvem der spiser hvem|Hvor dyr sover|Hvordan vejret er|Hvor gamle dyr bliver|Læs sætningen om fødekæden.`],
-['Et økosystem er i balance, når antallet af dyr og planter holder sig nogenlunde stabilt. Hvis der pludselig kommer mange flere harer, bliver der mindre græs, og så kan harerne få for lidt mad. Samtidig får rævene mere at spise, og der kommer flere ræve, som spiser flere harer. Til sidst falder antallet af harer igen. Mennesker kan ændre økosystemer, fx når vi fælder skov eller tørlægger moser. Arter, som mennesker flytter til et nyt land, og som trænger de gamle arter væk, kaldes invasive arter. Kæmpebjørneklo er et eksempel.',`Hvad sker der med græsset, når der kommer mange flere harer?|Der bliver mindre græs|Der bliver mere græs|Græsset bliver blåt|Der sker ikke noget med det|Harerne spiser græs.
+['Et økosystem er i balance, når antallet af dyr og planter holder sig nogenlunde stabilt. Hvis der pludselig kommer mange flere harer, bliver der mindre græs, og så kan harerne få for lidt mad. Samtidig får rævene mere at spise og flere unger, så der kommer flere ræve, som spiser flere harer. Til sidst falder antallet af harer igen. Mennesker kan ændre økosystemer, fx når vi fælder skov eller tørlægger moser. Arter, som mennesker flytter til et nyt land, og som trænger de gamle arter væk, kaldes invasive arter. Kæmpebjørneklo er et eksempel.',`Hvad sker der med græsset, når der kommer mange flere harer?|Der bliver mindre græs|Der bliver mere græs|Græsset bliver blåt|Der sker ikke noget med det|Harerne spiser græs.
 Hvorfor får rævene flere unger, når der er mange harer?|De har mere mad|De bliver kede af at være alene|Harerne passer rævenes unger|Det bliver varmere|Tænk på, hvad rævene spiser.
-Hvad er en invasiv art?|En art, der er kommet udefra og trænger andre væk|En art, der kun findes i Danmark|En art, der er ved at uddø|En art, der bor i havet|Tænk på ordet invadere.
-Hvad kan mennesker gøre, der ændrer et økosystem?|Fælde skov eller tørlægge moser|Skifte vindretning|Lave nye planeter|Flytte Solen|Læs næstsidste sætning.
-Hvad betyder det, at et økosystem er i balance?|Antallet af dyr og planter holder sig nogenlunde stabilt|Der bor præcis lige mange af alle slags|Der sker aldrig noget|Der er kun planter|Læs første sætning.`]],
-ord:`økosystem|et område, hvor planter, dyr og omgivelser hænger sammen|I skoven danner træer, dyr og jord ét ___.
+Hvad er en invasiv art?|En art, der er kommet udefra og trænger andre væk|En art, der kun findes i Danmark|En art, der er ved at uddø|En art, der kun bor i havet og aldrig kommer i land|Tænk på ordet invadere.
+Hvad kan mennesker gøre, der ændrer et økosystem?|Fælde skov eller tørlægge moser|Skifte vindretning|Lave nye planeter|Flytte Jorden tættere på Solen|Læs sætningen om, hvad mennesker kan ændre.
+Hvad betyder det, at et økosystem er i balance?|Antallet af dyr og planter holder sig nogenlunde stabilt|Der bor præcis lige mange af alle slags|Der sker aldrig noget|Der er kun planter i området og slet ingen dyr eller svampe|Læs første sætning.`]],
+ord:`økosystem|et område, hvor planter, dyr og omgivelser hænger sammen|I skoven danner træer, dyr og jord ét ___.|fødenet
 producent|en plante eller alge, der selv laver næring ved hjælp af lys|Græs er en ___, fordi det selv laver sin næring.
-konsument|et dyr, der får næring ved at spise andre levende ting|Haren er en ___ og spiser græs.
+konsument|et dyr, der får næring ved at spise andre levende ting|En ___ kan ikke selv lave sin næring, men må spise andre levende ting.|planteæder,nedbryder
 nedbryder|en svamp eller bakterie, der lever af døde planter og dyr|En ___, fx en svamp, gør døde blade til jord.
 rovdyr|et dyr, der jager og æder andre dyr|Ræven er et ___ og fanger mus.
-planteæder|et dyr, der kun spiser planter|Rådyret er en ___.
-fødenet|flere fødekæder, der hænger sammen|En mus indgår i et ___, fordi mange dyr spiser den.
-bestand|alle dyr af samme art i et område|Alle harerne på marken er én ___.
-art|en slags dyr eller planter, der kan få unger sammen|Bøg og eg er to forskellige ___ af træer.
+planteæder|et dyr, der kun spiser planter|Rådyret er en ___, for det lever kun af blade, græs og knopper.|konsument,art
+fødenet|flere fødekæder, der hænger sammen|En mus indgår i et ___, fordi mange dyr spiser den.|økosystem
+bestand|alle dyr af samme art i et område|Alle harerne på marken er én ___.|art
+art|en gruppe levende ting, der ligner hinanden og kan få afkom sammen|Bøg er én ___ af træ, og eg er en anden.
 balance|at noget holder sig nogenlunde stabilt|Antallet af ræve og harer er i ___.`,
 oev:`Hvilket led står først i en fødekæde?|En plante|Et rovdyr|En nedbryder|Et menneske|Planter laver næring ved hjælp af lys.
 Hvad er en svamp i et økosystem?|En nedbryder|En producent|Et rovdyr|En planteæder|Svampe lever af døde ting.
 Hvilket dyr er en planteæder?|Rådyret|Ræven|Uglen|Gedden|Hvad spiser dyret?
-Hvad sker der, hvis alle græshopper forsvinder?|Dyr, der spiser græshopper, får mindre mad|Græsset kan ikke vokse|Alle dyr får mere mad|Der sker ikke noget|Tænk på, hvem der spiser dem.
+Hvad sker der, hvis alle græshopper forsvinder?|Dyr, der spiser græshopper, får mindre mad|Græsset kan ikke vokse|Alle dyr får mere mad|Der sker ikke noget, for ingen dyr spiser græshopper|Tænk på, hvem der spiser dem.
 Hvilket led i en sø er en producent?|Algerne|Fiskehejren|Gedden|Skallen|Tænk på, hvem der laver næring ved hjælp af lys.
-Hvilket dyr er en altæder?|Mennesket|Koen|Hajen|Ørnen|En altæder spiser både planter og dyr.
+Hvilket dyr er en altæder?|Mennesket|Havørnen|Hajen|Ørnen|En altæder spiser både planter og dyr.
 Hvad kalder man dyret, der bliver jaget af et rovdyr?|Byttet|Rovdyret|Nedbryderen|Producenten|Tænk på modsætningen til rovdyr.
-Hvorfor har en skov brug for nedbrydere?|De gør døde blade og dyr til næring, som planter kan bruge|De fanger rovdyrene|De giver skoven lys|De holder dyrene varme|Tænk på, hvad der sker med faldne blade.
+Hvorfor har en skov brug for nedbrydere?|De gør døde blade og dyr til næring, som planter kan bruge|De fanger rovdyrene, så planteæderne kan leve i fred og ro|De giver skoven lys|De holder dyrene varme|Tænk på, hvad der sker med faldne blade.
 Hvilket eksempel er en abiotisk faktor i en skov?|Temperaturen|Svampene|Mejserne|Regnormene|Abiotisk betyder uden liv.
 Hvad sker der oftest med antallet af rovdyr, når der bliver færre byttedyr?|Der bliver også færre rovdyr efter nogen tid|Der bliver flere rovdyr|Antallet bliver ved med at være det samme|Rovdyrene bliver til planteædere|Rovdyr har brug for mad.
 Hvorfor kan en invasiv art skade et økosystem?|Den kan trænge de hjemlige arter væk|Den hjælper altid de hjemlige arter|Den gør vandet varmere|Den får Solen til at skinne mere|Tænk på, at pladsen og maden er begrænset.
 Hvilken naturtype har egetræer, svampe og regnorme?|Skoven|Havet|Søen|Stranden|Tænk på træer og svampe.
-Hvad lever en regnorm af?|Døde blade og rester i jorden|Levende fisk|Sollys|Sten|Regnormen er en nedbryder.
+Hvad lever en regnorm af?|Døde blade og rester i jorden|Levende fisk|Sollys|Sten og grus nede i jorden|Regnormen er en nedbryder.
 Hvilket led er et rovdyr i en sø?|Gedden|Åkanden|Algen|Sneglen|Hvem jager andre dyr?
 Hvad hedder det, når mange fødekæder hænger sammen?|Et fødenet|En naturtype|En tilpasning|En cyklus|Tænk på et net.
-Hvilket af disse er en bestand?|Alle ræve i Nordjylland|En enkelt ræv|Alle dyr i Danmark|Rævens hule|En bestand er alle dyr af samme art i et område.`,
+Hvilket af disse er en bestand?|Alle ræve i Nordjylland|En enkelt ræv|Alle dyr i Danmark|Hulerne, som ræve graver|En bestand er alle dyr af samme art i et område.`,
 sort:`græs|producent|🌱
 alger|producent|🌿
 egetræet|producent|🌳
@@ -1996,17 +2023,17 @@ edderkoppen|rovdyr|🕷️
 svampen|nedbryder|🍄
 bakterien|nedbryder|🦠
 regnormen|nedbryder|🪱`,
-sp:'Hvilken rolle har <b>{x}</b> i et økosystem?',
+sp:'Hvilken rolle har <b>{x}</b> i et økosystem?',sv:c=>`Hvilken af disse er <b>${c==='rovdyr'?'et':'en'} ${c}</b>?`,
 fors:`Du vil undersøge, hvor mange smådyr der lever i 1 m² løv. Hvorfor bruger du hver gang et område af samme størrelse?|Så tallene kan sammenlignes|Så det ser pænere ud|Så dyrene bliver større|Så det går hurtigere|Tænk på en fair test.
 Du gætter på, at der bor flere smådyr under våde blade end under tørre. Hvad kalder man dit gæt?|En hypotese|Et resultat|En konklusion|Et redskab|Gættet kommer før forsøget.
 Du finder 14 smådyr i løvet og 6 på stammen. Hvad kalder man de tal?|Resultater|Hypoteser|Gæt|Spørgsmål|Tallene er det, du fandt ved at tælle.
-Hvad gør du med smådyrene, når du er færdig?|Sætter dem forsigtigt tilbage, hvor du fandt dem|Tager dem med hjem|Lægger dem i solen|Giver dem kage|Dyr skal have det godt.
+Hvad gør du med smådyrene, når du er færdig?|Sætter dem forsigtigt tilbage, hvor du fandt dem|Tager dem med hjem|Lægger dem i solen|Giver dem kage og lader dem blive i et glas|Dyr skal have det godt.
 Hvilket redskab hjælper dig med at se et insekts ben tydeligt?|En lup|En lineal|Et termometer|Et stopur|Tænk på, hvad der forstørrer.
 Du fandt flest smådyr i fugtigt løv. Hvad er en rigtig konklusion?|Der var flest smådyr, hvor der var fugtigt|Smådyr kan slet ikke leve i tørt løv|Alle smådyr bor kun i løv|Fugtigt løv gør dyrene større|Konklusionen skal passe til resultatet.
-Du tæller smådyr på tre steder og skriver tallene i en tabel. Hvorfor?|Så du kan sammenligne stederne og se mønstre|Så dyrene bliver tilbage|Så tallene bliver pænere|Så du slipper for at tælle igen|En tabel gør det let at sammenligne.
-Du vil undersøge, om snegle foretrækker salat eller kartoffel. Hvad skal være ens?|Mængden af mad og stedet, du lægger den|Hvilken slags mad der bruges|Hvor mange der kigger på|Hvad du håber, der sker|Kun maden må være forskellig.
+Du tæller smådyr på tre steder og skriver tallene i en tabel. Hvorfor?|Så du kan sammenligne stederne og se mønstre|Så dyrene ikke flytter væk fra stederne igen|Så tallene bliver pænere|Så du slipper for at tælle igen|En tabel gør det let at sammenligne.
+Du vil undersøge, om snegle foretrækker salat eller kartoffel. Hvad skal være ens?|Mængden af mad og stedet, du lægger den|Hvilken slags mad der bruges|Hvor mange der kigger på|Hvad du selv håber på, at sneglen vælger|Kun maden må være forskellig.
 Hvorfor er det en god idé at tælle på flere steder og ikke kun ét?|Ét sted kan være tilfældigt|Så man kan tælle flere dyr, end der findes|Så forsøget varer længere|Man må ikke tælle flere gange|Tænk på tilfældigheder.
-Hvorfor skal du være forsigtig, når du løfter en sten?|Dyrene kan blive klemt, og stenen kan være tung|Fordi sten er giftige|Fordi det er forbudt at røre sten|Fordi stenen er varm|Pas på både dyr og dig selv.`,
+Hvorfor skal du være forsigtig, når du løfter en sten?|Dyrene kan blive klemt, og stenen kan være tung|Fordi sten altid er meget varme på undersiden|Fordi det er forbudt at røre sten|Fordi stenen kan flyde|Pas på både dyr og dig selv.`,
 gaade:`Jeg er grøn og laver min egen næring af lys. Jeg står først i fødekæden.|En plante|Et rovdyr|En nedbryder|En altæder
 Jeg spiser både planter og kød. Mennesker er også sådan nogle.|En altæder|En planteæder|En producent|En nedbryder
 Jeg lever af døde blade og døde dyr. Jeg gør dem til næring for planterne.|En nedbryder|Et rovdyr|En producent|En planteæder
@@ -2019,56 +2046,56 @@ Jeg flyver om natten, har store øjne og jager mus.|Uglen|Solsorten|Svalen|Duen`
 sf:`Alle dyr i et økosystem er planteædere.|F|Der er også rovdyr, altædere og nedbrydere.
 En svamp er en nedbryder.|S|Den lever af døde ting.
 Planter laver selv deres næring ved hjælp af lys.|S|Det kaldes fotosyntese.
-Et rovdyr er altid større end sit bytte.|F|Ulve kan i flok nedlægge dyr, der er større end dem selv.
+Et rovdyr er altid større end sit bytte.|F|En flok ulve kan nedlægge en elg, der er meget større end en ulv.
 Hvis alle planter forsvandt, ville planteæderne få problemer.|S|Planteæderne lever af planter.
 Mennesker er en del af naturens økosystemer.|S|Vi bruger og påvirker naturen.
 En fødekæde starter altid med et rovdyr.|F|Den starter med en producent.
 Nedbrydere gør døde planter og dyr til næring, som planter kan bruge.|S|Det er nedbryderens vigtige opgave.
 Sol, vand og luft er en del af et økosystem.|S|De ikke-levende ting er vigtige for livet.`,
-af:{tit:'Smådyr talt på seks steder i skoven',k0:'Sted',k1:'Antal',lab:['under stenen','i løvet','på stammen','i mosset','ved bækken','i græsset'],ting:'smådyr',lo:3,hi:30,e:'🐛',pic:{s:[2,2],lo:[1,1],hi:[9,9]},mx:'Hvor var der flest smådyr?',mn:'Hvor var der færrest smådyr?'},
+af:{tit:'Smådyr talt på fem steder i skoven',k0:'Sted',k1:'Antal',lab:['under stenen','i løvet','på stammen','i mosset','ved bækken','i græsset'],ting:'smådyr',lo:3,hi:30,e:'🐛',pic:{s:[2,2],lo:[1,1],hi:[9,9]},mx:'Hvor var der flest smådyr?',mn:'Hvor var der færrest smådyr?'},
 num:NUM(L=>{const r=rnd(2,6),h=rnd(2,8),m=rnd(2,L===1?4:6);return nq(`I et område spiser hver ræv ${h} harer om måneden. Der er ${r} ræve. Hvor mange harer spiser rævene på ${m} måneder?`,r*h*m,'Gang antal ræve med antal harer pr. måned og med antal måneder.')})},
 A:{th:'Tænk på, hvordan dyrets krop og adfærd passer til stedet, det lever.',sh:'Spørg dig selv: Kan man se det på dyrets krop? Handler det om, hvad dyret foretager sig? Eller sker det inde i kroppen, hvor man ikke kan se det?',sfh:'Tænk på, hvordan kroppen og adfærden hjælper dyret til at overleve.',
 tx:[['Tilpasninger er træk, som hjælper en art med at overleve og få unger i netop sit levested. Biologer deler dem i tre slags. Strukturelle tilpasninger er dele af kroppens bygning, fx pels, næb, torne og former. Adfærdstilpasninger er det, dyret gør, fx at trække sydpå eller jage i flok. Fysiologiske tilpasninger er processer inde i kroppen, fx at en kamel kan tåle at miste meget vand, eller at fisk i polarhavet har et stof i blodet, der hindrer det i at fryse. Tilpasninger opstår ikke, fordi dyret ønsker det. Naturlig udvælgelse betyder, at individer med fordelagtige egenskaber overlever og får flest unger, så egenskaberne bliver mere almindelige.',`Hvilken slags tilpasning er et næb, der er formet til at knække frø?|En strukturel tilpasning|En adfærdstilpasning|En fysiologisk tilpasning|En tilfældig ændring|Næbbet er en del af kroppens bygning.
 Hvilken slags tilpasning er det, at en ulv jager i flok?|En adfærdstilpasning|En strukturel tilpasning|En fysiologisk tilpasning|En tilfældig ændring|Det er noget, dyret gør.
-Hvad er en fysiologisk tilpasning?|En proces inde i kroppen, der hjælper dyret|En pels, der holder varmen|At trække sydpå|At bygge rede|Tænk på, hvad der sker inde i kroppen.
-Hvad betyder naturlig udvælgelse?|Dyr med fordelagtige egenskaber overlever og får flest unger|Dyrene vælger selv deres egenskaber|Mennesker vælger, hvilke dyr der må leve|Alle dyr har lige stor chance for at få unger|Læs sidste sætning.
-Hvorfor bliver en fordelagtig egenskab mere almindelig over tid?|Dyr, der har den, får flere unger, som arver den|Dyrene lærer den af hinanden hver dag|Den smitter fra dyr til dyr|Solen giver den til dyrene|Tænk på arv.`],
+Hvad er en fysiologisk tilpasning?|En proces inde i kroppen, der hjælper dyret|En pels, der holder varmen|At trække sydpå|En rede, som dyret bygger om foråret|Tænk på, hvad der sker inde i kroppen.
+Hvad betyder naturlig udvælgelse?|Dyr med fordelagtige egenskaber overlever og får flest unger|Dyrene vælger selv, hvilke egenskaber de gerne vil have med|Mennesker vælger, hvilke dyr der må leve|Alle dyr har lige stor chance for at få unger|Læs sidste sætning.
+Hvorfor bliver en fordelagtig egenskab mere almindelig over tid?|Dyr, der har den, får flere unger, som arver den|Dyrene lærer den af hinanden hver dag|Den smitter fra dyr til dyr|Solen giver den til de dyr, som er mest ude om dagen|Tænk på arv.`],
 ['I ørkenen er der varmt om dagen, koldt om natten og næsten intet vand. Mange ørkendyr er nataktive og graver sig ned i sandet i dagens varme. Ørkenræven har store ører, der hjælper den med at afgive varme. Kamelens pukkel er et fedtdepot, ikke en vandtank. Kaktusser gemmer vand i den tykke stængel, og tornene begrænser fordampningen og beskytter mod dyr. I Arktis er udfordringen kulden. Isbjørnens pels er tæt, og under huden sidder et tykt lag spæk, som isolerer. Fordi hvaler og sæler lever i vand, der leder varme væk hurtigt, har de også tykt spæk. Dyr i kolde egne har ofte små ører, fordi kroppen så afgiver mindre varme.',`Hvad indeholder kamelens pukkel?|Fedt, som kan bruges som energi|Vand, den kan drikke senere|Luft, der gør den let|Sand, der holder den kold|Pukkelen er et depot.
-Hvorfor er mange ørkendyr nataktive?|Det er køligere, og dyrene mister mindre vand|Der er mere mad om natten|De kan ikke lide at se Solen|De er bange for andre dyr om dagen|Tænk på dagens hede.
+Hvorfor er mange ørkendyr nataktive?|Det er køligere, og dyrene mister mindre vand|Der er mere lys om natten, og så kan de se bedre|De kan ikke lide at se Solen|De er bange for andre dyr om dagen|Tænk på dagens hede.
 Hvorfor har ørkenræven store ører?|De hjælper den med at afgive varme|De hjælper den med at holde varmen|De bruges til at grave|De bruges til at svømme|Tænk på, hvad ørkenræven skal af med.
-Hvorfor er spæk godt for en sæl?|Det isolerer, fordi vand leder varme væk hurtigt|Det gør sælen let at se|Det hjælper sælen med at flyve|Det gør, at sælen ikke skal spise|Tænk på kolde hav.
-Hvorfor har dyr i kolde egne ofte små ører?|Kroppen afgiver så mindre varme|De hører bedre|De kan løbe hurtigere|De kan bedre se i mørke|Tænk på, hvor kroppen mister varme.`],
+Hvorfor er spæk godt for en sæl?|Det isolerer, fordi vand leder varme væk hurtigt|Det gør sælen let at se for andre sæler i vandet|Det hjælper sælen med at flyve|Det gør, at sælen ikke skal spise|Tænk på kolde hav.
+Hvorfor har dyr i kolde egne ofte små ører?|Kroppen afgiver så mindre varme|Små ører hører meget bedre i kulde|De kan løbe hurtigere|De kan bedre se i mørke|Tænk på, hvor kroppen mister varme.`],
 ['Dybhavet er mørkt, koldt og har et højt tryk. Nogle dybhavsdyr har bioluminescens: De laver selv lys, så de kan lokke bytte til eller finde en mage. Mange er røde eller sorte, fordi rødt lys ikke når ned, så dyrene bliver næsten usynlige. Camouflage hjælper både bytte og jæger: En flynder ligner havbunden, og polarræven skifter fra brun til hvid pels. Hvis levestedet ændrer sig hurtigt, fx på grund af klimaændringer eller byggeri, kan arter, der ikke når at tilpasse sig, uddø. Tilpasning sker over mange generationer, ikke i løbet af ét dyrs liv.',`Hvorfor laver nogle dybhavsdyr selv lys?|De kan lokke bytte til eller finde en mage|De vil varme vandet|De vil få Solen til at skinne|De skal bruge lyset til at lave ilt|Der er intet sollys dybt nede.
-Hvorfor er mange dybhavsdyr røde?|Rødt lys når ikke ned, så de bliver næsten usynlige|Rød er en varm farve, der varmer dem|De spiser røde alger|Rødt lyser i mørket|Tænk på, hvilket lys der når langt ned.
-Hvorfor kaldes flynderens udseende camouflage?|Den ligner havbunden og er svær at få øje på|Den er farvestrålende|Den lyser i mørket|Den har pigge|Camouflage skjuler dyret.
-Hvorfor kan hurtige ændringer i levestedet true en art?|Tilpasning sker over mange generationer og kan ikke nå at følge med|Dyrene bliver triste og holder op med at spise|Alle dyr flytter altid til et bedre sted|Arten skifter blot navn|Læs de to sidste sætninger.
+Hvorfor er mange dybhavsdyr røde?|Rødt lys når ikke ned, så de bliver næsten usynlige|Rød er en varm farve, der varmer dem|De spiser røde alger|Rødt lyser op i mørket, så de kan finde hinanden|Tænk på, hvilket lys der når langt ned.
+Hvorfor kaldes flynderens udseende camouflage?|Den ligner havbunden og er svær at få øje på|Den er farvestrålende|Den lyser i mørket|Den har pigge på ryggen, som skræmmer fjender|Camouflage skjuler dyret.
+Hvorfor kan hurtige ændringer i levestedet true en art?|Tilpasning sker over mange generationer og kan ikke nå at følge med|Dyrene bliver triste og holder op med at spise|Alle dyr flytter altid til et bedre sted|Arten skifter blot navn og lever videre, som den altid har gjort|Læs de to sidste sætninger.
 Hvad sker der, hvis et dyr ikke er tilpasset sit levested?|Det har ofte sværere ved at få mad og få unger|Det bliver hurtigt tilpasset i løbet af en uge|Det får automatisk nye egenskaber|Det bliver til en anden art med det samme|Tænk på overlevelse.`]],
-ord:`tilpasning|et træk, der hjælper en art med at overleve i sit levested|En kaktus' tykke stængel er en ___ til tørke.
-strukturel tilpasning|en del af kroppens bygning, der hjælper overlevelsen|Et næb, der er formet til en bestemt føde, er en ___.
-adfærdstilpasning|noget, dyret gør, der hjælper det med at overleve|At trække sydpå om efteråret er en ___.
-fysiologisk tilpasning|en proces inde i kroppen, der hjælper overlevelsen|Frostvæske i blodet hos polarfisk er en ___.
-naturlig udvælgelse|at dyr med fordelagtige egenskaber overlever og får flest unger|___ gør over mange generationer arten bedre tilpasset.
+ord:`tilpasning|et træk, der hjælper en art med at overleve i sit levested|En kaktus' tykke stængel er en ___ til tørke.|strukturel tilpasning,fysiologisk tilpasning
+strukturel tilpasning|en del af kroppens bygning, der hjælper overlevelsen|Et næb, der er formet til en bestemt føde, er en ___.|tilpasning
+adfærdstilpasning|noget, dyret gør, der hjælper det med at overleve|At trække sydpå om efteråret er en ___.|tilpasning
+fysiologisk tilpasning|en proces inde i kroppen, der hjælper overlevelsen|Frostvæske i blodet hos polarfisk er en ___.|tilpasning
+naturlig udvælgelse|at dyr med fordelagtige egenskaber overlever og får flest unger|Over mange generationer gør ___ arten bedre tilpasset.|tilpasning
 camouflage|farver og mønstre, der får et dyr til at ligne omgivelserne|Flynderens farver er ___ på havbunden.
 levested|det sted, hvor en art lever og finder det, den har brug for|Ørkenen er kamelens ___.
-dvale|en tilstand om vinteren, hvor kroppen går på sparebluss|Pindsvinet ligger i ___ om vinteren.
-bioluminescens|dyrs evne til selv at lave lys|___ gør, at nogle dybhavsfisk lyser i mørket.
+dvale|en tilstand om vinteren, hvor kroppen går på spareblus|Pindsvinet ligger i ___ om vinteren.
+bioluminescens|dyrs evne til selv at lave lys|Nogle dybhavsfisk lyser i mørket ved hjælp af ___.
 uddø|at en hel art forsvinder fra Jorden|Hvis levestedet ændrer sig for hurtigt, kan arten ___.`,
 oev:`Hvorfor har kamelen lange øjenvipper?|De beskytter øjnene mod sand|De holder dem varme om natten|De hjælper den med at svømme|De skræmmer rovdyr væk|Tænk på ørkenens vind.
-Hvorfor har kamelen brede fødder?|De synker ikke så let ned i sandet|De er gode til at klatre|De holder varmen i sneen|De er gode til at svømme|Tænk på, hvad der sker med smalle fødder i blødt sand.
+Hvorfor har kamelen brede fødder?|De synker ikke så let ned i sandet|De bruger dem til at klatre op ad klipper|De holder varmen i sneen|De er gode til at svømme|Tænk på, hvad der sker med smalle fødder i blødt sand.
 Hvilken slags tilpasning er det, at en fugl trækker sydpå om efteråret?|En adfærdstilpasning|En strukturel tilpasning|En fysiologisk tilpasning|En tilfældig ændring|Det er noget, fuglen gør.
 Hvilken slags tilpasning er svømmehud mellem en ands tæer?|En strukturel tilpasning|En adfærdstilpasning|En fysiologisk tilpasning|En tilfældig ændring|Svømmehuden er en del af kroppens bygning.
-Hvorfor er en pelsfarve, der ligner omgivelserne, en fordel?|Rovdyr har sværere ved at få øje på byttet, og bytte på rovdyret|Dyret bliver varmere|Dyret bliver stærkere|Dyret kan flyve|Camouflage skjuler dyret for andre dyr.
-Hvorfor har hvaler spæk i stedet for pels?|Spæk isolerer også dybt nede, hvor trykket klemmer luften ud af pels|Hvaler kan ikke få pels|Spæk gør hvaler i stand til at flyve|Pels giver mere ilt|Tænk på, hvad vand og tryk gør ved pels.
+Hvorfor er en pelsfarve, der ligner omgivelserne, en fordel?|Rovdyr har sværere ved at få øje på byttet, og bytte på rovdyret|Dyret bliver varmere|Dyret bliver stærkere|Dyret kan flyve længere, når pelsen har samme farve som jorden|Camouflage skjuler dyret for andre dyr.
+Hvorfor har hvaler spæk i stedet for pels?|Spæk isolerer også dybt nede, hvor trykket klemmer luften ud af pels|Pels ville få hvalen til at synke helt ned på havets bund|Spæk gør hvaler i stand til at flyve|Pels giver mere ilt|Tænk på, hvad vand og tryk gør ved pels.
 Hvilken tilpasning hjælper en kaktus i ørkenen?|Den gemmer vand i stænglen|Den vokser kun, når det sner|Den har store blade, der fordamper meget vand|Den spiser insekter, der indeholder vand|Tænk på ørkenens tørke.
-Hvorfor kan en art uddø, hvis levestedet ændres meget hurtigt?|Tilpasning sker over mange generationer og kan ikke nå at følge med|Dyrene bliver triste og holder op med at spise|Alle dyr flytter altid til et bedre sted|Arten skifter blot navn|Tænk på, hvor lang tid tilpasninger tager.
-Hvorfor er isbjørnen ikke tilpasset livet i ørkenen?|Dens tilpasninger passer til kulde, ikke til varme og tørke|Isbjørne kan ikke gå på sand|Der er ingen dyr i ørkener|Ørkenen er for lys|Tilpasninger passer til ét levested.
-Hvad betyder det, at en egenskab er arvelig?|Den kan gives videre fra forældre til unger|Den kan læres ved at øve sig|Den opstår, fordi dyret ønsker den|Den forsvinder, når dyret får unger|Tænk på arv.
-Hvorfor sidder rovdyrs øjne ofte foran på hovedet?|De kan bedre bedømme afstanden til byttet|De kan se hele vejen rundt|De kan bedre lugte|De kan bedre høre|Tænk på, at rovdyret skal ramme byttet.
-Hvorfor sidder mange byttedyrs øjne på siden af hovedet?|De kan se næsten hele vejen rundt og opdage rovdyr|De kan se bedre i mørke|De kan se dybere|De kan se flere farver|Tænk på at opdage fare i tide.
+Hvorfor kan en art uddø, hvis levestedet ændres meget hurtigt?|Tilpasning sker over mange generationer og kan ikke nå at følge med|Dyrene bliver triste og holder op med at spise|Alle dyr flytter altid til et bedre sted|Arten får et nyt navn, og derfor kan man ikke længere finde den|Tænk på, hvor lang tid tilpasninger tager.
+Hvorfor er isbjørnen ikke tilpasset livet i ørkenen?|Dens tilpasninger passer til kulde, ikke til varme og tørke|Isbjørne kan ikke gå på sand|Der er ingen dyr i ørkener|Ørkenen er så lys, at isbjørnens hvide pels ville smelte|Hvad er en tyk pels og et lag spæk godt til?
+Hvad betyder det, at en egenskab er arvelig?|Den kan gives videre fra forældre til unger|Den kan læres, hvis dyret øver sig længe nok|Den opstår, fordi dyret ønsker den|Den forsvinder, når dyret får unger|Tænk på arv.
+Hvorfor sidder rovdyrs øjne ofte foran på hovedet?|De kan bedre bedømme afstanden til byttet|De kan se hele vejen rundt|De kan bedre lugte|De kan bedre høre, hvor byttet gemmer sig|Tænk på, at rovdyret skal ramme byttet.
+Hvorfor sidder mange byttedyrs øjne på siden af hovedet?|De kan se næsten hele vejen rundt og opdage rovdyr|De kan se bedre i mørke|De kan se dybt ned i jorden, hvor maden ligger gemt|De kan se flere farver|Tænk på at opdage fare i tide.
 Hvilken tilpasning hjælper et dyr, der lever i dybhavets mørke?|Det kan selv lave lys|Det har tyk pels|Det har lange ben til at gå på land|Det har store fjer|Der er intet sollys dybt nede.
-Hvorfor har sæler og hvaler strømlinede kroppe?|Så de glider let gennem vandet|Så de bedre kan flyve|Så de kan grave i sand|Så de kan klatre|Tænk på vandets modstand.
-Hvorfor er en tilpasning, der er god et sted, ikke nødvendigvis god et andet sted?|Tilpasninger passer til netop ét levested|Tilpasninger virker kun om natten|Alle dyr har de samme tilpasninger|Tilpasninger kan ikke gå i arv|Tænk på isbjørnen i ørkenen.`,
-sort:`tyk pels|noget ved kroppens bygning|🐻‍❄️
+Hvorfor har sæler og hvaler strømlinede kroppe?|Så de glider let gennem vandet|Så de bedre kan flyve|Så de kan grave i sand|Så de kan klatre op på høje klipper|Tænk på vandets modstand.
+Hvorfor er en tilpasning, der er god et sted, ikke nødvendigvis god et andet sted?|En tilpasning passer til bestemte forhold, fx kulde|Tilpasninger virker kun om natten|Alle dyr har de samme tilpasninger|En tilpasning forsvinder, så snart dyret flytter sig|Tænk på isbjørnen i ørkenen.`,
+sort:`en tyk pels|noget ved kroppens bygning|🐻‍❄️
 store ører, der afgiver varme|noget ved kroppens bygning|🦊
 svømmehud mellem tæerne|noget ved kroppens bygning|🦆
 lange øjenvipper mod sand|noget ved kroppens bygning|🐪
@@ -2083,17 +2110,17 @@ polarfisk har frostvæske i blodet|noget, der sker inde i kroppen|🐟
 langsom puls og lav temperatur i dvale|noget, der sker inde i kroppen|🦔
 hvalen lagrer ilt i musklerne|noget, der sker inde i kroppen|🐋
 ørkenmusen sparer vand med meget kraftig urin|noget, der sker inde i kroppen|🐭`,
-sp:'Hvilken slags tilpasning er det? <b>{x}</b>',
-fors:`Du vil undersøge, hvor godt forskellige materialer isolerer. Du pakker en flaske varmt vand ind i uld, bomuld, plastik og ingenting. Hvad er det, du måler?|Vandets temperatur efter en bestemt tid|Hvilket materiale du bruger|Flaskens størrelse|Hvor varmt der er i rummet|Du måler resultatet.
-Hvad er den uafhængige variabel i isoleringsforsøget?|Materialet, flasken pakkes ind i|Vandets temperatur til sidst|Tiden|Flaskens størrelse|Det er det, du ændrer med vilje.
-Hvilke ting skal holdes ens i isoleringsforsøget?|Flaskestørrelse, starttemperatur, vandmængde og måletid|Materialet|Resultatet|Konklusionen|Alt andet end det, du ændrer.
-Vandet er 60 °C i starten. Efter 20 minutter viser uld 48 °C og ingenting 33 °C. Hvad er forskellen?|15 °C|12 °C|27 °C|81 °C|Træk det mindste tal fra det største.
-Hvad kan du konkludere ud fra uld 48 °C og ingenting 33 °C?|Uld isolerer bedre end ingenting|Ingenting isolerer bedst|Uld gør vandet varmere|Der er ingen forskel|Højere sluttemperatur betyder mindre varmetab.
-Hvorfor gentager du forsøget tre gange for hvert materiale?|For at mindske tilfældige fejl|For at det skal tage længere tid|For at få andre materialer|For at få samme tal hver gang|Mere data gør resultatet mere pålideligt.
+sp:'Hvilken slags tilpasning er det? <b>{x}</b>',sv:c=>`Hvad af dette er <b>${c}</b>?`,
+fors:`Du vil undersøge, hvor godt forskellige materialer isolerer. Du pakker en flaske varmt vand ind i uld, bomuld, plastik og ingenting. Vandet er lige varmt fra start. Hvad er det, du måler?|Vandets temperatur efter en bestemt tid|Hvilket materiale du bruger|Hvor stor den flaske er, som vandet står i|Hvor varmt der er i rummet|Du måler resultatet.
+Du pakker ens flasker med varmt vand ind i uld, bomuld og plastik og måler, hvor varmt vandet er efter 20 minutter. Hvad er den uafhængige variabel?|Materialet, flasken pakkes ind i|Vandets temperatur til sidst|Tiden|Flaskens størrelse|Det er det, du ændrer med vilje.
+Du undersøger, om uld eller bomuld isolerer en flaske varmt vand bedst. Hvad skal holdes ens?|Flaskestørrelse, starttemperatur, vandmængde og måletid|Kun det materiale, som du pakker flasken ind i, og intet andet|Resultatet|Konklusionen|Alt andet end det, du ændrer.
+To flasker vand er 60 °C fra start. Efter 20 minutter er vandet 48 °C i flasken med uld om og 33 °C i flasken uden noget om. Hvor stor er forskellen nu?|15 °C|12 °C|27 °C|81 °C|Træk det mindste tal fra det største.
+To flasker vand er lige varme fra start. Efter 20 minutter er den med uld om 48 °C og den uden noget om 33 °C. Hvad kan du konkludere?|Uld isolerer bedre end ingenting|Uld og ingenting isolerer lige godt|Uld gør vandet varmere|Der er ingen forskel|Højere sluttemperatur betyder mindre varmetab.
+Du undersøger, hvilket materiale der isolerer bedst. Hvorfor gentager du forsøget tre gange for hvert materiale?|For at mindske tilfældige fejl|For at det skal tage længere tid|For at få andre materialer|For at få samme tal hver gang|Mere data gør resultatet mere pålideligt.
 Tre målinger viser 47 °C, 48 °C og 49 °C. Hvad er gennemsnittet?|48 °C|47 °C|49 °C|144 °C|Læg sammen og del med tre.
-Hvad er en mulig fejlkilde i isoleringsforsøget?|Termometeret blev aflæst på forskellige tidspunkter|Alle flasker havde samme størrelse|Alle målinger blev skrevet ned|Vandet var 60 °C i alle flasker|Tænk på, hvad der gør tal upræcise.
-Hvordan kan du bedst sammenligne materialerne?|Lave en tabel eller et søjlediagram|Gætte, hvilket der er bedst|Kun se på ét materiale|Holde op med at måle|Et diagram viser forskellene tydeligt.
-Hvorfor er forsøget en model af spæk eller pels hos et dyr?|Materialet isolerer på samme måde som dyrets isolering|Flasken er et dyr|Vandet er pels|Termometeret er en sæl|En model ligner en del af virkeligheden.`,
+Du måler, hvor varmt vandet er i flasker pakket ind i uld og bomuld. Hvad er en mulig fejlkilde?|Termometeret blev aflæst på forskellige tidspunkter|Alle flasker havde samme størrelse|Alle målinger blev skrevet ned i den samme tabel|Vandet var 60 °C i alle flasker|Tænk på, hvad der gør tal upræcise.
+Du har målt, hvor godt fire materialer isolerer. Hvordan kan du bedst sammenligne dem?|Lave en tabel eller et søjlediagram|Gætte, hvilket der er bedst|Kun se på ét materiale|Måle på det ene materiale og gætte resten|Et diagram viser forskellene tydeligt.
+Du pakker en flaske varmt vand ind i uld. Hvorfor er det en model af et dyr med pels eller spæk?|Materialet isolerer på samme måde som dyrets isolering|Flasken er lige så stor og tung som et rigtigt dyr i skoven|Vandet er pels|Termometeret er en sæl|En model ligner en del af virkeligheden.`,
 gaade:`Jeg er nattens jæger i ørkenen. Mine store ører afgiver varme.|Ørkenræven|Isbjørnen|Kamelen|Pingvinen
 Jeg har brede fødder, lange øjenvipper og fedt i min pukkel.|Kamelen|Isbjørnen|Hvalen|Strudsen
 Jeg er en plante med torne og en tyk stængel fuld af vand.|Kaktussen|Bøgen|Grantræet|Tangen
@@ -2101,17 +2128,17 @@ Jeg skifter pelsfarve mellem sommer og vinter og bor i Arktis.|Polarræven|Kamel
 Jeg kan lave mit eget lys og lever i dybhavet.|Lygtefisken|Torsken|Rødspætten|Flynderen`,
 hvem:`Jeg er et træk, der hjælper en art med at overleve i sit levested.|En tilpasning|En hypotese|En fødekæde|En konklusion
 Jeg er farver og mønstre, der får et dyr til at ligne omgivelserne.|Camouflage|Dvale|Isolering|Strømlining
-Jeg betyder, at dyr med gode egenskaber får flest unger.|Naturlig udvælgelse|Dvale|Fødekæde|Nedbrydning
-Jeg er en tilstand om vinteren, hvor kroppen går på sparebluss.|Dvale|Camouflage|Vækst|Fotosyntese`,
+Jeg betyder, at dyr med gode egenskaber får flest unger.|Naturlig udvælgelse|Invasive arters vandring|Fødekæde|Nedbrydning
+Jeg er en tilstand om vinteren, hvor kroppen går på spareblus.|Dvale|Camouflage|Vækst|Fotosyntese`,
 sf:`Dyr vælger selv, hvilke tilpasninger de får.|F|Tilpasninger opstår gennem naturlig udvælgelse over mange generationer.
 Kamelens pukkel er fyldt med vand.|F|Den er fyldt med fedt.
 Isbjørnens spæk isolerer mod kulden.|S|Spæk holder varmen inde.
 Dyr med store ører bor ofte i varme egne.|S|Store ører hjælper med at afgive varme.
 At trække sydpå er en adfærdstilpasning.|S|Det er noget, dyret gør.
-En tilpasning, der er god i ét levested, er god i alle levesteder.|F|Den passer til ét sted.
+En tilpasning, der er god i ét levested, er god i alle levesteder.|F|Den passer til bestemte forhold, fx kulde eller tørke.
 Hvis levestedet ændrer sig hurtigt, har arter mindre tid til at tilpasse sig.|S|Tilpasning tager mange generationer.
 Camouflage gør, at dyret bliver svært at få øje på.|S|Farver og mønstre ligner omgivelserne.`,
-af:{tit:'Antal ræve i et område',k0:'År',k1:'Antal ræve',lab:['2019','2020','2021','2022','2023','2024'],pre:'i ',ting:'ræve',lo:12,hi:80,mx:'Hvilket år var der flest ræve?',mn:'Hvilket år var der færrest ræve?'},
+af:{tit:'Antal ræve i et område',k0:'År',k1:'Antal ræve',lab:['2019','2020','2021','2022','2023','2024'],pre:'i ',ting:'ræve',lo:12,hi:80,nosum:1,kq:K=>`I hvor mange af årene var der mere end ${K} ræve?`,M:'Hvor mange ræve var der i gennemsnit pr. år?',st:'Mellem hvilke to år steg antallet af ræve mest?',mx:'Hvilket år var der flest ræve?',mn:'Hvilket år var der færrest ræve?'},
 num:NUM(L=>{const e=pick([2000,5000,10000,20000,50000]),s=rnd(1,3);return nq(`Energien i alger er ${e} kJ. Når energien går ét led op i en fødekæde, er kun cirka 10 % tilbage. Hvor mange kJ er der tilbage efter ${s} led?`,e/Math.pow(10,s),'Tag 10 % af tallet, og gentag lige så mange gange, som der er led. 10 % er det samme som at dele med 10.')})}});
 /* ===== Del 2: Planter og fotosyntese (Basis) · Fotosyntese og kulstof (Avanceret) ===== */
 SK[2]={p:'Skriv om en plantes liv fra frø til ny plante. Skriv, hvad planten skal bruge for at vokse, hvad de enkelte dele gør, og hvordan den laver sin egen mad.',b:['Jeg har skrevet, hvad frøet skal bruge for at spire.','Jeg har skrevet om mindst tre plantedele og hvad de gør.'],a:['Jeg har beskrevet fotosyntese med lys, vand, kuldioxid, sukker og ilt.','Jeg har forklaret, hvad planten bruger sukkeret til.']};
@@ -2120,49 +2147,49 @@ DEL(2,{sk:'ndyr',sv:{B:[PLANTDEL,PHOTOARR(PHB),PLANTDEL],A:[PHOTOARR(PHA),PHOTOA
 t:['Opdag: Plantens dele','Lær fagordene: Planter og fotosyntese','Øv dig: Frø, blomster og bestøvning','Sortér: Hvilken plantedel?','Undersøg som en forsker: Spiring i lys og mørke','Aflæs: En plante vokser','Hav det sjovt: Planter','Skriv selv: Min plante'],
 tA:['Opdag: Fotosyntese','Lær fagordene: Lys, kuldioxid og sukker','Øv dig: Kulstofkredsløbet','Sortér: Fotosyntese eller respiration?','Undersøg som en forsker: Bobler og lys','Aflæs: Iltbobler og lysstyrke','Hav det sjovt: Hvem er jeg?','Skriv selv: Plantens kemi'],
 B:{th:'Tænk på, hvad de enkelte dele af planten gør, og hvad en plante skal bruge.',sh:'Tænk på, hvor delen sidder, og hvad planten bruger den til.',sfh:'Tænk på, hvordan planter vokser og laver deres egen mad.',
-tx:[['En blomsterplante har fire hoveddele. Roden sidder i jorden. Den holder planten fast og suger vand og salte stoffer op fra jorden. Stænglen bærer bladene og blomsten op mod lyset og leder vand og næring rundt i planten. Bladene fanger sollyset og laver planteføde. Blomsten er plantens formeringsorgan, og her dannes frø. Nogle planter gemmer næring til næste år. Gulerødder gemmer den i roden, og kartofler gemmer den i underjordiske knolde.',`Hvad bruger planten roden til?|At holde fast og suge vand op|At lave frø|At fange sollys|At lugte til blomster|Læs anden og tredje sætning.
-Hvad gør stænglen?|Bærer planten og leder vand og næring rundt|Suger vand op fra jorden|Danner frø|Fanger sollys|Læs om stænglen.
+tx:[['En blomsterplante har fire hoveddele. Roden sidder i jorden. Den holder planten fast og suger vand og næringssalte op fra jorden. Stænglen bærer bladene og blomsten op mod lyset og leder vand og næring rundt i planten. Bladene fanger sollyset og laver planteføde. Blomsten er plantens formeringsorgan, og her dannes frø. Nogle planter gemmer næring til næste år. Gulerødder gemmer den i roden, og kartofler gemmer den i underjordiske knolde.',`Hvad bruger planten roden til?|At holde fast og suge vand op|At lave frø, der kan spredes|At fange sollys|At lugte til blomster|Læs anden og tredje sætning.
+Hvad gør stænglen?|Bærer planten og leder vand og næring rundt|Suger vand op fra jorden|Danner de frø, som skal blive til nye planter|Fanger sollys|Læs om stænglen.
 Hvilken del af planten fanger sollyset?|Bladene|Roden|Stænglen|Frøet|Læs om bladene.
 Hvad bliver dannet i blomsten?|Frø|Rødder|Bark|Jord|Blomsten er formeringsorganet.
-Hvilken plantedel er en gulerod?|En rod, der gemmer næring|Et blad|En blomst|Et frø|Læs den sidste sætning.`],
+Hvilken plantedel er en gulerod?|En rod, der gemmer næring|Et blad|En blomst|Et frø, der er vokset sig stort|Læs den sidste sætning.`],
 ['Planter laver deres egen næring ved fotosyntese. Det foregår i bladene. Her fanger det grønne farvestof klorofyl energien i sollyset. Planten tager kuldioxid ind fra luften og vand op fra jorden. Af dem laver den sukker, som er plantens føde, og ilt, som den slipper ud i luften. Uden lys kan planten ikke lave fotosyntese. Ilten fra planterne bruger mennesker og dyr, når vi trækker vejret. Sukkeret bruger planten til at vokse eller gemmer som stivelse, fx i kartofler og korn.',`Hvad hedder det grønne farvestof i bladene?|Klorofyl|Kuldioxid|Stivelse|Ilt|Læs om bladene.
 Hvad tager planten ind fra luften til fotosyntesen?|Kuldioxid|Ilt|Sukker|Salt|Læs fjerde sætning.
 Hvad laver planten af kuldioxid og vand?|Sukker og ilt|Jord og lys|Klorofyl og stivelse|Kun vand|Læs sætningen med sukker.
 Hvorfor kan planten ikke lave fotosyntese i et mørkt rum?|Den mangler lyset|Den mangler jord|Den mangler frø|Den mangler blomster|Læs om lys.
 Hvad bruger dyr og mennesker fra planternes fotosyntese, når vi trækker vejret?|Ilt|Kuldioxid|Sukker fra luften|Klorofyl|Læs den næstsidste sætning.`],
-['De fleste blomsterplanter formerer sig med frø. For at der kan blive frø, skal pollen fra støvdragerne komme hen på støvfanget på en anden blomst. Det kaldes bestøvning. Bier, humlebier og sommerfugle flyver fra blomst til blomst for at få nektar, og pollen sætter sig på dem. Græs og birk bliver bestøvet af vinden. Når blomsten er bestøvet, dannes frø i frugtknuden. Frø bliver spredt med vind, vand eller dyr, så de kan spire et nyt sted. Et frø har brug for vand, ilt og varme for at spire. Det behøver ikke lys, før det er spiret.',`Hvad kaldes det, når pollen kommer fra en blomst til en anden?|Bestøvning|Fotosyntese|Spiring|Fordampning|Læs anden sætning.
+['De fleste blomsterplanter formerer sig med frø. For at der kan blive frø, skal pollen fra støvdragerne komme hen på støvfanget på en anden blomst. Det kaldes bestøvning. Bier, humlebier og sommerfugle flyver fra blomst til blomst for at få nektar, og pollen sætter sig på dem. Græs og birk bliver bestøvet af vinden. Når blomsten er bestøvet, dannes frø i frugtknuden. Frø bliver spredt med vind, vand eller dyr, så de kan spire et nyt sted. Frø har brug for vand, ilt og varme for at spire. De fleste frø kan spire uden lys.',`Hvad kaldes det, når pollen kommer fra en blomst til en anden?|Bestøvning|Fotosyntese|Spiring|Fordampning|Læs anden og tredje sætning.
 Hvorfor besøger bier blomster?|For at få nektar|For at lægge æg i frø|For at få sollys|For at lave pollen|Læs sætningen om bier.
 Hvad bestøver græs og birk?|Vinden|Bierne|Fuglene|Regnen|Læs sætningen om græs.
-Hvad har et frø brug for for at spire?|Vand, ilt og varme|Kun sollys|Kun jord|Gødning og lys|Læs de sidste sætninger.
-Hvordan kan frø blive spredt?|Med vind, vand eller dyr|Kun med vinden|Kun med vand|Kun med mennesker|Læs sætningen om spredning.`]],
-ord:`rod|plantedel, der sidder i jorden og suger vand op|Planten suger vand op gennem sin ___.
+Hvad har et frø brug for for at spire?|Vand, ilt og varme|Kun sollys|Gødning, mørke og salt jord|Gødning og lys|Læs de sidste sætninger.
+Hvordan kan frø blive spredt?|Med vind, vand eller dyr|Kun med vinden|Kun med regnvand i jorden|Kun med mennesker|Læs sætningen om spredning.`]],
+ord:`rod|plantedel, der sidder i jorden og suger vand op|Planten suger vand op gennem sin ___.|stængel
 stængel|plantedel, der bærer bladene og leder vand og næring|Vandet bevæger sig op gennem ___ til bladene.
 klorofyl|det grønne farvestof i bladene, der fanger sollys|___ gør bladene grønne.
 fotosyntese|planters proces, hvor lys, vand og kuldioxid bliver til sukker og ilt|Planter laver sukker ved ___.
 kuldioxid|en luftart, som planter tager ind fra luften|Planter bruger ___ til at lave sukker.
 pollen|gult støv fra blomsten, der bruges til bestøvning|Bien har ___ på benene, når den flyver fra blomst til blomst.
-bestøvning|når pollen flyttes fra en blomst til en anden|Uden ___ bliver der ikke frø.
+bestøvning|når pollen flyttes fra en blomst til en anden|Pollen skal flyttes fra blomst til blomst. Uden ___ bliver der ikke frø.|klorofyl,fotosyntese,kuldioxid
 frø|en lille del, som en ny plante kan vokse af|Af et ___ kan der spire en ny plante.
 spiring|når et frø begynder at vokse til en ny plante|Frøet har brug for vand og varme for at komme i ___.
 nektar|sød saft i blomster, som bier og sommerfugle drikker|Bien henter ___ i blomsten.`,
 oev:`Hvilken gas laver planter, når de laver fotosyntese?|Ilt|Kuldioxid|Kvælstof|Brint|Tænk på, hvad mennesker og dyr har brug for, når de trækker vejret.
 Hvorfor er de fleste blade grønne?|De indeholder klorofyl|De er malet grønne|De drikker grønt vand|De har fået grønt lys|Tænk på farvestoffet.
-Hvad bruger planten sukkeret til?|At vokse og gemme næring|At lave sollys|At trække vand op|At lave kuldioxid|Sukker er plantens føde.
+Hvad bruger planten sukkeret til?|At vokse og gemme næring|At lave sollys til bladene|At trække vand op|At lave kuldioxid|Sukker er plantens føde.
 Hvad sker der med en plante, der står i et mørkt skab i mange dage?|Den bliver bleg og svag|Den vokser fint|Den bliver mere grøn|Den laver mere ilt|Uden lys, ingen fotosyntese.
-Hvorfor har blomster ofte farver og duft?|De lokker insekter til, som kan bestøve dem|De vil holde sig varme|De vil skræmme dyr væk|De laver ilt med dem|Insekter hjælper med pollen.
-Hvilken del bliver til frugt?|Blomstens frugtknude|Roden|Stænglen|Et visnet blad|Frugten indeholder frøene.
+Hvorfor har blomster ofte farver og duft?|De lokker insekter til, som kan bestøve dem|De vil holde sig varme|De vil skræmme dyr væk|De laver ilt med dem, så insekterne kan trække vejret|Insekter hjælper med pollen.
+Hvilken del bliver til frugt?|Blomstens frugtknude|Den øverste del af roden|Stænglen|Et visnet blad|Frugten indeholder frøene.
 Hvorfor har mange frø vinger eller hår?|Så vinden kan sprede dem|Så de kan svømme|Så de kan blive spist|Så de kan holde varmen|Tænk på ahorn og mælkebøtte.
-Hvorfor spiser fugle bær?|Frøene kommer ud med afføringen et andet sted|Bærrene gør fuglene varme|Frøene bliver til fuglefjer|Bær er fuglenes eneste mad|Frø kan spredes af dyr.
+Hvorfor er det en fordel for planten, at fugle spiser dens bær?|Frøene kommer ud med afføringen et andet sted|Bærrene bliver til nye fugle, når de bliver spist|Frøene bliver til fuglefjer|Bær er fuglenes eneste mad|Frø kan spredes af dyr.
 Hvad sker der med fotosyntesen i et helt mørkt rum?|Den stopper|Den bliver hurtigere|Den bruger månens lys|Den laver mere ilt|Planter skal have lys.
 Hvilken plantedel suger vand op fra jorden?|Roden|Bladet|Blomsten|Frøet|Den sidder i jorden.
-Hvorfor visner en plante, der ikke får vand?|Vand skal bruges til fotosyntesen og til at holde planten stiv|Den får for meget lys|Den har for mange rødder|Den bliver for varm i jorden|Planter har brug for vand.
-Hvilke dyr er vigtige for bestøvningen af frugttræer?|Bier og humlebier|Regnorme|Snegle|Fisk|De flyver fra blomst til blomst.
-Hvad er et løvtræ?|Et træ, der taber bladene om efteråret|Et træ, der aldrig har blade|Et træ, der kun vokser i vand|Et træ med nåle|Tænk på bøg og eg.
+Hvorfor visner en plante, der ikke får vand?|Vand skal bruges til fotosyntesen og til at holde planten stiv|Den får for meget lys, og så bliver bladene for tunge til stænglen|Den har for mange rødder|Den bliver for varm i jorden|Planter har brug for vand.
+Hvilke dyr er vigtige for bestøvningen af frugttræer?|Bier og humlebier|Regnorme og bænkebidere|Snegle|Fisk|De flyver fra blomst til blomst.
+Hvad er et løvtræ?|Et træ, der taber bladene om efteråret|Et træ, der aldrig har blade|Et træ, der kun vokser i vand|Et træ, der har grønne nåle hele året rundt|Tænk på bøg og eg.
 Hvilket træ er et nåletræ?|Gran|Bøg|Eg|Birk|Nåletræer har nåle.
-Hvad er pollen?|Støv fra blomsten med celler, der skal give frø|En sød saft i blomster|Plantens grønne farvestof|Plantens rod|Bier får det på kroppen.
+Hvad er pollen?|Støv fra blomsten med celler, der skal give frø|En sød saft i blomster|Plantens grønne farvestof|Små stykker af plantens rod, der flyver med vinden|Bier får det på kroppen.
 Hvilken del af blomsten får frø, når den er bestøvet?|Frugtknuden|Kronbladet|Støvdrageren|Stænglen|Frø dannes inde i noget, der bliver til frugt.`,
 sort:`suger vand op fra jorden|rod|🥕
-holder planten fast i jorden|rod
+holder planten fast i jorden|rod||stængel
 gemmer næring i en gulerod|rod
 bærer bladene op mod lyset|stængel|🌿
 leder vand op til bladene|stængel
@@ -2173,17 +2200,17 @@ slipper ilt ud i luften|blad
 lokker bier til med farve og duft|blomst|🌸
 danner frø|blomst|🌼
 har støvdragere med pollen|blomst`,
-sp:'Hvilken plantedel passer til beskrivelsen? <b>{x}</b>',
-fors:`Du vil undersøge, om bønner spirer hurtigere i lys eller i mørke. Hvad skal være ens?|Mængden af vand, temperaturen og bønnernes slags|Hvor meget lys bønnerne får|Hvor hurtigt bønnerne spirer|Om bønnerne står i et skab|Kun lyset må være forskelligt.
+sp:'Hvilken plantedel passer til beskrivelsen? <b>{x}</b>',sv:c=>`Hvad gør <b>${({rod:'roden',stængel:'stænglen',blad:'bladet',blomst:'blomsten'})[c]}</b>?`,
+fors:`Du vil undersøge, om bønner spirer hurtigere i lys eller i mørke. Hvad skal være ens?|Mængden af vand, temperaturen og bønnernes slags|Hvor meget lys bønnerne får|Hvor hurtigt bønnerne spirer|Hvem der kigger til bønnerne, og hvor tit de gør det|Kun lyset må være forskelligt.
 Hvad er den ændrede faktor, når du sammenligner lys og mørke?|Lys|Vandmængden|Bønnetypen|Temperaturen|Det er det, du ændrer med vilje.
-Hvad måler du i spiringsforsøget?|Hvor mange bønner der spirer, eller hvor lang spiren er|Hvilken farve potten har|Hvem der vander|Hvor stor lampen er|Det, du aflæser til sidst.
+Du undersøger, om bønner spirer bedst i lys eller i mørke. Hvad måler du?|Hvor mange bønner der spirer, eller hvor lang spiren er|Hvilken farve potten har|Hvor længe det tager at vande alle bønnerne om morgenen|Hvor stor lampen er|Det, du aflæser til sidst.
 Du gætter på, at planter vokser bedre i lys end i mørke. Hvad kalder man gættet?|En hypotese|En konklusion|Et resultat|En måling|Det kommer før forsøget.
 Efter en uge er planten i lys 9 cm, og planten i mørke 14 cm, men den er bleg og tynd. Hvad er rigtigt at sige?|Planten i mørke er højere, men svag og bleg|Planten i mørke har det bedst|Lys gør planter lavere og bleggrønne|Der er ingen forskel|Se både på højden og på, hvordan planten ser ud.
-Hvorfor måler du plantens højde med en lineal?|Så målingerne er præcise og kan sammenlignes|Fordi linealer er pæne|Fordi man ikke må kigge|For at forsøget varer længere|Præcise målinger er vigtige.
+Hvorfor måler du plantens højde med en lineal?|Så målingerne er præcise og kan sammenlignes|Fordi en lineal får planten til at vokse mere lige|Fordi man ikke må kigge|For at forsøget varer længere|Præcise målinger er vigtige.
 Tre planter i lys måler 10, 12 og 11 cm. Hvad er gennemsnittet?|11 cm|10 cm|12 cm|33 cm|Læg sammen og del med tre.
-Hvorfor har du flere frø i hver gruppe og ikke kun ét?|Ét frø kan være dødt eller tilfældigt|Så der er flere at spise|Så potten bliver fuld|Så forsøget bliver mere uhyggeligt|Tænk på tilfældigheder.
-Hvad gør du med resultaterne?|Skriver dem i en tabel og sammenligner|Gemmer dem uden at se på dem|Retter dem, så de passer|Skriver kun det bedste resultat|Tabeller giver overblik.
-Hvorfor skal alle potter stå samme sted og have samme jord?|Så kun lyset er forskelligt|Så de ser ens ud|Så de ikke vokser|Så de bliver højere|Det er en fair test.`,
+Hvorfor har du flere frø i hver gruppe og ikke kun ét?|Ét frø kan være dødt, så resultatet bliver forkert|Så der er nok bønner til, at alle kan spise med|Så potten bliver fuld|Så forsøget bliver mere uhyggeligt|Tænk på tilfældigheder.
+Hvad gør du med resultaterne?|Skriver dem i en tabel og sammenligner|Gemmer dem uden at se på dem|Retter dem, så de passer med hypotesen|Skriver kun det bedste resultat|Tabeller giver overblik.
+Du undersøger, om planter vokser bedst i lys eller i mørke. Hvorfor skal alle potter have samme jord og lige meget vand?|Så kun lyset er forskelligt|Så potterne ser pæne og ens ud|Så de ikke vokser|Så de bliver højere|Det er en fair test.`,
 gaade:`Jeg er det grønne farvestof i bladene.|Klorofyl|Kuldioxid|Pollen|Stivelse
 Jeg er gult støv, som bier flytter fra blomst til blomst.|Pollen|Nektar|Klorofyl|Et frø
 Jeg er det, planten slipper ud i luften, når den laver fotosyntese.|Ilt|Kuldioxid|Pollen|Vand
@@ -2194,7 +2221,7 @@ Jeg sker, når en blomst får pollen fra en anden blomst.|Bestøvning|Spiring|Fo
 Jeg er et træ med nåle, der er grønne hele året.|Gran|Bøg|Eg|Birk
 Jeg er planternes måde at lave mad på ved hjælp af lys.|Fotosyntese|Spiring|Bestøvning|Fordampning`,
 sf:`Planter laver ilt, når de laver fotosyntese.|S|Ilten kommer ud af bladene.
-Planter spiser jord for at få næring.|F|De laver selv sukker ved fotosyntese og optager vand og salte stoffer fra jorden.
+Planter spiser jord for at få næring.|F|De laver selv sukker ved fotosyntese og optager vand og næringssalte fra jorden.
 Alle frø har brug for lys for at spire.|F|Frø spirer ofte i mørke under jorden. De har brug for vand, ilt og varme.
 Bier hjælper med at bestøve blomster.|S|Pollen sætter sig på deres krop.
 Roden suger vand op fra jorden.|S|Det er rodens vigtigste opgave.
@@ -2202,80 +2229,80 @@ Planter tager kun kuldioxid ind og aldrig ilt.|F|Planter bruger også ilt i dere
 Fotosyntese kræver lys.|S|Lyset er energien.
 Blomsten er plantens formeringsorgan.|S|Her dannes frø.
 Alle træer taber bladene om efteråret.|F|Nåletræer som gran beholder deres nåle hele året.`,
-af:{tit:'Plantens højde',k0:'Tidspunkt',k1:'Højde (cm)',lab:['efter 1 uge','efter 2 uger','efter 3 uger','efter 4 uger','efter 5 uger','efter 6 uger'],ting:'cm',lo:3,hi:40,asc:1,pic:{s:[2,2],lo:[2,2],hi:[20,20]},e:'🌱',mx:'Hvornår var planten højest?',mn:'Hvornår var planten lavest?',V:l=>`Hvor høj var planten ${l}?`,D:(a,b)=>`Hvor mange cm højere var planten ${a} end ${b}?`,S2:(a,b)=>`Læg højden ${a} og højden ${b} sammen. Hvad får du?`,T:'Læg alle højderne sammen. Hvad får du?',R:'Hvor mange cm voksede planten fra første til sidste måling?',kq:K=>`Hvor mange gange var planten højere end ${K} cm?`},
+af:{tit:'Plantens højde (cm)',nosum:1,st:'Mellem hvilke to målinger voksede planten mest?',F:K=>`Hvornår var planten for første gang højere end ${K} cm?`,k0:'Tidspunkt',k1:'Højde (cm)',lab:['efter 1 uge','efter 2 uger','efter 3 uger','efter 4 uger','efter 5 uger','efter 6 uger'],ting:'cm',lo:3,hi:40,asc:1,pic:{s:[2,2],lo:[2,2],hi:[12,12]},e:'🌱',mx:'Hvornår var planten højest?',mn:'Hvornår var planten lavest?',V:l=>`Hvor høj var planten ${l}?`,D:(a,b)=>`Hvor mange cm højere var planten ${a} end ${b}?`,S2:(a,b)=>`Læg højden ${a} og højden ${b} sammen. Hvad får du?`,T:'Læg alle højderne sammen. Hvad får du?',R:'Hvor mange cm voksede planten fra første til sidste måling?',kq:K=>`Hvor mange gange var planten højere end ${K} cm?`},
 num:NUM(L=>{const v=rnd(2,6),t=rnd(2,L===1?5:8),s=rnd(2,6)*2;return nq(`En solsikke er ${s} cm høj, da den bliver målt første gang, og den vokser ${v} cm om ugen. Hvor høj er den efter ${t} uger?`,s+v*t,'Gang væksten pr. uge med antal uger, og læg starthøjden til.')})},
 A:{th:'Tænk på, hvad planten tager ind, hvad den laver, og hvilken energi der bruges.',sh:'Tænk på, om det handler om at lave sukker ved hjælp af lys eller om at få energi ud af sukker.',sfh:'Tænk på fotosyntese, respiration og kulstoffets vej.',
 tx:[['Fotosyntese er den proces, hvor planter omdanner lysenergi til kemisk energi. I ord skrives den sådan: kuldioxid + vand + lysenergi giver sukker (glukose) + ilt. Klorofyl i bladcellerne fanger lysenergien. Kuldioxid kommer ind gennem små åbninger i bladets underside, som kaldes spalteåbninger. Vandet kommer fra jorden op gennem roden og stænglen. Det meste af sukkeret bruges til vækst, eller det gemmes som stivelse. Planter bruger også ilt, når de omsætter sukker til energi. Det kaldes respiration. I lys laver planten dog langt mere ilt, end den bruger.',`Hvad kommer ind gennem spalteåbningerne?|Kuldioxid|Vand|Sukker|Klorofyl|Læs sætningen om åbningerne.
 Hvilken energi bliver omdannet i fotosyntesen?|Lysenergi til kemisk energi|Kemisk energi til lysenergi|Varme til bevægelse|Bevægelsesenergi til lys|Læs første sætning.
 Hvad kaldes processen, hvor man omsætter sukker til energi og bruger ilt?|Respiration|Fotosyntese|Fordampning|Bestøvning|Læs de sidste sætninger.
 Hvad gemmer planter sukker som?|Stivelse|Klorofyl|Kuldioxid|Ilt|Læs sætningen om vækst.
-Hvorfor laver planten mere ilt, end den bruger, når der er lys?|Fotosyntesen laver mere ilt, end respirationen bruger|Planter bruger slet ikke ilt|Respirationen stopper i lys|Planter tager ilt fra jorden|Læs den sidste sætning.`],
-['Kulstof (C) findes i alt levende. Planter tager kulstof ind som kuldioxid og binder det i sukker. Når dyr spiser planter, flytter kulstoffet videre. Når planter og dyr trækker vejret, sendes kulstof ud igen som kuldioxid. Når døde ting rådner, frigives kulstof også. Fossile brændsler som kul, olie og gas er rester af planter og dyr fra for millioner af år siden. Når vi brænder dem af, kommer kulstoffet ud som kuldioxid på kort tid. Skove kaldes kulstoflagre, fordi de binder mere kulstof, end de afgiver, mens de vokser.',`Hvordan kommer kulstof ind i planterne?|Som kuldioxid fra luften|Som ilt fra luften|Som sten fra jorden|Som sollys|Læs anden sætning.
+Hvorfor laver planten mere ilt, end den bruger, når der er lys?|Fotosyntesen laver mere ilt, end respirationen bruger|Planter bruger slet ikke ilt|Respirationen stopper helt, så snart solen skinner på planten|Planter tager ilt fra jorden|Læs den sidste sætning.`],
+['Kulstof (C) findes i alt levende. Planter tager kulstof ind som kuldioxid og binder det i sukker. Når dyr spiser planter, flytter kulstoffet videre. Når planter og dyr trækker vejret, sendes kulstof ud igen som kuldioxid. Når døde ting rådner, frigives kulstof også. Fossile brændsler som kul, olie og gas er rester af planter og dyr fra for millioner af år siden. Når vi brænder dem af, kommer kulstoffet ud som kuldioxid på kort tid. Skove kaldes kulstoflagre, fordi de binder mere kulstof, end de afgiver, mens de vokser.',`Hvordan kommer kulstof ind i planterne?|Som kuldioxid fra luften|Som ilt fra luften|Som sten fra jorden|Som sukker fra jordens dybe lag|Læs anden sætning.
 Hvad frigives, når døde planter rådner?|Kuldioxid|Ilt|Kun vand|Sukker|Læs sætningen om at rådne.
-Hvad er kul, olie og gas rester af?|Planter og dyr fra for millioner af år siden|Vulkaner|Sten fra rummet|Havets salt|Læs om fossile brændsler.
-Hvorfor er skove kulstoflagre?|De binder mere kulstof, end de afgiver, mens de vokser|De laver kulstof af ilt|De producerer kul|De holder alt kulstof fast for evigt|Læs sidste sætning.
+Hvad er kul, olie og gas rester af?|Planter og dyr fra for millioner af år siden|Smeltede sten fra vulkaner, der er gået ud|Sten fra rummet|Havets salt|Læs om fossile brændsler.
+Hvorfor er skove kulstoflagre?|De binder mere kulstof, end de afgiver, mens de vokser|De laver kulstof af ilt|De producerer kul inde i stammerne, som man kan grave op om vinteren|De holder alt kulstof fast for evigt|Læs sidste sætning.
 Hvad sker der, når vi brænder fossile brændsler af?|Kuldioxid kommer hurtigt ud i luften|Ilt bliver til kul|Planter bliver til olie med det samme|Kulstof forsvinder fra Jorden|Læs de to sidste sætninger.`],
 ['Planter reagerer på omgivelserne. Fototropisme betyder, at planten vokser mod lyset. Stoffer i plantens spids gør, at siden væk fra lyset vokser hurtigst, så planten bøjer. Rødder vokser nedad i retning af tyngdekraften. Det kaldes gravitropisme. Planter i skygge har ofte store, tynde blade, der fanger mere af det svage lys. Planter i tørre områder har små, hårde blade eller torne, så de mister mindre vand. Tulipaner åbner blomsterne i sol og lukker dem om aftenen. Alle planter har brug for lys, vand, kuldioxid og en temperatur, der passer til dem.',`Hvad betyder fototropisme?|Planten vokser mod lyset|Planten vokser væk fra lyset|Planten vokser mod vand|Planten holder op med at vokse|Læs om lys.
-Hvilken vej vokser rødder?|Nedad, i retning af tyngdekraften|Opad mod lyset|Altid sidelæns|De vokser ikke|Læs om gravitropisme.
+Hvilken vej vokser rødder?|Nedad, i retning af tyngdekraften|Opad, hen mod det stærkeste lys|Altid sidelæns|De vokser ikke|Læs om gravitropisme.
 Hvorfor har planter i skygge ofte store, tynde blade?|De fanger mere af det svage lys|De mister mindre vand|De skræmmer insekter|De lagrer mere sukker i roden|Tænk på lys.
 Hvorfor har planter i tørre områder små, hårde blade eller torne?|De mister mindre vand|De fanger mere lys|De får flere frø|De vokser hurtigere|Tænk på vand.
-Hvad har alle planter brug for?|Lys, vand, kuldioxid og passende temperatur|Kun vand|Kun lys og jord|Kun gødning|Læs sidste sætning.`]],
-ord:`fotosyntese|proces, hvor planter laver sukker og ilt af kuldioxid og vand ved hjælp af lysenergi|___ foregår i de grønne dele af planten.
+Hvad har alle planter brug for?|Lys, vand, kuldioxid og passende temperatur|Kun vand|Kun lys og jord|Sukker, gødning, varme og meget sollys|Læs sidste sætning.`]],
+ord:`fotosyntese|proces, hvor planter laver sukker og ilt af kuldioxid og vand ved hjælp af lysenergi|I de grønne blade laver planten sukker ved ___.
 spalteåbning|lille åbning i bladet, hvor gasser kommer ind og ud|Kuldioxid kommer ind gennem en ___.
-respiration|proces, hvor sukker omsættes til energi, og ilt bruges|Både planter og dyr har ___.
-stivelse|opbevaringsstof af sukker, som planter gemmer|Kartofler indeholder meget ___.
-kulstofkredsløb|kulstoffets vej mellem luft, planter, dyr og jord|Fotosyntese og respiration er dele af ___.
+respiration|proces, hvor sukker omsættes til energi, og ilt bruges|Både planter og dyr får energi ud af sukker ved ___.
+stivelse|opbevaringsstof af sukker, som planter gemmer|Kartofler indeholder meget ___.|glukose
+kulstofkredsløb|kulstoffets vej mellem luft, planter, dyr og jord|Kulstof går fra luften til planter, dyr og jord og tilbage igen i et ___.
 fossilt brændsel|kul, olie eller gas, dannet af gamle planter og dyr|Kul er et ___.
-fototropisme|at en plante vokser mod lyset|En vindueplante bøjer mod vinduet på grund af ___.
-gravitropisme|at rødder vokser nedad mod tyngdekraften|Rodens vækst nedad kaldes ___.
-transpiration|at planter afgiver vanddamp gennem bladene|Planter mister vand ved ___.
+fototropisme|at en plante vokser mod lyset|En plante i vinduet bøjer sig mod lyset på grund af ___.
+gravitropisme|at rødder vokser nedad i tyngdekraftens retning|Rodens vækst nedad kaldes ___.
+transpiration|at planter afgiver vanddamp gennem bladene|Planter mister vand gennem bladene ved ___.
 glukose|en slags sukker, som planter laver ved fotosyntese|Planten laver ___ og ilt af kuldioxid og vand.`,
-oev:`Hvad er fotosyntesens ligning i ord?|Kuldioxid + vand + lysenergi giver sukker + ilt|Ilt + sukker giver kuldioxid + vand|Sukker + ilt + lys giver kuldioxid|Vand + ilt giver kuldioxid + lys|Husk, hvad planter tager ind, og hvad de laver.
+oev:`Hvad er fotosyntesens ligning i ord?|Kuldioxid + vand + lysenergi giver sukker + ilt|Ilt + sukker + gødning giver kuldioxid + jord|Sukker + ilt + lys giver kuldioxid|Vand + ilt giver kuldioxid + lys|Husk, hvad planter tager ind, og hvad de laver.
 Hvad er respirationens ligning i ord?|Sukker + ilt giver kuldioxid + vand + energi|Kuldioxid + vand + lys giver sukker + ilt|Sukker + kuldioxid giver ilt|Ilt + vand giver sukker|Respiration er omvendt af fotosyntese.
-Hvor sker fotosyntesen i et blad?|I bladcellerne med klorofyl|I roden|I stænglens bark|I frøet|Klorofyl fanger lyset.
+Hvor sker fotosyntesen i et blad?|I bladcellerne med klorofyl|I de yderste spidser af roden|I stænglens bark|I frøet|Klorofyl fanger lyset.
 Hvilken gas går ud af bladene ved fotosyntese?|Ilt|Kuldioxid|Brint|Kvælstof|Tænk på, hvad vi andre skal bruge, når vi trækker vejret.
 Hvorfor lukker planter i varmt, tørt vejr ofte spalteåbningerne?|For at spare på vandet|For at få mere kuldioxid|For at lave mere sukker|For at få mere lys|Åbne åbninger lader vand fordampe.
-Hvad sker der med fotosyntesen, hvis spalteåbningerne er lukkede længe?|Den går langsommere, fordi der kommer mindre kuldioxid ind|Den går hurtigere|Den holder op med at kræve lys|Den laver mere sukker|Hvad kommer ind gennem åbningerne?
+Hvad sker der med fotosyntesen, hvis spalteåbningerne er lukkede længe?|Den går langsommere, fordi der kommer mindre kuldioxid ind|Den går hurtigere, fordi varmen bliver inde i bladet hele dagen|Den holder op med at kræve lys|Den laver mere sukker|Hvad kommer ind gennem åbningerne?
 En plante får mere lys, men ellers uændrede forhold. Hvad sker der med fotosyntesen op til et vist punkt?|Den bliver hurtigere|Den bliver langsommere|Den stopper|Den ændrer sig ikke|Lys er energien.
-Hvad kan begrænse fotosyntesen, selv om der er rigeligt lys?|Mangel på vand eller kuldioxid|For meget ilt|For mange blade|For meget grønt|Alle ingredienser skal være til stede.
+Hvad kan begrænse fotosyntesen, selv om der er rigeligt lys?|Mangel på vand eller kuldioxid|For meget ilt|For mange blade|For meget grønt farvestof i bladene|Alle ingredienser skal være til stede.
 Hvilket stof ender kulstoffet i, når et dyr trækker vejret ud?|Kuldioxid|Ilt|Sukker|Stivelse|Tænk på, hvad der kommer ud, når et dyr puster ud.
-Hvem er med i kulstofkredsløbet?|Alle levende ting|Kun planter|Kun dyr|Kun mennesker|Kulstof findes i alt levende.
-Hvorfor plantes der træer for at mindske klimaproblemer?|Træer binder kuldioxid, når de vokser|Træer laver kuldioxid|Træer giver mere varme|Træer ødelægger jorden|Tænk på fotosyntese.
-Hvorfor bøjer en vindueplante mod lyset?|Stoffer i planten får siden væk fra lyset til at vokse hurtigst|Planten vil gerne ud|Lyset trækker i bladene|Roden suger lyset op|Det kaldes fototropisme.
-Hvorfor er rødder ikke grønne?|De er i mørke og laver ikke fotosyntese|De er syge|De har ingen celler|De er farvet af jorden|Klorofyl bruges, hvor der er lys.
-Hvorfor visner en plante, der står i mørke i mange uger?|Den kan ikke lave sukker og opbruger sine lagre|Den får for meget vand|Den får for meget luft|Den får for meget ilt|Uden lys, intet sukker.
+Hvem er med i kulstofkredsløbet?|Alle levende ting|Kun planter|Kun dyr|Kun mennesker og fabrikker|Kulstof findes i alt levende.
+Hvorfor plantes der træer for at mindske klimaproblemer?|Træer binder kuldioxid, når de vokser|Træer laver ny kuldioxid, når de vokser|Træer giver mere varme|Træer ødelægger jorden|Tænk på fotosyntese.
+Hvorfor bøjer en vindueplante mod lyset?|Stoffer i planten får siden væk fra lyset til at vokse hurtigst|Planten vil gerne ud|Lyset trækker i bladene, ligesom en magnet trækker i et stykke jern|Roden suger lyset op|Det kaldes fototropisme.
+Hvorfor er rødder ikke grønne?|De er i mørke og laver ikke fotosyntese|De bliver farvet brune af den jord, de vokser i|De har ingen celler|De får for meget vand|Klorofyl bruges, hvor der er lys.
+Hvorfor visner en plante, der står i mørke i mange uger?|Den kan ikke lave sukker og opbruger sine lagre|Den får for meget vand|Den får for meget luft|Rødderne vokser op af potten for at finde vand|Uden lys, intet sukker.
 Hvad kaldes det, når en plante afgiver vanddamp gennem bladene?|Transpiration|Fotosyntese|Spiring|Bestøvning|Tænk på ordet for fordampning fra planter.
-Hvorfor kan en plante i et lukket, lyst glas leve længe?|Gasserne bliver brugt om og om igen mellem planten og jorden|Planten spiser glasset|Planten har ikke brug for noget|Planten får ilt udefra|Tænk på fotosyntese og respiration.`,
+Hvorfor kan en plante i et lukket, lyst glas leve længe?|Gasserne bliver brugt om og om igen mellem planten og jorden|Planten får ny luft gennem glasset, fordi glas er fuldt af små huller|Planten har ikke brug for noget|Planten får ilt udefra|Tænk på fotosyntese og respiration.`,
 sort:`optager kuldioxid|fotosyntese
 afgiver ilt|fotosyntese
 laver sukker|fotosyntese
 kræver klorofyl og lys|fotosyntese
-foregår i grønne celler|fotosyntese
+foregår kun i planters grønne dele|fotosyntese
 bruger ilt|respiration
 afgiver kuldioxid|respiration
 frigiver energi fra sukker|respiration
 sker døgnet rundt|respiration
 sker i både planter og dyr|respiration`,
-sp:'Hører det til fotosyntese eller respiration? <b>{x}</b>',
+sp:'Hører det til fotosyntese eller respiration? <b>{x}</b>',sv:c=>`Hvad passer på <b>${c}</b>?`,
 fors:`Du placerer en vandplante i vand og tæller bobler, når lampen står i forskellig afstand. Hvad er den uafhængige variabel?|Lampens afstand|Antal bobler|Plantens størrelse|Vandets mængde|Det er det, du ændrer med vilje.
-Hvad er den afhængige variabel i boble-forsøget?|Antal bobler pr. minut|Lampens afstand|Vandets temperatur|Plantens art|Det er det, du måler.
-Hvad er boblerne for det meste?|Ilt fra fotosyntesen|Kuldioxid fra respirationen|Vanddamp|Luft fra vandhanen|Planten slipper ilt ud.
-Hvorfor tæller du bobler i hele minutter og gentager?|For at få mere pålidelige tal|Fordi boblerne er farlige|Fordi man altid tæller et minut|For at slippe for at bruge lampen|Gentagelse mindsker tilfældige fejl.
-Hvad kan være en fejlkilde i forsøget?|Lampen varmer vandet, når den står tæt på|Alle planter er lige store|Vandmængden er den samme|Alle målinger skrives ned|Tænk på, at lampen både lyser og varmer.
-Hvordan kan du mindske den fejlkilde?|Sætte et glas vand foran lampen, så varmen ikke når planten|Tage lampen helt væk|Tælle langsommere|Bruge en ny plante hver gang|Fair test: kun lyset må ændre sig.
-Ved 10 cm tæller du 24 bobler, ved 20 cm 12 og ved 40 cm 6. Hvad viser tallene?|Jo længere væk, desto færre bobler|Jo længere væk, desto flere bobler|Afstanden betyder ikke noget|Planten dør ved 40 cm|Se på mønstret.
-Hvad kan du forvente ved 80 cm, hvis mønstret fortsætter?|Omkring 3 bobler|Omkring 48 bobler|Lige så mange som ved 10 cm|Ingen bobler|Tallet halveres, hver gang afstanden fordobles.
-Hvorfor må vandet ikke være meget varmere ved den ene lampe end ved den anden?|Temperaturen er også en faktor, der påvirker planten|Fordi bobler kun opstår i koldt vand|Fordi lampen går i stykker|Fordi det er forbudt at varme vand|Kun lyset må være forskelligt.
-Hvad er en konklusion, der passer til tallene?|En forklaring, der følger af målingerne|En tilfældig mening|En hypotese|En fejlkilde|Konklusionen skal følge af data.`,
+Du flytter en lampe og tæller bobler fra en vandplante. Hvad er den afhængige variabel?|Antal bobler pr. minut|Lampens afstand|Vandets temperatur|Hvilken plante du bruger|Det er det, du måler.
+Du lyser på en vandplante, og der stiger bobler op fra den. Hvad er boblerne for det meste?|Ilt fra fotosyntesen|Kuldioxid fra respirationen|Vanddamp|Luft fra vandhanen|Planten slipper ilt ud.
+Du tæller bobler fra en vandplante i et helt minut og gør det tre gange. Hvorfor?|For at få mere pålidelige tal|Fordi boblerne er farlige|Fordi man altid tæller et minut|For at slippe for at bruge lampen|Gentagelse mindsker tilfældige fejl.
+Du flytter en lampe tættere på en vandplante og tæller bobler. Hvad kan være en fejlkilde?|Lampen varmer vandet, når den står tæt på|Alle planter er lige store|Vandmængden er den samme i alle målingerne|Alle målinger skrives ned|Tænk på, at lampen både lyser og varmer.
+Lampen varmer vandet, når du tæller bobler fra en vandplante. Hvordan mindsker du den fejlkilde?|Sætte et glas vand foran lampen, så varmen ikke når planten|Tage lampen helt væk|Tælle boblerne langsommere og skrive dem ned bagefter i stedet|Bruge en ny plante hver gang|Fair test: kun lyset må ændre sig.
+En lampe står først 10 cm, så 20 cm og så 40 cm fra en vandplante. Du tæller 24, 12 og 6 bobler. Hvad viser tallene?|Jo længere væk, desto færre bobler|Jo længere væk, desto flere bobler|Afstanden betyder ikke noget|Planten dør ved 40 cm|Se på mønstret.
+Med en lampe 10, 20 og 40 cm væk tæller du 24, 12 og 6 bobler fra en vandplante. Hvad kan du forvente ved 80 cm, hvis mønstret fortsætter?|Omkring 3 bobler|Omkring 48 bobler|Lige så mange som ved 10 cm|Ingen bobler|Tallet halveres, hver gang afstanden fordobles.
+Du undersøger, hvad lys betyder for en vandplante. Hvorfor må vandet ikke være meget varmere ved den ene lampe end ved den anden?|Temperaturen er også en faktor, der påvirker planten|Fordi bobler kun opstår i koldt vand|Fordi lampen går i stykker, når vandet omkring den er varmt|Fordi det er forbudt at varme vand|Kun lyset må være forskelligt.
+Hvad er en god konklusion på et forsøg?|En forklaring, der følger af målingerne|En mening, som de fleste er enige om|Et gæt, man laver før forsøget|En fejl, der gør målingerne upræcise|Konklusionen skal følge af data.`,
 gaade:`Jeg er den proces, hvor planter laver sukker ved hjælp af lys.|Fotosyntese|Respiration|Transpiration|Spiring
-Jeg er en lille åbning i bladet, hvor gasser kommer ind og ud.|Spalteåbning|Rod|Knop|Frø
+Jeg er en lille åbning i bladet, hvor gasser kommer ind og ud.|Spalteåbning|Knopskydning|Knop|Frø
 Jeg er det stof, planter gemmer sukker som.|Stivelse|Klorofyl|Kuldioxid|Pollen
 Jeg er gassen, som skove binder, og som slippes ud, når man brænder olie.|Kuldioxid|Ilt|Kvælstof|Brint
 Jeg sker i alle levende celler og bruger ilt til at få energi ud af sukker.|Respiration|Fotosyntese|Bestøvning|Spiring`,
 hvem:`Jeg er det grønne farvestof, der fanger lysenergi.|Klorofyl|Stivelse|Pollen|Nektar
 Jeg er den gas, dyr trækker ind, og som planter laver.|Ilt|Kuldioxid|Brint|Helium
-Jeg er det, kul, olie og gas er lavet af.|Gamle planter og dyr|Sten fra rummet|Vulkanaske|Saltvand
-Jeg er det, en plante viser, når den bøjer mod vinduet.|Fototropisme|Gravitropisme|Respiration|Transpiration`,
+Jeg er det, kul, olie og gas er lavet af.|Gamle planter og dyr|Sten fra rummet|Vulkanaske|Saltvand fra gamle have
+Jeg er det, en plante viser, når den bøjer sig mod vinduet.|Fototropisme|Gravitropisme|Respiration|Transpiration`,
 sf:`Planter laver både fotosyntese og respiration.|S|Fotosyntese i lys, respiration hele døgnet.
 Fotosyntese bruger ilt og afgiver kuldioxid.|F|Det er omvendt. Fotosyntese bruger kuldioxid og afgiver ilt.
 Kul, olie og gas er dannet af gamle planter og dyr.|S|Det tog millioner af år.
@@ -2284,7 +2311,7 @@ Spalteåbninger sidder kun i roden.|F|De sidder især på bladenes underside.
 Planter har ikke brug for vand, når de laver fotosyntese.|F|Vand er en af ingredienserne.
 Klorofyl fanger lysenergi.|S|Det er det grønne farvestof.
 Om efteråret bliver klorofylen nedbrudt, så andre farver i bladene kommer til syne.|S|Derfor bliver bladene gule og røde.`,
-af:{tit:'Iltbobler pr. minut ved stigende lys',k0:'Lys',k1:'Bobler pr. min.',lab:['0 %','20 %','40 %','60 %','80 %','100 %'],ting:'bobler pr. minut',lo:2,hi:40,asc:1,mx:'Ved hvilken lysstyrke var der flest bobler?',mn:'Ved hvilken lysstyrke var der færrest bobler?',V:l=>`Hvor mange bobler pr. minut var der ved ${l} lys?`,D:(a,b)=>`Hvor mange flere bobler pr. minut var der ved ${a} lys end ved ${b} lys?`,S2:(a,b)=>`Læg boblerne ved ${a} og ${b} sammen. Hvad får du?`,T:'Læg alle de seks målinger sammen. Hvad får du?',R:'Hvor mange flere bobler var der ved den stærkeste end ved den svageste lysstyrke?',M:'Hvad er gennemsnittet af de seks målinger (bobler pr. minut)?',kq:K=>`Ved hvor mange lysstyrker var der mere end ${K} bobler pr. minut?`},
+af:{tit:'Iltbobler pr. minut ved stigende lys',k0:'Lys',k1:'Bobler pr. min.',lab:['0 %','20 %','40 %','60 %','80 %','100 %'],ting:'bobler pr. minut',lo:0,hi:40,asc:1,nosum:1,nomean:1,gen:()=>[0,rnd(3,10),rnd(9,18),rnd(16,26),rnd(24,34),rnd(28,40)],st:'Mellem hvilke to lysstyrker steg antallet af bobler mest?',F:K=>`Ved hvilken lysstyrke kom der for første gang mere end ${K} bobler pr. minut?`,mx:'Ved hvilken lysstyrke var der flest bobler?',mn:'Ved hvilken lysstyrke var der færrest bobler?',V:l=>`Hvor mange bobler pr. minut var der ved ${l} lys?`,D:(a,b)=>`Hvor mange flere bobler pr. minut var der ved ${a} lys end ved ${b} lys?`,S2:(a,b)=>`Læg boblerne ved ${a} og ${b} sammen. Hvad får du?`,T:'Læg alle de seks målinger sammen. Hvad får du?',R:'Hvor mange flere bobler var der ved den stærkeste end ved den svageste lysstyrke?',M:'Hvad er gennemsnittet af de seks målinger (bobler pr. minut)?',kq:K=>`Ved hvor mange lysstyrker var der mere end ${K} bobler pr. minut?`},
 num:NUM(L=>{const k=pick([18,20,22,25]),n=rnd(2,9),y=rnd(2,6);return nq(`Et træ optager cirka ${k} kg kuldioxid om året. Hvor mange kg optager ${n} træer på ${y} år?`,k*n*y,'Gang antal kg pr. år med antal træer og med antal år.')})}});
 /* ===== Del 3: Kroppen og sundhed (Basis) · Organsystemer og energi (Avanceret) ===== */
 SK[3]={p:'Skriv om, hvad der sker i din krop, når du løber. Skriv om hjerte, lunger og muskler, og om hvad du gør for at holde din krop sund.',b:['Jeg har skrevet om mindst tre dele af kroppen og hvad de gør.','Jeg har skrevet mindst to ting, jeg gør for at holde kroppen sund.'],a:['Jeg har forklaret, hvordan blod, lunger og muskler samarbejder.','Jeg har brugt ordene ilt, kuldioxid, energi og organsystem rigtigt.']};
@@ -2295,42 +2322,42 @@ B:{th:'Tænk på, hvad du ved om kroppens dele og hvad de gør.',sh:'Tænk på, 
 tx:[['Skelettet holder kroppen oppe, beskytter organerne og giver os form. Kraniet beskytter hjernen, og ribbenene beskytter hjerte og lunger. Rygsøjlen består af mange små knogler, som kaldes hvirvler. Et voksent menneske har omkring 206 knogler. Hvor to knogler mødes, sidder et led. I knæet og albuen sidder hængselled, der kan bøje og strække. I hoften og skulderen sidder kugleled, der kan dreje til alle sider. Musklerne er fæstnet til knoglerne med sener og kan kun trække sig sammen. Derfor arbejder de i par: Når den ene trækker sig sammen, slapper den anden af.',`Hvad beskytter kraniet?|Hjernen|Hjertet|Lungerne|Maven|Læs anden sætning.
 Hvilken slags led sidder i knæet?|Et hængselled|Et kugleled|Et sædled|Intet led|Læs om led.
 Hvad fæster musklerne til knoglerne?|Sener|Led|Blodkar|Nerver|Læs sætningen om muskler.
-Hvorfor arbejder muskler i par?|De kan kun trække sig sammen, ikke skubbe|De er for svage til at arbejde alene|De bliver varme af at arbejde alene|Det ser pænere ud|Læs den sidste sætning.
-Hvad beskytter ribbenene?|Hjerte og lunger|Hjernen|Maven|Rygsøjlen|Læs anden sætning.`],
-['Hjertet er en kraftig muskel, der pumper blodet rundt i kroppen. Blodet løber i blodkar. Arterier fører blodet væk fra hjertet, og vener fører det tilbage. I lungerne optager blodet ilt og afgiver kuldioxid. Ilten bruger kroppen til at få energi ud af maden. Blodet indeholder røde blodlegemer, som transporterer ilt, hvide blodlegemer, som bekæmper smitte, og blodplader, som lukker sår. Når du løber, slår hjertet hurtigere, og du trækker vejret hurtigere, for musklerne har brug for mere ilt. En rolig puls hos et barn er typisk 70–100 slag i minuttet.',`Hvad gør hjertet?|Pumper blodet rundt i kroppen|Renser luften|Fordøjer maden|Tænker for os|Læs første sætning.
+Hvorfor arbejder muskler i par?|De kan kun trække sig sammen, ikke skubbe|De er for svage til at arbejde alene|De bliver varme af at arbejde alene|Det ser pænere ud|Læs de to sidste sætninger.
+Hvad beskytter ribbenene?|Hjerte og lunger|Hjernen i kraniet|Maven|Rygsøjlen|Læs anden sætning.`],
+['Hjertet er en kraftig muskel, der pumper blodet rundt i kroppen. Blodet løber i blodkar. Arterier fører blodet væk fra hjertet, og vener fører det tilbage. I lungerne optager blodet ilt og afgiver kuldioxid. Ilten bruger kroppen til at få energi ud af maden. Blodet indeholder røde blodlegemer, som transporterer ilt, hvide blodlegemer, som bekæmper smitte, og blodplader, som lukker sår. Når du løber, slår hjertet hurtigere, og du trækker vejret hurtigere, for musklerne har brug for mere ilt. En rolig puls hos et barn er typisk 70–100 slag i minuttet.',`Hvad gør hjertet?|Pumper blodet rundt i kroppen|Renser den luft, vi trækker ind|Fordøjer maden|Tænker for os|Læs første sætning.
 Hvad fører arterierne?|Blod væk fra hjertet|Blod tilbage til hjertet|Mad til maven|Luft til lungerne|Læs sætningen om arterier.
 Hvad optager blodet i lungerne?|Ilt|Kuldioxid|Sukker|Salt|Læs om lungerne.
 Hvad gør de røde blodlegemer?|Transporterer ilt|Bekæmper smitte|Lukker sår|Danner knogler|Læs om blodets dele.
 Hvorfor slår hjertet hurtigere, når du løber?|Musklerne har brug for mere ilt|Hjertet er blevet sat i gang|Du er bange|Blodet er blevet koldt|Læs næstsidste sætning.`],
 ['Kroppen har brug for mad for at få energi og for at kunne vokse og reparere sig selv. Kulhydrater som brød, pasta og kartofler giver hurtig energi. Fedt giver energi og beskytter organerne. Proteiner i kød, fisk, æg og bønner bruges til at bygge og reparere kroppen. Vitaminer og mineraler hjælper kroppen med at fungere, og vand er livsvigtigt. Frugt og grønt indeholder vitaminer og kostfibre. Kostrådene siger, at man bør spise omkring 600 gram frugt og grønt om dagen, altså »6 om dagen«. Børn skal være aktive mindst 60 minutter hver dag og sove omkring 9–11 timer hver nat.',`Hvad bruges proteiner til?|At bygge og reparere kroppen|At give hurtig energi og intet andet|At lave vand|At beskytte mod kulde|Læs sætningen om proteiner.
-Hvad giver kulhydrater kroppen?|Hurtig energi|Knogler|Blod|Kuldioxid|Læs om kulhydrater.
+Hvad giver kulhydrater kroppen?|Hurtig energi|Stærke knogler|Blod|Kuldioxid|Læs om kulhydrater.
 Hvor meget bevægelse skal børn have hver dag?|Mindst 60 minutter|Mindst 10 minutter|Kun i skolen|Mindst 5 minutter|Læs den sidste sætning.
-Hvad indeholder frugt og grønt især?|Vitaminer og kostfibre|Kun fedt|Kun protein|Kun sukker|Læs sætningen om frugt og grønt.
-Hvor mange timers søvn skal børn have?|Omkring 9–11 timer|2–4 timer|5 timer|14–16 timer|Læs den sidste sætning.`]],
+Hvad indeholder frugt og grønt især?|Vitaminer og kostfibre|Stivelse og mættet fedt|Kun protein|Kun sukker|Læs sætningen om frugt og grønt.
+Hvor mange timers søvn skal børn have?|Omkring 9–11 timer|2–4 timer|5 timer|Omkring 14–16 timer|Læs den sidste sætning.`]],
 ord:`led|stedet, hvor to knogler mødes|Knæet er et ___.
 sene|bånd, der fæster en muskel til en knogle|Musklen sidder fast på knoglen med en ___.
 arterie|blodkar, der fører blod væk fra hjertet|Blodet fra hjertet løber ud i en ___.
 vene|blodkar, der fører blod tilbage til hjertet|En ___ fører blodet tilbage til hjertet.
-puls|antal hjerteslag pr. minut|Efter løb er din ___ høj.
+puls|antal hjerteslag pr. minut|Når du har løbet, er din ___ høj.
 lunge|organ, hvor ilt kommer ind i blodet|En ___ er et organ, vi trækker vejret med.
 protein|næringsstof, der bygger og reparerer kroppen|Kød og æg indeholder meget ___.
-kulhydrat|næringsstof, der giver hurtig energi|Pasta indeholder meget ___.
-vitamin|stof i maden, som kroppen har brug for i små mængder|Frugt indeholder mange slags ___.
+kulhydrat|næringsstof, der giver hurtig energi|Pasta, ris og brød indeholder mest ___.|protein
+vitamin|stof i maden, som kroppen har brug for i små mængder|Appelsiner indeholder meget C-___.
 smitte|når bakterier eller virus kommer fra én person til en anden|Man kan mindske ___ ved at vaske hænder.`,
 oev:`Hvor starter fordøjelsen?|I munden|I tyktarmen|I lungerne|I hjertet|Maden bliver tygget.
 Hvor bliver det meste af næringen optaget i blodet?|I tyndtarmen|I munden|I spiserøret|I lungerne|Tænk på, hvor maden er blevet helt findelt.
-Hvad optager tyktarmen især?|Vand|Ilt|Knogler|Lys|Det er det, der er tilbage af maden.
-Hvad bruger kroppen ilten til?|At få energi ud af maden|At lave knogler|At lave hår|At lave kuldioxid|Ilten bruges i cellerne.
+Hvad optager tyktarmen især?|Vand|Ilt|Knogler|Lys|Afføringen bliver mere fast i tyktarmen. Hvad er der taget ud af den?
+Hvad bruger kroppen ilten til?|At få energi ud af maden|At lave knogler|At lave hår|At give blodet farve|Ilten bruges i cellerne.
 Hvilket organ styrer kroppen og tænker?|Hjernen|Hjertet|Maven|Lungerne|Hvad ligger i kraniet?
 Hvad sender signaler fra hjernen ud i kroppen?|Nerverne|Senerne|Knoglerne|Blodpladerne|De løber som tråde i kroppen.
 Hvilken sans bruger du, når du smager på mad?|Smagssansen|Hørelsen|Synssansen|Følesansen|Smagsløgene sidder på tungen.
 Hvilket organ bruger vi til at høre med?|Øret|Øjet|Næsen|Tungen|Tænk på lyd.
-Hvad kan sidde på snavsede hænder og give smitte?|Bakterier og virus|Vitaminer|Kostfibre|Knogler|Det er meget små levende ting.
-Hvad sker der i puberteten?|Kroppen forandrer sig, og man bliver voksen|Man holder op med at vokse|Man bliver født|Man mister alle tænder|Pubertet kommer før voksenlivet.
+Hvad kan sidde på snavsede hænder og give smitte?|Bakterier og virus|Vitaminer|Kostfibre fra maden|Knogler|De er så små, at man ikke kan se dem.
+Hvad sker der i puberteten?|Kroppen forandrer sig, og man bliver voksen|Kroppen holder op med at vokse, og man skifter tænder|Man bliver født|Man mister alle tænder|Pubertet kommer før voksenlivet.
 Hvad får kroppen til at forandre sig i puberteten?|Hormoner|Vitaminer|Knogler|Sener|Små stoffer i blodet styrer det.
-Hvorfor er søvn vigtig?|Kroppen hviler og vokser, og hjernen husker|Man bliver kortere|Hjertet holder pause|Maden fordøjes ikke|Kroppen arbejder også om natten.
+Hvorfor er søvn vigtig?|Kroppen hviler og vokser, og hjernen husker|Man bliver kortere|Hjertet holder pause, og maden bliver liggende|Maden fordøjes ikke|Kroppen arbejder også om natten.
 Hvilken del af blodet bekæmper smitte?|De hvide blodlegemer|De røde blodlegemer|Blodpladerne|Vandet|Tænk på forsvar.
-Hvad er en refleks?|En hurtig reaktion, man ikke tænker over|En langsom beslutning|En drøm|En sygdom|Fx at trække hånden væk fra noget varmt.
+Hvad er en refleks?|En hurtig reaktion, man ikke tænker over|En langsom beslutning|En drøm, man har, lige før man vågner om morgenen|En sygdom|Fx at trække hånden væk fra noget varmt.
 Hvad er antibiotika godt mod?|Bakterier|Virus|Allergi|Brækkede knogler|Det virker ikke mod virus.
 Hvilket organ trækker sig sammen og pumper blod?|Hjertet|Leveren|Lungen|Tungen|Det er en muskel.`,
 sort:`kraniet|knogler og muskler|💀
@@ -2341,7 +2368,7 @@ maven|fordøjelse|
 tyndtarmen|fordøjelse
 spiserøret|fordøjelse
 leveren|fordøjelse
-hjertet|blod og vejrtrækning|🫀
+hjertet|blod og vejrtrækning|🫀|knogler og muskler
 lungerne|blod og vejrtrækning|🫁
 blodkarrene|blod og vejrtrækning
 luftrøret|blod og vejrtrækning
@@ -2349,22 +2376,22 @@ hjernen|nerver og sanser|🧠
 øjet|nerver og sanser|👁️
 øret|nerver og sanser|👂
 rygmarven|nerver og sanser`,
-sp:'Hvilket system hører <b>{x}</b> til?',
+sp:'Hvilket system hører <b>{x}</b> til?',sv:c=>`Hvad hører til <b>${c}</b>?`,
 fors:`Du vil undersøge, hvordan din puls ændrer sig efter motion. Hvad måler du?|Antal hjerteslag pr. minut|Hvor lang din arm er|Hvor mange der kigger på|Din vægt|Pulsen er hjerteslag pr. minut.
-Hvorfor tæller du pulsen i et helt minut eller regner om?|For at få et sikkert tal|Fordi hjertet slår langsomt|Fordi man ikke må tælle kortere|For at forsøget varer længere|Det skal være præcist.
+Du tæller 20 hjerteslag på 15 sekunder og ganger med 4. Hvorfor?|Fordi puls er slag pr. minut|Fordi hjertet slår langsomt|Fordi man ikke må tælle kortere|For at forsøget varer længere|Hvor mange gange går 15 sekunder op i et minut?
 Du tæller 18 slag på 15 sekunder. Hvad er pulsen pr. minut?|72|18|33|90|Et minut er fire gange 15 sekunder.
-Hvad skal være ens, når du sammenligner pulsen efter hop og efter gang?|Hvor længe man bevæger sig, og hvornår man måler|Hvor meget man hopper|Hvor høj pulsen er|Om man er glad|Kun bevægelsen må være forskellig.
-Hvilken hypotese kan du teste?|Efter hop er pulsen højere end efter gang|Pulsen er altid 100|Hop gør hjertet mindre|Gang er det samme som hvile|En hypotese skal kunne testes.
-Hvorfor skal flere klassekammerater måle og ikke kun én?|Én person kan være tilfældig|Så der er mere at spise|Så alle får det samme tal|Så det tager lang tid|Mere data er mere pålideligt.
+Hvad skal være ens, når du sammenligner pulsen efter hop og efter gang?|Hvor længe man bevæger sig, og hvornår man måler|Hvor meget man hopper|Hvor høj pulsen er|Hvor glad man er, og hvilket tøj man har på den dag|Kun bevægelsen må være forskellig.
+Hvilken hypotese kan du teste?|Efter hop er pulsen højere end efter gang|Det er sjovere at hoppe end at gå en lang tur|Hvor hurtigt slår hjertet?|Man bør hoppe hver dag|En hypotese er et gæt, som man kan undersøge ved at måle.
+Hvorfor skal flere klassekammerater måle og ikke kun én?|Målingen af én person kan være en tilfældighed|Så alle i klassen får præcis det samme tal|Så pulsen bliver lavere, når man venter|Så det tager lang tid|Mere data er mere pålideligt.
 Puls i hvile er 72. Efter hop er den 120. Hvad er forskellen?|48 slag|192 slag|52 slag|12 slag|Træk det mindste fra det største.
 Hvilket redskab bruger du til at måle tid?|Et stopur|Et termometer|En lineal|En vægt|Tid måles i sekunder.
-Hvad kan en konklusion være?|Pulsen steg, fordi musklerne havde brug for mere ilt|Pulsen er sjov|Hjertet er lille|Alle har samme puls|Konklusionen forklarer resultatet.
-Hvorfor skal man sige til, hvis man har ondt under et motionsforsøg?|Man skal ikke presse sig, og en voksen kan hjælpe|Fordi forsøget så bliver sjovere|Fordi pulsen så er nul|Fordi man ikke har et stopur|Sikkerhed kommer først.`,
+Hvad kan en konklusion være?|Pulsen steg, fordi musklerne havde brug for mere ilt|Hjertet blev mindre, fordi pulsen var høj i lang tid|Hjertet er lille|Alle har samme puls|Konklusionen forklarer resultatet.
+Hvorfor skal man sige til, hvis man har ondt under et motionsforsøg?|Man skal ikke presse sig, og en voksen kan hjælpe|Fordi forsøget så bliver sjovere|Fordi pulsen falder til nul, når man har ondt i benet|Fordi man ikke har et stopur|Sikkerhed kommer først.`,
 gaade:`Jeg er en kraftig muskel, der pumper blod rundt i din krop.|Hjertet|Lungen|Maven|Hjernen
 Jeg tager ilt ind og sender kuldioxid ud.|Lungerne|Nyrerne|Tarmene|Musklerne
 Jeg er hård, beskytter hjernen og sidder på hovedet.|Kraniet|Ribbenene|Rygsøjlen|Lårbenet
 Jeg fører blod væk fra hjertet.|Arterien|Venen|Senen|Nerven
-Jeg lukker sår, når du er skåret.|Blodpladerne|De røde blodlegemer|De hvide blodlegemer|Vandet`,
+Jeg lukker såret, når du har skåret dig.|Blodpladerne|De røde blodlegemer|De hvide blodlegemer|Vandet`,
 hvem:`Jeg binder muskler til knogler.|Senen|Leddet|Nerven|Blodkarret
 Jeg er stedet, hvor to knogler mødes.|Et led|En sene|En muskel|En nerve
 Jeg er det næringsstof, der bygger og reparerer kroppen.|Protein|Fedt|Vand|Kostfibre
@@ -2378,48 +2405,48 @@ Det er sundt at sove omkring 9–11 timer som barn.|S|Kroppen vokser og hviler u
 Man vokser meget i puberteten.|S|Det kaldes en vækstspurt.
 Vitaminer giver os energi på samme måde som fedt.|F|Vitaminer giver ikke energi, men hjælper kroppen.
 Maven fordøjer maden med mavesyre.|S|Mavesyre er med til at nedbryde maden.`,
-af:{tit:'Puls efter forskellige aktiviteter (slag pr. minut)',k0:'Aktivitet',k1:'Slag pr. min.',lab:['i hvile','efter gang','efter cykling','efter løb','efter 100 hop','efter sprint'],ting:'slag pr. minut',lo:60,hi:180,asc:1,pic:{s:[20,20],lo:[3,3],hi:[9,9]},e:'💓',mx:'Hvornår var pulsen højest?',mn:'Hvornår var pulsen lavest?',V:l=>`Hvad var pulsen ${l}?`,D:(a,b)=>`Hvor mange slag højere var pulsen ${a} end ${b}?`,S2:(a,b)=>`Læg pulsen ${a} og pulsen ${b} sammen. Hvad får du?`,T:'Hvad bliver summen af alle pulstallene?',R:'Hvor mange slag pr. minut er der mellem den højeste og den laveste puls?',kq:K=>`Hvor mange gange var pulsen over ${K}?`},
+af:{tit:'Puls efter forskellige aktiviteter (slag pr. minut)',k0:'Aktivitet',k1:'Slag pr. min.',lab:['i hvile','efter gang','efter cykling','efter løb','efter 100 hop','efter sprint'],ting:'slag pr. minut',lo:60,hi:180,nosum:1,mix:1,gen:()=>[rnd(62,88),rnd(92,115),rnd(110,140),rnd(130,165),rnd(140,180)],pic:{s:[20,20],lo:[3,3],hi:[9,9]},e:'💓',mx:'Hvornår var pulsen højest?',mn:'Hvornår var pulsen lavest?',V:l=>`Hvad var pulsen ${l}?`,D:(a,b)=>`Hvor mange slag højere var pulsen ${a} end ${b}?`,S2:(a,b)=>`Læg pulsen ${a} og pulsen ${b} sammen. Hvad får du?`,T:'Hvad bliver summen af alle pulstallene?',R:'Hvor mange slag pr. minut er der mellem den højeste og den laveste puls?',kq:K=>`Hvor mange af målingerne er over ${K} slag pr. minut?`},
 num:NUM(L=>{const p=pick(L===1?[60,70,80,90,100]:[62,68,72,75,84,96]),m=rnd(2,L===1?5:10);return nq(`Dit hjerte slår ${p} gange i minuttet. Hvor mange slag er det på ${m} minutter?`,p*m,'Gang pulsen med antal minutter.')})},
 A:{th:'Tænk på, hvordan kroppens dele samarbejder, og hvad der sker i cellerne.',sh:'Tænk på, hvad delen gør, og hvilke andre dele den samarbejder med.',sfh:'Tænk på organsystemerne, maden og immunforsvaret.',
-tx:[['Kroppen består af celler. Celler af samme slags danner væv, fx muskelvæv. Flere slags væv danner et organ, fx hjertet, og flere organer, der samarbejder, danner et organsystem. Kredsløbet transporterer blod med ilt og næring. Åndedrætssystemet får ilt ind og kuldioxid ud. Fordøjelsessystemet nedbryder maden, så næringen kan komme ind i blodet. Nervesystemet sender signaler mellem hjerne og krop. Skelet og muskler giver støtte og bevægelse. Systemerne arbejder sammen: Når du løber, øger kredsløbet og åndedrættet tempoet, så musklerne får mere ilt.',`Hvad kaldes flere organer, der samarbejder?|Et organsystem|Et væv|En celle|Et led|Læs sætningen om organsystemer.
-Hvad er et organ?|En samling væv, der løser en opgave, fx hjertet|En enkelt celle|En knogle uden led|Et næringsstof|Læs sætningen om organer.
-Hvad gør nervesystemet?|Sender signaler mellem hjerne og krop|Nedbryder maden|Transporterer ilt|Beskytter mod smitte|Læs om nervesystemet.
+tx:[['Kroppen består af celler. Celler af samme slags danner væv, fx muskelvæv. Flere slags væv danner et organ, fx hjertet, og flere organer, der samarbejder, danner et organsystem. Kredsløbet transporterer blod med ilt og næring. Åndedrætssystemet får ilt ind og kuldioxid ud. Fordøjelsessystemet nedbryder maden, så næringen kan komme ind i blodet. Nervesystemet sender signaler mellem hjerne og krop. Skelet og muskler giver støtte og bevægelse. Systemerne arbejder sammen: Når du løber, øger kredsløbet og åndedrættet tempoet, så musklerne får mere ilt.',`Hvad kaldes flere organer, der samarbejder?|Et organsystem|Et muskelvæv|En celle|Et led|Læs sætningen om organsystemer.
+Hvad er et organ?|En samling væv, der løser en opgave, fx hjertet|En enkelt celle, der kan leve helt uden for kroppen|En knogle uden led|Et næringsstof|Læs sætningen om organer.
+Hvad gør nervesystemet?|Sender signaler mellem hjerne og krop|Nedbryder maden, så blodet kan optage den|Transporterer ilt|Beskytter mod smitte|Læs om nervesystemet.
 Hvorfor øger åndedræt og kredsløb tempoet, når du løber?|Musklerne har brug for mere ilt|Hjertet er blevet utålmodigt|Kroppen vil have mere kuldioxid|Blodet skal blive koldere|Systemerne arbejder sammen.
 Hvilket system får ilt ind og kuldioxid ud?|Åndedrætssystemet|Fordøjelsessystemet|Nervesystemet|Skelettet|Læs sætningen om åndedræt.`],
-['Fordøjelsen nedbryder maden i mindre og mindre dele. I munden tygger tænderne maden, og spyttet begynder at nedbryde stivelse. I maven bliver maden blandet med mavesyre og enzymer. Enzymer er stoffer, der sætter gang i kemiske reaktioner. I tyndtarmen bliver maden nedbrudt helt med hjælp fra galde og enzymer fra leveren og bugspytkirtlen, og næringsstofferne går gennem tarmvæggen ind i blodet. Tyktarmen optager vand. Det, kroppen ikke kan bruge, forlader kroppen som afføring. Maden indeholder energi. Fedt giver 37 kJ pr. gram, og kulhydrat og protein giver hver 17 kJ pr. gram.',`Hvad er enzymer?|Stoffer, der sætter gang i kemiske reaktioner|Stoffer, der bygger knogler|Stoffer, der farver blodet|Stoffer, der lukker sår|Læs om enzymer.
+['Fordøjelsen nedbryder maden i mindre og mindre dele. I munden tygger tænderne maden, og spyttet begynder at nedbryde stivelse. I maven bliver maden blandet med mavesyre og enzymer. Enzymer er stoffer, der får kemiske reaktioner til at gå meget hurtigere. I tyndtarmen bliver maden nedbrudt helt med hjælp fra galde og enzymer fra leveren og bugspytkirtlen, og næringsstofferne går gennem tarmvæggen ind i blodet. Tyktarmen optager vand. Det, kroppen ikke kan bruge, forlader kroppen som afføring. Maden indeholder energi. Fedt giver 37 kJ pr. gram, og kulhydrat og protein giver hver 17 kJ pr. gram.',`Hvad er enzymer?|Stoffer, der får kemiske reaktioner til at gå hurtigere|Stoffer, der gør knogler og tænder hårde og stærke|Stoffer, der giver blodet den røde farve|Stoffer, der lukker såret, når man har skåret sig|Læs om enzymer.
 Hvor går næringsstofferne over i blodet?|I tyndtarmen|I munden|I maven|I tyktarmen|Læs om tyndtarmen.
 Hvad optager tyktarmen?|Vand|Fedt|Protein|Vitaminer|Læs sætningen om tyktarmen.
 Hvilket næringsstof giver mest energi pr. gram?|Fedt|Kulhydrat|Protein|Vand|Sammenlign kJ pr. gram.
-Hvad sker der med stivelse i munden?|Spyttet begynder at nedbryde den|Mavesyren nedbryder den|Den optages i blodet|Den fører ilt|Læs om munden.`],
-['Mikroorganismer er meget små levende ting. Nogle er nyttige, men bakterier og virus kan give sygdom. Kroppens første forsvar er huden og slimhinderne, som holder smitten ude. Kommer smitten alligevel ind, angriber hvide blodlegemer den. Nogle af dem laver antistoffer, der sætter sig fast på de sygdomsfremkaldende organismer. Når kroppen har bekæmpet en sygdom, husker den den. En vaccine indeholder uskadelige dele af smitten og træner immunforsvaret, så du ikke bliver så syg, når du møder den rigtige smitte. Antibiotika virker mod bakterier, men ikke mod virus.',`Hvad er kroppens første forsvar mod smitte?|Hud og slimhinder|Knoglerne|Hjertet|Mavesækken alene|Læs tredje sætning.
+Hvad sker der med stivelse i munden?|Spyttet begynder at nedbryde den|Mavesyren nedbryder den|Den optages i blodet|Mavesyren gør den til vand i munden|Læs om munden.`],
+['Bakterier og virus er så små, at man ikke kan se dem. Bakterier er levende celler, og mange af dem er nyttige, men nogle bakterier og virus kan give sygdom. Kroppens første forsvar er huden og slimhinderne, som holder smitten ude. Kommer smitten alligevel ind, angriber hvide blodlegemer den. Nogle af dem laver antistoffer, der sætter sig fast på de sygdomsfremkaldende organismer. Når kroppen har bekæmpet en sygdom, kan immunforsvaret huske smitten. En vaccine indeholder uskadelige dele af smitten og træner immunforsvaret, så du ikke bliver så syg, når du møder den rigtige smitte. Antibiotika virker mod bakterier, men ikke mod virus.',`Hvad er kroppens første forsvar mod smitte?|Hud og slimhinder|Knoglerne|Hjertet|Mavesækken alene|Læs tredje sætning.
 Hvad gør hvide blodlegemer?|Bekæmper smitte|Transporterer ilt|Lukker sår|Danner knogler|Læs om forsvaret.
 Hvad gør en vaccine?|Træner immunforsvaret|Dræber alle bakterier i kroppen|Giver os mere energi|Erstatter blodet|Læs om vaccinen.
 Hvorfor hjælper antibiotika ikke mod en forkølelse?|Forkølelse skyldes virus|Forkølelse skyldes sten|Forkølelse skyldes vitaminer|Forkølelse skyldes varme|Antibiotika virker mod bakterier.
-Hvad er antistoffer?|Stoffer, der sætter sig fast på sygdomsfremkaldende organismer|Stoffer i maden|Stoffer, der farver huden|Stoffer i luften|Læs om hvide blodlegemer.`]],
+Hvad er antistoffer?|Stoffer, der sætter sig fast på sygdomsfremkaldende organismer|Små levende dyr i blodet, som giver kroppen en farlig sygdom|Stoffer, der farver huden|Stoffer i luften|Læs om hvide blodlegemer.`]],
 ord:`celle|den mindste byggesten i levende ting|Den mindste byggesten i en krop er en ___.
 væv|celler af samme slags, der arbejder sammen|Celler af samme slags danner ___, fx muskelvæv.
-organ|en del af kroppen af flere slags væv, der løser en opgave|Hjertet er et ___.
-organsystem|flere organer, der samarbejder om en opgave|Fordøjelsen er et ___.
-enzym|stof, der sætter gang i en kemisk reaktion|Spyttet indeholder et ___, der nedbryder stivelse.
-kredsløb|systemet af hjerte og blodkar|Blodet løber rundt i ___.
-immunforsvar|kroppens system til at bekæmpe smitte|En vaccine træner ___.
-antistof|stof, der sætter sig fast på sygdomsfremkaldende organismer|Kroppen laver et ___ mod smitten.
+organ|en del af kroppen af flere slags væv, der løser en opgave|Hjertet er et ___.|organsystem,væv
+organsystem|flere organer, der samarbejder om en opgave|Mund, mave og tarme er tilsammen et ___.|organ
+enzym|stof, der får en kemisk reaktion til at gå hurtigere|Spyttet indeholder et ___, der nedbryder stivelse.|antistof
+kredsløb|systemet af hjerte og blodkar|Hjertet og blodkarrene er kroppens ___.|organsystem
+immunforsvar|kroppens system til at bekæmpe smitte|En vaccine træner kroppens ___.
+antistof|stof, der sætter sig fast på sygdomsfremkaldende organismer|Kroppen laver et ___ mod smitten.|immunforsvar,enzym
 kilojoule|enhed for energi i mad|Fedt indeholder 37 ___ pr. gram.
-mikroorganisme|meget lille levende væsen, fx en bakterie|En bakterie er en ___.`,
+mikroorganisme|meget lille levende væsen, fx en bakterie|En bakterie lever, men er så lille, at den kun kan ses i mikroskop. Den er en ___.|celle`,
 oev:`Hvilken rækkefølge går fra mindst til størst?|Celle, væv, organ, organsystem|Organ, celle, væv, organsystem|Væv, organsystem, celle, organ|Organsystem, organ, væv, celle|Tænk på, hvad der er bygget af hvad.
-Hvad er forskellen på en arterie og en vene?|Arterier fører blod væk fra hjertet, vener fører det tilbage|Arterier fører blod tilbage, vener fører det væk|De er det samme|Arterier findes kun i lungerne|Tænk på retningen.
+Hvad er forskellen på en arterie og en vene?|Arterier fører blod væk fra hjertet, vener fører det tilbage|Arterier fører blod tilbage, vener fører det væk|Arterier har rødt blod, og vener har helt blåt blod uden ilt i|Arterier findes kun i lungerne|Tænk på retningen.
 Hvorfor er blodet iltrigt, når det forlader lungerne?|Det har optaget ilt fra luften|Det har afgivet ilt|Det har optaget kuldioxid|Det har optaget sukker|Lungerne henter ilt.
-Hvorfor er hjertet delt i to sider?|Den ene side pumper til lungerne, den anden til kroppen|Fordi det skal se pænt ud|Fordi den ene side er til vand|Fordi den ene side er til mad|Der er to kredsløb.
-Hvad sker der i musklerne under motion?|Sukker og ilt bliver brugt til energi, og der dannes kuldioxid|Der dannes kun ilt|Musklerne bruger ikke ilt|Der dannes kun sukker|Det kaldes respiration.
-Hvorfor trækker du vejret hurtigere under motion?|Der skal mere ilt ind og mere kuldioxid ud|Lungerne bliver mindre|Blodet bliver koldt|Du mister ilt gennem huden|Tænk på musklernes behov.
-Hvor meget energi giver 10 g fedt?|370 kJ|170 kJ|17 kJ|3,7 kJ|Sammenlign med oplysningen om kJ pr. gram.
-Hvorfor skal man tygge maden godt?|Så den bliver mindre, og enzymerne lettere kan nedbryde den|Så den får mere smag|Så maden bliver varm|Så tænderne bliver store|Mindre stykker nedbrydes hurtigere.
+Hvorfor er hjertet delt i to sider?|Den ene side pumper til lungerne, den anden til kroppen|Den ene side slår om dagen, og den anden side slår om natten|Fordi den ene side er til vand|Fordi den ene side er til mad|Der er to kredsløb.
+Hvad sker der i musklerne under motion?|Sukker og ilt bliver brugt til energi, og der dannes kuldioxid|Der dannes kun ilt|Musklerne laver ny ilt, som lungerne sender ud af kroppen igen|Der dannes kun sukker|Det kaldes respiration.
+Hvorfor trækker du vejret hurtigere under motion?|Der skal mere ilt ind og mere kuldioxid ud|Lungerne bliver mindre|Blodet bliver koldt og skal varmes op af luften|Du mister ilt gennem huden|Tænk på musklernes behov.
+Fedt giver 37 kJ pr. gram. Hvor meget energi giver 10 g fedt?|370 kJ|170 kJ|17 kJ|3,7 kJ|Gang antal gram med antal kJ pr. gram.
+Hvorfor skal man tygge maden godt?|Så den bliver mindre, og enzymerne lettere kan nedbryde den|Så den får mere smag, og maven kan holde fri resten af dagen|Så maden bliver varm|Så tænderne bliver store|Mindre stykker nedbrydes hurtigere.
 Hvad hjælper galde fra leveren med?|At nedbryde fedt|At nedbryde sukker|At fjerne ilt fra blodet|At opbevare vand|Leveren hjælper tyndtarmen.
-Hvorfor kan en vaccine beskytte mod en sygdom?|Immunforsvaret husker smitten og angriber hurtigere næste gang|Vaccinen dræber alle bakterier i verden|Vaccinen erstatter blodet|Vaccinen gør huden hård|Immunforsvaret lærer.
-Hvad er en refleks?|En hurtig, automatisk reaktion, der går via rygmarven|En tanke, der tager lang tid|En drøm|En bevidst beslutning|Hjernen er ikke altid med først.
-Hvad er forskellen på bakterier og virus?|Bakterier er levende celler, virus skal bruge andre celler for at formere sig|Bakterier er altid farlige, virus aldrig|Virus er større end bakterier|De er det samme|Antibiotika virker kun på det ene.
-Hvorfor er kostfibre vigtige?|De hjælper tarmene med at arbejde|De giver meget energi|De bygger knogler|De lukker sår|Fibre findes i fuldkorn og grønt.
-Hvor mange kJ giver 5 g protein og 5 g fedt tilsammen?|270 kJ|85 kJ|185 kJ|42 kJ|Regn hver for sig, og læg sammen.
+Hvorfor kan en vaccine beskytte mod en sygdom?|Immunforsvaret husker smitten og angriber hurtigere næste gang|Vaccinen dræber alle bakterier i verden|Vaccinen erstatter blodet|Vaccinen gør huden så hård, at smitten ikke kan komme ind gennem den|Immunforsvaret lærer.
+Hvad er en refleks?|En hurtig, automatisk reaktion, der går via rygmarven|En tanke, man har øvet sig på i meget lang tid|En drøm|En bevidst beslutning|Hjernen er ikke altid med først.
+Hvad er forskellen på bakterier og virus?|Bakterier er levende celler, virus skal bruge andre celler for at formere sig|Bakterier er altid farlige, virus aldrig|Virus er større end bakterier|Virus er store og kan ses med øjet, mens bakterier er så små, at de er usynlige|Antibiotika virker kun på det ene.
+Hvorfor er kostfibre vigtige?|De hjælper tarmene med at arbejde|De giver meget energi|De bygger knogler|De lukker sår, når man har skåret sig|Fibre findes i fuldkorn og grønt.
+Protein giver 17 kJ pr. gram, og fedt giver 37 kJ pr. gram. Hvor mange kJ giver 5 g protein og 5 g fedt tilsammen?|270 kJ|85 kJ|185 kJ|42 kJ|Regn hver for sig, og læg sammen.
 Hvilket organ er en del af nervesystemet?|Rygmarven|Leveren|Nyren|Tyndtarmen|Den ligger inde i rygsøjlen.
 Hvilke blodceller transporterer ilt?|De røde blodlegemer|De hvide blodlegemer|Blodpladerne|Antistofferne|Det røde farvestof binder ilt.`,
 sort:`arterierne|kredsløb|
@@ -2435,19 +2462,19 @@ bugspytkirtlen|fordøjelse
 hjernen|nervesystem|🧠
 rygmarven|nervesystem
 synsnerven|nervesystem`,
-sp:'Hvilket organsystem hører <b>{x}</b> til?',
-fors:`Du vil måle reaktionstid med en lineal: Din makker slipper linealen, og du griber den. Hvad måler du?|Hvor langt linealen falder, før du griber den|Hvor lang linealen er|Hvor hurtigt makkeren slipper|Hvor stærk du er|Jo kortere fald, desto hurtigere reaktion.
-Hvad er den uafhængige variabel, hvis du sammenligner med og uden musik?|Musik eller stilhed|Hvor langt linealen falder|Hvem der griber|Linealens farve|Det er det, du ændrer med vilje.
-Hvilke ting skal du holde ens i reaktionsforsøget?|Linealen, hånden og måden, linealen slippes på|Musikken|Faldlængden|Personens humør|Kun én ting må ændre sig.
-Tre faldlængder er 12 cm, 15 cm og 9 cm. Hvad er gennemsnittet?|12 cm|9 cm|15 cm|36 cm|Læg sammen og del med tre.
-Hvorfor skal du måle mindst tre gange?|En enkelt måling kan være tilfældig|Man må ikke måle færre gange|Man skal nå at blive træt|Forsøget skal tage tid|Det gør resultatet mere pålideligt.
-Hvad kan være en fejlkilde?|Du kan se, at makkeren er ved at slippe|Du bruger samme lineal hver gang|Du måler i cm hver gang|Du skriver alle tal ned|Hvis du kan forudsige det, måler du ikke din reaktion.
-Hvordan kan du mindske fejlkilden?|Makkeren slipper uden varsel på forskellige tidspunkter|Du lukker øjnene hele tiden|Du kigger på makkerens hånd|Makkeren slipper altid efter 3 sekunder|Gør det uforudsigeligt.
-Hvad kan du konkludere, hvis faldlængden er større med musik?|Reaktionen var langsommere med musik|Reaktionen var hurtigere med musik|Musik har ingen betydning|Linealen blev tungere|Længere fald betyder langsommere reaktion.
-Hvilken tabel er mest overskuelig?|En tabel med overskrifter for person, betingelse og faldlængde|En liste uden overskrifter|Kun gennemsnittet uden data|Kun de bedste resultater|Tabeller skal have overskrifter.
+sp:'Hvilket organsystem hører <b>{x}</b> til?',sv:c=>`Hvad hører til <b>${({kredsløb:'kredsløbet',åndedræt:'åndedrættet',fordøjelse:'fordøjelsen',nervesystem:'nervesystemet'})[c]}</b>?`,
+fors:`Du vil måle reaktionstid med en lineal: Din makker slipper linealen, og du griber den. Hvad måler du?|Hvor langt linealen falder, før du griber den|Hvor lang linealen er|Hvor hurtigt makkeren slipper|Hvor stærk du er i den hånd, som griber linealen|Jo kortere fald, desto hurtigere reaktion.
+Du måler din reaktionstid med en faldende lineal, både med og uden musik. Hvad er den uafhængige variabel?|Musik eller stilhed|Hvor langt linealen falder|Hvem der griber|Linealens farve|Det er det, du ændrer med vilje.
+Du undersøger, om musik ændrer din reaktionstid, når du griber en lineal. Hvad skal du holde ens?|Linealen, hånden og måden, linealen slippes på|Hvilken musik der bliver spillet, og hvor højt den er|Faldlængden|Hvor mange der kigger på|Kun én ting må ændre sig.
+En lineal falder 12 cm, 15 cm og 9 cm, før du griber den. Hvad er gennemsnittet?|12 cm|9 cm|15 cm|36 cm|Læg sammen og del med tre.
+Hvorfor skal du måle mindst tre gange?|En enkelt måling kan være tilfældig|Man må ikke måle færre gange|Man skal nå at blive træt|Den første måling gælder aldrig med|Det gør resultatet mere pålideligt.
+Din makker slipper en lineal, og du griber den. Hvad kan være en fejlkilde?|Du kan se, at makkeren er ved at slippe|Du bruger samme lineal hver gang|Du måler faldlængden i cm hver eneste gang|Du skriver alle tal ned|Hvis du kan forudsige det, måler du ikke din reaktion.
+Du kan se på makkeren, hvornår linealen bliver sluppet. Hvordan undgår I den fejlkilde?|Makkeren slipper uden varsel på forskellige tidspunkter|Du lukker øjnene og gætter, hvornår linealen falder ned|Du kigger på makkerens hånd|Makkeren slipper altid efter 3 sekunder|Gør det uforudsigeligt.
+Linealen falder længere, før du griber den, når der er musik. Hvad kan du konkludere?|Reaktionen var langsommere med musik|Reaktionen var hurtigere med musik|Musik har ingen betydning|Linealen blev tungere|Længere fald betyder langsommere reaktion.
+Hvilken tabel er mest overskuelig?|En tabel med overskrifter for person, betingelse og faldlængde|En liste uden overskrifter|Kun gennemsnittet uden data|En tabel, der kun viser det bedste resultat for hver person|Tabeller skal have overskrifter.
 Hvorfor kan du ikke konkludere, at alle reagerer langsommere med musik, hvis tre personer er målt?|Der er kun målt få personer|Musik er farligt|Linealen virker kun uden musik|Alle er ens|Jo flere personer, desto sikrere konklusion.`,
-gaade:`Jeg er flere organer, der samarbejder om en opgave.|Et organsystem|En celle|Et væv|En refleks
-Jeg sætter gang i kemiske reaktioner i fordøjelsen.|Et enzym|Et vitamin|En sene|En nerve
+gaade:`Jeg er flere organer, der samarbejder om en opgave.|Et organsystem|En celle|En kropsdel|En refleks
+Jeg er et stof, der får maden til at blive nedbrudt hurtigere i maven og tarmen.|Et enzym|Et vitamin|En sene|En nerve
 Jeg er kroppens forsvar, der husker sygdomme.|Immunforsvaret|Skelettet|Fordøjelsen|Kredsløbet
 Jeg er de blodceller, der fører ilt rundt.|Røde blodlegemer|Hvide blodlegemer|Blodplader|Enzymer
 Jeg er organet, der pumper blod gennem to kredsløb.|Hjertet|Leveren|Nyren|Maven`,
@@ -2464,61 +2491,61 @@ Vitaminer er en vigtig energikilde.|F|De hjælper kroppen, men giver ikke energi
 En vaccine gør, at man aldrig bliver syg.|F|Den mindsker risikoen eller gør sygdommen mildere.
 Hjerte og lunger arbejder tæt sammen.|S|Hjertet pumper blodet til lungerne for at hente ilt.
 Hjernen sender signaler gennem nerverne.|S|Nerverne er kroppens ledninger.`,
-af:{tit:'Puls under en løbetest (slag pr. minut)',k0:'Tidspunkt',k1:'Slag pr. min.',lab:['i hvile','efter 1 min.','efter 2 min.','efter 3 min.','efter 4 min.','efter 5 min.'],ting:'slag pr. minut',lo:60,hi:190,asc:1,mx:'Hvornår var pulsen højest?',mn:'Hvornår var pulsen lavest?',V:l=>`Hvad var pulsen ${l}?`,D:(a,b)=>`Hvor mange slag højere var pulsen ${a} end ${b}?`,S2:(a,b)=>`Læg pulsen ${a} og pulsen ${b} sammen. Hvad får du?`,T:'Hvad bliver summen af alle pulstallene?',R:'Hvor mange slag pr. minut er der mellem den højeste og den laveste puls?',M:'Hvad er gennemsnitspulsen af de seks målinger?',kq:K=>`Hvor mange gange var pulsen over ${K}?`},
+af:{tit:'Puls under en løbetest (slag pr. minut)',k0:'Tidspunkt',k1:'Slag pr. min.',lab:['i hvile','efter 1 min.','efter 2 min.','efter 3 min.','efter 4 min.','efter 5 min.'],ting:'slag pr. minut',lo:60,hi:190,asc:1,nosum:1,gen:()=>[rnd(62,95),rnd(100,125),rnd(120,145),rnd(135,160),rnd(150,175),rnd(160,190)],st:'Mellem hvilke to målinger steg pulsen mest?',F:K=>`Hvornår var pulsen for første gang over ${K}?`,mx:'Hvornår var pulsen højest?',mn:'Hvornår var pulsen lavest?',V:l=>`Hvad var pulsen ${l}?`,D:(a,b)=>`Hvor mange slag højere var pulsen ${a} end ${b}?`,S2:(a,b)=>`Læg pulsen ${a} og pulsen ${b} sammen. Hvad får du?`,T:'Hvad bliver summen af alle pulstallene?',R:'Hvor mange slag pr. minut er der mellem den højeste og den laveste puls?',M:'Hvad er gennemsnitspulsen af de seks målinger?',kq:K=>`Hvor mange af målingerne er over ${K} slag pr. minut?`},
 num:NUM(L=>{const k=pick([20,30,40,50]),p=pick([10,20,30]),f=pick([5,10,20]);return nq(`Et måltid indeholder ${k} g kulhydrat, ${p} g protein og ${f} g fedt. Hvor mange kJ er det? Kulhydrat og protein giver 17 kJ pr. gram, og fedt giver 37 kJ pr. gram.`,17*(k+p)+37*f,'Regn kJ ud for hvert næringsstof, og læg sammen.')})}});
 /* pH-skala: markeret værdi, spørg om syre, base eller neutral */
 const PHQ=nm((L,t,seen)=>tries(()=>{const v=pick([1,2,3,4,5,6,7,8,9,10,11,12,13]);let g='';
   for(let i=0;i<=14;i++)g+=`<rect x="${10+i*26}" y="40" width="26" height="30" fill="hsl(${i*19},70%,58%)" stroke="#fff"/><text x="${23+i*26}" y="60" font-size="12" text-anchor="middle" fill="#222">${i}</text>`;
   g+=`<polygon points="${23+v*26},36 ${15+v*26},20 ${31+v*26},20" fill="#222"/><text x="${23+v*26}" y="14" font-size="12" text-anchor="middle" fill="#222">et stof</text>`;
   const r=v<7?'en syre':v>7?'en base':'neutralt';
-  return MC('Pilen viser pH-værdien for et stof på pH-skalaen. Hvad er stoffet?',r,['en syre','en base','neutralt'],L,'Tæl, hvor pilen peger: lavere eller højere end midten, tallet 7?',{visual:SV(390,86,g)})},seen),'phq');
+  return MC('Pilen viser pH-værdien for et stof på pH-skalaen. Hvad er stoffet?',r,['en syre','en base','neutralt'],L,'Se, hvor pilen peger. Er tallet lavere eller højere end midten, som er 7?',{visual:SV(410,86,g)})},seen),'phq');
 /* ===== Del 4: Stoffer og blandinger (Basis) · Fysiske og kemiske ændringer (Avanceret) ===== */
 SK[4]={p:'Skriv om en blanding, du kan lave hjemme, fx saltvand. Skriv, hvordan du kan få stofferne skilt fra hinanden igen, og hvad der sker med partiklerne.',b:['Jeg har beskrevet en blanding og hvilke stoffer den indeholder.','Jeg har skrevet, hvordan stofferne kan skilles ad igen.'],a:['Jeg har forklaret forskellen på en fysisk og en kemisk ændring med et eksempel.','Jeg har brugt ordene partikler, reversibel og kemisk ændring rigtigt.']};
 DEL(4,{sk:'nstof',sv:{B:[PARTMIX(false)],A:[PARTMIX(true),PHQ]},
 t:['Opdag: Rene stoffer og blandinger','Lær fagordene: Blandinger og tilstande','Øv dig: Adskil en blanding','Sortér: Rent stof eller blanding?','Undersøg som en forsker: Sukker i vand','Aflæs: Sukker og temperatur','Hav det sjovt: Stoffer','Skriv selv: Fra saltvand til salt'],
 tA:['Opdag: Fysiske og kemiske ændringer','Lær fagordene: Partikler og reaktioner','Øv dig: Syrer, baser og reaktioner','Sortér: Fysisk eller kemisk?','Undersøg som en forsker: Eddike og natron','Aflæs: Ballon og natron','Hav det sjovt: Hvem er jeg?','Skriv selv: En kemisk ændring'],
 B:{th:'Tænk på, hvordan stoffet ser ud og opfører sig, og hvordan man skiller stoffer ad.',sh:'Tænk på, om det består af én slags stof, eller om flere stoffer er blandet sammen.',sfh:'Tænk på stoffer, blandinger og tilstandsformer.',
-tx:[['Alt omkring os er stof. Et rent stof består kun af én slags stof, fx destilleret vand, sukker, guld eller jern. En blanding består af to eller flere stoffer, som godt kan skilles fra hinanden igen. Luft er en blanding af mest kvælstof og ilt. Saltvand er en blanding af salt og vand. Når et stof forsvinder ind i en væske og ikke kan ses mere, siger man, at det er opløst. Saltvand er en opløsning. Når der ikke kan opløses mere, er opløsningen mættet. Sukker opløses hurtigere i varmt vand end i koldt, og hurtigere, hvis man rører rundt.',`Hvad er en blanding?|To eller flere stoffer, som kan skilles fra hinanden|Kun ét stof|En slags metal|Et stof, der aldrig kan skilles|Læs anden og tredje sætning.
-Hvilket af disse er en blanding?|Luft|Guld|Destilleret vand|Jern|Læs om luft.
-Hvad betyder det, at sukker er opløst i vand?|Sukkeret kan ikke ses mere, men er stadig i vandet|Sukkeret er forsvundet helt|Sukkeret er blevet til vand|Sukkeret er blevet til luft|Læs sætningen om opløsning.
-Hvornår er en opløsning mættet?|Når der ikke kan opløses mere|Når den er kold|Når den er klar|Når den er tom|Læs om mættet.
+tx:[['Alt omkring os er stof. Et rent stof består kun af én slags stof, fx destilleret vand, sukker, guld eller jern. En blanding består af to eller flere stoffer, som godt kan skilles fra hinanden igen. Luft er en blanding af mest kvælstof og ilt. Saltvand er en blanding af salt og vand. Når et stof fordeler sig så fint i en væske, at det ikke kan ses mere, siger man, at det er opløst. Saltvand er en opløsning. Når der ikke kan opløses mere, er opløsningen mættet. Sukker opløses hurtigere i varmt vand end i koldt, og hurtigere, hvis man rører rundt.',`Hvad er en blanding?|To eller flere stoffer, som kan skilles fra hinanden|Et stof, som kun har én slags partikler hele vejen igennem|En slags metal|Et stof, der aldrig kan skilles|Læs anden og tredje sætning.
+Hvilket af disse er en blanding?|Luft|Guld|Destilleret vand|Jern|Læs sætningerne om blandinger.
+Hvad betyder det, at sukker er opløst i vand?|Sukkeret kan ikke ses mere, men er stadig i vandet|Sukkeret er forsvundet helt|Sukkeret er blevet til vand|Sukkeret er steget op af glasset som små bobler af luft|Læs sætningen om opløsning.
+Hvornår er en opløsning mættet?|Når der ikke kan opløses mere|Når den er kold|Når den er klar|Når alt sukker er forsvundet|Læs om mættet.
 Hvad får sukker til at opløses hurtigere?|Varmt vand og omrøring|Koldt vand og ingen omrøring|Et låg på glasset|At vente en time uden at røre|Læs den sidste sætning.`],
 ['Blandinger kan skilles ad med forskellige metoder. Sand og sten kan sigtes fra hinanden, fordi stykkerne har forskellig størrelse. Sand i vand kan filtreres med et kaffefilter, så sandet bliver tilbage i filteret. Jern kan trækkes ud af en blanding med en magnet. Saltvand kan inddampes: Vandet bliver til damp, og saltet bliver tilbage. Ved destillation opvarmer man saltvand og køler dampen ned igen, så man får rent vand. Man vælger altid den metode, der passer til de stoffer, man vil skille.',`Hvordan kan man skille sand og sten?|Ved at sigte|Ved at inddampe|Ved at brænde|Ved at fryse|Størrelsen er forskellig.
 Hvad bliver tilbage, når man inddamper saltvand?|Salt|Vand|Ilt|Sand|Læs sætningen om inddampning.
 Hvilken metode skiller jern fra sand?|En magnet|Et filter|En sigte|En lup|Jern er magnetisk.
-Hvad bruger man et kaffefilter til i et forsøg?|At filtrere sand fra vand|At opløse salt|At smelte is|At måle temperatur|Læs om filtrering.
+Hvad bruger man et kaffefilter til i et forsøg?|At filtrere sand fra vand|At opløse salt|At smelte is til flydende vand|At måle temperatur|Læs om filtrering.
 Hvad får man ved destillation af saltvand?|Rent vand|Mere salt|Sand|Jern|Dampen køles ned.`],
-['Et stof kan være fast, flydende eller en luftart. Is er vand i fast form, flydende vand er en væske, og vanddamp er en luftart. Is smelter ved 0 °C, og vand koger ved 100 °C. Når vanddamp bliver afkølet, kondenserer det til dråber. Når en væske bliver til damp, kaldes det fordampning. Massefylden fortæller, hvor meget et stof vejer pr. volumen. Vand har en massefylde på 1 g/cm³. Stoffer med mindre massefylde end vand flyder, og stoffer med større massefylde synker. Isterninger flyder, fordi is har lidt mindre massefylde end flydende vand. Olie flyder på vand, mens jern og sten synker.',`Ved hvilken temperatur smelter is?|0 °C|10 °C|50 °C|100 °C|Læs anden sætning.
-Hvad kalder man det, når vanddamp bliver til dråber?|Kondensering|Fordampning|Smeltning|Opløsning|Læs tredje sætning.
-Hvad betyder massefylde?|Hvor meget et stof vejer pr. volumen|Hvor varmt et stof er|Hvor hurtigt et stof opløses|Hvor farverigt et stof er|Læs om massefylde.
-Hvad sker der med et stof med større massefylde end vand?|Det synker|Det flyder|Det opløses altid|Det fordamper|Læs den næste sætning.
-Hvorfor flyder isterninger i et glas vand?|Is har lidt mindre massefylde end flydende vand|Is er lettere end luft|Is er varmere end vand|Is er opløst i vandet|Læs om massefylden.`]],
-ord:`blanding|to eller flere stoffer, der er blandet sammen|Luft er en ___.
+['Et stof kan være fast, flydende eller en luftart. Is er vand i fast form, flydende vand er en væske, og vanddamp er en luftart. Is smelter ved 0 °C, og vand koger ved 100 °C. Når vanddamp bliver afkølet, kondenserer det til dråber. Når en væske bliver til damp, kaldes det fordampning. Massefylden fortæller, hvor meget et stof vejer pr. volumen. Vand har en massefylde på 1 g/cm³. Stoffer med mindre massefylde end vand flyder, og stoffer med større massefylde synker. Isterninger flyder, fordi is har lidt mindre massefylde end flydende vand. Olie flyder på vand, mens jern og sten synker.',`Ved hvilken temperatur smelter is?|0 °C|10 °C|50 °C|100 °C|Læs tredje sætning.
+Hvad kalder man det, når vanddamp bliver til dråber?|Kondensering|Fordampning|Smeltning|Opløsning|Læs fjerde sætning.
+Hvad betyder massefylde?|Hvor meget et stof vejer pr. volumen|Hvor varmt et stof er, når det smelter|Hvor hurtigt et stof opløses|Hvor farverigt et stof er|Læs om massefylde.
+Hvad sker der med et stof med større massefylde end vand?|Det synker|Det flyder|Det opløses altid|Det fordamper|Læs sætningen, der nævner større massefylde.
+Hvorfor flyder isterninger i et glas vand?|Is har lidt mindre massefylde end flydende vand|Is er lettere end luft|Is er varmere end det vand, den ligger i|Is er opløst i vandet|Læs om massefylden.`]],
+ord:`blanding|to eller flere stoffer, der er blandet sammen|Luft er en ___.|opløsning
 rent stof|stof, der kun består af én slags stof|Guld er et ___.
-opløsning|blanding, hvor et stof er helt fordelt i en væske|Saltvand er en ___.
+opløsning|blanding, hvor et stof er helt fordelt i en væske|Saltvand er en ___.|blanding
 mættet|når der ikke kan opløses mere|Hvis du hælder for meget salt i, bliver opløsningen ___.
 filtrere|lade en væske løbe gennem et filter, så faste stykker bliver tilbage|Man kan ___ sand fra vand med et kaffefilter.
-inddampe|lade væsken fordampe, så det opløste stof bliver tilbage|Man kan ___ saltvand for at få salt.
+inddampe|lade væsken fordampe, så det opløste stof bliver tilbage|Man kan ___ saltvand for at få salt.|fordampe,filtrere,kondensere
 destillation|opvarmning af en væske og afkøling af dampen for at få den rene væske|Ved ___ kan man få drikkevand af havvand.
-fordampe|at en væske bliver til luftart|Vand kan ___, når det bliver varmt.
+fordampe|at en væske bliver til luftart|Vand kan ___, når det bliver varmt.|inddampe
 kondensere|at damp bliver til væske|Dampen kan ___ på et koldt spejl.
 massefylde|hvor meget et stof vejer pr. volumen|Stoffer med lav ___ flyder på vand.`,
 oev:`Hvilket er et rent stof?|Guld|Luft|Saltvand|Mælk|Rene stoffer består af én slags.
 Hvilket er en blanding?|Saltvand|Jern|Destilleret vand|Sukker|Der er to stoffer.
 Hvad sker der med sukker i varmt vand?|Det opløses hurtigere|Det opløses langsommere|Det bliver til salt|Det bliver til luft|Varme sætter fart på partiklerne.
-Hvordan får man salt ud af havvand?|Ved at lade vandet fordampe|Ved at hælde det gennem en sigte|Ved at bruge en magnet|Ved at fryse det|Vandet forsvinder, saltet bliver.
+Hvordan får man salt ud af havvand?|Ved at lade vandet fordampe|Ved at hælde det gennem en sigte|Ved at bruge en magnet|Ved at ryste det|Vandet forsvinder, saltet bliver.
 Hvilken metode skiller sand og vand?|Filtrering|Magnet|Sigtning|Smeltning|Sandet bliver i filteret.
-Hvad er luft?|En blanding af luftarter|Et rent stof|En væske|Et fast stof|Der er mest kvælstof og ilt.
+Hvad er luft?|En blanding af luftarter|Et rent stof|En væske, der er usynlig|Et fast stof|Der er mest kvælstof og ilt.
 Hvad sker der med en isterning ved stuetemperatur?|Den smelter til vand|Den fordamper straks|Den bliver til sand|Den bliver større|Is smelter over 0 °C.
 Hvad kaldes det, når vand fryser til is?|At størkne|At fordampe|At smelte|At opløses|Væske bliver til fast stof.
 Hvilket stof flyder på vand?|Olie|Sten|Jern|Guld|Massefylden er mindre end vands.
 Hvilket stof synker i vand?|En jernskrue|Et stykke træ|Olie|En isterning|Jern har større massefylde end vand.
-Hvorfor dugger et koldt glas udenpå en varm dag?|Vanddamp fra luften kondenserer på glasset|Vand siver gennem glasset|Glasset smelter|Glasset fordamper|Damp bliver til dråber på noget koldt.
+Hvorfor dugger et koldt glas udenpå en varm dag?|Vanddamp fra luften kondenserer på glasset|Vand siver gennem glasset|Glasset smelter en lille smule i varmen|Glasset fordamper|Damp bliver til dråber på noget koldt.
 Hvad er vands kogepunkt?|100 °C|0 °C|37 °C|212 °C|Det er der, vand bliver til damp.
-Hvorfor rører man rundt, når man opløser sukker?|Sukkeret fordeles og opløses hurtigere|Så vandet bliver koldt|Så sukkeret bliver til salt|Så vandet fordamper|Omrøring hjælper.
-Hvilken blanding kan skilles med en magnet?|Jernspåner og sand|Salt og vand|Sukker og vand|Luft|Kun jern er magnetisk.
+Hvorfor rører man rundt, når man opløser sukker?|Sukkeret fordeles og opløses hurtigere|Så vandet bliver koldt|Så sukkeret bliver til salt|Så vandet fordamper op af glasset|Omrøring hjælper.
+Hvilken blanding kan skilles med en magnet?|Jernspåner og sand|Salt og vand|Sukker og vand|Mælk og vand|En magnet trækker i jern, men ikke i salt, sukker og sand.
 Hvilket redskab bruger du til at måle volumen af en væske?|Et måleglas|En lineal|Et stopur|Et termometer|Det måles i milliliter.
-Hvad sker der, når man koger saltvand længe?|Vandet fordamper, og saltet bliver tilbage|Saltet fordamper også|Der bliver mere vand|Saltet bliver til sukker|Salt fordamper ikke ved 100 °C.`,
+Hvad sker der, når man koger saltvand længe?|Vandet fordamper, og saltet bliver tilbage|Saltet fordamper, og kun vandet bliver tilbage|Der bliver mere vand|Saltet bliver til sukker|Salt fordamper ikke ved 100 °C.`,
 sort:`guld|rent stof|🥇
 jern|rent stof
 destilleret vand|rent stof|💧
@@ -2530,24 +2557,24 @@ mælk|blanding|🥛
 jord|blanding
 sodavand|blanding|🥤
 müsli|blanding|🥣`,
-sp:'Er <b>{x}</b> et rent stof eller en blanding?',
+sp:'Er <b>{x}</b> et rent stof eller en blanding?',sv:c=>`Hvad er <b>${c==='blanding'?'en blanding':'et rent stof'}</b>?`,
 fors:`Du vil undersøge, om sukker opløses hurtigere i varmt vand end i koldt. Hvad er den ændrede faktor?|Vandets temperatur|Mængden af sukker|Glassets størrelse|Hvor lang tid det tager|Det er det, du ændrer med vilje.
-Hvad måler du i sukkerforsøget?|Hvor lang tid sukkeret er om at opløses|Vandets temperatur|Mængden af sukker|Glassets farve|Det er resultatet.
-Hvad skal være ens i begge glas?|Mængden af sukker og vand og måden, du rører på|Vandets temperatur|Hvor hurtigt det opløses|Hvem der rører|Kun temperaturen må være forskellig.
-Tiderne er 40 sekunder i varmt vand og 95 sekunder i koldt. Hvad er forskellen?|55 sekunder|135 sekunder|45 sekunder|40 sekunder|Træk det mindste fra det største.
-Hvilken konklusion passer til tiderne 40 og 95 sekunder?|Sukker opløses hurtigere i varmt vand|Sukker opløses hurtigere i koldt vand|Temperaturen betyder ikke noget|Sukker kan ikke opløses|Den korteste tid er den hurtigste opløsning.
-Hvorfor gentager du forsøget?|For at få et mere sikkert resultat|Fordi det er sjovt|Fordi det første forsøg ikke tæller|Fordi sukker ikke opløses første gang|Gentagelser mindsker fejl.
+Du undersøger, om sukker opløses hurtigere i varmt vand end i koldt. Hvad måler du?|Hvor lang tid sukkeret er om at opløses|Vandets temperatur|Mængden af sukker|Hvem der rører i glasset med skeen|Det er resultatet.
+Du opløser sukker i et glas varmt og et glas koldt vand og tager tid. Hvad skal være ens i begge glas?|Mængden af sukker og vand og måden, du rører på|Vandets temperatur|Hvor hurtigt sukkeret opløses, og hvor sødt vandet smager|Hvem der rører|Kun temperaturen må være forskellig.
+Sukker er 40 sekunder om at blive opløst i varmt vand og 95 sekunder i koldt. Hvad er forskellen?|55 sekunder|135 sekunder|45 sekunder|40 sekunder|Træk det mindste fra det største.
+Sukkeret var opløst efter 40 sekunder i varmt vand og efter 95 sekunder i koldt. Hvilken konklusion passer?|Sukker opløses hurtigere i varmt vand|Sukker opløses hurtigere i koldt vand|Temperaturen betyder ikke noget|Sukker kan ikke opløses|Den korteste tid er den hurtigste opløsning.
+Du måler, hvor hurtigt sukker bliver opløst. Hvorfor gentager du forsøget?|For at få et mere sikkert resultat|Fordi det er sjovt|Fordi det første forsøg ikke tæller|Fordi sukker ikke opløses første gang|Gentagelser mindsker fejl.
 Hvorfor må du aldrig smage på stoffer i et forsøg, medmindre en voksen siger det?|Stoffet kan være farligt|Fordi det smager dårligt|Fordi det er for dyrt|Fordi det er koldt|Sikkerhed kommer først.
-Hvilket redskab måler vandets temperatur?|Et termometer|En lineal|Et stopur|En vægt|Det måler grader.
-Hvad skal du gøre, når forsøget kræver varmt vand?|Bede en voksen hjælpe med at varme det|Selv koge vand alene|Bruge åben ild uden hjælp|Hælde det ud på bordet|Varmt vand kan skolde.
-Hvad er en hypotese her?|Jeg tror, at sukker opløses hurtigere i varmt vand|Sukker er hvidt|Der er 20 gram sukker|Sukker smager sødt|En hypotese er et gæt.`,
-gaade:`Jeg er en blanding af salt og vand.|Saltvand|Guld|Jern|Ilt
+Hvilket redskab måler vandets temperatur?|Et termometer|En lineal|Et stopur|En fjedervægt|Det måler grader.
+Hvad skal du gøre, når forsøget kræver varmt vand?|Bede en voksen hjælpe med at varme det|Koge vandet alene, når ingen ser på det|Bruge åben ild uden hjælp|Hælde det ud på bordet|Varmt vand kan skolde.
+Du vil opløse sukker i varmt og i koldt vand. Hvad er en hypotese?|Jeg tror, at sukker opløses hurtigere i varmt vand|Sukker er hvidt|Der er 20 gram sukker i hvert af de to glas vand|Sukker smager sødt|En hypotese er et gæt.`,
+gaade:`Jeg er en blanding af salt og vand.|Saltvand|Guld|Jern|Kobbertråd
 Jeg er det, der sker, når damp bliver til dråber på et koldt glas.|Kondensering|Fordampning|Smeltning|Opløsning
 Jeg hjælper dig med at få sand ud af vand.|Et filter|En magnet|En lup|En lineal
 Jeg er flydende, fedtet og flyder oven på vand.|Olie|Sten|Jern|Guld
 Jeg er en luftart, som du trækker ind, og som vi har brug for.|Ilt|Sand|Salt|Olie`,
-hvem:`Jeg er, når der ikke kan opløses mere i en væske.|Mættet|Smeltet|Fordampet|Tør
-Jeg er, når et stof er helt fordelt i en væske.|En opløsning|Et rent stof|En luftart|Et filter
+hvem:`Jeg er ordet for en opløsning, hvor der ikke kan opløses mere.|Mættet|Smeltet|Fordampet|Tør
+Jeg er en væske, hvor et stof er helt fordelt, så du ikke kan se det.|En opløsning|Et rent stof|En luftart|Et filter
 Jeg er vands kogepunkt.|100 °C|0 °C|37 °C|50 °C
 Jeg viser, hvor meget et stof vejer pr. volumen.|Massefylde|Temperatur|Tid|Farve`,
 sf:`Luft er en blanding af luftarter.|S|Der er mest kvælstof og ilt.
@@ -2559,49 +2586,49 @@ Sukker opløses langsommere i varmt vand.|F|Det opløses hurtigere.
 En magnet kan trække jern ud af sand.|S|Jern er magnetisk, sand er ikke.
 Vand koger ved 100 °C.|S|Ved normalt lufttryk.
 Damp er flydende vand.|F|Damp er vand som luftart.`,
-af:{tit:'Tid til at opløse en teskefuld sukker (sekunder)',k0:'Temperatur',k1:'Sekunder',lab:['10 °C','20 °C','30 °C','40 °C','50 °C','60 °C'],pre:'ved ',ting:'sekunder',lo:10,hi:120,desc:1,pic:{s:[10,10],lo:[2,2],hi:[12,12]},e:'⏱️',mx:'Ved hvilken temperatur tog det længst tid?',mn:'Ved hvilken temperatur tog det kortest tid?',V:l=>`Hvor mange sekunder tog det ved ${l}?`,D:(a,b)=>`Hvor mange sekunder længere tog det ved ${a} end ved ${b}?`,S2:(a,b)=>`Læg tiderne ved ${a} og ${b} sammen. Hvad får du?`,T:'Hvor mange sekunder blev der brugt i alt?',R:'Hvor stor er forskellen på den længste og den korteste tid?',kq:K=>`Ved hvor mange temperaturer tog det mere end ${K} sekunder?`},
-num:NUM(L=>{const V=pick([5,10,20,25]),r=pick([2,3,5,8]),n=pick(['aluminium','kobber','bly','en sten']);return nq(`Et stykke materiale vejer ${V*r} g og fylder ${V} cm³. Massefylde er masse delt med volumen. Hvad er massefylden i g/cm³?`,r,'Del massen med volumen.')})},
+af:{tit:'Tid til at opløse en teskefuld sukker (sekunder)',k0:'Temperatur',k1:'Sekunder',lab:['10 °C','20 °C','30 °C','40 °C','50 °C','60 °C'],pre:'ved ',ting:'sekunder',lo:10,hi:120,desc:1,st:'Mellem hvilke to temperaturer faldt tiden mest?',pic:{s:[10,10],lo:[2,2],hi:[12,12]},e:'⏱️',mx:'Ved hvilken temperatur tog det længst tid?',mn:'Ved hvilken temperatur tog det kortest tid?',V:l=>`Hvor mange sekunder tog det ved ${l}?`,D:(a,b)=>`Hvor mange sekunder længere tog det ved ${a} end ved ${b}?`,S2:(a,b)=>`Læg tiderne ved ${a} og ${b} sammen. Hvad får du?`,T:'Hvor mange sekunder blev der brugt i alt?',R:'Hvor stor er forskellen på den længste og den korteste tid?',kq:K=>`Ved hvor mange temperaturer tog det mere end ${K} sekunder?`},
+num:NUM(L=>{const V=pick([5,10,20,25]),r=pick([2,3,5,8]);return nq(`Et stykke af et ukendt metal vejer ${V*r} g og fylder ${V} cm³. Massefylde er masse delt med volumen. Hvad er massefylden i g/cm³?`,r,'Del massen med volumen.')})},
 A:{th:'Tænk på, om der dannes nye stoffer, og hvad der sker med partiklerne.',sh:'Spørg dig selv: Er der kommet et helt nyt stof med nye egenskaber, eller er det bare ændret i form eller tilstand?',sfh:'Tænk på partikler, nye stoffer og massens bevarelse.',
 tx:[['Når et stof ændrer sig, kan det være en fysisk eller en kemisk ændring. Ved en fysisk ændring dannes der ikke nye stoffer. Is, der smelter, er stadig vand, og sukker, der opløses, er stadig sukker. Mange fysiske ændringer kan gå tilbage igen. De er reversible. Ved en kemisk ændring dannes der nye stoffer med andre egenskaber. Når træ brænder, bliver det til aske og gasser, og når jern ruster, dannes rust af jern, ilt og vand. Kemiske ændringer er ofte irreversible, altså umulige at gå tilbage. Tegn på en kemisk ændring er bobler af gas, farveskift, varme eller lys, eller at der dannes et bundfald.',`Hvad sker der ved en fysisk ændring?|Der dannes ikke nye stoffer|Der dannes nye stoffer|Stoffets masse forsvinder|Stoffet bliver altid farligt|Læs anden sætning.
 Hvilket eksempel er en kemisk ændring?|Træ, der brænder|Is, der smelter|Sukker, der opløses|Papir, der rives i stykker|Der dannes aske og gasser.
 Hvad betyder reversibel?|Kan gå tilbage igen|Kan aldrig gå tilbage|Er farlig|Er kemisk|Tænk på is, der smelter og fryser.
 Hvilket er et tegn på en kemisk ændring?|Der dannes bobler af gas|Isen smelter|Sukkeret opløses|Papiret rives i stykker|Læs den sidste sætning.
-Hvad dannes, når jern ruster?|Rust af jern, ilt og vand|Mere jern|Kun vand|Kun ilt|Læs om rust.`],
-['Alle stoffer består af små partikler. I et fast stof sidder partiklerne tæt og vibrerer på deres plads. I en væske kan de glide forbi hinanden, og i en gas flyver de rundt med stor afstand. Når et fast stof smelter, eller en væske fordamper, ændrer partiklerne sig ikke, men de bevæger sig mere og er længere fra hinanden. Ved opløsning blander partiklerne sig, så sukkeret fordeles ud mellem vandets partikler. Massen bliver bevaret: Opløser du 10 g sukker i 100 g vand, vejer opløsningen 110 g. Også ved kemiske reaktioner forsvinder massen ikke. Hvis en gas slipper ud, ser det blot ud, som om massen bliver mindre.',`Hvordan sidder partiklerne i et fast stof?|Tæt og vibrerer på deres plads|Langt fra hinanden og flyver rundt|Glider frit forbi hinanden|De findes ikke|Læs anden sætning.
-Hvad sker der med partiklerne, når en væske fordamper?|De bevæger sig mere og kommer længere væk fra hinanden|De forsvinder|De bliver til nye partikler|De klumper sig sammen|Læs sætningen om smeltning og fordampning.
+Hvad dannes, når jern ruster?|Rust af jern, ilt og vand|Mere jern|Kun vand|Kun ilt fra jernets overflade|Læs om rust.`],
+['Alle stoffer består af små partikler. I et fast stof sidder partiklerne tæt og vibrerer på deres plads. I en væske kan de glide forbi hinanden, og i en gas flyver de rundt med stor afstand. Når et fast stof smelter, eller en væske fordamper, ændrer partiklerne sig ikke, men de bevæger sig mere og kommer som regel længere fra hinanden. Ved opløsning blander partiklerne sig, så sukkeret fordeles ud mellem vandets partikler. Massen bliver bevaret: Opløser du 10 g sukker i 100 g vand, vejer opløsningen 110 g. Også ved kemiske reaktioner forsvinder massen ikke. Hvis en gas slipper ud, ser det blot ud, som om massen bliver mindre.',`Hvordan sidder partiklerne i et fast stof?|Tæt og vibrerer på deres plads|Langt fra hinanden og flyver rundt|Glider frit forbi hinanden|De findes ikke|Læs anden sætning.
+Hvad sker der med partiklerne, når en væske fordamper?|De bevæger sig mere og kommer længere væk fra hinanden|De forsvinder helt, så der er færre partikler til sidst|De bliver til nye partikler|De klumper sig sammen|Læs sætningen om smeltning og fordampning.
 Hvor meget vejer opløsningen, hvis 10 g sukker opløses i 100 g vand?|110 g|90 g|100 g|1000 g|Massen bevares.
-Hvorfor kan en kage i en åben skål virke lettere efter bagning?|En gas slipper ud|Massen forsvinder ud af ingenting|Kagen er lavet af luft|Mel er tungere uden vand|Læs den sidste sætning.
+Hvorfor vejer en kage mindre efter bagning, end dejen gjorde før?|Vanddamp og andre gasser slipper ud|Massen forsvinder ud af ingenting|Kagen er lavet af luft|Varmen fra ovnen får vægten til at vise forkert|Læs den sidste sætning.
 Hvilken stoftilstand har partikler, der flyver rundt med stor afstand?|Gas|Væske|Fast stof|Is|Læs om partiklerne.`],
-['Mange stoffer er syrer eller baser. Syrer smager surt, fx citronsaft og eddike. Baser føles glatte, fx sæbe og natron. pH-skalaen går fra 0 til 14. Under 7 er det en syre, 7 er neutralt, og over 7 er det en base. Rent vand har pH 7. Man kan vise pH med en indikator som rødkålssaft, der bliver rødlig i syre og blågrøn i base. Når eddike og natron blandes, bobler det kraftigt, fordi der dannes kuldioxid. Det er en kemisk reaktion. Smag aldrig på ukendte stoffer, og lav kun forsøg sammen med en voksen.',`Hvad er pH for rent vand?|7|0|14|3|Det er neutralt.
+['Mange stoffer er syrer eller baser. Syrer smager surt, fx citronsaft og eddike. Baser føles glatte, fx sæbe og natron. pH-skalaen går fra 0 til 14. Under 7 er det en syre, 7 er neutralt, og over 7 er det en base. Rent vand har pH 7. Man kan vise pH med en indikator som rødkålssaft, der bliver rødlig i syre og blågrøn i base. Når eddike og natron blandes, bobler det kraftigt, fordi der dannes kuldioxid. Det er en kemisk reaktion. Stærke syrer og baser kan ætse. Smag derfor aldrig på ukendte stoffer, rør ikke ved dem, og lav kun forsøg sammen med en voksen.',`Hvad er pH for rent vand?|7|0|14|3|Det er neutralt.
 Hvilket af stofferne er en syre?|Eddike|Sæbe|Natron|Rent vand|Syrer smager surt.
-Hvad sker der, når eddike og natron blandes?|Det bobler, fordi der dannes kuldioxid|Der dannes ilt og varme|Der sker ikke noget|Alt bliver til vand|Læs om reaktionen.
+Hvad sker der, når eddike og natron blandes?|Det bobler, fordi der dannes kuldioxid|Der dannes ilt og varme|Eddiken fryser, fordi natron er koldt|Alt bliver til vand|Læs om reaktionen.
 Hvilken farve får rødkålssaft i en syre?|Rødlig|Blågrøn|Gul|Sort|Læs om indikatoren.
 Hvad betyder en pH-værdi under 7?|Det er en syre|Det er en base|Det er neutralt|Det er rent vand|Læs om skalaen.`]],
 ord:`fysisk ændring|ændring, hvor der ikke dannes nye stoffer|Is, der smelter, er en ___.
 kemisk ændring|ændring, hvor der dannes nye stoffer|At bage brød er en ___.
-reversibel|som kan gå tilbage til udgangspunktet|At smelte is er en ___ ændring.
-irreversibel|som ikke kan gå tilbage til udgangspunktet|At stege et æg er en ___ ændring.
-partikel|en meget lille del, som stoffer er bygget af|Alle stoffer består af små ___.
+reversibel|som kan gå tilbage til udgangspunktet|At smelte is er en ___ ændring.|fysisk ændring,kemisk ændring
+irreversibel|som ikke kan gå tilbage til udgangspunktet|At stege et æg er en ___ ændring.|fysisk ændring,kemisk ændring
+partikel|en meget lille del, som stoffer er bygget af|Vand er bygget af mange små dele. Én af dem kaldes en ___.
 bundfald|fast stof, der dannes i en væske ved en kemisk reaktion|Der dannedes et ___ i glasset.
 indikator|stof, der skifter farve efter syre eller base|Rødkålssaft er en ___.
-syre|stof med pH under 7, som smager surt|Citronsaft er en ___.
-base|stof med pH over 7, som føles glat|Sæbe er en ___.
+syre|stof med pH under 7, fx eddike|Citronsaft er en ___.
+base|stof med pH over 7, fx sæbevand|Sæbe er en ___.
 massebevarelse|princippet om, at den samlede masse er den samme før og efter|___ betyder, at massen ikke forsvinder.`,
 oev:`Hvilken ændring er fysisk?|Vand fryser til is|Træ brænder|Jern ruster|Mælk bliver sur|Der dannes ikke nye stoffer.
 Hvilken ændring er kemisk?|En kage bages|Is smelter|Salt opløses i vand|Et papirark klippes i stykker|Der dannes nye stoffer.
 Hvilken ændring er irreversibel?|At stege et æg|At smelte chokolade|At fryse vand|At opløse salt i vand|Kan et stegt æg blive rå igen?
 Hvilken ændring er reversibel?|At smelte smør|At brænde papir|At bage brød|At stege kød|Kan det gå tilbage ved afkøling?
-Hvordan kan man få salt tilbage fra saltvand?|Ved at lade vandet fordampe|Ved at fryse det|Ved at ryste det|Ved at tilsætte sukker|Det er en fysisk ændring.
-Hvad viser bobler, når man blander eddike og natron?|Der dannes en ny gas, så det er en kemisk reaktion|Der sker en fysisk ændring|Eddiken bliver til vand|Natronen bliver til sand|Nye stoffer dannes.
-Du vejer 50 g eddike og 10 g natron i et lukket glas. Hvad vejer det efter reaktionen?|60 g|50 g|10 g|40 g|Massen bevares i et lukket system.
-Hvorfor virker massen mindre, hvis glasset er åbent?|En gas slipper ud|Massen forsvinder|Natron bliver lettere|Vægten går i stykker|Luften tager noget med.
-Hvilket udsagn om partikler er rigtigt?|De er tættere sammen i et fast stof end i en gas|De står stille i en gas|De er størst i en væske|De findes ikke i fast stof|Tænk på afstanden.
+Hvordan kan man få salt tilbage fra saltvand?|Ved at lade vandet fordampe|Ved at fryse det til isterninger|Ved at ryste det|Ved at tilsætte sukker|Det er en fysisk ændring.
+Hvad viser bobler, når man blander eddike og natron?|Der dannes en ny gas, så det er en kemisk reaktion|Der sker en fysisk ændring|Eddiken er blevet til vand, og natronen er væk|Natronen bliver til sand|Nye stoffer dannes.
+Du blander 50 g eddike og 10 g natron i en flaske med en ballon over åbningen, så ingen gas slipper ud. Hvad vejer stofferne tilsammen efter reaktionen?|60 g|50 g|10 g|40 g|Intet er sluppet ud. Tænk på, om massen så kan ændre sig.
+Eddike og natron reagerer i et åbent glas på en vægt. Hvorfor viser vægten mindre bagefter?|En gas slipper ud|Massen forsvinder|Natron bliver lettere|Vægten går i stykker|Hvad bliver der dannet, og hvor kan det komme hen?
+Hvilket udsagn om partikler er rigtigt?|De er tættere sammen i et fast stof end i en gas|De står helt stille både i væsker og i gasser|De er størst i en væske|De findes ikke i fast stof|Tænk på afstanden.
 Hvad sker der med partiklerne, når en væske opvarmes?|De bevæger sig hurtigere|De bevæger sig langsommere|De holder op med at bevæge sig|De bliver til et nyt stof|Varme giver bevægelse.
 Hvilken pH har en base?|Over 7|Under 7|Præcis 7|Under 0|Skalaen går fra 0 til 14.
 Hvilket stof er mest sandsynligt en base?|Sæbevand|Citronsaft|Eddike|Mavesyre|Baser føles glatte.
-Hvad er en indikator?|Et stof, der skifter farve efter syre eller base|Et redskab til at måle masse|Et redskab til at måle tid|En ny slags metal|Rødkålssaft er et eksempel.
+Hvad er en indikator?|Et stof, der skifter farve efter syre eller base|Et redskab til at måle masse|Et redskab til at måle tid|Et stof, der altid gør vandet surt og rødt|Rødkålssaft er et eksempel.
 Hvorfor ruster en jernstang hurtigere i fugtig luft?|Rust kræver både ilt og vand|Jern bliver mere magnetisk|Vand fjerner ilt|Luft er varm|Hvilke ting skal jern bruge for at ruste?
-Hvordan kan man forhindre rust?|Ved at lægge maling eller et andet lag på jernet|Ved at lade jernet stå i vand|Ved at varme jernet|Ved at skrabe jernet|Ilt og vand må ikke nå jernet.
+Hvordan kan man forhindre rust?|Ved at lægge maling eller et andet lag på jernet|Ved at lade jernet stå i vand|Ved at varme jernet op og lægge det ud i regnen|Ved at skrabe jernet|Ilt og vand må ikke nå jernet.
 Hvad viser det, at brød bliver mørkt og får ny duft i en brødrister?|En kemisk ændring|En fysisk ændring|En opløsning|En blanding|Farveskift og ny duft viser nye stoffer.`,
 sort:`is smelter|en fysisk ændring|🧊
 sukker opløses i vand|en fysisk ændring
@@ -2614,17 +2641,17 @@ et æg steges|en kemisk ændring|🍳
 en kage bages|en kemisk ændring|🎂
 mælk bliver sur|en kemisk ændring
 fyrværkeri eksploderer|en kemisk ændring|🎆`,
-sp:'Er det en fysisk eller en kemisk ændring? <b>{x}</b>',
-fors:`Du vil undersøge, om massen ændrer sig, når eddike og natron reagerer i en lukket flaske med en ballon. Hvad måler du?|Massen før og efter reaktionen|Flaskens farve|Hvor længe ballonen holder|Ballonens farve|Du sammenligner to målinger.
-Hvorfor er flasken lukket med en ballon?|Så gassen bliver i systemet|Så reaktionen går hurtigere|Så der kommer mere natron|For pynt|Gassen skal ikke slippe ud.
-Flasken vejer 185 g før og 185 g efter. Hvad viser det?|Massen er bevaret|Massen er forsvundet|Der er dannet nyt stof med mere masse|Forsøget er forkert|Samme tal før og efter.
-Hvad ville du forvente, hvis flasken var åben?|Massen virker mindre, fordi gassen slipper ud|Massen bliver større|Massen bliver nul|Der sker ingen reaktion|Gas har også masse.
+sp:'Er det en fysisk eller en kemisk ændring? <b>{x}</b>',sv:c=>`Hvilken af disse er <b>${c}</b>?`,
+fors:`Du vil undersøge, om massen ændrer sig, når eddike og natron reagerer i en flaske med en ballon over åbningen. Hvad måler du?|Massen før og efter reaktionen|Flaskens farve|Hvor længe ballonen holder|Ballonens farve|Du sammenligner to målinger.
+Eddike og natron reagerer i en flaske. Hvorfor sætter du en ballon over åbningen?|Så gassen bliver i systemet|Så reaktionen går hurtigere|Så der kommer mere natron|For pynt|Gassen skal ikke slippe ud.
+En flaske med eddike, natron og en ballon over åbningen vejer 185 g før reaktionen og 185 g efter. Hvad viser det?|Massen er bevaret|Massen er forsvundet|Der er dannet nyt stof med mere masse|Forsøget er forkert|Samme tal før og efter.
+Eddike og natron reagerer i en åben flaske på en vægt. Hvad kan du forvente?|Massen virker mindre, fordi gassen slipper ud|Massen bliver større, fordi boblerne fylder mere|Massen bliver nul|Der sker ingen reaktion|Gas har også masse.
 Hvad er den uafhængige variabel, hvis du undersøger, om mere natron giver mere gas?|Mængden af natron|Ballonens størrelse efter reaktionen|Mængden af eddike|Flaskens form|Det er det, du ændrer med vilje.
-Hvad er den afhængige variabel i samme forsøg?|Ballonens størrelse, fx omkredsen|Mængden af natron|Mængden af eddike|Flaskens størrelse|Det er resultatet, der afhænger af natronen.
-Hvilke faktorer skal holdes ens?|Mængden af eddike, flasken og ballonen|Mængden af natron|Ballonens størrelse efter forsøget|Konklusionen|Kun én faktor må ændres.
-Ballonens omkreds er 18 cm, 20 cm og 19 cm. Hvad er gennemsnittet?|19 cm|18 cm|20 cm|57 cm|Læg sammen og del med tre.
-Hvorfor er sikkerhedsbriller en god idé?|Væsker kan sprøjte|Fordi man ellers ikke kan se|Fordi ballonen er farlig|Fordi eddike er tung|Beskyt øjnene.
-Hvad kan være en fejlkilde i forsøget?|Ballonen sidder ikke helt tæt|Du bruger samme flaske hver gang|Du bruger samme mængde eddike|Du skriver alle tal ned|En utæt ballon lader gas slippe ud.`,
+Du kommer mere og mere natron i eddike og fanger gassen i en ballon. Hvad er den afhængige variabel?|Ballonens størrelse, fx omkredsen|Hvor meget natron du kommer i|Mængden af eddike|Flaskens størrelse|Det er resultatet, der afhænger af natronen.
+Du undersøger, om mere natron i eddike giver mere gas i en ballon. Hvad skal holdes ens?|Mængden af eddike, flasken og ballonen|Mængden af natron|Ballonens størrelse efter forsøget|Konklusionen|Kun én faktor må ændres.
+Du måler en ballons omkreds tre gange: 18 cm, 20 cm og 19 cm. Hvad er gennemsnittet?|19 cm|18 cm|20 cm|57 cm|Læg sammen og del med tre.
+Hvorfor er sikkerhedsbriller en god idé, når du blander eddike og natron?|Væsker kan sprøjte|Fordi man ellers ikke kan se|Fordi ballonen er farlig|Fordi eddike er tung|Beskyt øjnene.
+Du fanger gassen fra eddike og natron i en ballon og måler ballonen. Hvad kan være en fejlkilde?|Ballonen sidder ikke helt tæt|Du bruger samme flaske hver gang|Du bruger samme mængde eddike|Du skriver alle tal ned|En utæt ballon lader gas slippe ud.`,
 gaade:`Jeg er en ændring, hvor der dannes nye stoffer.|En kemisk ændring|En fysisk ændring|En opløsning|En blanding
 Jeg er en ændring, der kan gå tilbage igen.|En reversibel ændring|En irreversibel ændring|En forbrænding|Et bundfald
 Jeg er et stof, der skifter farve, når pH ændrer sig.|En indikator|En base|En blanding|En gas
@@ -2637,13 +2664,13 @@ Jeg er det, der sker, når jern bliver til rust.|En kemisk ændring|En fysisk æ
 sf:`Når is smelter, dannes der et nyt stof.|F|Det er stadig vand.
 Når træ brænder, sker der en kemisk ændring.|S|Der dannes aske og gasser.
 Sukker, der er opløst i vand, er forsvundet helt.|F|Sukkeret er der stadig, partiklerne er blot fordelt.
-Massen er den samme før og efter en kemisk reaktion i et lukket glas.|S|Massen bevares.
+Massen er den samme før og efter en kemisk reaktion, når intet slipper ud.|S|Massen bevares.
 Alle kemiske ændringer kan let gå tilbage.|F|Mange er irreversible.
 Rent vand er neutralt, pH 7.|S|Det er midt på skalaen.
 Baser har pH under 7.|F|De har pH over 7.
 Bobler kan være et tegn på en kemisk reaktion.|S|Der kan dannes en ny gas.
 Partiklerne står stille i en gas.|F|De bevæger sig hurtigt rundt.`,
-af:{tit:'Ballonens omkreds efter reaktionen',k0:'Natron',k1:'Omkreds (cm)',lab:['1 tsk.','2 tsk.','3 tsk.','4 tsk.','5 tsk.','6 tsk.'],pre:'med ',ting:'cm',lo:8,hi:48,asc:1,mx:'Med hvor meget natron blev ballonen størst?',mn:'Med hvor meget natron blev ballonen mindst?',V:l=>`Hvor stor var ballonens omkreds med ${l} natron?`,D:(a,b)=>`Hvor mange cm større var omkredsen med ${a} end med ${b}?`,S2:(a,b)=>`Læg omkredsene med ${a} og ${b} sammen. Hvad får du?`,T:'Hvad bliver summen af alle seks omkredse?',R:'Hvor mange cm er forskellen på den største og den mindste omkreds?',M:'Hvad er gennemsnittet af de seks omkredse (cm)?',kq:K=>`Med hvor mange mængder natron var omkredsen over ${K} cm?`},
+af:{tit:'Ballonens omkreds efter reaktionen',k0:'Natron',k1:'Omkreds (cm)',lab:['1 tsk.','2 tsk.','3 tsk.','4 tsk.','5 tsk.','6 tsk.'],pre:'med ',ting:'cm',lo:15,hi:60,asc:1,nosum:1,nomean:1,st:'Mellem hvilke to mængder natron voksede omkredsen mest?',F:K=>`Hvor meget natron skulle der til, før omkredsen for første gang var over ${K} cm?`,mx:'Med hvor meget natron blev ballonen størst?',mn:'Med hvor meget natron blev ballonen mindst?',V:l=>`Hvor stor var ballonens omkreds med ${l} natron?`,D:(a,b)=>`Hvor mange cm større var omkredsen med ${a} end med ${b}?`,S2:(a,b)=>`Læg omkredsene med ${a} og ${b} sammen. Hvad får du?`,T:'Hvad bliver summen af alle seks omkredse?',R:'Hvor mange cm er forskellen på den største og den mindste omkreds?',M:'Hvad er gennemsnittet af de seks omkredse (cm)?',kq:K=>`Med hvor mange mængder natron var omkredsen over ${K} cm?`},
 num:NUM(L=>{const V=pick([10,20,50]),M=pick([['aluminium',2.7],['jern',7.8],['kobber',8.9],['bly',11.3],['guld',19.3]]),m=Math.round(M[1]*V*10)/10;return nq(`Et stykke ${M[0]} vejer ${m} g og fylder ${V} cm³. Massefylden er masse delt med volumen. Hvad er massefylden i g/cm³?`,M[1],'Del massen med volumen. Brug komma i svaret, hvis det er nødvendigt.')})}});
 /* ===== Del 5: Vejr og klima (Basis) · Vejrsystemer, ekstremt vejr og klimaændringer (Avanceret) ===== */
 SK[5]={p:'Fortæl om vandets rejse fra havet op til skyen og tilbage igen. Skriv også, hvordan man kan måle vejret, og hvad der er forskel på vejr og klima.',b:['Jeg har skrevet, hvad der sker, når vand fordamper og kondenserer.','Jeg har skrevet mindst to ting, man kan måle om vejret, og med hvad.'],a:['Jeg har forklaret forskellen på højtryk og lavtryk.','Jeg har skrevet om en følge af ekstremt vejr eller klimaændringer.']};
@@ -2652,8 +2679,8 @@ t:['Opdag: Vandets kredsløb','Lær fagordene: Vejr og klima','Øv dig: Skyer, r
 tA:['Opdag: Lavtryk og højtryk','Lær fagordene: Ekstremt vejr','Øv dig: Vind og vejrsystemer','Sortér: Hvilket ekstremt vejr?','Undersøg som en forsker: En model af drivhuseffekten','Aflæs: Nedbør måned for måned','Hav det sjovt: Hvem er jeg?','Skriv selv: Vejr og klima'],
 B:{th:'Tænk på vandets kredsløb og på, hvordan man måler vejret.',sh:'Spørg dig selv: gælder det lige nu, eller gælder det som et gennemsnit over mange år?',sfh:'Tænk på vandets kredsløb, vejrmålinger og klima.',
 tx:[['Vandet er på en evig rejse, som kaldes vandets kredsløb. Solen varmer havet, søerne og jorden, så vand bliver til usynlig vanddamp. Det kaldes fordampning. Vanddampen stiger op, hvor luften er koldere. Her kondenserer dampen til små dråber, og dråberne danner skyer. Når dråberne bliver store og tunge, falder de ned som nedbør: regn, sne eller hagl. Nedbøren løber ud i vandløb, søer og havet, eller den siver ned i jorden som grundvand. Så begynder rejsen forfra. Vandet bliver aldrig væk, men skifter form og sted.',`Hvad får havet til at fordampe?|Solens varme|Månens lys|Vindens lyd|Kulde|Læs anden sætning.
-Hvad sker der med vanddampen, når den stiger op i kold luft?|Den kondenserer til små dråber|Den fryser til klipper|Den bliver til ilt|Den forsvinder for altid|Læs om kondensering.
-Hvad er en sky lavet af?|Små vanddråber eller iskrystaller|Røg|Sne fra jorden|Luft uden vand|Læs sætningen om skyer.
+Hvad sker der med vanddampen, når den stiger op i kold luft?|Den kondenserer til små dråber|Den fryser til klipper|Den bliver til ilt og kvælstof|Den forsvinder for altid|Læs om kondensering.
+Hvad er en sky lavet af?|Små vanddråber eller iskrystaller|Røg og støv fra store fabrikker|Sne fra jorden|Luft uden vand|Læs sætningen om skyer.
 Hvad kaldes alt det vand, der falder ned fra skyerne?|Nedbør|Fordampning|Kondensering|Grundvand|Læs om nedbør.
 Hvad sker der med nedbør, der siver ned i jorden?|Det bliver til grundvand|Det fordamper med det samme|Det bliver til en sky|Det forsvinder|Læs sætningen om at sive.`],
 ['Meteorologer måler vejret med forskellige instrumenter. Et termometer måler temperaturen i grader Celsius. En regnmåler måler nedbøren i millimeter. En vindmåler måler vindens hastighed, fx i meter pr. sekund, og en vejrhane viser, hvor vinden kommer fra. Et barometer måler lufttrykket i hektopascal. Når lufttrykket er højt, er vejret ofte tørt og roligt. Når trykket er lavt, bliver det ofte skyet, regnfuldt og blæsende. På et vejrkort viser H højtryk og L lavtryk. Vejrudsigter laves af computere, der bruger måledata fra hele verden.',`Hvad måler et termometer?|Temperaturen|Nedbøren|Vindhastigheden|Lufttrykket|Læs anden sætning.
@@ -2661,20 +2688,20 @@ Hvad måles nedbør i?|Millimeter|Grader|Hektopascal|Meter pr. sekund|Læs om re
 Hvad viser en vejrhane?|Hvor vinden kommer fra|Hvor varmt det er|Hvor meget det har regnet|Hvor højt trykket er|Læs om vindmåling.
 Hvad betyder bogstavet L på et vejrkort?|Lavtryk|Lys|Lyn|Land|Læs sætningen om vejrkort.
 Hvilket vejr hører ofte til højtryk?|Tørt og roligt|Regn og blæst|Storm og hagl|Sne og tordenvejr|Læs om højt tryk.`],
-['Vejr er, hvordan det er lige nu eller i dag. Klima er det gennemsnitlige vejr over mange år, ofte mindst 30. Danmark har tempereret klima med milde somre og kolde vintre. Årets gennemsnitstemperatur er omkring 9 °C, og der falder cirka 750 mm nedbør om året. Nogle gasser i luften, fx kuldioxid, holder på varmen ligesom et drivhus. Det er den naturlige drivhuseffekt, og den gør, at Jorden er beboelig. Når vi brænder kul, olie og gas, kommer der mere kuldioxid i luften. Det forstærker drivhuseffekten og gør Jordens klima varmere. Det kaldes global opvarmning.',`Hvad er klima?|Det gennemsnitlige vejr over mange år|Vejret i dag|Vejret i morgen|Temperaturen i et glas vand|Læs anden sætning.
+['Vejr er, hvordan det er lige nu eller i dag. Klima er det gennemsnitlige vejr over mange år, ofte mindst 30. Danmark har tempereret klima med kølige somre og milde vintre. Årets gennemsnitstemperatur er omkring 9 °C, og der falder cirka 750 mm nedbør om året. Nogle gasser i luften, fx kuldioxid, holder på varmen ligesom et drivhus. Det er den naturlige drivhuseffekt, og den gør, at Jorden er beboelig. Når vi brænder kul, olie og gas, kommer der mere kuldioxid i luften. Det forstærker drivhuseffekten og gør Jordens klima varmere. Det kaldes global opvarmning.',`Hvad er klima?|Det gennemsnitlige vejr over mange år|Vejret netop i dag, der hvor du bor|Vejret i morgen|Temperaturen i et glas vand|Læs anden sætning.
 Hvad er årets gennemsnitstemperatur i Danmark cirka?|9 °C|30 °C|−5 °C|20 °C|Læs om Danmarks klima.
-Hvad gør drivhusgasserne?|De holder på varmen i atmosfæren|De afkøler Jorden|De laver regn|De fjerner ilt|Læs om drivhuseffekten.
-Hvorfor forstærkes drivhuseffekten?|Vi brænder kul, olie og gas, så der kommer mere kuldioxid i luften|Solen har fået mere vand|Månen er kommet tættere på|Jorden er blevet mindre|Læs sætningen om at brænde kul.
-Hvad kaldes det, at Jordens klima bliver varmere?|Global opvarmning|Kondensering|Nedbør|Fordampning|Læs den sidste sætning.`]],
+Hvad gør drivhusgasserne?|De holder på varmen i atmosfæren|De afkøler Jorden|De fjerner ilten fra atmosfæren|De laver skyer|Læs om drivhuseffekten.
+Hvorfor forstærkes drivhuseffekten?|Vi brænder kul, olie og gas, så der kommer mere kuldioxid i luften|Solen har fået mere vand|Månen er kommet tættere på|Solen er blevet dobbelt så stor, så den varmer meget mere end før|Læs sætningen om at brænde kul.
+Hvad kaldes det, at Jordens klima bliver varmere?|Global opvarmning|Kondensering|Global nedkøling|Fordampning|Læs den sidste sætning.`]],
 ord:`vejr|hvordan det er lige nu: temperatur, vind og nedbør|___ er det, vi ser, når vi kigger ud ad vinduet.
-klima|det gennemsnitlige vejr over mange år|Danmark har et tempereret ___.
+klima|det gennemsnitlige vejr over mange år|Danmark har et tempereret ___.|vejr
 fordampning|når vand bliver til vanddamp|Ved ___ bliver vand til usynlig damp.
 kondensering|når vanddamp bliver til væskedråber|Skyer opstår ved ___.
-nedbør|vand, der falder fra skyerne som regn, sne eller hagl|Regn og sne kaldes ___.
+nedbør|vand, der falder fra skyerne som regn, sne eller hagl|Regn, sne og hagl kaldes med ét ord ___.
 lufttryk|den kraft, luftens vægt giver|Et barometer måler ___.
 højtryk|område med højt lufttryk, ofte med stille og tørt vejr|Under et ___ er der ofte solskin.
 lavtryk|område med lavt lufttryk, ofte med skyer, regn og vind|Et ___ giver ofte regn og blæst.
-drivhuseffekt|at gasser i luften holder på Jordens varme|Kuldioxid forstærker ___.
+drivhuseffekt|at gasser i luften holder på Jordens varme|Mere kuldioxid i luften forstærker Jordens ___.
 meteorolog|en forsker, der studerer vejret|En ___ laver vejrudsigter.`,
 oev:`Hvilket redskab måler lufttryk?|Et barometer|Et termometer|En regnmåler|En vejrhane|Det måles i hektopascal.
 Hvilket redskab måler nedbør?|En regnmåler|Et termometer|Et kompas|En lineal|Regn måles i millimeter.
@@ -2682,13 +2709,13 @@ Hvad sker der, når varm, fugtig luft stiger og køles af?|Damp bliver til dråb
 Hvilket tegn betyder højtryk på et vejrkort?|H|L|T|V|Første bogstav i ordet højt.
 Hvilket vejr kommer ofte med lavtryk?|Skyer, regn og blæst|Klar himmel og stille vejr|Hedebølge uden skyer|Altid sne|Lavtryk giver ofte uroligt vejr.
 Hvad kaldes vinden, der kommer fra vest?|Vestenvind|Østenvind|Nordenvind|Sydenvind|Vinden får navn efter, hvor den kommer fra.
-Hvad er en sky?|Mange små vanddråber eller iskrystaller i luften|Røg fra fabrikker|Tæt luft uden vand|Et stort stykke is|Skyer er lavet af vand.
-Hvad er forskellen på vejr og klima?|Klima er det gennemsnitlige vejr over mange år|Vejr er det samme som klima|Klima er vejret i morgen|Vejr er kun regn|Klima måles over lang tid.
-Hvad forårsager lyn?|Elektricitet, der udlades mellem skyer eller mellem sky og jord|Sammenstød mellem sky og sol|Varm vind|Is, der smelter|Der opbygges elektricitet i skyen.
+Hvad er en sky?|Mange små vanddråber eller iskrystaller i luften|Røg fra skorstene, der har samlet sig i luften|Tæt luft uden vand|Et stort stykke is|Skyer er lavet af vand.
+Hvad er forskellen på vejr og klima?|Klima er det gennemsnitlige vejr over mange år|Vejr findes kun om sommeren, og klima om vinteren|Klima er vejret i morgen|Vejr er kun regn|Klima måles over lang tid.
+Hvad forårsager lyn?|Elektricitet, der udlades mellem skyer eller mellem sky og jord|Sammenstød mellem sky og sol|Varm vind, der gnider mod taget på høje huse og mod træer|Is, der smelter|Der opbygges elektricitet i skyen.
 Hvorfor ser vi lynet, før vi hører tordenen?|Lys bevæger sig meget hurtigere end lyd|Lyd bevæger sig hurtigere end lys|Lynet sker før tordenen i skyen|Tordenen er svagere|Tænk på hastighederne.
-Hvad skal man gøre i et tordenvejr?|Gå ind i en bygning eller bil og holde sig væk fra åbent land|Stå under et højt træ|Svømme i havet|Stå på en bakketop|Søg ly.
+Hvad skal man gøre i et tordenvejr?|Gå ind i en bygning eller bil og holde sig væk fra åbent land|Stille sig under et højt træ på en bakke, til uvejret er forbi|Svømme i havet|Stå på en bakketop|Søg ly.
 Hvilken gas er en drivhusgas?|Kuldioxid|Ilt|Kvælstof|Helium|Den holder varmen tilbage.
-Hvad kan vi gøre for at mindske global opvarmning?|Bruge mindre energi fra kul, olie og gas|Brænde mere kul|Fælde alle skove|Lade bilen køre i tomgang|Mindre kuldioxid.
+Hvad kan vi gøre for at mindske global opvarmning?|Bruge mindre energi fra kul, olie og gas|Brænde mere kul|Fælde skove for at få mere plads til solen|Lade bilen køre i tomgang|Mindre kuldioxid.
 Hvad kaldes det, når vand bliver til vanddamp?|Fordampning|Kondensering|Frysning|Smeltning|Solen varmer vandet.
 Hvad er en storm?|Meget kraftig vind|Meget kraftig regn|En kold dag|En tordensky|Måles i vindhastighed.
 Hvad dannes der på græsset en kold nat, når damp fra luften bliver til væske?|Dug|Hagl|Tåge på himlen|Lyn|Det er kondensering.`,
@@ -2696,21 +2723,21 @@ sort:`Det regner i dag|vejr|🌧️
 I morgen bliver det 12 grader|vejr
 Der er tordenvejr lige nu|vejr|⛈️
 Det blæser fra vest i aften|vejr|🌬️
-Danmark har milde somre og kolde vintre|klima|🇩🇰
+Danmark har kølige somre og milde vintre|klima|🇩🇰
 Sahara er tør hele året|klima|🏜️
 Arktis har lange, kolde vintre|klima|🧊
 Middelhavet har varme, tørre somre|klima
 Regnskoven er varm og fugtig hele året|klima|🌴`,
-sp:'Er det vejr eller klima? <b>{x}</b>',
+sp:'Er det vejr eller klima? <b>{x}</b>',sv:c=>`Hvilken sætning handler om <b>${({vejr:'vejret',klima:'klimaet'})[c]}</b>?`,
 fors:`Du vil undersøge, hvor meget det regner. Hvad bruger du til at måle det?|En regnmåler|Et termometer|En vægt|Et stopur|Regn måles i millimeter.
-Hvorfor skal regnmåleren stå frit ude i det åbne?|Så træer og tage ikke tager noget af regnen|Så den er let at stjæle|Så den ikke bliver våd|Så fuglene kan bade i den|Regn skal falde direkte ned i den.
-Du måler nedbør hver dag i en uge. Hvordan viser du resultaterne bedst?|I en tabel eller et søjlediagram|I en lang tekst uden tal|Kun med ét tal|Med en tegning uden tal|Diagrammer giver overblik.
+Hvorfor skal regnmåleren stå frit ude i det åbne?|Så træer og tage ikke tager noget af regnen|Så den er let at stjæle|Så den ikke bliver våd|Så fuglene kan bade i den, når det er varmt|Regn skal falde direkte ned i den.
+Du måler nedbør hver dag i en uge. Hvordan viser du resultaterne bedst?|I en tabel eller et søjlediagram|I en lang tekst uden tal|Kun med ét tal for den sidste dag|Med en tegning uden tal|Diagrammer giver overblik.
 Mandag 4 mm, tirsdag 0 mm, onsdag 6 mm. Hvor mange mm i alt?|10 mm|6 mm|4 mm|24 mm|Læg tallene sammen.
-Hvad er en hypotese om vejret?|Jeg tror, at det regner mere om efteråret end om foråret|Det regner i dag|Der er 10 mm i målebægeret|Regnmåleren er blå|Et gæt, der kan undersøges.
+Hvad er en hypotese om vejret?|Jeg tror, at det regner mere om efteråret end om foråret|Det regner i dag|Der er 10 mm vand i måleren, og den er blå og helt ny|Regnmåleren er blå|Et gæt, der kan undersøges.
 Hvorfor skal du måle på samme tidspunkt hver dag?|Så målingerne kan sammenlignes|Fordi regn kun falder om morgenen|Så det er sjovere|Så der kommer mere regn|Samme betingelser giver bedre data.
 Hvad kan være en fejlkilde ved regnmåling?|Et træ, der drypper ned i måleren|At bruge samme regnmåler hver dag|At måle på samme tid hver dag|At skrive tallene ned|Det kan give for meget eller for lidt vand.
 Hvad kan et termometer måle i et vejrforsøg?|Temperaturen i skygge|Hvor meget det regner|Hvor blæsende det er|Lufttrykket|Et termometer viser grader.
-Hvorfor skal et termometer stå i skygge, når man måler lufttemperaturen?|Solen ville varme termometeret op og give en for høj værdi|Skygge gør luften koldere|Termometeret går i stykker i sol|Skygge er sjovere|Direkte sol giver forkert temperatur.
+Hvorfor skal et termometer stå i skygge, når man måler lufttemperaturen?|Solen ville varme termometeret op og give en for høj værdi|Skygge gør luften koldere|Termometeret går i stykker i sol|Termometre virker kun, når der er helt mørkt omkring dem|Direkte sol giver forkert temperatur.
 Hvorfor skal man gentage målinger over flere dage?|Ét døgn viser ikke et mønster|Vejret er altid ens|Man bliver bedre til at måle|For at bruge mere tid|Mønstre kræver mange data.`,
 gaade:`Jeg er det, der falder fra skyerne som regn, sne eller hagl.|Nedbør|Kondensering|Fordampning|Drivhuseffekt
 Jeg måler lufttrykket.|Et barometer|Et termometer|En regnmåler|En lineal
@@ -2730,51 +2757,51 @@ Regn måles i grader.|F|Regn måles i millimeter.
 Drivhusgasser holder på varmen i atmosfæren.|S|Det kaldes drivhuseffekten.
 Vandet i kredsløbet forsvinder, når det regner.|F|Det skifter bare sted og form.
 Man skal søge ly under et højt, alene stående træ i tordenvejr.|F|Det er farligt, fordi lynet rammer højt, spidst og alene stående.`,
-af:{tit:'Regn i en uge (mm)',k0:'Dag',k1:'mm',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],ting:'mm',lo:0,hi:14,pic:{s:[1,2],lo:[1,1],hi:[7,7]},e:'🌧️',mx:'Hvilken dag regnede det mest?',mn:'Hvilken dag regnede det mindst?',V:l=>`Hvor mange mm regnede det ${l}?`,D:(a,b)=>`Hvor mange mm mere regnede det ${a} end ${b}?`,S2:(a,b)=>`Hvor mange mm regnede det ${a} og ${b} tilsammen?`,T:'Hvor mange mm regnede det i alt i løbet af ugen?',R:'Hvor mange mm er forskellen på den vådeste og den tørreste dag?',kq:K=>`På hvor mange dage regnede det mere end ${K} mm?`},
+af:{tit:'Regn på fem dage (mm)',k0:'Dag',k1:'mm',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],ting:'mm',lo:0,hi:14,pic:{s:[1,2],lo:[1,1],hi:[7,7]},e:'🌧️',mx:'Hvilken dag regnede det mest?',mn:'Hvilken dag regnede det mindst?',V:l=>`Hvor mange mm regnede det ${l}?`,D:(a,b)=>`Hvor mange mm mere regnede det ${a} end ${b}?`,S2:(a,b)=>`Hvor mange mm regnede det ${a} og ${b} tilsammen?`,T:'Hvor mange mm regnede det i alt på de fem dage?',R:'Hvor mange mm er forskellen på den vådeste og den tørreste dag?',kq:K=>`På hvor mange dage regnede det mere end ${K} mm?`},
 num:NUM(L=>{if(L===1){const a=rnd(1,9),b=rnd(0,9),c=rnd(1,9);return nq(`Det regnede ${a} mm mandag, ${b} mm tirsdag og ${c} mm onsdag. Hvor mange mm regnede det i alt?`,a+b+c,'Læg de tre tal sammen.')}
   const m=rnd(2,8),a=rnd(0,m*2),b=rnd(0,m*2),c=rnd(0,m*2),d=4*m-a-b-c;if(d<0)return null;return nq(`Det regnede ${a} mm mandag, ${b} mm tirsdag, ${c} mm onsdag og ${d} mm torsdag. Hvad er gennemsnittet pr. dag, i mm?`,m,'Læg de fire tal sammen, og del med fire.')})},
 A:{th:'Tænk på lufttryk, luftens bevægelser og hvad der kan ske, når vejret bliver ekstremt.',sh:'Tænk på, om det handler om for meget regn på kort tid, mange varme dage, for lidt regn over lang tid eller kraftig vind.',sfh:'Tænk på vejrsystemer, ekstremt vejr og klimaændringer.',
 tx:[['Vinden opstår, fordi luft strømmer fra områder med højt lufttryk mod områder med lavt lufttryk. Jo større forskel i tryk, desto kraftigere vind. I et lavtryk stiger varm, fugtig luft, afkøles og danner skyer og nedbør. I et højtryk synker luften, og der er ofte klart og tørt vejr. Mødes varm og kold luft, kaldes grænsen en front. Ved en varmfront glider varm luft op over kold luft og giver jævn regn. Ved en koldfront skubber kold luft sig ind under varm luft og giver byger og ofte skarpere vind. På den nordlige halvkugle drejer vinden rundt om et lavtryk mod uret, fordi Jorden roterer.',`Hvorfor opstår vind?|Luft strømmer fra højt tryk mod lavt tryk|Luft strømmer fra lavt tryk mod højt tryk|Jorden blæser|Skyerne skubber til luften|Læs første sætning.
-Hvad sker der oftest i et lavtryk?|Varm, fugtig luft stiger og danner skyer og nedbør|Kold luft synker og giver klart vejr|Luften står helt stille|Der dannes kun hagl|Læs om lavtryk.
+Hvad sker der oftest i et lavtryk?|Varm, fugtig luft stiger og danner skyer og nedbør|Kold luft synker ned og giver klart vejr og sol|Luften står helt stille|Der dannes kun hagl|Læs om lavtryk.
 Hvad kaldes grænsen mellem varm og kold luft?|En front|En bølge|En sky|En vind|Læs sætningen om fronter.
 Hvad giver en koldfront ofte?|Byger og skarp vind|Jævn, svag regn i flere dage|Aldrig nedbør|Kun tåge|Læs sætningen om koldfront.
 Hvorfor drejer vinden rundt om et lavtryk?|Jorden roterer|Månen trækker|Skyerne er tunge|Bølger i havet skubber|Læs den sidste sætning.`],
-['Ekstremt vejr er vejr, der afviger meget fra det normale. Skybrud er meget kraftig regn, fx mere end 15 mm på en halv time, og kan give oversvømmelser. En hedebølge er flere dage i træk med meget høje temperaturer. En tørke er en lang periode med lidt nedbør. En storm har vind over cirka 25 m/s. Stormflod opstår, når kraftig vind skubber havvand ind mod kysten. Orkaner dannes over varmt havvand og kan give kraftig vind, store regnmængder og oversvømmelser. I Asien kaldes orkaner tyfoner, og i Det Indiske Ocean kaldes de cykloner. Ekstremt vejr kan skade huse, afgrøder og mennesker, og dyr og planter kan også få problemer.',`Hvad er et skybrud?|Meget kraftig regn på kort tid|En lang periode uden regn|Kraftig sne|Et tordenvejr uden regn|Læs om skybrud.
+['Ekstremt vejr er vejr, der afviger meget fra det normale. Skybrud er meget kraftig regn, fx mere end 15 mm på en halv time, og kan give oversvømmelser. En hedebølge er flere dage i træk med meget høje temperaturer. En tørke er en lang periode med lidt nedbør. En storm har vind over cirka 25 m/s. Stormflod opstår, når kraftig vind skubber havvand ind mod kysten. Tropiske orkaner dannes over varmt havvand og kan give kraftig vind, store regnmængder og oversvømmelser. I Østasien kaldes de tyfoner, og i Det Indiske Ocean kaldes de cykloner. Ekstremt vejr kan skade huse, afgrøder og mennesker, og dyr og planter kan også få problemer.',`Hvad er et skybrud?|Meget kraftig regn på kort tid|En lang periode uden regn|Kraftig sne|Et tordenvejr uden regn|Læs om skybrud.
 Hvad opstår, når kraftig vind skubber havvand ind mod kysten?|Stormflod|Tørke|Hedebølge|Skybrud|Læs om stormflod.
-Hvor dannes orkaner?|Over varmt havvand|Over kolde bjerge|Over ørkenen|Over is|Læs om orkaner.
-Hvad kaldes en orkan i Asien?|En tyfon|En cyklon|En hedebølge|En stormflod|Læs sætningen om navne.
-Hvad er en tørke?|En lang periode med lidt nedbør|En kort byge|En storm|Et lynnedslag|Læs om tørke.`],
-['Jordens klima er delt i klimazoner: Det tropiske ved ækvator er varmt og regnfuldt. Det tempererede, hvor Danmark ligger, har fire årstider, og de polare områder har lange, kolde vintre. Før industrialiseringen var der cirka 280 ppm kuldioxid i luften. I dag er der cirka 420 ppm. Det skyldes især afbrænding af kul, olie og gas. Jordens middeltemperatur er steget omkring 1,1 °C siden 1850–1900. Konsekvenser er smeltende gletsjere, stigende havniveau og mere ekstremt vejr. Vi kan mindske problemet ved at bruge mindre fossil energi og mere vedvarende energi, fx vind og sol.',`I hvilken klimazone ligger Danmark?|Den tempererede|Den tropiske|Den polare|Ørkenzonen|Læs om klimazoner.
+Hvor dannes tropiske orkaner?|Over varmt havvand|Over kolde bjerge|Over ørkenen|Over is|Læs om orkaner.
+Hvad kaldes en tropisk orkan i Østasien, fx ved Japan?|En tyfon|En cyklon|En hedebølge|En stormflod|Læs sætningen om navne.
+Hvad er en tørke?|En lang periode med lidt nedbør|En kort byge|En kraftig storm med meget regn|Et lynnedslag|Læs om tørke.`],
+['Jordens klima er delt i klimazoner: Det tropiske ved ækvator er varmt og regnfuldt. Det tempererede, hvor Danmark ligger, har fire årstider, og de polare områder har lange, kolde vintre. Før industrialiseringen var der cirka 280 ppm kuldioxid i luften. I dag er der mere end 420 ppm. Det skyldes især afbrænding af kul, olie og gas. Jordens middeltemperatur er steget mere end 1 °C siden 1850–1900. Konsekvenser er smeltende gletsjere, stigende havniveau og mere ekstremt vejr. Vi kan mindske problemet ved at bruge mindre fossil energi og mere vedvarende energi, fx vind og sol.',`I hvilken klimazone ligger Danmark?|Den tempererede|Den tropiske|Den polare|Ørkenzonen|Læs om klimazoner.
 Hvor meget kuldioxid var der cirka i luften før industrialiseringen?|Cirka 280 ppm|Cirka 28 ppm|Cirka 2800 ppm|Cirka 28000 ppm|Læs sætningen med ppm.
-Hvad er hovedårsagen til den ekstra kuldioxid?|Afbrænding af kul, olie og gas|Vulkaner alene|Flere skove|Havet er blevet koldere|Læs om årsagen.
-Hvad er en konsekvens af global opvarmning?|Stigende havniveau og smeltende gletsjere|Lavere temperatur overalt|Mere is overalt|Mindre nedbør overalt|Læs om konsekvenser.
-Hvad er vedvarende energi?|Energi fra kilder som vind og sol, der ikke slipper op|Energi fra kul og olie|Energi fra gamle batterier|Energi fra brændt plast|Læs den sidste sætning.`]],
+Hvad er hovedårsagen til den ekstra kuldioxid?|Afbrænding af kul, olie og gas|Vulkaner alene|Vulkaner, der går i udbrud|Havet er blevet koldere|Læs om årsagen.
+Hvad er en konsekvens af global opvarmning?|Stigende havniveau og smeltende gletsjere|Lavere temperatur overalt|Kortere somre og mere is ved Nordpolen|Mindre nedbør overalt|Læs om konsekvenser.
+Hvad er vedvarende energi?|Energi fra kilder som vind og sol, der ikke slipper op|Energi fra kul og olie, der er gravet op for nylig|Energi fra gamle batterier|Energi fra brændt plast|Læs den sidste sætning.`]],
 ord:`front|grænsen mellem varm og kold luft|Ved en ___ mødes varm og kold luft.
 skybrud|meget kraftig regn på kort tid|Et ___ kan give oversvømmelser i byer.
-hedebølge|flere dage i træk med meget høje temperaturer|Under en ___ er det meget varmt dag efter dag.
-tørke|lang periode med meget lidt nedbør|Under en ___ visner afgrøderne.
-stormflod|højt vandstand ved kysten, når vinden skubber havet ind|Vinden gav en ___ ved kysten.
-orkan|kraftig storm, der dannes over varmt havvand|En ___ kan give store ødelæggelser.
+hedebølge|flere dage i træk med meget høje temperaturer|Under en ___ er det meget varmt dag efter dag.|tørke
+tørke|lang periode med meget lidt nedbør|Når det ikke har regnet i mange uger, er der ___.|hedebølge
+stormflod|høj vandstand ved kysten, når vinden skubber havet ind|Vinden pressede havet ind i byen og gav en ___.|orkan
+orkan|meget kraftig storm, der kan opstå over varmt havvand|En ___ dannes over varmt havvand og har meget kraftig vind.
 klimazone|område med nogenlunde samme klima|Danmark ligger i en tempereret ___.
 ppm|enhed for meget lille del: én ud af en million|Kuldioxid i luften måles i ___.
 global opvarmning|stigning i Jordens gennemsnitlige temperatur|Mere kuldioxid giver ___.
 vedvarende energi|energi fra kilder, der ikke slipper op, fx sol og vind|Vindmøller giver ___.`,
 oev:`Hvor blæser vinden hen, når der er højtryk ét sted og lavtryk et andet?|Fra højtrykket mod lavtrykket|Fra lavtrykket mod højtrykket|Den står stille|Den blæser i ring uden retning|Luft flytter sig fra højt til lavt tryk.
-Hvorfor giver stor trykforskel mere vind?|Luften strømmer hurtigere|Luften bliver tungere|Luften bliver koldere|Luften står stille|Jo større forskel, desto hurtigere strømning.
-Hvorfor giver et lavtryk ofte skyer?|Varm, fugtig luft stiger og afkøles, så vanddamp kondenserer|Kold luft synker|Luften forsvinder|Der er mere lys|Opstigning og afkøling.
-Hvorfor er vejret ofte klart i et højtryk?|Luften synker, opvarmes og tørrer|Luften stiger hurtigt|Der er mere vanddamp|Der dannes flere skyer|Tænk på synkende luft.
-Hvad kendetegner et skybrud?|Over 15 mm regn på en halv time|2 mm regn på en dag|Tåge hele dagen|Let sne|Det er meget regn på kort tid.
-Hvorfor dannes orkaner over varmt havvand?|Varmen giver energi og masser af vanddamp|Orkaner kræver is|Havet skal være koldt|Det er tilfældigt|Varme fordamper meget vand.
-Hvad er en hedebølge?|Flere dage i træk med meget høje temperaturer|En enkelt varm time|En varm nat|En stærk vind|Det varer flere dage.
+Hvorfor giver en stor trykforskel mere vind?|Luften strømmer hurtigere|Luften bliver tungere|Luften bliver koldere|Luften står stille|Jo større forskel, desto hurtigere strømning.
+Hvorfor giver et lavtryk ofte skyer?|Varm, fugtig luft stiger og afkøles, så vanddamp kondenserer|Kold luft synker ned mod jorden og bliver varm og meget tør|Luften forsvinder|Der er mere lys|Opstigning og afkøling.
+Hvorfor er vejret ofte klart i et højtryk?|Luften synker, opvarmes og tørrer|Luften stiger hurtigt og bliver kold|Der er mere vanddamp|Der dannes flere skyer|Tænk på synkende luft.
+Hvad kendetegner et skybrud?|Over 15 mm regn på en halv time|2 mm regn på en dag|Tåge, der ligger over byen hele dagen|Let sne|Det er meget regn på kort tid.
+Hvorfor dannes tropiske orkaner over varmt havvand?|Varmen giver energi og masser af vanddamp|Koldt vand får luften til at stå helt stille|Havet skal være koldt|Det er tilfældigt|Varme fordamper meget vand.
+Hvad er en hedebølge?|Flere dage i træk med meget høje temperaturer|En enkelt varm time|En kold periode med sne og frost i januar|En stærk vind|Det varer flere dage.
 Hvilket stof stiger i luften, når vi brænder fossile brændsler?|Kuldioxid|Ilt|Kvælstof|Helium|Tænk på, hvad der dannes, når noget med kulstof brænder.
-Hvorfor stiger havniveauet ved global opvarmning?|Gletsjere smelter, og varmt vand fylder mere|Havet bliver koldere|Der falder mere regn på land|Havbunden hæver sig|Der er to årsager.
-Hvad er en klimazone?|Et område med nogenlunde samme klima|Et land med mange bjerge|En by med mange biler|Et sted uden vejr|Tænk på polar, tempereret og tropisk.
-Hvad kendetegner den tropiske klimazone?|Varmt og regnfuldt hele året|Fire årstider|Lange, kolde vintre|Meget lidt sollys|Ækvator.
-Hvad kendetegner de polare områder?|Lange, kolde vintre|Varmt hele året|Mange regnbyger|Fire årstider|De ligger ved polerne.
-Hvad er en fordel ved vedvarende energi?|Den slipper ikke op og udleder næsten ingen kuldioxid|Den kan kun bruges om natten|Den laver mere kuldioxid|Den skal brændes af|Tænk på sol og vind.
-Hvorfor er det ikke nok at se på ét varmt år for at vurdere klimaet?|Klima er et gennemsnit over mange år|Alle år er ens|Man kan ikke måle varme|Varme år er ikke vejr|Mange år.
+Hvorfor stiger havniveauet ved global opvarmning?|Gletsjere smelter, og varmt vand fylder mere|Havet bliver koldere|Der falder mere regn på land|Havbunden hæver sig, og vandet bliver koldere|Der er to årsager.
+Hvad er en klimazone?|Et område med nogenlunde samme klima|Et land med mange bjerge|En by med mange biler|Et sted, hvor der aldrig er noget vejr|Tænk på polar, tempereret og tropisk.
+Hvad kendetegner den tropiske klimazone?|Varmt og regnfuldt hele året|Koldt og tørt det meste af året|Lange, kolde vintre|Meget lidt sollys|Ækvator.
+Hvad kendetegner de polare områder?|Lange, kolde vintre|Varmt hele året|Mange regnbyger|Varme, fugtige somre|De ligger ved polerne.
+Hvad er en fordel ved vedvarende energi?|Den slipper ikke op og udleder næsten ingen kuldioxid|Den kan kun bruges om natten, når der er brug for lys|Den laver mere kuldioxid|Den skal brændes af|Tænk på sol og vind.
+Hvorfor er det ikke nok at se på ét varmt år for at vurdere klimaet?|Klima er et gennemsnit over mange år|Alle år er ens, så ét år er for meget|Man kan ikke måle varme|Varme år er ikke vejr|Mange år.
 Hvilket redskab kan måle vindhastighed?|En vindmåler|Et termometer|En regnmåler|Et barometer|Det måles i meter pr. sekund.
-Hvad er fordelen ved at planlægge byer med grønne områder og regnvandsbassiner?|De kan tage imod store regnmængder ved skybrud|De giver mere hedebølge|De laver mere tørke|De stopper regn|Vand har brug for plads.`,
+Hvad er fordelen ved at planlægge byer med grønne områder og regnvandsbassiner?|De kan tage imod store regnmængder ved skybrud|De giver mere hedebølge|De laver mere tørke|De får regnen til at falde uden for byen i stedet|Vand har brug for plads.`,
 sort:`kældre oversvømmes på en time|skybrud|🌧️
 kloakkerne kan ikke følge med|skybrud
 over 15 mm regn på en halv time|skybrud
@@ -2783,40 +2810,40 @@ tropiske nætter, hvor det ikke bliver koldt|hedebølge
 mange søger skygge og drikker meget vand|hedebølge
 marker er udtørrede efter uger uden regn|tørke|🏜️
 grundvandet falder|tørke
-afgrøderne visner|tørke
+jorden er revnet og hård som sten|tørke
 træer vælter og tage blæser af|storm|🌪️
 vind over 25 m/s|storm
 havvand skubbes ind mod kysten|storm`,
-sp:'Hvilken slags ekstremt vejr passer? <b>{x}</b>',
+sp:'Hvilken slags ekstremt vejr passer? <b>{x}</b>',sv:c=>`Hvad er et tegn på <b>${c==='skybrud'?'et':'en'} ${c}</b>?`,
 fors:`Du placerer to ens flasker i solen. Den ene er lukket med en plasticpose, den anden er åben. Hvad er den uafhængige variabel?|Om flasken er lukket eller åben|Temperaturen efter 30 minutter|Flaskernes størrelse|Solens styrke|Det er det, du ændrer med vilje.
-Hvad er den afhængige variabel i flaskeforsøget?|Temperaturen i flasken|Om flasken er lukket|Flaskernes farve|Tiden i solen|Det er det, du måler.
-Hvilke ting skal være ens i flaskeforsøget?|Flaske, starttemperatur, placering og tid|Om flasken er lukket|Temperaturen til sidst|Konklusionen|Alt andet end det, du ændrer.
-Den lukkede flaske viser 34 °C, den åbne 27 °C. Hvad er forskellen?|7 °C|61 °C|34 °C|27 °C|Træk det mindste fra det største.
-Hvad viser forsøget om en lukket beholder med luft?|Varmen bliver fanget, og temperaturen stiger mere|Varmen forsvinder|Der bliver koldere|Beholderen laver sin egen varme|En lukket beholder holder på varmen.
-Hvorfor er forsøget kun en model af drivhuseffekten?|Atmosfæren virker ikke præcis som en flaske|Flasken er for lille til at måle|Man kan ikke måle temperatur|Solen er kun lys|En model er en forenkling.
+Du stiller en lukket og en åben flaske i solen. Hvad er den afhængige variabel?|Temperaturen i flasken|Om flasken er lukket|Flaskernes farve|Tiden i solen|Det er det, du måler.
+Du undersøger, om luften i en lukket flaske bliver varmere i solen end i en åben. Hvad skal være ens?|Flaske, starttemperatur, placering og tid|Om flasken er åben eller lukket i forsøget|Temperaturen til sidst|Konklusionen|Alt andet end det, du ændrer.
+Efter en time i solen er der 34 °C i en lukket flaske og 27 °C i en åben. Hvad er forskellen?|7 °C|61 °C|34 °C|27 °C|Træk det mindste fra det største.
+Luften i en lukket flaske bliver varmere i solen end luften i en åben. Hvad viser det?|Varmen bliver fanget, og temperaturen stiger mere|Varmen forsvinder|Der bliver koldere, når luften ikke kan slippe ud|Beholderen laver sin egen varme|En lukket beholder holder på varmen.
+En lukket flaske i solen kan vise noget om drivhuseffekten. Hvorfor er det kun en model?|Atmosfæren virker ikke præcis som en flaske|Flasken er for lille til at måle|Man kan ikke måle temperatur|En flaske kan ikke stå i solen på samme måde|En model er en forenkling.
 Hvorfor måler du flere gange og bruger et gennemsnit?|For at mindske tilfældige fejl|For at få højere tal|Fordi man altid måler fire gange|For at flasken bliver varmere|Gennemsnit er mere pålideligt.
-Hvad kan være en fejlkilde?|Den ene flaske står i skygge i en periode|Begge flasker står samme sted|Du bruger samme termometer|Du skriver tid og temperatur ned|Sol og skygge giver forskellige betingelser.
-Hvad er en god konklusion?|Den lukkede flaske blev varmere end den åbne i forsøget|Drivhuseffekten er bevist for hele Jorden|Åbne flasker bliver altid koldere|Termometre er upræcise|Konklusionen skal passe til dine data.
-Hvorfor kan man ikke slutte noget om hele Jordens klima ud fra ét forsøg?|Forsøget er en lille model og viser kun en del af virkeligheden|Klima kan ikke måles|Alle forsøg er forkerte|Klima ændrer sig aldrig|Jordens klima er meget større og mere kompliceret.`,
+Du måler temperaturen i to flasker i solen. Hvad kan være en fejlkilde?|Den ene flaske står i skygge i en periode|Begge flasker står det samme sted hele tiden|Du bruger samme termometer|Du skriver tid og temperatur ned|Sol og skygge giver forskellige betingelser.
+To flasker stod i solen. Der blev 34 °C i den lukkede og 27 °C i den åbne. Hvad er en god konklusion?|Den lukkede flaske holdt bedre på varmen end den åbne|Drivhuseffekten er bevist for hele Jorden|Åbne flasker bliver altid koldere|Den åbne flaske holdt bedre på varmen end den lukkede|Konklusionen skal passe til dine data.
+Hvorfor kan man ikke slutte noget om hele Jordens klima ud fra ét forsøg med to flasker i solen?|Forsøget er en lille model og viser kun en del af virkeligheden|Klima kan ikke måles|Alle forsøg er forkerte|Klimaet ændrer sig aldrig, så et forsøg kan ikke vise noget nyt|Jordens klima er meget større og mere kompliceret.`,
 gaade:`Jeg er grænsen mellem varm og kold luft.|En front|En vind|En sky|En bølge
 Jeg er meget regn på kort tid.|Skybrud|Tørke|Hedebølge|Tåge
-Jeg er en kraftig storm, der dannes over varmt hav.|En orkan|En front|Et skybrud|En tørke
+Jeg er en meget kraftig storm, der kan opstå over varmt hav.|En orkan|En front|Et skybrud|En tørke
 Jeg er en periode med meget lidt nedbør.|Tørke|Skybrud|Stormflod|Hedebølge
 Jeg er en gas, der forstærker drivhuseffekten.|Kuldioxid|Kvælstof|Helium|Argon`,
 hvem:`Jeg er området med højt lufttryk, hvor luften synker.|Et højtryk|Et lavtryk|En front|Et skybrud
-Jeg er energi fra sol og vind.|Vedvarende energi|Kul|Olie|Naturgas
-Jeg er enheden for kuldioxid i luften: 280 før, cirka 420 nu.|ppm|mm|hPa|m/s
+Jeg er energi fra sol og vind.|Vedvarende energi|Fossilt brændstof|Olie|Naturgas
+Jeg er enheden for kuldioxid i luften: 280 før i tiden, over 420 nu.|ppm|mm|hPa|m/s
 Jeg opstår, når kraftig vind skubber havet ind mod kysten.|Stormflod|Skybrud|Hedebølge|Tørke`,
 sf:`Vinden blæser fra højtryk mod lavtryk.|S|Luft strømmer fra højt til lavt tryk.
 I et lavtryk synker luften.|F|Luften stiger i et lavtryk.
 Klimaet ændrer sig aldrig.|F|Klimaet har ændret sig mange gange, og i dag ændrer mennesker det hurtigt.
 Skybrud kan give oversvømmelser.|S|Kloakker og vandløb kan ikke følge med.
-Orkaner dannes over koldt hav.|F|De dannes over varmt hav.
+Tropiske orkaner dannes over koldt hav.|F|De dannes over varmt hav.
 Global opvarmning kan få havniveauet til at stige.|S|Gletsjere smelter, og varmt vand fylder mere.
 Kuldioxid er den eneste drivhusgas.|F|Metan og lattergas er også drivhusgasser.
 Danmark ligger i den tropiske klimazone.|F|Danmark ligger i den tempererede zone.
 Vindmøller giver vedvarende energi.|S|Vinden slipper aldrig op.`,
-af:{tit:'Nedbør i en by (mm pr. måned)',k0:'Måned',k1:'mm',lab:['jan.','feb.','mar.','apr.','maj','juni'],ting:'mm',lo:20,hi:90,mx:'Hvilken måned faldt der mest nedbør?',mn:'Hvilken måned faldt der mindst nedbør?',V:l=>`Hvor mange mm nedbør faldt der i ${l}?`,D:(a,b)=>`Hvor mange mm mere nedbør faldt der i ${a} end i ${b}?`,S2:(a,b)=>`Hvor mange mm nedbør faldt der i alt i ${a} og ${b}?`,T:'Hvor mange mm nedbør faldt der i alt på de seks måneder?',R:'Hvor mange mm er forskellen på den vådeste og den tørreste måned?',M:'Hvad er gennemsnittet pr. måned i de seks måneder, i mm?',kq:K=>`I hvor mange måneder faldt der mere end ${K} mm?`},
+af:{tit:'Nedbør i en by (mm pr. måned)',k0:'Måned',k1:'mm',lab:['jan.','feb.','mar.','apr.','maj','juni'],ting:'mm',lo:20,hi:90,mx:'Hvilken måned faldt der mest nedbør?',mn:'Hvilken måned faldt der mindst nedbør?',V:l=>`Hvor mange mm nedbør faldt der i ${MDN5(l)}?`,D:(a,b)=>`Hvor mange mm mere nedbør faldt der i ${MDN5(a)} end i ${MDN5(b)}?`,S2:(a,b)=>`Hvor mange mm nedbør faldt der i alt i ${MDN5(a)} og ${MDN5(b)}?`,T:'Hvor mange mm nedbør faldt der i alt på de seks måneder?',R:'Hvor mange mm er forskellen på den vådeste og den tørreste måned?',M:'Hvad er gennemsnittet pr. måned i de seks måneder, i mm?',kq:K=>`I hvor mange måneder faldt der mere end ${K} mm?`},
 num:NUM(L=>{const s=rnd(2,9);return nq(`Du ser et lyn og hører tordenen ${s} sekunder senere. Lyd bevæger sig cirka 340 meter pr. sekund. Hvor mange meter er der cirka til lynet?`,s*340,'Gang antal sekunder med 340. Lyset er fremme næsten med det samme.')})}});
 /* ===== Del 6: Energi og elektricitet (Basis) · Effekt, kredsløb og virkningsgrad (Avanceret) ===== */
 SK[6]={p:'Skriv om, hvordan energien i en vindmølle bliver til lys i din lampe. Skriv også, hvad man skal passe på, når man bruger elektricitet.',b:['Jeg har skrevet om mindst to energiformer og om, at energi skifter form.','Jeg har skrevet, hvad man skal passe på med elektricitet.'],a:['Jeg har forklaret, hvad generator, ledning og pære gør i kæden.','Jeg har brugt ordene effekt, virkningsgrad eller kilowatttime rigtigt.']};
@@ -2824,75 +2851,75 @@ DEL(6,{sk:'nstof',sv:{B:[CIRCB,CIRCA,ENERGY(false)],A:[CIRCX,CIRCX,ENERGY(true)]
 t:['Opdag: Energi i mange former','Lær fagordene: Energi og strøm','Øv dig: Energikilder','Sortér: Leder eller isolator?','Undersøg som en forsker: Hvad leder strøm?','Aflæs: Solceller i en uge','Hav det sjovt: Strøm og energi','Skriv selv: Energi og kredsløb'],
 tA:['Opdag: Effekt og elregning','Lær fagordene: Spænding, strøm og effekt','Øv dig: Serie og parallel','Sortér: Hvad giver apparatet?','Undersøg som en forsker: Elektromagnetens styrke','Aflæs: Elforbrug måned for måned','Hav det sjovt: Hvem er jeg?','Skriv selv: Fra vind til lys'],
 B:{th:'Tænk på, hvordan energi skifter form, og hvordan strømmen kommer rundt i et kredsløb.',sh:'Tænk på, hvad ledninger er lavet af indeni, og hvad de er pakket ind i.',sfh:'Tænk på energiformer, energikilder og kredsløb.',
-tx:[['Energi gør, at ting kan ske: at noget bevæger sig, bliver varmt eller lyser. Energi findes i mange former: bevægelsesenergi, varmeenergi, lysenergi, lydenergi, kemisk energi og elektrisk energi. Maden og batterier indeholder kemisk energi. Noget, der er højt oppe, har stillingsenergi, fordi det kan falde ned. Energi kan ikke laves eller forsvinde, men den kan skifte form. Det kaldes en energiomdannelse. I en lampe bliver elektrisk energi til lys og varme. På en cykel bliver kemisk energi i dine muskler til bevægelse og varme. Noget af energien bliver altid til varme, der spredes ud.',`Hvad indeholder maden og batterier?|Kemisk energi|Lydenergi|Lysenergi|Kun varme|Læs fjerde sætning.
-Hvad sker der i en lampe?|Elektrisk energi bliver til lys og varme|Lys bliver til elektrisk energi|Lyd bliver til lys|Varme bliver til kemisk energi|Læs om lampen.
+tx:[['Energi gør, at ting kan ske: at noget bevæger sig, bliver varmt eller lyser. Energi findes i mange former: bevægelsesenergi, varmeenergi, lysenergi, lydenergi, kemisk energi og elektrisk energi. Maden og batterier indeholder kemisk energi. Noget, der er højt oppe, har stillingsenergi, fordi det kan falde ned. Energi kan ikke laves eller forsvinde, men den kan skifte form. Det kaldes en energiomdannelse. I en lampe bliver elektrisk energi til lys og varme. På en cykel bliver kemisk energi i dine muskler til bevægelse og varme. Noget af energien bliver altid til varme, der spredes ud.',`Hvad indeholder maden og batterier?|Kemisk energi|Elektrisk lyd|Lysenergi|Kun varme|Læs tredje sætning.
+Hvad sker der i en lampe?|Elektrisk energi bliver til lys og varme|Lys bliver til elektrisk energi og varme|Lyd bliver til lys|Varme bliver til kemisk energi|Læs om lampen.
 Hvad kaldes det, når energi skifter form?|Energiomdannelse|Energiforsvinden|Energiskabelse|Energisplit|Læs om at skifte form.
 Hvad sker der med noget af energien ved en omdannelse?|Den bliver til varme, der spredes|Den forsvinder helt|Den bliver til flere energier|Den bliver til lyd|Læs den sidste sætning.
 Hvilken energi har en bold, der ligger højt oppe på en hylde?|Stillingsenergi|Lydenergi|Lysenergi|Ingen energi|Læs om noget højt oppe.`],
-['Energi i Danmark kommer fra forskellige kilder. Kul, olie og naturgas er fossile brændsler. De er dannet af døde planter og dyr over millioner af år og slipper op. Når de brændes, kommer der kuldioxid i luften. Vedvarende energikilder kan bruges igen og igen. Det er fx vindenergi, solenergi, vandkraft og biomasse som træflis og halm. I Danmark leverer vindmøller og solceller mere end halvdelen af elektriciteten. En vindmølle bruger vindens bevægelsesenergi til at drive en generator, der laver elektrisk energi.',`Hvad er et fossilt brændsel?|Kul, olie og naturgas|Vind og sol|Vand og luft|Træ og halm|Læs anden sætning.
-Hvorfor slipper fossile brændsler op?|De er dannet over millioner af år, og vi bruger dem hurtigere|De bliver brugt af dyr|De bliver til vand|De går i stykker|Læs sætningen om, hvor lang tid de har brug for at blive dannet.
-Hvad er vedvarende energi?|Energi fra kilder, der kan bruges igen og igen|Energi fra kul og olie|Energi, der aldrig bruges|Energi fra batterier|Læs om vedvarende energikilder.
-Hvad bruger en vindmølle?|Vindens bevægelsesenergi|Solens lys|Varmen fra kul|Lyd|Læs den sidste sætning.
-Hvad leverer mere end halvdelen af elektriciteten i Danmark?|Vindmøller og solceller|Atomkraft|Vandkraft|Brænde|Læs sætningen om Danmark.`],
-['Elektrisk strøm er elektroner, der bevæger sig gennem en ledning. For at en pære kan lyse, skal strømmen have en lukket vej fra batteriets ene pol gennem pæren og tilbage til den anden pol. Det kaldes et kredsløb. En kontakt kan åbne eller lukke kredsløbet. Materialer, der leder strøm, kaldes ledere, fx kobber, jern og aluminium. Materialer, der ikke leder strøm, kaldes isolatorer, fx plast, gummi og glas. I et seriekredsløb sidder pærerne efter hinanden. Hvis én pære går ud, går de andre også ud. I et parallelkredsløb har hver pære sin egen vej, så de andre lyser videre. Stikkontakten er farlig. Sæt aldrig noget ind i den.',`Hvad kræves, for at en pære kan lyse?|Et lukket kredsløb fra batteriets ene pol til den anden|Et åbent kredsløb|Kun en ledning|Kun et batteri uden ledning|Læs anden sætning.
+['Energi i Danmark kommer fra forskellige kilder. Kul, olie og naturgas er fossile brændsler. De er dannet af døde planter og dyr over millioner af år og slipper op. Når de brændes, kommer der kuldioxid i luften. Vedvarende energikilder kan bruges igen og igen. Det er fx vindenergi, solenergi, vandkraft og biomasse som træflis og halm. I Danmark leverer vindmøller og solceller mere end halvdelen af elektriciteten. En vindmølle bruger vindens bevægelsesenergi til at drive en generator, der laver elektrisk energi.',`Hvad er fossile brændsler?|Kul, olie og naturgas|Vind, sol og havets bølger|Vand og luft|Træ og halm|Læs de tre første sætninger.
+Hvorfor slipper fossile brændsler op?|De er dannet over millioner af år, og vi bruger dem hurtigere|De bliver brugt af dyr|De bliver til vand, når de ligger for længe nede i den kolde jord|De går i stykker|Læs sætningen om, hvor lang tid de har brug for at blive dannet.
+Hvad er vedvarende energi?|Energi fra kilder, der kan bruges igen og igen|Energi, der er gemt i kul og olie fra gamle dage|Energi, der aldrig bruges|Energi fra batterier|Læs om vedvarende energikilder.
+Hvad bruger en vindmølle?|Vindens bevægelsesenergi|Solens lys|Varmen fra kul og olie|Lyd|Læs den sidste sætning.
+Hvad leverer mere end halvdelen af elektriciteten i Danmark?|Vindmøller og solceller|Atomkraft|Vandkraft|Kulfyrede kraftværker|Læs sætningen om Danmark.`],
+['Elektrisk strøm er elektroner, der bevæger sig gennem en ledning. For at en pære kan lyse, skal strømmen have en lukket vej fra batteriets ene pol gennem pæren og tilbage til den anden pol. Det kaldes et kredsløb. En kontakt kan åbne eller lukke kredsløbet. Materialer, der leder strøm, kaldes ledere, fx kobber, jern og aluminium. Materialer, der ikke leder strøm, kaldes isolatorer, fx plast, gummi og glas. I et seriekredsløb sidder pærerne efter hinanden. Hvis én pære går ud, går de andre også ud. I et parallelkredsløb har hver pære sin egen vej, så de andre lyser videre. Stikkontakten er farlig. Sæt aldrig noget ind i den.',`Hvad kræves, for at en pære kan lyse?|Et lukket kredsløb fra batteriets ene pol til den anden|Et åbent kredsløb|En ledning, der går fra batteriets plus og ud i luften|Kun et batteri uden ledning|Læs anden sætning.
 Hvilket materiale er en leder?|Kobber|Gummi|Glas|Plast|Læs om ledere.
 Hvilket materiale er en isolator?|Plast|Kobber|Jern|Aluminium|Læs om isolatorer.
 Hvad sker der i et seriekredsløb, hvis én pære går ud?|De andre går også ud|De andre lyser stærkere|Intet|Kun kontakten lukker|Læs om serie.
-Hvad er fordelen ved et parallelkredsløb?|De andre pærer lyser videre, hvis én går ud|Det bruger ingen strøm|Det bruger kun ét batteri|Pærerne bliver ens|Læs om parallel.`]],
-ord:`energi|det, der får ting til at ske|___ kan skifte form, men ikke forsvinde.
-energiomdannelse|når energi skifter fra én form til en anden|En lampe er en ___: Elektrisk energi bliver til lys.
-kemisk energi|energi, der er gemt i fx mad og batterier|Mad indeholder ___.
+Hvad er fordelen ved et parallelkredsløb?|De andre pærer lyser videre, hvis én går ud|Pærerne bruger slet ikke strøm fra batteriet|Det bruger kun ét batteri|Pærerne bliver ens|Læs om parallel.`]],
+ord:`energi|det, der får ting til at ske|___ kan skifte form, men ikke forsvinde.|kemisk energi,vedvarende energi
+energiomdannelse|når energi skifter fra én form til en anden|I en lampe sker en ___: Elektrisk energi bliver til lys.
+kemisk energi|energi, der er gemt i fx mad og batterier|Mad indeholder ___.|energi
 fossilt brændsel|kul, olie eller gas, dannet af gamle planter og dyr|Kul er et ___.
-vedvarende energi|energi fra kilder, der ikke slipper op|Vindmøller giver ___.
+vedvarende energi|energi fra kilder, der ikke slipper op|Vindmøller giver ___.|energi
 kredsløb|lukket vej, som elektrisk strøm kan løbe rundt i|Pæren lyser, når der er et lukket ___.
 leder|materiale, der leder elektrisk strøm|Kobber er en ___.
 isolator|materiale, der ikke leder elektrisk strøm|Plast er en ___.
-generator|maskine, der omdanner bevægelse til elektrisk energi|Vindmøllen driver en ___.
+generator|maskine, der omdanner bevægelse til elektrisk energi|Vindmøllens vinger driver en ___, som laver strøm.
 kontakt|del, der åbner og lukker et kredsløb|Man tænder lyset med en ___.`,
 oev:`Hvilken energi har en cyklist i bevægelse?|Bevægelsesenergi|Stillingsenergi|Lydenergi|Ingen energi|Noget i bevægelse har den.
-Hvilken energiomdannelse sker i en højttaler?|Elektrisk energi bliver til lyd|Lyd bliver til lys|Lys bliver til varme|Varme bliver til strøm|Tænk på, hvad højttaleren gør.
+Hvilken energiomdannelse sker i en højttaler?|Elektrisk energi bliver til lyd|Lyd bliver til elektrisk energi|Lys bliver til varme|Varme bliver til strøm|Tænk på, hvad højttaleren gør.
 Hvilken energiomdannelse sker i et solcellepanel?|Lysenergi bliver til elektrisk energi|Elektrisk energi bliver til lys|Varme bliver til bevægelse|Lyd bliver til strøm|Solen skinner på panelet.
 Hvad bliver elektrisk energi til i en elkedel?|Varme|Lyd|Kemisk energi|Stillingsenergi|Vandet bliver varmt.
 Hvilken kilde er vedvarende?|Vinden|Kul|Olie|Naturgas|Den slipper ikke op.
 Hvilken kilde er ikke vedvarende?|Olie|Solen|Vinden|Vandkraft|Den er dannet af gamle planter og dyr.
-Hvad sker der, når en kontakt er åben?|Kredsløbet er brudt, og pæren lyser ikke|Pæren lyser stærkere|Pæren lyser|Batteriet bliver tomt|Der er ingen vej for strømmen.
-Hvad skal et kredsløb altid have for at virke?|En energikilde, ledninger og noget, der bruger strømmen|Kun en pære|Kun et batteri|Kun en kontakt|Alt skal hænge sammen.
+Hvad sker der, når en kontakt er åben?|Kredsløbet er brudt, og pæren lyser ikke|Pæren lyser stærkere|Der løber strøm rundt, og pæren lyser|Batteriet bliver tomt|Der er ingen vej for strømmen.
+Hvad skal et kredsløb altid have for at virke?|En energikilde, ledninger og fx en pære|Kun en pære|Kun et batteri|To magneter, en kontakt og en lineal|Alt skal hænge sammen.
 Hvilket materiale bruger man til ledningen indeni et kabel?|Kobber|Gummi|Træ|Papir|Det skal lede strøm.
 Hvilket materiale bruger man som beklædning uden om en ledning?|Plast|Kobber|Jern|Guld|Den skal isolere.
-Hvad skal man gøre med brugte batterier?|Aflevere dem til genbrug|Smide dem i naturen|Brænde dem|Gemme dem i lommen|De indeholder metaller, der skal genbruges.
-Hvorfor er en stikkontakt farlig?|Der er høj spænding, som kan give livsfarligt stød|Den er varm|Den lyser|Den kan lugte|Sæt aldrig noget ind i den.
+Hvad skal man gøre med brugte batterier?|Aflevere dem til genbrug|Smide dem ud i naturen|Brænde dem|Gemme dem i lommen|De indeholder metaller, der skal genbruges.
+Hvorfor er en stikkontakt farlig?|Der er høj spænding, som kan give livsfarligt stød|Den er så varm, at man altid brænder sig på den|Den lyser|Den kan lugte|Sæt aldrig noget ind i den.
 Hvad kan man gøre for at spare energi hjemme?|Slukke lyset, når man forlader rummet|Lade alle lamper være tændt|Åbne vinduet, mens varmen er på|Lade fjernsynet køre hele natten|Det mindsker forbruget.
-Hvor kommer energien i maden oprindeligt fra?|Fra Solen via planterne|Fra Månen|Fra batterier|Fra kul|Planter laver sukker med sollys.
-Hvad er en elektromagnet?|Et jernstykke, der er magnetisk, når der løber strøm i en ledning rundt om det|En magnet, der aldrig kan slukkes|En magnet uden jern|En batteritype|Strøm og en spole.
-Hvilken pære lyser videre, hvis en kontakt er åben ved den anden pære i et parallelkredsløb?|Den pære, der har sin egen vej|Ingen af dem|Begge lyser stærkere|Begge går ud|Hver pære har sin egen vej.`,
+Hvor kommer energien i maden oprindeligt fra?|Fra Solen via planterne|Fra Månen via havet|Fra batterier|Fra kul|Planter laver sukker med sollys.
+Hvad er en elektromagnet?|Et jernstykke, der er magnetisk, når der løber strøm i en ledning rundt om det|En magnet, der aldrig kan slukkes|En magnet uden jern|En magnet, der er lavet af plast og altid er tændt, også når strømmen er slukket|Strøm og en spole.
+To pærer sidder i et parallelkredsløb. Du skruer den ene ud. Hvad sker der med den anden?|Den lyser videre|Den går også ud|Den begynder at blinke|Den springer med et knald|Har den anden pære stadig en hel vej til batteriet?`,
 sort:`kobber|leder|🔌
 jern|leder
 aluminium|leder
-blyantsminen|leder|✏️
+grafitten i en blyant|leder|✏️
 guld|leder
 plast|isolator
 gummi|isolator
-glas|isolator|🥛
+glas|isolator|🪟
 tørt træ|isolator|🪵
 papir|isolator
 porcelæn|isolator`,
-sp:'Er <b>{x}</b> en leder eller en isolator af elektrisk strøm?',
-fors:`Du vil undersøge, hvilke materialer der leder strøm. Du bruger et batteri, en pære og to ledninger med klemmer. Hvordan ser du, at et materiale leder strøm?|Pæren lyser, når materialet er med i kredsløbet|Pæren bliver koldere|Batteriet bliver tungere|Materialet bliver større|Lysende pære betyder strøm.
-Hvad er den ændrede faktor i forsøget?|Hvilket materiale du sætter i kredsløbet|Batteriet|Pæren|Ledningerne|Kun materialet ændres.
-Hvad skal være ens i forsøget?|Batteri, pære og ledninger|Materialet|Om pæren lyser|Konklusionen|Alt undtagen materialet.
+sp:'Er <b>{x}</b> en leder eller en isolator af elektrisk strøm?',sv:c=>`Hvilket af disse materialer er <b>en ${c}</b>?`,
+fors:`Du vil undersøge, hvilke materialer der leder strøm. Du bruger et batteri, en pære og to ledninger med klemmer. Hvordan ser du, at et materiale leder strøm?|Pæren lyser, når materialet er med i kredsløbet|Pæren bliver koldere, når materialet leder strøm|Batteriet bliver tungere|Materialet bliver større|Lysende pære betyder strøm.
+Du sætter forskellige materialer ind i et kredsløb for at se, om pæren lyser. Hvad er den ændrede faktor?|Hvilket materiale du sætter i kredsløbet|Batteriet|Hvilken slags pære du bruger hver gang|Ledningerne|Kun materialet ændres.
+Du undersøger, hvilke materialer der leder strøm. Hvad skal være ens hver gang?|Batteri, pære og ledninger|Materialet og resultatet|Om pæren lyser|Konklusionen|Alt undtagen materialet.
 Du tester kobber, jern, plast, træ og glas. Pæren lyser ved to af dem. Hvilke?|Kobber og jern|Plast og træ|Glas og træ|Plast og glas|Metaller leder strøm.
-Hvorfor tester du hvert materiale flere gange?|For at være sikker på, at kontakten er god|Fordi pæren går ud|Fordi batteriet løber tør|Fordi materialerne bliver tungere|Dårlig kontakt kan give et forkert resultat.
-Hvad er en fejlkilde?|Dårlig kontakt mellem klemmer og materiale|At du bruger samme batteri|At du skriver resultaterne ned|At du bruger samme pære|Rust eller snavs kan hindre strøm.
-Hvorfor må du aldrig bruge stikkontakten i forsøget?|Strømmen fra stikkontakten er livsfarlig|Fordi pæren bliver for lys|Fordi den er for langsom|Fordi batteriet er stærkere|Brug kun små batterier.
-Hvordan kan du vise resultaterne tydeligt?|I en tabel med materiale og »leder« eller »leder ikke«|I en lang historie|Kun med en tegning uden tekst|Slet ikke|En tabel giver overblik.
-Hvad kan din konklusion være?|Metaller leder strøm, mens plast og glas ikke gør|Alt leder strøm|Intet leder strøm|Glas leder bedst|Konklusionen skal passe til resultatet.
-Hvad er en hypotese her?|Jeg tror, at metaller leder strøm|Pæren er rund|Batteriet er 4,5 V|Kobber er rødt|Et begrundet gæt.`,
+Du undersøger, om forskellige ting leder strøm. Hvorfor tester du hvert materiale flere gange?|For at være sikker på, at kontakten er god|Fordi pæren går ud|Fordi batteriet skal løbe helt tør for strøm|Fordi materialerne bliver tungere|Dårlig kontakt kan give et forkert resultat.
+Du sætter ting ind i et kredsløb for at se, om de leder strøm. Hvad kan være en fejlkilde?|Dårlig kontakt mellem klemmer og materiale|At du bruger samme batteri|At du skriver alle resultaterne ned i en tabel|At du bruger samme pære|Rust eller snavs kan hindre strøm.
+Hvorfor må du aldrig bruge stikkontakten i et forsøg med strøm?|Strømmen fra stikkontakten er livsfarlig|Fordi pæren bliver for lys|Strømmen fra stikkontakten er for svag|Fordi batteriet er stærkere|Brug kun små batterier.
+Du har testet, om ti ting leder strøm. Hvordan viser du resultaterne tydeligt?|I en tabel med materiale og »leder« eller »leder ikke«|I en lang historie om, hvordan du lavede forsøget|Kun med en tegning uden tekst|Slet ikke|En tabel giver overblik.
+Pæren lyste med kobber og jern i kredsløbet, men ikke med plast og glas. Hvad kan du konkludere?|Metallerne leder strøm, men plast og glas gør ikke|Metallerne er for tunge til at lede strøm|Intet leder strøm|Glas leder bedst|Konklusionen skal passe til resultatet.
+Du vil undersøge, hvilke ting der leder strøm. Hvad er en hypotese?|Jeg tror, at metaller leder strøm|Pæren er rund|Batteriet er på 4,5 V og helt nyt|Kobber er rødt|Et begrundet gæt.`,
 gaade:`Jeg er et materiale, der leder strøm, fx kobber.|En leder|En isolator|Et batteri|En pære
 Jeg er et materiale, der ikke leder strøm, fx plast.|En isolator|En leder|En kontakt|En generator
 Jeg åbner og lukker kredsløbet.|En kontakt|En pære|Et batteri|En ledning
 Jeg laver elektrisk energi af vindens bevægelse.|En vindmølle|Et batteri|En pære|En magnet
 Jeg er energi, der er gemt i mad og batterier.|Kemisk energi|Lydenergi|Lysenergi|Varmeenergi`,
-hvem:`Jeg er stedet, hvor strømmen kan løbe rundt, når alt er forbundet.|Et lukket kredsløb|En kontakt|En isolator|En vind
+hvem:`Jeg er stedet, hvor strømmen kan løbe rundt, når alt er forbundet.|Et lukket kredsløb|En kontakt|En isolator|Et afbrudt kredsløb
 Jeg er kul, olie og naturgas.|Fossile brændsler|Vedvarende energi|Isolatorer|Magneter
 Jeg er energi fra vind og sol.|Vedvarende energi|Fossil energi|Kemisk energi|Stillingsenergi
 Jeg er den energi, noget har, når det er højt oppe.|Stillingsenergi|Lydenergi|Varmeenergi|Kemisk energi`,
@@ -2905,81 +2932,81 @@ Kul og olie er vedvarende energi.|F|De slipper op.
 I et parallelkredsløb lyser de andre pærer videre, hvis én går ud.|S|Hver pære har sin egen vej.
 Det er ufarligt at stikke en ledning ind i stikkontakten.|F|Det kan give livsfarligt stød.
 Energien i maden stammer oprindeligt fra Solen.|S|Planter laver mad ved hjælp af sollys.`,
-af:{tit:'Solcellernes elproduktion på en uge (kWh)',k0:'Dag',k1:'kWh',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],ting:'kWh',lo:2,hi:30,pic:{s:[2,5],lo:[1,1],hi:[6,6]},e:'☀️',mx:'Hvilken dag producerede solcellerne mest?',mn:'Hvilken dag producerede solcellerne mindst?',V:l=>`Hvor mange kWh producerede solcellerne ${l}?`,D:(a,b)=>`Hvor mange kWh mere producerede solcellerne ${a} end ${b}?`,S2:(a,b)=>`Hvor mange kWh producerede de ${a} og ${b} tilsammen?`,T:'Hvor mange kWh producerede solcellerne i alt på de fem dage?',R:'Hvor mange kWh er forskellen på den bedste og den dårligste dag?',kq:K=>`På hvor mange dage producerede solcellerne mere end ${K} kWh?`},
+af:{tit:'Solcellernes elproduktion på fem dage (kWh)',k0:'Dag',k1:'kWh',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],ting:'kWh',lo:2,hi:30,pic:{s:[2,5],lo:[1,1],hi:[6,6]},e:'☀️',mx:'Hvilken dag producerede solcellerne mest?',mn:'Hvilken dag producerede solcellerne mindst?',V:l=>`Hvor mange kWh producerede solcellerne ${l}?`,D:(a,b)=>`Hvor mange kWh mere producerede solcellerne ${a} end ${b}?`,S2:(a,b)=>`Hvor mange kWh producerede solcellerne ${a} og ${b} tilsammen?`,T:'Hvor mange kWh producerede solcellerne i alt på de fem dage?',R:'Hvor mange kWh er forskellen på den bedste og den dårligste dag?',kq:K=>`På hvor mange dage producerede solcellerne mere end ${K} kWh?`},
 num:NUM(L=>{const k=rnd(2,L===1?9:19)*(L===1?5:10),p=pick([2,3,4]);return nq(`Én kilowatttime (kWh) strøm koster ${p} kr. En familie bruger ${k} kWh på en uge. Hvad koster det i kr.?`,p*k,'Gang antal kWh med prisen for én kWh.')})},
 A:{th:'Tænk på effekt, spænding, strøm og hvordan energi skifter form.',sh:'Tænk på, hvad apparatet bruges til: lys, varme, bevægelse eller lyd.',sfh:'Tænk på effekt, kredsløb og energiomdannelser.',
-tx:[['Effekt fortæller, hvor meget energi et apparat bruger hvert sekund. Den måles i watt (W). 1 W er 1 joule pr. sekund. En pære på 60 W bruger 60 J hvert sekund. Energien regnes ud som effekt gange tid. På elregningen måles energi i kilowatttimer (kWh). 1 kWh er et apparat på 1000 W, der kører i 1 time. Et apparat på 2000 W, der kører i 3 timer, bruger 6 kWh. Hvis prisen er 3 kr. pr. kWh, koster det 18 kr.',`Hvad måles effekt i?|Watt|Joule|Kilogram|Newton|Læs anden sætning.
+tx:[['Effekt fortæller, hvor meget energi et apparat bruger hvert sekund. Den måles i watt (W). 1 W er 1 joule pr. sekund. En pære på 60 W bruger 60 J hvert sekund. Energien regnes ud som effekt gange tid. På elregningen måles energi i kilowatttimer (kWh). 1 kWh er den energi, et apparat på 1000 W bruger på 1 time. Et apparat på 2000 W, der kører i 3 timer, bruger 6 kWh. Hvis prisen er 3 kr. pr. kWh, koster det 18 kr.',`Hvad måles effekt i?|Watt|Joule|Kilogram|Newton|Læs anden sætning.
 Hvor mange joule bruger en pære på 60 W på ét sekund?|60 J|6 J|600 J|1 J|Læs sætningen om pæren.
-Hvad er 1 kWh?|Et apparat på 1000 W, der kører i 1 time|Et apparat på 1 W, der kører i 1 sekund|Et apparat på 100 W, der kører i 1 minut|Et apparat på 1000 W, der kører i 1 sekund|Læs om kWh.
+Hvad er 1 kWh?|Den energi, et apparat på 1000 W bruger på 1 time|Den energi, et apparat på 1 W bruger på 1 sekund|Den energi, et apparat på 100 W bruger på 1 minut|Den energi, et apparat på 1000 W bruger på 1 sekund|Læs om kWh.
 Hvor mange kWh bruger et apparat på 2000 W i 3 timer?|6 kWh|5 kWh|2 kWh|3 kWh|2000 W er 2 kW. Gang med timerne.
 Hvad koster 6 kWh, hvis prisen er 3 kr. pr. kWh?|18 kr.|9 kr.|2 kr.|6 kr.|Gang antal kWh med prisen.`],
 ['I et seriekredsløb er der kun én vej for strømmen. Tilføjer man flere pærer i serie, bliver hver pære svagere, fordi energien deles. Går én pære ud, afbrydes alt. I et parallelt kredsløb har hver pære sin egen vej til batteriet. Hver pære lyser lige stærkt, og hvis én går ud, lyser de andre videre. Husets elinstallation er parallel, så alle apparater kan få hele netspændingen på 230 V. Strømstyrken måles i ampere (A), og spændingen måles i volt (V). En sikring afbryder strømmen, hvis den bliver for stor, så der ikke kommer brand.',`Hvad sker der med lysstyrken, hvis man tilføjer flere pærer i serie?|Hver pære lyser svagere|Hver pære lyser stærkere|Intet ændrer sig|Pærerne skifter farve|Læs om serie.
-Hvorfor er elinstallationen i et hus parallel?|Så hvert apparat kan få hele spændingen og virke uafhængigt|Så alle apparater går ud, når ét går ud|Så der aldrig er strøm|Så der kun er én vej|Læs sætningen om huset.
+Hvorfor er elinstallationen i et hus parallel?|Så hvert apparat kan få hele spændingen og virke uafhængigt|Så alle apparater går ud, hvis bare ét af dem bliver slukket|Så der aldrig er strøm|Så der kun er én vej|Læs sætningen om huset.
 Hvad måles spænding i?|Volt|Ampere|Watt|Meter|Læs sætningen om enheder.
-Hvad gør en sikring?|Afbryder strømmen, hvis den bliver for stor|Gør strømmen større|Lader pæren lyse|Lagrer energi|Læs den sidste sætning.
+Hvad gør en sikring?|Afbryder strømmen, hvis den bliver for stor|Gør strømmen større, når der er brug for det|Lader pæren lyse|Lagrer energi|Læs den sidste sætning.
 Hvad sker der i et seriekredsløb, hvis én pære går ud?|Hele kredsløbet afbrydes|De andre lyser videre|De andre lyser stærkere|Kun batteriet bliver tomt|Læs om serie.`],
-['Når man flytter en magnet ind og ud af en spole af ledning, opstår der elektrisk spænding. Det er princippet i en generator. På et kraftværk drejer en turbine en generator. Turbinen kan drejes af damp, vind eller vand. En elektromagnet er en spole med en jernkerne. Når der løber strøm, bliver jernet magnetisk. Man kan slå magnetismen til og fra med strømmen. Alle energiomdannelser har tab. Virkningsgraden fortæller, hvor stor en del af energien der bliver til det, man ønsker. En LED-pære har en høj virkningsgrad, en glødepære en lav, fordi det meste af energien bliver til varme.',`Hvad opstår, når man flytter en magnet ind og ud af en spole?|Elektrisk spænding|Kun varme|Kun lys|Intet|Læs første sætning.
-Hvad er en elektromagnet?|En spole med jernkerne, der er magnetisk, når der løber strøm|En magnet, der aldrig slukker|En magnet uden jern|En batteritype|Læs om elektromagnet.
-Hvad fortæller virkningsgraden?|Hvor stor en del af energien der bliver til det, man ønsker|Hvor meget en pære koster|Hvor lang tid pæren lyser|Hvor stor pæren er|Læs om virkningsgrad.
-Hvorfor er en glødepære mindre effektiv end en LED?|Det meste af energien bliver til varme|Den bruger ingen strøm|Den lyser stærkere|Den er gratis|Læs sidste sætning.
-Hvad kan dreje en turbine?|Damp, vind eller vand|Kun vind|Kun kul|Kun batterier|Læs om turbinen.`]],
+['Når man flytter en magnet ind og ud af en spole af ledning, opstår der elektrisk spænding. Det er princippet i en generator. På et kraftværk drejer en turbine en generator. Turbinen kan drejes af damp, vind eller vand. En elektromagnet er en spole med en jernkerne. Når der løber strøm, bliver jernet magnetisk. Man kan slå magnetismen til og fra med strømmen. Alle energiomdannelser har tab. Virkningsgraden fortæller, hvor stor en del af energien der bliver til det, man ønsker. En LED-pære har en højere virkningsgrad end en glødepære, for i glødepæren bliver næsten al energien til varme.',`Hvad opstår, når man flytter en magnet ind og ud af en spole?|Elektrisk spænding|Kun varme|Kun lys|En kemisk reaktion|Læs første sætning.
+Hvad er en elektromagnet?|En spole med jernkerne, der er magnetisk, når der løber strøm|En magnet, der aldrig slukker|En magnet uden jern|En magnet af træ, der lyser, når man rører ved den med hånden|Læs om elektromagnet.
+Hvad fortæller virkningsgraden?|Hvor stor en del af energien der bliver til det, man ønsker|Hvor meget en pære koster|Hvilken farve lyset har|Hvor lang tid en pære kan lyse, før den til sidst går i stykker|Læs om virkningsgrad.
+Hvorfor er en glødepære mindre effektiv end en LED?|Det meste af energien bliver til varme|Den bruger slet ingen elektrisk strøm|Den lyser meget stærkere end en LED|Den er gratis|Læs sidste sætning.
+Hvad kan dreje en turbine?|Damp, vind eller vand|Kun vind|En kontakt eller en pære|Kun batterier|Læs om turbinen.`]],
 ord:`effekt|den energi, et apparat bruger hvert sekund|Lampens ___ er 40 watt.
 watt|enhed for effekt, én joule pr. sekund|Effekt måles i ___.
 kilowatttime|energi svarende til 1000 W i 1 time|På elregningen står forbruget i ___.
 spænding|hvor kraftigt batteriet skubber til strømmen, måles i volt|Et batteri på 1,5 V har en lille ___.
-strømstyrke|hvor meget strøm der løber, måles i ampere|En stor ___ kan varme ledninger op.
+strømstyrke|hvor meget strøm der løber, måles i ampere|En stor ___ på mange ampere kan gøre ledningerne varme.|effekt,spænding
 sikring|del, der afbryder strømmen, hvis den bliver for stor|Den sprungne ___ afbrød strømmen.
-generator|maskine, der laver elektrisk energi ud af bevægelse|En vindmølle driver en ___.
-turbine|hjul, der drejes af damp, vind eller vand|Dampen drejer en ___.
-virkningsgrad|hvor stor en del af energien der bliver til det ønskede|En LED har høj ___.
+generator|maskine, der laver elektrisk energi ud af bevægelse|I en vindmølle laves strømmen i en ___.|turbine
+turbine|hjul, der drejes af damp, vind eller vand|Dampen rammer bladene på en ___, så den drejer rundt.|generator
+virkningsgrad|hvor stor en del af energien der bliver til det ønskede|En LED-pære har en højere ___ end en glødepære.|spænding,strømstyrke,effekt
 elektromagnet|spole med jernkerne, der er magnetisk, når der løber strøm|En kran bruger en ___ til at løfte skrot.`,
 oev:`En pære på 40 W kører i 10 sekunder. Hvor meget energi bruger den?|400 J|4 J|40 J|4000 J|Energi er effekt gange tid.
 Hvor mange kWh bruger et apparat på 500 W på 4 timer?|2 kWh|20 kWh|0,5 kWh|4 kWh|500 W er 0,5 kW. Gang med 4 timer.
-En LED-pære får 50 J og giver 10 J lys. Hvor stor er virkningsgraden?|20 %|10 %|50 %|5 %|Del lys med samlet energi.
-I hvilket kredsløb lyser alle pærer stærkest?|Parallelt|Serie|Ingen forskel|Ingen af dem|Hver pære får hele spændingen.
-Hvorfor lyser pærer svagere, når man tilføjer flere i serie?|Energien deles mellem pærerne|Batteriet bliver tomt|Pærerne bliver større|Ledningen bliver længere|Tænk på, at strømmen går gennem dem alle.
-Hvad måles strømstyrke i?|Ampere|Volt|Watt|Joule|Enheden begynder med A.
-Hvad er forskellen på spænding og strømstyrke?|Spænding er »skubbet«, strømstyrke er, hvor meget strøm der løber|De er det samme|Strømstyrke er skub, spænding er strøm|Spænding måles i ampere|Tænk på volt og ampere.
-Hvorfor er det farligt at sætte for mange apparater i samme forlænger?|Strømmen kan blive for stor og varme ledningen op|Apparaterne bliver kolde|Forlængeren bliver tungere|Der kommer mere lys|En sikring beskytter mod det.
+En LED-pære får 50 J og giver 20 J lys. Hvor stor er virkningsgraden?|40 %|20 %|50 %|30 %|Del lys med samlet energi.
+Du har to ens pærer og ét batteri. Hvordan skal pærerne forbindes for at lyse stærkest?|Parallelt|I serie|Det er lige meget|De lyser aldrig samtidig|Hver pære får hele spændingen.
+Hvorfor lyser pærer svagere, når man tilføjer flere i serie?|Energien deles mellem pærerne|Batteriet bliver tomt|Pærerne bliver større for hver gang|Ledningen bliver længere|Tænk på, at strømmen går gennem dem alle.
+Hvad måles strømstyrke i?|Ampere|Volt|Watt|Joule|Volt måler spændingen, og watt måler effekten.
+Hvad er forskellen på spænding og strømstyrke?|Spænding er »skubbet«, strømstyrke er, hvor meget strøm der løber|De er det samme|Strømstyrke er skub, spænding er strøm|Spænding måles i ampere, og strømstyrke er noget, man måler i volt|Tænk på volt og ampere.
+Hvorfor er det farligt at sætte for mange apparater i samme forlænger?|Strømmen kan blive for stor og varme ledningen op|Apparaterne bliver kolde og holder op med at virke|Forlængeren bliver tungere|Der kommer mere lys|En sikring beskytter mod det.
 Hvordan kan man lave elektricitet med en magnet?|Ved at flytte magneten i en spole|Ved at holde magneten stille ved en pære|Ved at lægge magneten i vand|Ved at varme magneten|Bevægelse er nødvendig.
 Hvad er forskellen på en elektromagnet og en almindelig magnet?|Elektromagneten kan slås til og fra|En almindelig magnet kan slås til og fra|Elektromagneten har intet jern|De er ens|Strømmen styrer elektromagneten.
-Hvad kan øge en elektromagnets styrke?|Flere vindinger og mere strøm|Færre vindinger|Mindre strøm|En træpind i stedet for jern|Tænk på forsøget.
+Hvad kan øge en elektromagnets styrke?|Flere vindinger og mere strøm|Færre vindinger|Mindre strøm|En træpind i stedet for jern|Tænk på, hvad strømmen i spolen gør ved jernet.
 Hvilken energiomdannelse sker i en generator?|Bevægelsesenergi til elektrisk energi|Elektrisk energi til bevægelsesenergi|Varme til lys|Lys til kemisk energi|Tænk på vindmøllen.
 Hvilken energiomdannelse sker i en elmotor?|Elektrisk energi til bevægelsesenergi|Bevægelsesenergi til elektrisk energi|Lys til varme|Varme til lyd|Tænk på en ventilator.
-Hvorfor skal et elnet have produktion og forbrug i balance?|Der skal produceres lige så meget, som der bruges|Producenterne skal være større|Forbrugerne skal spare på alt|Det betyder ikke noget|Elektricitet kan ikke let gemmes.
+Hvad betyder det, at produktion og forbrug skal være i balance i et elnet?|Der skal produceres lige så meget, som der bruges|Producenterne skal være større|Forbrugerne skal spare på alt|Forbrugerne skal bruge mere, end der bliver produceret|Elektricitet kan ikke let gemmes.
 Hvad er en ulempe ved vindenergi?|Den afhænger af, om det blæser|Den udleder meget kuldioxid|Den slipper op|Den kræver brændsel|Vinden varierer.
 Hvilken energi gemmes i et opladeligt batteri?|Kemisk energi|Lydenergi|Stillingsenergi|Lysenergi|Batteriet oplades med strøm.`,
-sort:`LED-pære|lys|💡
-lommelygte|lys|🔦
-fyrtårn|lys
-elkedel|varme|♨️
-brødrister|varme|🍞
-varmelegeme|varme
-ventilator|bevægelse|🌀
-elmotor|bevægelse|⚙️
-elevator|bevægelse
-højttaler|lyd|🔊
-ringeklokke|lyd|🔔
-sirene|lyd|🚨`,
-sp:'Hvilken energiform giver <b>{x}</b> mest af?',
+sort:`en LED-pære|lys|💡
+en lommelygte|lys|🔦
+et fyrtårn|lys
+en elkedel|varme|♨️
+en brødrister|varme|🍞
+et varmelegeme|varme
+en ventilator|bevægelse|🌀
+en elmotor|bevægelse|⚙️
+en elevator|bevægelse
+en højttaler|lyd|🔊
+en ringeklokke|lyd|🔔
+en sirene|lyd|🚨`,
+sp:'Hvad skal <b>{x}</b> især give: lys, varme, bevægelse eller lyd?',sv:c=>`Hvad bruger man især for at få <b>${c}</b>?`,
 fors:`Du vil undersøge, hvor mange clips en elektromagnet kan holde med forskelligt antal vindinger. Hvad er den uafhængige variabel?|Antal vindinger|Antal clips|Batteriets mærke|Sømmets længde|Det er det, du ændrer med vilje.
-Hvad måler du i elektromagnetforsøget?|Antal clips, magneten kan holde|Antal vindinger|Ledningens farve|Batteriets form|Det er resultatet.
-Hvad skal holdes ens?|Batteri, søm, ledning og clips|Antal vindinger|Antal clips|Konklusionen|Kun vindingerne ændres.
-Antal clips: 6, 8 og 7. Hvad er gennemsnittet?|7|6|8|21|Læg sammen og del med tre.
-Hvorfor må elektromagneten ikke være tændt længe ad gangen?|Ledning og batteri bliver varme, og batteriet løber tør|Clips bliver farlige|Naboen bliver sur|Der kommer lys fra sømmet|Strøm varmer ledninger op.
-Hvad kan du konkludere, hvis 10 vindinger holder 4 clips, og 30 vindinger holder 12 clips?|Flere vindinger giver en stærkere elektromagnet|Færre vindinger giver en stærkere elektromagnet|Vindinger betyder ikke noget|Sømmet er magnetisk uden strøm|Sammenlign tallene.
-Hvad kan du forvente ved 50 vindinger, hvis mønstret fortsætter?|Cirka 20 clips|Cirka 8 clips|Cirka 2 clips|Cirka 0 clips|Der er 4 clips for hver 10 vindinger.
-Hvilken fejlkilde er mulig?|Batteriets spænding falder, når det bruges|Alle clips er ens|Du bruger det samme søm|Du bruger den samme ledning|Et brugt batteri giver en svagere magnet.
-Hvordan kan du mindske den fejlkilde?|Bruge et nyt batteri og kort tændetid|Bruge flere batterier uden at tjekke|Måle uden at skrive ned|Bytte søm hele tiden|Kontrollér batteriet.
-Hvorfor ligner forsøget en kran, der løfter skrot?|Elektromagneten kan slås til og fra, så man kan løfte og slippe|Der bruges ingen strøm|Kranen er lavet af træ|Skrot er magnetisk uden strøm|Slå strømmen til og fra.`,
+Du vikler flere og flere vindinger om et søm og løfter clips med elektromagneten. Hvad måler du?|Antal clips, magneten kan holde|Hvor mange vindinger der er|Ledningens farve|Batteriets form|Det er resultatet.
+Du undersøger, om flere vindinger gør en elektromagnet stærkere. Hvad skal holdes ens?|Batteri, søm, ledning og clips|Antal vindinger|Antal clips, som magneten løfter|Konklusionen|Kun vindingerne ændres.
+En elektromagnet løfter 6, 8 og 7 clips i tre forsøg. Hvad er gennemsnittet?|7|6|8|21|Læg sammen og del med tre.
+Hvorfor må elektromagneten ikke være tændt længe ad gangen?|Ledning og batteri bliver varme, og batteriet løber tør|Clips bliver farlige|Sømmet bliver til en almindelig sten, når strømmen løber for længe|Der kommer lys fra sømmet|Strøm varmer ledninger op.
+En elektromagnet holder 4 clips med 10 vindinger og 12 clips med 30 vindinger. Hvad kan du konkludere?|Flere vindinger giver en stærkere elektromagnet|Færre vindinger giver en stærkere elektromagnet|Vindinger betyder ikke noget|Sømmet er magnetisk uden strøm|Sammenlign tallene.
+En elektromagnet holder 4 clips med 10 vindinger og 12 clips med 30 vindinger. Hvad kan du forvente ved 50 vindinger, hvis mønstret fortsætter?|Cirka 20 clips|Cirka 8 clips|Cirka 2 clips|Cirka 0 clips|Hvor mange clips er der for hver 10 vindinger?
+Du tester en elektromagnet mange gange efter hinanden. Hvilken fejlkilde er mulig?|Batteriets spænding falder, når det bruges|Du tæller clipsene lige omhyggeligt hver eneste gang|Du bruger det samme søm|Du bruger den samme ledning|Et brugt batteri giver en svagere magnet.
+Batteriet bliver svagere, mens du tester en elektromagnet. Hvordan mindsker du den fejlkilde?|Bruge et nyt batteri og kort tændetid|Bruge flere batterier uden at tjekke|Måle uden at skrive ned|Bytte søm hele tiden|Kontrollér batteriet.
+Du løfter clips med en elektromagnet. Hvorfor ligner det en kran, der løfter skrot?|Elektromagneten kan slås til og fra, så man kan løfte og slippe|En kran løfter altid skrot med træ, og det gør et søm også|Kranen er lavet af træ|Skrot er magnetisk uden strøm|Slå strømmen til og fra.`,
 gaade:`Jeg er den energi, et apparat bruger hvert sekund.|Effekt|Spænding|Strømstyrke|Virkningsgrad
 Jeg er enheden for effekt.|Watt|Volt|Ampere|Joule
 Jeg er en enhed på elregningen: 1000 W i 1 time.|Kilowatttime|Kilogram|Kilometer|Kilojoule
 Jeg er maskinen, der laver elektricitet af bevægelse.|Generatoren|Pæren|Kontakten|Sikringen
 Jeg afbryder strømmen, hvis den bliver for stor.|Sikringen|Generatoren|Isolatoren|Batteriet`,
 hvem:`Jeg viser, hvor stor en del af energien der bliver til det ønskede.|Virkningsgraden|Effekten|Spændingen|Strømstyrken
-Jeg er et kredsløb, hvor hver pære har sin egen vej.|Et parallelt kredsløb|Et seriekredsløb|Et åbent kredsløb|Et magnetkredsløb
-Jeg er en spole med jernkerne, der kan slås til og fra.|En elektromagnet|En sikring|En isolator|En generator
+Jeg er et kredsløb, hvor hver pære har sin egen vej.|Et parallelt kredsløb|Et kredsløb uden ledninger|Et åbent kredsløb|Et magnetkredsløb
+Jeg er en spole med jernkerne, der kan slås til og fra.|En elektromagnet|En isolerende kappe|En isolator|En generator
 Jeg er et hjul, der drejes af damp, vind eller vand.|En turbine|En kontakt|En pære|En sikring`,
 sf:`Effekt måles i watt.|S|Én watt er én joule pr. sekund.
 Et apparat på 1000 W, der kører i 1 time, bruger 1 kWh.|S|Det er definitionen på 1 kWh.
@@ -2995,71 +3022,71 @@ num:NUM(L=>{const p=pick([500,1000,2000,3000]),h=rnd(2,8),c=pick([2,3,4]);if(Mat
 /* ===== Del 7: Lys og lyd (Basis) · Bølger, brydning og spektrum (Avanceret) ===== */
 SK[7]={p:'Forklar, hvordan lys og lyd bevæger sig, og hvad der er ens og forskelligt ved dem.',b:['Jeg har skrevet, at lys går i rette linjer, og at lyd opstår af noget, der svinger.','Jeg har skrevet mindst én forskel på lys og lyd.'],a:['Jeg har brugt ordene frekvens og amplitude rigtigt.','Jeg har nævnt tal, fx lydens eller lysets fart.']};
 DEL(7,{sk:'nstof',sv:{B:[WAVE(false)],A:[WAVE(true),WAVE(true),REFL]},
-t:['Opdag: Lys og lyd','Lær fagordene: Lys og lyd','Øv dig: Lys, skygge og lyd','Sortér: Gennemsigtig eller ej?','Undersøg som en forsker: Skygger og toner','Aflæs: Lamper i hjemmet','Hav det sjovt: Hvem er jeg?','Skriv selv: Lys og lyd'],
+t:['Opdag: Lys og lyd','Lær fagordene: Lys og lyd','Øv dig: Lys, skygge og lyd','Sortér: Gennemsigtig eller ej?','Undersøg som en forsker: Skygger og toner','Aflæs: Lamper på skolen','Hav det sjovt: Hvem er jeg?','Skriv selv: Lys og lyd'],
 tA:['Opdag: Lysets veje','Lær fagordene: Bølger og lys','Øv dig: Frekvens, amplitude og fart','Sortér: Hvad sker der med lyset?','Undersøg som en forsker: Lydens fart','Aflæs: Lydniveau gennem en skoledag','Hav det sjovt: Hvem er jeg?','Skriv selv: Lys og lyd som bølger'],
 B:{th:'Tænk på, hvordan lys går i rette linjer, og hvordan lyd opstår af noget, der svinger.',sh:'Tænk på, hvor tydeligt du kan se igennem det.',sfh:'Tænk på lysets veje og lydens svingninger.',
 tx:[['Lys kommer fra lyskilder, fx Solen, et bål og en lampe. Lys bevæger sig i rette linjer og er meget hurtigt: Det når cirka 300.000 km på ét sekund. Lyset fra Solen bruger cirka 8 minutter på at nå Jorden. Når lys rammer en ting, kan det blive kastet tilbage (refleksion), sluges (absorption) eller gå igennem. Et spejl kaster næsten alt lyset tilbage. En skygge opstår, når noget stopper lyset. Skyggen er længst, når lyskilden står lavt.',
 `Hvad kaldes det, når lys bliver kastet tilbage?|Refleksion|Absorption|Skygge|Spektrum|Et spejl gør det.
-Hvordan bevæger lys sig?|I rette linjer|I cirkler|Kun nedad|I slanger|Tænk på en lommelygtes stråle.
+Hvordan bevæger lys sig?|I rette linjer|I store cirkler|Kun nedad|I slanger|Tænk på en lommelygtes stråle.
 Hvor lang tid bruger lyset fra Solen på at nå Jorden?|Cirka 8 minutter|Cirka 8 sekunder|Cirka 8 timer|Cirka 8 dage|Læs om Solens lys.
 Hvornår er en skygge længst?|Når lyskilden står lavt|Når lyskilden står højt|Midt på dagen|Når der slet ikke er noget lys|Tænk på din skygge om aftenen.`],
 ['Materialer kan være gennemsigtige, gennemskinnelige eller uigennemsigtige. Gennem klart glas ser man tydeligt. Gennem mælkeglas kommer lys igennem, men man ser ikke tydeligt. Gennem træ kommer der intet lys. Hvidt lys består af alle regnbuens farver. En regnbue opstår, når sollys brydes i regndråber. En rød bold ser rød ud, fordi den kaster det røde lys tilbage og sluger de andre farver. En sort ting sluger næsten alt lys og bliver derfor varm i solen.',
 `Hvilket materiale er gennemsigtigt?|Klart glas|Træ|Mælkeglas|Pap|Man kan se tydeligt igennem det.
 Hvorfor ser en rød bold rød ud?|Den kaster det røde lys tilbage|Den sluger alt det røde lys|Den sender selv rødt lys ud|Den kaster alle farver tilbage|Tænk på, hvad der rammer dit øje.
-Hvad består hvidt lys af?|Alle regnbuens farver|Kun hvidt|Kun rødt og blåt|Ingen farver|Læs om regnbuen.
+Hvad består hvidt lys af?|Alle regnbuens farver|Kun rød, gul og blå|Kun rødt og blåt|Ingen farver|Læs om regnbuen.
 Hvorfor bliver en sort T-shirt varm i solen?|Den sluger næsten alt lyset|Den kaster alt lyset tilbage|Den lader lyset gå igennem|Den laver sit eget lys|Tænk på, hvad der sker med lysets energi.`],
 ['Lyd opstår, når noget svinger (vibrerer). Når du slår på en tromme, ryster skindet og skubber til luften. Lyden bevæger sig som bølger gennem luft, væske og faste stoffer, men ikke gennem tomt rum. I luft går lyd cirka 340 meter i sekundet, hurtigere i vand og endnu hurtigere i fast stof. Hurtige svingninger giver en høj tone, og langsomme giver en dyb tone. Lydstyrke måles i decibel (dB). Lyd over 85 dB i lang tid kan skade ørerne. Et ekko er lyd, der kastes tilbage fra en væg.',
 `Hvad opstår lyd af?|Noget, der svinger|Noget, der lyser|Noget, der er varmt|Noget, der er stille|Tænk på en tromme, når man slår på den.
-Hvor kan lyd ikke bevæge sig?|I tomt rum|I vand|I luft|I jern|Lyd har brug for noget at svinge i.
+Hvor kan lyd ikke bevæge sig?|I tomt rum|Under vandet|I luft|I jern|Lyd har brug for noget at svinge i.
 Hvad giver en høj tone?|Hurtige svingninger|Langsomme svingninger|Ingen svingninger|En tung genstand|Læs om høj og dyb tone.
 Hvad måles lydstyrke i?|Decibel|Gram|Grader|Meter|Læs om lydstyrke.`]],
 ord:`lyskilde|noget, der selv sender lys ud|Solen er en ___.
 skygge|mørkt område, hvor noget stopper lyset|Det høje træ gav en lang ___.
-refleksion|når lys kastes tilbage fra en overflade|I spejlet ser man en tydelig ___.
-gennemsigtig|lader lyset gå igennem, så man ser tydeligt|Klart glas er ___.
+refleksion|når lys kastes tilbage fra en overflade|I spejlet ser man en tydelig ___.|skygge
+gennemsigtig|lader lyset gå igennem, så man ser tydeligt|En ren vinduesrude er ___.
 uigennemsigtig|lader intet lys gå igennem|En mursten er ___.
 spektrum|alle lysets farver i række|Et prisme viser lysets ___.
 vibration|en hurtig frem-og-tilbage-bevægelse|Lyd opstår af en ___.
-tonehøjde|hvor høj eller dyb en lyd er|En lille fløjte har høj ___.
+tonehøjde|hvor høj eller dyb en lyd er|En lille fløjte har høj ___.|vibration
 decibel|enhed for lydstyrke|Lydstyrke måles i ___.
 ekko|lyd, der kastes tilbage fra en væg|I bjergene kan man høre sit eget ___.`,
 oev:`Hvilken ting er en lyskilde?|Stearinlyset|Månen|Spejlet|En hvid væg|Den sender selv lys ud.
-Hvorfor kan vi se Månen?|Den kaster Solens lys tilbage|Den lyser selv|Den er varm|Den bruger strøm|Tænk på, om Månen selv sender lys ud.
+Hvorfor kan vi se Månen?|Den kaster Solens lys tilbage|Den lyser selv ligesom Solen|Den er varm|Den bruger strøm|Tænk på, om Månen selv sender lys ud.
 Hvad sker der med lyset i et spejl?|Det kastes tilbage|Det sluges helt|Det går igennem|Det bliver til lyd|Overfladen er helt glat.
 Hvilken ting er uigennemsigtig?|En mursten|Et vinduesglas|Klar plastik|Rent vand|Man kan ikke se igennem den.
 Hvad kan opstå, når sollys brydes i regndråber?|En regnbue|Et ekko|En skygge|Torden|Tænk på sol og regn på samme tid.
-Hvad skal der til, før man kan høre en lyd?|Noget, der svinger, og noget, lyden kan gå igennem|Kun noget, der lyser|Intet|Kun tomt rum|Tænk på trommen og luften.
+Hvad skal der til, før man kan høre en lyd?|Noget, der svinger, og noget, lyden kan gå igennem|Kun noget, der lyser|Intet|Et rum, der er helt tomt for luft, og en stærk lampe|Tænk på trommen og luften.
 Hvilken ting giver oftest en høj tone?|En lille fløjte|En stor tromme|En lastbil|En tordenbyge|Små ting svinger hurtigt.
-Hvad er det med en lyd på 120 dB?|Den er så høj, at den kan skade ørerne|Den er meget svag|Den er helt tavs|Den lyder som en hvisken|Tænk på en høj koncert uden ørepropper.
+Hvad passer på en lyd på 120 dB?|Den er så høj, at den kan skade ørerne|Den er lige så høj som normal tale|Den er så svag, at kun hunde kan høre den|Den er en dyb brummen|Tænk på en høj koncert uden ørepropper.
 Hvad bruger man til at beskytte ørerne ved høj lyd?|Høreværn|Solbriller|Handsker|Hat|Det dæmper lyden.
-Hvorfor ser man lynet før man hører tordenen?|Lyset er meget hurtigere end lyden|Lyden er hurtigere end lyset|De går lige hurtigt|Lyn laver ikke lyd|Sammenlign farterne.
-Hvorfor kan man ikke høre lyd ude i rummet?|Der er ingen luft, lyden kan svinge i|Der er for lyst|Der er for varmt|Der er for mange stjerner|Tænk på, hvad lyd skal bevæge sig i.
-Hvordan bliver en skygge større?|Når lyskilden kommer tættere på tingen|Når lyskilden flyttes langt væk|Når tingen bliver gennemsigtig|Når lyset slukkes|Prøv med en lommelygte og din hånd.
+Hvorfor ser man lynet, før man hører tordenen?|Lyset er meget hurtigere end lyden|Lyden er meget hurtigere end lyset|De går lige hurtigt|Lyn laver ikke lyd|Sammenlign farterne.
+Hvorfor kan man ikke høre lyd ude i rummet?|Der er ingen luft, lyden kan svinge i|Der er for lyst|Der er for varmt til, at lyd kan opstå|Der er for mange stjerner|Tænk på, hvad lyd skal bevæge sig i.
+Hvordan bliver en skygge større?|Når lyskilden kommer tættere på tingen|Når lyskilden flyttes langt væk|Når tingen flyttes helt hen til væggen|Når lyset slukkes|Prøv med en lommelygte og din hånd.
 Hvilket materiale dæmper lyd bedst?|Et tykt tæppe|En glat flise|En metalplade|En glasrude|Bløde ting sluger lyd.
 Hvad bruger flagermus til at finde vej i mørke?|Ekko af lyd|Spejle|Lommelygter|Magneter|De sender lyd ud og lytter.
-Hvad gør en cykelrefleks?|Kaster lys fra bilens lygter tilbage|Laver sit eget lys|Sluger alt lys|Laver lyd|Den lyser kun, når den bliver ramt af lys.
+Hvad gør en cykelrefleks?|Kaster lys fra bilens lygter tilbage|Laver sit eget lys med et lille batteri|Sluger alt lys|Laver lyd|Den lyser kun, når den bliver ramt af lys.
 Hvilket materiale er gennemskinneligt?|Mælkeglas|Klart glas|Træ|Metal|Lyset kommer igennem, men man ser ikke tydeligt.`,
 sort:`klart glas|gennemsigtig|🪟
 rent vand|gennemsigtig
 klar plastikfolie|gennemsigtig
-mælkeglas|gennemskinnelig|🥛
+mælkeglas|gennemskinnelig|
 bagepapir|gennemskinnelig
 matteret glas|gennemskinnelig
 mursten|uigennemsigtig|🧱
 træ|uigennemsigtig|🪵
 metal|uigennemsigtig
 pap|uigennemsigtig`,
-sp:'Er <b>{x}</b> gennemsigtig, gennemskinnelig eller uigennemsigtig?',
-fors:`Du vil undersøge, hvordan skyggens størrelse ændrer sig, når lommelygten flyttes. Hvad er den ændrede faktor?|Afstanden mellem lygten og tingen|Skyggens størrelse|Tingens farve|Rummets temperatur|Det er det, du selv ændrer.
-Hvad måler du i skyggeforsøget?|Skyggens højde|Afstanden til lygten|Lygtens farve|Gulvets farve|Det er resultatet.
-Hvad skal være ens i forsøget?|Lygten og tingen|Afstanden|Skyggens størrelse|Resultatet|Kun afstanden ændres.
-Hvorfor måler du skyggen med en lineal?|Så du kan sammenligne tal i stedet for kun at gætte|Fordi linealen laver skygge|Fordi lyset kræver det|Det er kun pynt|Tal er mere præcise.
-Du holder lygten tæt på tingen, og skyggen bliver stor. Hvad konkluderer du?|Jo tættere lyskilden er, desto større er skyggen|Jo tættere lyskilden er, desto mindre er skyggen|Skyggen ændrer sig ikke|Skyggen forsvinder|Sammenlign det, du så.
+sp:'Hvilket ord passer bedst til <b>{x}</b>?',sv:c=>`Hvilket af disse materialer er <b>${c}t</b>?`,
+fors:`Du vil undersøge, hvordan skyggens størrelse ændrer sig, når lommelygten flyttes. Hvad er den ændrede faktor?|Afstanden mellem lygten og tingen|Skyggens størrelse|Hvor kraftigt lommelygten lyser|Rummets temperatur|Det er det, du selv ændrer.
+Du flytter en lommelygte tættere på en kop og ser på koppens skygge. Hvad er det resultat, du måler?|Skyggens højde|Koppens højde|Lygtens farve|Rummets temperatur|Det er resultatet.
+Du undersøger, hvordan en skygge ændrer sig, når lygten flyttes. Hvad skal være ens?|Lygten og tingen|Afstanden|Skyggens størrelse|Resultatet|Kun afstanden ændres.
+Hvorfor måler du skyggen med en lineal?|Så du kan sammenligne tal i stedet for kun at gætte|Fordi linealen laver skygge|Fordi væggen skal være helt lige|Fordi lyset kun virker, når der ligger en lineal ved|Tal er mere præcise.
+Du flytter en lygte tættere på en ting, og skyggen vokser. Hvad konkluderer du?|Jo tættere lyskilden er, desto større er skyggen|Jo tættere lyskilden er, desto mindre er skyggen|Skyggen ændrer sig ikke|Skyggen forsvinder|Sammenlign det, du så.
 Du lader en lineal stikke langt ud over bordkanten og slår på den. Hvad hører du?|En dyb tone|En høj tone|Ingen lyd|En tavs lyd|En lang lineal svinger langsomt.
-Hvordan får du en højere tone fra linealen?|Lad mindre af den stikke ud over kanten|Lad mere af den stikke ud|Slå hårdere med en tung hånd|Flyt bordet|Kortere ting svinger hurtigere.
-Hvad kan være en fejlkilde, når du måler lyd med en lydmåler?|Støj udefra kan ændre målingen|Du bruger en lineal|Du skriver tallene ned|Du tæller to gange|Tænk på, hvad der ellers larmer.
-Hvorfor gentager du en måling tre gange?|For at få et mere sikkert resultat|Fordi det ser pænt ud|For at spilde tid|Fordi lyset forsvinder|En enkelt måling kan være tilfældig.
-Hvad er en god hypotese?|Jeg tror, at skyggen bliver større, hvis lygten kommer tættere på|Skyggen er sort|Lygten er rund|Der er mange skygger|Et begrundet gæt, der kan testes.`,
+Hvordan får du en højere tone fra linealen?|Lad mindre af den stikke ud over kanten|Lad mere af den stikke ud|Slå hårdere til den med en tung hånd|Flyt bordet|Kortere ting svinger hurtigere.
+Hvad kan være en fejlkilde, når du måler lyd med en lydmåler?|Støj udefra kan ændre målingen|Du bruger en lineal|Du skriver tallene ned hver gang|Du tæller to gange|Tænk på, hvad der ellers larmer.
+Hvorfor gentager du en måling tre gange?|For at få et mere sikkert resultat|Fordi det ser pænt ud|For at lampen kan nå at blive varm|Fordi lyset forsvinder|En enkelt måling kan være tilfældig.
+Du vil undersøge skygger med en lommelygte. Hvad er en god hypotese?|Jeg tror, at skyggen bliver større, hvis lygten kommer tættere på|Skyggen er sort, og lommelygten er rund og ligger på bordet|Lygten er rund|Der er mange skygger|Et begrundet gæt, der kan testes.`,
 gaade:`Jeg er noget, der selv sender lys ud, fx Solen.|En lyskilde|En skygge|Et spejl|Et ekko
 Jeg opstår, når noget stopper lyset.|En skygge|Et ekko|En lyd|En tone
 Jeg er lyd, der kastes tilbage fra en væg.|Et ekko|En skygge|En regnbue|En vibration
@@ -3076,30 +3103,30 @@ Et spejl kaster lyset tilbage.|S|Det kaldes refleksion.
 Hvidt lys består af alle regnbuens farver.|S|Et prisme kan vise dem.
 En sort ting kaster mest lys tilbage.|F|Den sluger næsten alt lyset.
 En høj tone kommer af hurtige svingninger.|S|Små ting svinger ofte hurtigt.
-Lyd går hurtigere i vand end i luft.|S|Partiklerne sidder tættere.
+Lyd går hurtigere i vand end i luft.|S|Vandets partikler giver svingningen hurtigere videre.
 Mælkeglas er gennemsigtigt.|F|Man kan ikke se tydeligt igennem det.`,
-af:{tit:'Lamper i hjemmet (antal)',k0:'Rum',k1:'Lamper',lab:['stuen','køkkenet','soveværelset','badeværelset','gangen','børneværelset'],ting:'lamper',pre:'i ',lo:2,hi:12,pic:{s:[2,2],lo:[1,1],hi:[6,6]},e:'💡',mx:'Hvilket rum har flest lamper?',mn:'Hvilket rum har færrest lamper?',V:l=>`Hvor mange lamper er der i ${l}?`,D:(a,b)=>`Hvor mange flere lamper er der i ${a} end i ${b}?`,S2:(a,b)=>`Hvor mange lamper er der i alt i ${a} og ${b}?`,T:'Hvor mange lamper er der i alt i de fem rum?',R:'Hvor mange flere lamper har det rum med flest end det rum med færrest?',kq:K=>`I hvor mange rum er der mere end ${K} lamper?`},
+af:{tit:'Lamper på en skole (antal)',k0:'Rum',k1:'Lamper',lab:['klasselokalet','skolekøkkenet','biblioteket','gymnastiksalen','gangen','musiklokalet'],ting:'lamper',pre:'i ',lo:2,hi:12,pic:{s:[2,2],lo:[1,1],hi:[6,6]},e:'💡',mx:'Hvilket rum har flest lamper?',mn:'Hvilket rum har færrest lamper?',V:l=>`Hvor mange lamper er der i ${l}?`,D:(a,b)=>`Hvor mange flere lamper er der i ${a} end i ${b}?`,S2:(a,b)=>`Hvor mange lamper er der i alt i ${a} og ${b}?`,T:'Hvor mange lamper er der i alt i de fem rum?',R:'Hvor mange flere lamper har det rum med flest end det rum med færrest?',kq:K=>`I hvor mange rum er der mere end ${K} lamper?`},
 num:NUM(L=>{const k=rnd(1,L===1?5:9);if(Math.random()<.5)return nq(`Du ser et lyn og tæller ${k*3} sekunder, til du hører tordenen. Lyden går cirka 1 km på 3 sekunder. Hvor mange kilometer væk slog lynet ned?`,k,'Del antal sekunder med 3.');return nq(`Et lyn slår ned ${k} km væk. Lyden går cirka 1 km på 3 sekunder. Hvor mange sekunder går der, fra du ser lynet, til du hører tordenen?`,k*3,'Gang antal kilometer med 3.')})},
 A:{th:'Tænk på, hvordan lys og lyd kan beskrives som bølger med frekvens og amplitude.',sh:'Tænk på, om tingen er mørk, blank eller klar.',sfh:'Tænk på lysets vej og lydens egenskaber.',
 tx:[['Når lys rammer en overflade, kan det reflekteres, absorberes eller transmitteres (gå igennem). Et plant spejl følger refleksionsloven: Indfaldsvinklen er lige så stor som udfaldsvinklen. Begge måles fra normalen, en tænkt linje vinkelret på spejlet. En ru overflade spreder lyset i mange retninger. Det kaldes diffus refleksion. Absorberet lys bliver til varme, og derfor bliver en sort ting varmere end en hvid i solen. Når lys går fra luft ind i glas eller vand, ændrer det retning, fordi det går langsommere. Det kaldes brydning. Derfor ser en blyant i et glas vand ud, som om den knækker.',
 `Hvad siger refleksionsloven?|Indfaldsvinklen er lige så stor som udfaldsvinklen|Indfaldsvinklen er dobbelt så stor som udfaldsvinklen|Udfaldsvinklen er altid 90 grader|Lyset bøjer altid ind mod spejlet|Læs om plane spejle.
-Hvorfor er en sort ting varmere end en hvid i solen?|Den absorberer mere lys, som bliver til varme|Den reflekterer mere lys|Den lader lyset gå igennem|Den laver sit eget lys|Hvad sker der med lysets energi?
+Hvorfor er en sort ting varmere end en hvid i solen?|Den absorberer mere lys, som bliver til varme|Den reflekterer mere lys|Den lader lyset gå igennem|Den reflekterer alt lyset og holder på kulden|Hvad sker der med lysets energi?
 Hvad kaldes det, at lys skifter retning ved overgangen fra luft til vand?|Brydning|Refleksion|Absorption|Spredning|Læs om blyanten i glasset.
-Hvorfor spreder en ru overflade lyset?|Den har mange små flader, der vender i forskellige retninger|Den er altid varm|Den er altid sort|Lys går slet ikke i rette linjer|Tænk på mange små spejle, der vender forskelligt.`],
+Hvorfor spreder en ru overflade lyset?|Den har mange små flader, der vender i forskellige retninger|Den er altid varm|Den er altid sort og suger lyset ind i midten af tingen|Lys går slet ikke i rette linjer|Tænk på mange små spejle, der vender forskelligt.`],
 ['Hvidt lys består af alle farver i et spektrum: rød, orange, gul, grøn, blå, indigo og violet. Et prisme bryder farverne forskelligt, så de spredes. Rødt lys bøjes mindst, og violet bøjes mest. En regnbue opstår ved brydning og refleksion i regndråber. En ting får sin farve af det lys, den reflekterer. Et grønt blad reflekterer grønt og absorberer det meste af det røde og blå lys. Et farvefilter lader kun én farve passere. Gennem et rødt filter ser et grønt blad næsten sort ud, fordi filteret blokerer det grønne lys.',
 `Hvilken farve bøjes mest i et prisme?|Violet|Rød|Gul|Grøn|Læs om spektrets to yderpunkter.
-Hvorfor ser et grønt blad næsten sort ud gennem et rødt filter?|Filteret blokerer det grønne lys, som bladet reflekterer|Filteret gør bladet rødt|Bladet lyser selv|Filteret forstærker det grønne|Tænk på, hvilket lys der kommer igennem filteret.
-Hvilke processer danner en regnbue?|Brydning og refleksion i regndråber|Kun absorption|Kun lyd|Elektrisk strøm|Læs om regnbuen.
-Hvad sker der med hvidt lys i et prisme?|Det spredes i spektrets farver|Det bliver til lyd|Det forsvinder|Det bliver sort|Læs om prismet.`],
-['Lyd er bølger af tryk, der bevæger sig gennem et stof. Højden på bølgen kaldes amplitude og bestemmer lydstyrken. Antal svingninger pr. sekund kaldes frekvens og måles i hertz (Hz). Høj frekvens giver høj tone. Mennesker hører fra cirka 20 Hz til 20.000 Hz. Lyd med højere frekvens kaldes ultralyd og bruges fx til scanninger. Lyd går cirka 340 m/s i luft, cirka 1500 m/s i vand og cirka 5000 m/s i stål, fordi partiklerne sidder tættere. Strækning er fart gange tid. Et ekko kan måle afstand: Lyden går frem og tilbage, så afstanden er halvdelen af den samlede vej.',
+Hvorfor ser et grønt blad næsten sort ud gennem et rødt filter?|Filteret blokerer det grønne lys, som bladet reflekterer|Filteret gør bladet rødt|Bladet lyser selv|Filteret forstærker det grønne lys, så bladet bliver mørkere|Tænk på, hvilket lys der kommer igennem filteret.
+Hvilke processer danner en regnbue?|Brydning og refleksion i regndråber|Absorption i skyernes støv|Kun lyd|Elektrisk strøm|Læs om regnbuen.
+Hvad sker der med hvidt lys i et prisme?|Det spredes i spektrets farver|Det bliver til lyd|Det forsvinder|Det bliver sort, når det rammer glasset|Læs om prismet.`],
+['Lyd er bølger af tryk, der bevæger sig gennem et stof. Højden på bølgen kaldes amplitude og bestemmer lydstyrken. Antal svingninger pr. sekund kaldes frekvens og måles i hertz (Hz). Høj frekvens giver høj tone. Mennesker hører fra cirka 20 Hz til 20.000 Hz. Lyd med højere frekvens kaldes ultralyd og bruges fx til scanninger. Lyd går cirka 340 m/s i luft, cirka 1500 m/s i vand og cirka 5000 m/s i stål, fordi partiklerne dér hænger stærkt sammen og hurtigt giver svingningen videre. Strækning er fart gange tid. Et ekko kan måle afstand: Lyden går frem og tilbage, så afstanden er halvdelen af den samlede vej.',
 `Hvad bestemmer lydens tonehøjde?|Frekvensen|Amplituden|Temperaturen|Farven|Læs om hertz.
 Hvad bestemmer lydstyrken?|Amplituden|Frekvensen|Lydens fart|Ørets størrelse|Læs om bølgens højde.
-Hvorfor går lyd hurtigere i stål end i luft?|Partiklerne sidder tættere og giver bølgen hurtigere videre|Stål er koldere|Stål lyser|Luften er tungere|Tænk på, hvordan partiklerne sidder.
-Hvad er ultralyd?|Lyd med højere frekvens, end vi kan høre|Lyd med lavere frekvens|Meget høj lydstyrke|Lyd, der går gennem vakuum|Læs om de 20.000 Hz.`]],
+Hvorfor går lyd hurtigere i stål end i luft?|Partiklerne hænger stærkt sammen og giver bølgen hurtigt videre|Stål er koldere end luft, og lyd går altid hurtigst i kulde|Stål lyser|Luften er tungere|Tænk på, hvor godt stålets partikler hænger sammen.
+Hvad er ultralyd?|Lyd med højere frekvens, end vi kan høre|Lyd med så lav frekvens, at den er dyb|Meget høj lydstyrke|Lyd, der går gennem vakuum|Læs om de 20.000 Hz.`]],
 ord:`amplitude|højden på en bølge, bestemmer lydstyrken|Større ___ giver en kraftigere lyd.
 frekvens|antal svingninger pr. sekund|Høj ___ giver høj tone.
 hertz|enhed for frekvens, én svingning pr. sekund|Frekvens måles i ___.
-normal|tænkt linje vinkelret på en overflade|Vinklerne måles fra ___.
+normal|tænkt linje vinkelret på en overflade|Indfaldsvinklen måles fra spejlets ___.
 brydning|at lys skifter retning, når det går ind i et nyt stof|Blyanten ser knækket ud på grund af ___.
 absorption|at lysets energi optages og bliver til varme|Den sorte ting varmes op på grund af ___.
 spektrum|lysets farver i rækkefølge fra rød til violet|Et prisme viser hvidt lys' ___.
@@ -3114,13 +3141,13 @@ Hvilken frekvens kan et menneske ikke høre?|50.000 Hz|1000 Hz|440 Hz|2000 Hz|T�
 Hvad sker der med frekvensen, når tonen bliver højere?|Den bliver større|Den bliver mindre|Den er uændret|Den bliver til nul|Der er flere svingninger pr. sekund.
 Hvad sker der med amplituden, når lyden bliver svagere?|Den bliver mindre|Den bliver større|Frekvensen går op|Den er uændret|Tænk på bølgens højde.
 Hvad sker der med lysets retning, når det går fra luft ned i vand under en vinkel?|Det bøjer ind mod normalen|Det bøjer væk fra normalen|Det går ligeud uden at ændre sig|Det bliver til lyd|Lyset bliver langsommere i vand.
-Hvorfor er lyst tøj en fordel i stærk sol?|Det reflekterer mere lys og bliver mindre varmt|Det absorberer mere lys|Det laver varme|Det lader sollyset gå gennem kroppen|Tænk på, hvad lyset gør ved sort tøj.
-Et rødt og et blåt farvefilter lægges oven på hinanden. Hvad ser man?|Næsten sort|Hvidt|Violet|Gult|Hvert filter slipper kun sin egen farve igennem.
+Hvorfor er lyst tøj en fordel i stærk sol?|Det reflekterer mere lys og bliver mindre varmt|Det absorberer mere lys og bliver derfor køligere|Det laver varme|Det lader sollyset gå gennem kroppen|Tænk på, hvad lyset gør ved sort tøj.
+Et rødt og et blåt farvefilter lægges oven på hinanden. Hvad ser man?|Næsten sort|Næsten hvidt|Violet|Gult|Hvert filter slipper kun sin egen farve igennem.
 Hvilken ting spreder lyset diffust?|Et stykke papir|Et plant spejl|Poleret sølv|Blank aluminiumsfolie|Ru overflader spreder lyset.
 Hvorfor dæmper et tykt tæppe lyd?|Det absorberer lydenergi|Det forstærker lyden|Det laver lydbølger|Det lyser|Bløde materialer sluger lyd.
-Hvordan finder en delfin fisk i mørkt vand?|Ved at sende lyd ud og lytte efter ekkoet|Ved at lyse med øjnene|Ved at bruge magneter|Ved at dufte|Flagermus gør noget lignende i luften.
-Lysets fart er cirka 300.000 km/s. Hvad er sandt?|Lys er næsten en million gange hurtigere end lyd i luft|Lys er lige så hurtigt som lyd|Lyd er hurtigere end lys|Lys går 340 m/s|Sammenlign med 340 m/s.
-Hvorfor bruges ultralyd til scanninger?|Lyden kastes tilbage fra forskellige væv og giver et billede|Den lyser indefra|Den varmer kroppen op|Den kan ikke gå ind i kroppen|Tænk på ekko.
+Hvordan finder en delfin fisk i mørkt vand?|Ved at sende lyd ud og lytte efter ekkoet|Ved at lyse på fiskene med sine øjne i mørket|Ved at bruge magneter|Ved at dufte|Flagermus gør noget lignende i luften.
+Lysets fart er cirka 300.000 km/s. Hvad er sandt?|Lys er næsten en million gange hurtigere end lyd i luft|Lys og lyd er lige hurtige, når de bevæger sig i luft|Lyd er hurtigere end lys|Lys går 340 m/s|Sammenlign med 340 m/s.
+Hvorfor bruges ultralyd til scanninger?|Lyden kastes tilbage fra forskellige væv og giver et billede|Lyden lyser kroppen op indefra ligesom en lille lommelygte|Den varmer kroppen op|Den kan ikke gå ind i kroppen|Tænk på ekko.
 Lyset fra et fyrtårn går gennem et grønt filter. Hvilken farve kommer ud?|Grøn|Rød|Blå|Hvid|Filteret slipper kun én farve igennem.`,
 sort:`sort asfalt|absorberes|🛣️
 mørk fløjl|absorberes
@@ -3131,17 +3158,17 @@ aluminiumsfolie|reflekteres
 klart glas|transmitteres|🪟
 rent vand|transmitteres
 klar plastikfolie|transmitteres`,
-sp:'Hvad sker der mest med lyset, når det rammer <b>{x}</b>? Det absorberes, reflekteres eller transmitteres.',
-fors:`Du vil måle lydens fart. To elever står 170 m fra hinanden. Den ene klapper, og den anden måler tiden, til lyden høres. Hvad er den afhængige variabel?|Tiden, lyden er undervejs|Afstanden|Klappet|Vejret|Det er det, du måler.
-Hvad er den uafhængige variabel, hvis du vil se, hvordan afstanden påvirker tiden?|Afstanden mellem eleverne|Tiden|Lydstyrken|Vindens fart|Det er det, du ændrer.
-Du måler 0,5 sekund over 170 m. Hvad er lydens fart?|340 m/s|85 m/s|170 m/s|680 m/s|Fart er strækning delt med tid.
-Hvorfor er et stopur i hånden problematisk her?|Reaktionstiden på cirka 0,2 s er stor i forhold til en kort tid|Stopuret er for tungt|Lyden er for stærk|Man skal bruge lys|Se på, hvor lille tiden er.
-Hvordan kan du gøre målingen mere præcis?|Bruge en større afstand og gentage flere gange|Bruge en kortere afstand|Måle kun én gang|Lukke øjnene|Længere tid giver mindre relativ fejl.
-Du måler 0,48 s, 0,52 s og 0,50 s. Hvad er gennemsnittet?|0,50 s|0,48 s|0,52 s|1,50 s|Læg sammen og del med tre.
-Vinden blæser fra den ene elev mod den anden. Hvad kan der ske?|Målingen bliver for kort eller for lang|Lyden går ikke|Intet ændres|Lyden bliver til lys|Vind kan føre lyden med sig.
-Hvordan kan man mindske vindens fejl?|Måle i begge retninger og tage gennemsnit|Måle kun i vindens retning|Måle med lukkede øjne|Bruge én måling|Vinden hjælper den ene vej og modvirker den anden.
-Du vil undersøge, hvilket materiale der dæmper lyd bedst, og bruger en lydmåler. Hvad skal være ens?|Lydkilde, afstand og rum|Materialet|Målingen|Konklusionen|Kun materialet må ændres.
-Uden materiale måler du 80 dB, med skum 62 dB og med træ 74 dB. Hvilket dæmper mest?|Skum|Træ|Intet af dem|De dæmper lige meget|Det laveste tal er den største dæmpning.`,
+sp:'Hvad sker der mest med lyset, når det rammer <b>{x}</b>? Det absorberes, reflekteres eller transmitteres.',sv:c=>`Lyset rammer disse ting. Hvor bliver det meste af lyset <b>${c.replace('es','et')}</b>?`,
+fors:`Du vil måle lydens fart. To elever står 170 m fra hinanden. Den ene klapper, og den anden måler tiden, til lyden høres. Hvad er den afhængige variabel?|Tiden, lyden er undervejs|Afstanden|Klappet|Hvor kraftigt der klappes|Det er det, du måler.
+To elever måler, hvor længe lyden af et klap er undervejs på 50 m, 100 m og 170 m. Hvad er den uafhængige variabel?|Afstanden mellem eleverne|Hvor længe lyden er undervejs|Lydstyrken|Vindens fart|Det er det, du ændrer.
+Lyden af et klap er 0,5 sekund om at nå 170 m. Hvad er lydens fart?|340 m/s|85 m/s|170 m/s|680 m/s|Fart er strækning delt med tid.
+Lyden af et klap er kun 0,5 sekund undervejs. Hvorfor er det svært at måle med et stopur i hånden?|Reaktionstiden på cirka 0,2 s er stor i forhold til en kort tid|Stopuret er for tungt|Lyden er for stærk til, at man kan høre den ordentligt i starten|Man skal bruge lys|Se på, hvor lille tiden er.
+Du måler lydens fart med et klap og et stopur. Hvordan gør du målingen mere præcis?|Bruge en større afstand og gentage flere gange|Bruge en kortere afstand|Måle kun én gang|Klappe svagere, så lyden når langsommere frem|Længere tid giver mindre relativ fejl.
+Lyden er 0,48 s, 0,52 s og 0,50 s undervejs i tre forsøg. Hvad er gennemsnittet?|0,50 s|0,48 s|0,52 s|1,50 s|Læg sammen og del med tre.
+To elever måler lydens fart, og vinden blæser fra den ene mod den anden. Hvad kan der ske?|Den målte tid bliver for kort eller for lang|Lyden går ikke|Intet ændres|Lyden bliver til lys, når det blæser meget|Vind kan føre lyden med sig.
+Du måler lydens fart udenfor i blæst. Hvordan mindsker du den fejl, vinden giver?|Måle i begge retninger og tage gennemsnit|Måle kun i vindens retning|Måle med lukkede øjne|Måle kun, når vinden blæser hårdest i skolegården|Vinden hjælper den ene vej og modvirker den anden.
+Du vil undersøge, hvilket materiale der dæmper lyd bedst, og bruger en lydmåler. Hvad skal være ens?|Lydkilde, afstand og rum|Materialet og resultatet|Målingen|Konklusionen|Kun materialet må ændres.
+En højttaler måles til 80 dB, bag skum til 62 dB og bag træ til 74 dB. Hvilket materiale dæmper mest?|Skum|Træ|Intet af dem|De dæmper lige meget|Det laveste tal er den største dæmpning.`,
 gaade:`Jeg er antal svingninger pr. sekund.|Frekvens|Amplitude|Brydning|Spektrum
 Jeg er bølgens højde og afgør lydstyrken.|Amplitude|Frekvens|Hertz|Normal
 Jeg er den tænkte linje, der står vinkelret på spejlet.|Normalen|Spektret|Prismet|Filteret
@@ -3150,17 +3177,17 @@ Jeg er lysets farver i rækkefølge fra rød til violet.|Spektret|Frekvensen|Amp
 hvem:`Jeg spreder hvidt lys i farver.|Et prisme|Et spejl|En skygge|En pære
 Jeg er en maskine, der bruger ekko af lyd til at måle havets dybde.|Et ekkolod|En kikkert|Et termometer|Et ur
 Jeg er lyd med frekvens over 20.000 Hz.|Ultralyd|Infralyd|Torden|Ekko
-Jeg opstår, når lys rammer en ru overflade og spredes i mange retninger.|Diffus refleksion|Brydning|Absorption|Transmission`,
+Jeg opstår, når lys rammer en ru overflade og spredes i mange retninger.|Diffus refleksion|Brydning|Absorption af lyset|Transmission`,
 sf:`Lys går langsommere i glas end i luft.|S|Derfor sker der brydning.
 Frekvens måles i decibel.|F|Frekvens måles i hertz, og decibel er lydstyrke.
-Lyd går hurtigere i stål end i luft.|S|Partiklerne sidder tættere.
+Lyd går hurtigere i stål end i luft.|S|Stålets partikler hænger stærkt sammen.
 Rødt lys bøjes mest i et prisme.|F|Violet lys bøjes mest.
 En sort ting absorberer mere lys end en hvid.|S|Derfor bliver den varmere.
 Lydbølger kan gå gennem vakuum.|F|Lyd har brug for et stof.
 Ved refleksion i et plant spejl er indfaldsvinklen lig udfaldsvinklen.|S|Det er refleksionsloven.
 Ultralyd kan høres af mennesker.|F|Den ligger over det, vi kan høre.
 En blyant ser knækket ud i et glas vand, fordi lyset brydes.|S|Lys skifter retning ved overgangen.`,
-af:{tit:'Lydniveau gennem en skoledag (dB)',k0:'Tid',k1:'dB',lab:['kl. 8','kl. 9','kl. 10','kl. 11','kl. 12','kl. 13'],ting:'dB',lo:40,hi:90,mx:'Hvornår var lydniveauet højest?',mn:'Hvornår var lydniveauet lavest?',V:l=>`Hvor mange dB blev der målt ${l}?`,D:(a,b)=>`Hvor mange dB højere var lydniveauet ${a} end ${b}?`,S2:(a,b)=>`Hvad giver målingerne ${a} og ${b} lagt sammen, i dB?`,T:'Hvad giver alle seks målinger lagt sammen, i dB?',R:'Hvor mange dB er forskellen på den højeste og den laveste måling?',M:'Hvad er gennemsnittet af de seks målinger, i dB?',kq:K=>`Hvor mange gange blev der målt mere end ${K} dB?`},
+af:{tit:'Lydniveau gennem en skoledag (dB)',k0:'Tid',k1:'dB',lab:['kl. 8','kl. 9','kl. 10','kl. 11','kl. 12','kl. 13'],ting:'dB',lo:40,hi:85,nosum:1,nomean:1,st:'Mellem hvilke to målinger steg lydniveauet mest?',mx:'Hvornår var lydniveauet højest?',mn:'Hvornår var lydniveauet lavest?',V:l=>`Hvor mange dB blev der målt ${l}?`,D:(a,b)=>`Hvor mange dB højere var lydniveauet ${a} end ${b}?`,S2:(a,b)=>`Hvad giver målingerne ${a} og ${b} lagt sammen, i dB?`,T:'Hvad giver alle seks målinger lagt sammen, i dB?',R:'Hvor mange dB er forskellen på den højeste og den laveste måling?',M:'Hvad er gennemsnittet af de seks målinger, i dB?',kq:K=>`Hvor mange gange blev der målt mere end ${K} dB?`},
 num:NUM(L=>{if(Math.random()<.5){const t=pick([0.2,0.4,0.6,1,1.5,2,3]);return nq(`Du råber mod en væg og hører ekkoet efter ${String(t).replace('.',',')} sekunder. Lyd går 340 m/s i luft. Hvor mange meter er der til væggen?`,340*t/2,'Lyden går frem og tilbage. Regn den samlede vej ud, og del med 2.')}
  const s=rnd(2,9)*100,f=pick([2,4,5]);return nq(`En lyd har ${s*f} svingninger på ${f} sekunder. Hvor mange hertz er frekvensen?`,s,'Frekvens er antal svingninger pr. sekund. Del med antal sekunder.')})}});
 /* ===== Del 8: Kræfter og maskiner (Basis) · Kræfter, moment og tryk (Avanceret) ===== */
@@ -3176,60 +3203,60 @@ Hvorfor er det lettere at skubbe en kasse på is end på grus?|Der er mindre fri
 Hvad kaldes det, når to kræfter er lige store og modsatte?|Balance|Tyngdekraft|Modstand|Opdrift|Læs den sidste sætning.`],
 ['Når en ting er i vand, skubber vandet opad på den. Det kaldes opdrift. En ting flyder, hvis opdriften er lige så stor som tyngdekraften. En ting synker, hvis tyngdekraften er større. Træ flyder, fordi det er lettere end det vand, der fylder lige så meget. En sten synker, fordi den er tungere end det vand, der fylder lige så meget. Et skib af stål flyder, fordi det er hult og fyldt med luft, så skibet i alt er lettere end det vand, det skubber til side. En strømlinet form kommer lettere gennem luft og vand.',
 `Hvad kaldes kraften fra vandet, der skubber opad?|Opdrift|Friktion|Luftmodstand|Magnetisme|Læs første sætning.
-Hvorfor flyder træ?|Det er lettere end det vand, der fylder lige så meget|Det er tungere end vand|Det er koldt|Det er rundt|Sammenlign træ og vand.
-Hvorfor kan et skib af stål flyde?|Det er hult og fyldt med luft|Stål er lettere end vand|Skibet er malet|Vandet er salt|Tænk på, hvad der er inde i skibet.
-Hvad hjælper en strømlinet form med?|At komme lettere gennem luft og vand|At blive tungere|At lyse|At stå stille|Tænk på en fisk.`],
-['En simpel maskine gør et arbejde lettere. En vægtstang er en stang, der kan dreje om et punkt. Jo længere væk fra drejepunktet man skubber, desto mindre kraft skal der til. En vippe og et brækjern er vægtstænger. Et skråplan er en rampe: Man skal bruge mindre kraft, men gå en længere vej. Et hjul og en aksel gør det let at rulle ting. En trisse er et hjul med et reb og kan ændre retningen af en kraft. En kran bruger en trisse til at løfte tunge ting. Maskiner sparer kraft, men ikke energi.',
-`Hvad er en vægtstang?|En stang, der kan dreje om et punkt|Et hjul med reb|En rampe|En fjeder|Læs anden sætning.
+Hvorfor flyder træ?|Det er lettere end det vand, der fylder lige så meget|Det er tungere end det vand, der fylder lige så meget|Det er koldt|Det er rundt|Sammenlign træ og vand.
+Hvorfor kan et skib af stål flyde?|Det er hult og fyldt med luft|Stål er meget lettere end vand|Skibet er malet|Vandet er salt|Tænk på, hvad der er inde i skibet.
+Hvad hjælper en strømlinet form med?|At komme lettere gennem luft og vand|At blive tungere og tage mere plads|At lyse|At stå stille|Tænk på en fisk.`],
+['En simpel maskine gør et arbejde lettere. En vægtstang er en stang, der kan dreje om et punkt. Jo længere væk fra drejepunktet man skubber, desto mindre kraft skal der til. En vippe og et brækjern er vægtstænger. Et skråplan er en rampe: Man skal bruge mindre kraft, men gå en længere vej. Et hjul og en aksel gør det let at rulle ting. En trisse er et hjul med et reb og kan ændre retningen af en kraft. En kran bruger en trisse til at løfte tunge ting. Simple maskiner sparer kraft, men ikke energi.',
+`Hvad er en vægtstang?|En stang, der kan dreje om et punkt|Et hjul med reb|En ru flade, der bremser en ting|En fjeder|Læs anden sætning.
 Hvad sker der, hvis man skubber længere væk fra drejepunktet?|Der skal mindre kraft til|Der skal mere kraft til|Det er det samme|Stangen forsvinder|Læs om afstand.
-Hvad er en fordel ved et skråplan?|Man bruger mindre kraft, men går en længere vej|Man går en kortere vej med mere kraft|Man behøver ingen kraft|Man bruger ingen energi|Læs om rampen.
+Hvad er en fordel ved et skråplan?|Man bruger mindre kraft, men går en længere vej|Man bruger mere kraft, men går en kortere vej|Man behøver ingen kraft|Man bruger ingen energi|Læs om rampen.
 Hvad kan en trisse?|Ændre retningen af en kraft|Gøre ting lettere uden kraft|Skabe energi|Gøre vand varmt|Læs om hjulet med reb.`]],
-ord:`kraft|et skub eller et træk|En ___ måles i newton.
+ord:`kraft|et skub eller et træk|En ___ måles i newton.|tyngdekraft,friktion,luftmodstand,opdrift
 newton|enhed for kraft|Tyngdekraften på 1 kg er cirka 10 ___.
 tyngdekraft|kraft, der trækker alt mod Jordens centrum|Æblet faldt på grund af ___.
 friktion|kraft, der bremser, når overflader gnider mod hinanden|Der er stor ___ mellem sko og grus.
-luftmodstand|kraft, der bremser noget, der bevæger sig i luft|En faldskærm udnytter ___.
+luftmodstand|kraft, der bremser noget, der bevæger sig i luft|En faldskærm udnytter ___.|tyngdekraft,friktion,opdrift
 opdrift|kraft fra vand eller luft, der skubber opad|Skibet bliver holdt oppe af ___.
 vægtstang|stang, der kan dreje om et punkt|En vippe er en ___.
 skråplan|rampe, der gør det lettere at løfte|Man bruger et ___ til at trille tønden op.
-trisse|hjul med reb, der ændrer kraftens retning|Kranen bruger en ___.
-balance|når kræfter er lige store og modsatte|Vippen er i ___, når begge sider er lige tunge.`,
+trisse|hjul med reb, der ændrer kraftens retning|Kranens reb løber over en ___.
+balance|når kræfter er lige store og modsatte|Vippen er i ___, når begge sider er lige tunge og sidder lige langt fra midten.`,
 oev:`Hvilken kraft trækker et æble ned fra træet?|Tyngdekraften|Magnetkraften|Opdriften|Luftmodstanden|Alt bliver trukket mod Jorden.
-Hvad bliver tyngdekraften på en masse på 2 kg cirka i newton?|20 N|2 N|200 N|0,2 N|Der er cirka 10 N for hvert kg.
+Hvor stor er tyngdekraften cirka på en masse på 2 kg?|20 N|2 N|200 N|0,2 N|Der er cirka 10 N for hvert kg.
 Hvad sker der med friktionen, når man smører et hjul med olie?|Den bliver mindre|Den bliver større|Den er uændret|Den bliver til tyngdekraft|Olie gør overfladen glat.
 Hvorfor har sko og dæk mønster?|For at give mere friktion|For at give mindre friktion|For at blive tungere|For at lyse|Tænk på at undgå at glide.
 Hvilken ting flyder i vand?|Et stykke træ|En sten|En jernkugle|En mønt|Den er lettere end vand.
-Hvorfor synker en sten?|Den er tungere end det vand, der fylder lige så meget|Den er lettere end vand|Den er hul|Den er varm|Sammenlign sten og vand.
+Hvorfor synker en sten?|Den er tungere end det vand, der fylder lige så meget|Den er lettere end det vand, der fylder lige så meget|Den er hul|Den er varm|Sammenlign sten og vand.
 Hvilken maskine er en vippe?|En vægtstang|Et skråplan|En trisse|Et tandhjul|Den drejer om et punkt.
 Hvad er en rampe til en lastbil?|Et skråplan|En trisse|En vægtstang|Et hjul|Den er skrå.
 Hvad sker der med kraften, hvis man gør en rampe længere, men lige så høj?|Der skal bruges mindre kraft|Der skal bruges mere kraft|Det er det samme|Rampen forsvinder|Man går en længere vej.
-Hvad bruges et tandhjul til?|At overføre bevægelse og kraft|At producere strøm|At lave lys|At gøre noget koldt|Tandhjul griber ind i hinanden.
+Hvad bruges et tandhjul til?|At overføre bevægelse og kraft|At producere strøm|At lave lys|At gøre metal koldt og hårdt|Tandhjul griber ind i hinanden.
 Hvorfor falder en faldskærm langsomt?|Luftmodstanden er stor|Tyngdekraften er svag|Skærmen er tung|Luften er tom|Den fanger meget luft.
-Hvad sker der med en tung og en let bold, der tabes på Månen?|De falder lige hurtigt, for der er ingen luft|Den tunge falder hurtigst|Den lette falder hurtigst|De svæver|Der er ingen luftmodstand på Månen.
+Hvad sker der med en tung og en let bold, der tabes på Månen?|De falder lige hurtigt, for der er ingen luft|Den tunge falder hurtigst|Den lette falder hurtigst, fordi den vejer mindst|De svæver|Der er ingen luftmodstand på Månen.
 Hvilken kraft holder en magnet fast på køleskabet?|Magnetkraften|Opdriften|Luftmodstanden|Tyngdekraften|Det er magnetens egen kraft.
-Hvad måler en fjedervægt?|Kraft i newton|Tid|Temperatur|Lyd|Fjederen trækkes ud af kraften.
-Hvilken ting har størst luftmodstand, når den falder?|Et stort stykke papir, der er foldet ud|En sten|En skruenøgle|En jernkugle|Den fanger mest luft.
-Hvorfor kan man løfte tunge ting med et langt brækjern?|Det er en vægtstang, så man skal bruge mindre kraft|Det gør tingen lettere|Det ændrer tyngdekraften|Det giver energi|Længere væk fra drejepunktet.`,
-sort:`kork|flyder|🍾
-træklods|flyder|🪵
-is|flyder|🧊
-badeand af plast|flyder|🦆
-sten|synker|🪨
-jernsøm|synker
-mønt|synker
-glaskugle|synker
-mursten|synker`,
-sp:'Flyder eller synker <b>{x}</b> i vand?',
+Hvad måler en fjedervægt?|Kraft i newton|Tid|Temperatur i grader|Lyd|Fjederen trækkes ud af kraften.
+Hvilken ting bliver bremset mest af luften, når den falder?|Et stort stykke papir, der er foldet ud|En sten|En skruenøgle|En jernkugle, der er på størrelse med en bold|Den fanger mest luft.
+Hvorfor kan man løfte tunge ting med et langt brækjern?|Det er en vægtstang, så man skal bruge mindre kraft|Brækjernet gør tingen lettere, så den vejer mindre end før|Det ændrer tyngdekraften|Det giver energi|Længere væk fra drejepunktet.`,
+sort:`en korkprop|flyder|🍾
+en træklods|flyder|🪵
+en isterning|flyder|🧊
+en badeand af plast|flyder|🦆
+en sten|synker|🪨
+et jernsøm|synker
+en mønt|synker
+en glaskugle|synker
+en mursten|synker`,
+sp:'Flyder eller synker <b>{x}</b> i vand?',sv:c=>`Hvilken af disse ting <b>${c}</b> i vand?`,
 fors:`Du vil undersøge, hvor meget friktion forskellige underlag giver. Du trækker en kasse med en fjedervægt hen over bord, gulv og sandpapir. Hvad er den ændrede faktor?|Underlaget|Kassens vægt|Fjedervægten|Tiden|Det er det, du selv ændrer.
-Hvad aflæser du på fjedervægten?|Hvor mange newton der skal til for at trække kassen|Hvor mange gram kassen vejer|Hvor varm kassen er|Hvor høj kassen er|Fjedervægten måler kraft.
-Hvad skal være ens i forsøget?|Den samme kasse og den samme fart|Underlaget|Resultatet|Konklusionen|Kun underlaget må ændres.
-Du måler 2 N på bordet, 3 N på gulvet og 6 N på sandpapir. Hvilket underlag giver mest friktion?|Sandpapir|Bordet|Gulvet|Ingen forskel|Den største kraft betyder mest friktion.
-Hvorfor trækker du kassen med jævn fart?|Så målingen ikke svinger for meget|Så kassen bliver varm|Fordi fjedervægten er rund|Det er ligegyldigt|Når farten ændrer sig, ændrer kraften sig også.
-Hvad er en fejlkilde i forsøget?|Man trækker i ryk|Man bruger den samme kasse|Man skriver tallene ned|Man gentager målingen|Ryk giver svingende tal.
-Hvordan gør du forsøget mere sikkert?|Gentag målingen tre gange, og tag gennemsnittet|Lav kun én måling|Skift kasse hver gang|Gæt resultatet|Flere målinger udjævner tilfældigheder.
-Hvilken konklusion passer til resultaterne med 2 N, 3 N og 6 N?|Jo mere ru underlaget er, desto større er friktionen|Jo mere glat underlaget er, desto større er friktionen|Friktion afhænger ikke af underlaget|Kassen bliver tungere på sandpapir|Sammenlign tallene.
-Hvad kan du gøre for at mindske friktionen?|Smøre med olie eller bruge hjul|Bruge sandpapir|Gøre kassen tungere|Vælge et ru gulv|Glat og rullende er nemmere.
-Hvad er en god hypotese?|Jeg tror, at en kasse er sværest at trække på sandpapir|Kassen er firkantet|Fjedervægten er rød|Gulvet er hårdt|Et begrundet gæt, der kan testes.`,
+Du trækker en kasse hen over gulvet med en fjedervægt. Hvad aflæser du på fjedervægten?|Hvor mange newton der skal til for at trække kassen|Hvor mange gram kassen vejer, når den står stille|Hvor varm kassen er|Hvor høj kassen er|Fjedervægten måler kraft.
+Du trækker en kasse hen over bord, gulv og sandpapir for at måle friktion. Hvad skal være ens?|Den samme kasse og den samme fart|Det underlag, som kassen trækkes hen over|Resultatet|Konklusionen|Kun underlaget må ændres.
+Du trækker en kasse. Der skal 2 N til på bordet, 3 N på gulvet og 6 N på sandpapir. Hvilket underlag giver mest friktion?|Sandpapir|Bordet|Gulvet|Ingen forskel|Den største kraft betyder mest friktion.
+Du måler friktion ved at trække en kasse. Hvorfor trækker du med jævn fart?|Så målingen ikke svinger for meget|Så kassen ikke bliver varm undervejs|Fordi fjedervægten er rund|Det er ligegyldigt|Når farten ændrer sig, ændrer kraften sig også.
+Du måler friktion ved at trække en kasse med en fjedervægt. Hvad er en fejlkilde?|Man trækker i ryk|Man bruger den samme kasse|Man skriver tallene ned|Man gentager målingen|Ryk giver svingende tal.
+Du måler friktion med en fjedervægt. Hvordan bliver resultatet mere sikkert?|Gentag målingen tre gange, og tag gennemsnittet|Lav kun én måling|Skift kasse hver gang|Gæt på et tal, der ligger midt mellem to målinger|Flere målinger udjævner tilfældigheder.
+Der skal 2 N til at trække en kasse på et glat bord, 3 N på gulvet og 6 N på ru sandpapir. Hvilken konklusion passer?|Jo mere ru underlaget er, desto større er friktionen|Jo mere glat underlaget er, desto større er friktionen|Friktion afhænger ikke af underlaget|Kassen bliver tungere på sandpapir|Sammenlign tallene.
+En tung kasse er svær at trække. Hvad kan du gøre for at mindske friktionen?|Smøre med olie eller bruge hjul|Trække den hen over sandpapir|Gøre kassen tungere|Vælge et ru gulv|Glat og rullende er nemmere.
+Du vil undersøge friktion på forskellige underlag. Hvad er en god hypotese?|Jeg tror, at en kasse er sværest at trække på sandpapir|Kassen er firkantet, og den er lavet af gammelt, tungt træ|Fjedervægten er rød|Gulvet er hårdt|Et begrundet gæt, der kan testes.`,
 gaade:`Jeg er et skub eller et træk.|En kraft|En skygge|En tone|En farve
 Jeg trækker alt ned mod Jorden.|Tyngdekraften|Magnetismen|Opdriften|Luftmodstanden
 Jeg bremser, når to overflader gnider mod hinanden.|Friktionen|Opdriften|Tyngdekraften|Magnetismen
@@ -3244,7 +3271,7 @@ Der er mere friktion på is end på grus.|F|Is er glat, så der er mindre frikti
 Tyngdekraften trækker ting mod Jorden.|S|Derfor falder ting ned.
 En sten synker, fordi den er tungere end det vand, der fylder lige så meget.|S|Tyngdekraften er større end opdriften.
 Et skib af stål kan flyde, fordi det er hult.|S|Skibet er i alt lettere end det vand, det skubber til side.
-Maskiner sparer energi.|F|De sparer kraft, men ikke energi.
+Simple maskiner sparer energi.|F|De sparer kraft, men ikke energi.
 En vippe er en vægtstang.|S|Den drejer om et punkt.
 Luftmodstand bremser en faldskærm.|S|Skærmen fanger meget luft.
 Hvis to kræfter er lige store og modsatte, ændrer tingen sin bevægelse.|F|De er i balance, og bevægelsen ændres ikke.`,
@@ -3253,65 +3280,65 @@ num:NUM(L=>{const k=rnd(2,L===1?9:20);if(Math.random()<.5)return nq(`En pakke ve
 A:{th:'Tænk på kræfters størrelse og retning, og på kraft, afstand og areal.',sh:'Tænk på, om kraften er samlet på en lille flade eller fordelt på en stor.',sfh:'Tænk på resultant, moment og tryk.',
 tx:[['Kræfter har både størrelse og retning og tegnes som pile. Når flere kræfter virker på samme ting, lægger man dem sammen: Kræfter i samme retning lægges til hinanden, og kræfter i modsat retning trækkes fra. Den samlede kraft kaldes resultanten. Hvis resultanten er nul, ændrer tingen ikke fart eller retning. Er den ikke nul, ændrer tingen fart eller retning. En bil med konstant fart har lige stor fremdrift og modstand. Vægt er den kraft, tyngdekraften giver, og regnes som masse gange 10 N pr. kg. En masse på 60 kg vejer altså cirka 600 N.',
 `Hvad er resultanten, hvis en kasse trækkes 30 N mod højre og 20 N mod venstre?|10 N mod højre|50 N mod højre|10 N mod venstre|0 N|Træk den mindste fra den største.
-Hvad ved du, hvis resultanten er nul?|Tingen ændrer ikke fart eller retning|Tingen går hurtigere|Tingen går i stykker|Der er ingen kræfter|Læs om resultanten.
+Hvad ved du, hvis resultanten er nul?|Tingen ændrer ikke fart eller retning|Tingen bevæger sig hurtigere og hurtigere|Tingen går i stykker|Der er ingen kræfter|Læs om resultanten.
 Hvor stor er vægten af en masse på 60 kg?|600 N|60 N|6 N|6000 N|Gang masse med 10.
-Hvad kan man sige om en bil med konstant fart?|Fremdriften er lige så stor som modstanden|Fremdriften er størst|Modstanden er størst|Der er ingen modstand|Læs om bilen.`],
+Hvad kan man sige om en bil med konstant fart?|Fremdriften er lige så stor som modstanden|Bilen er vægtløs|Fremdriften er meget større end modstanden|Der er ingen modstand|Læs om bilen.`],
 ['Moment er kraftens drejende virkning. Det regnes som kraft gange afstand fra drejepunktet (M = F × d) og måles i newtonmeter (Nm). En vægtstang er i balance, når momentet mod uret er lige så stort som momentet med uret. Momentet bliver større med større afstand fra drejepunktet. Derfor er det lettere at åbne en dør, hvis man skubber langt fra hængslerne, og lettere at skrue en møtrik af med en lang skruenøgle. På en vippe er 40 kg på 2 m afstand i balance med 20 kg på 4 m afstand.',
-`Hvordan regnes moment?|Kraft gange afstand fra drejepunktet|Kraft delt med afstand|Kraft plus afstand|Masse gange fart|Læs anden sætning.
+`Hvordan regnes moment?|Kraft gange afstand fra drejepunktet|Kraft delt med afstand|Kraft plus afstand|Masse plus fart lige før drejepunktet|Læs anden sætning.
 Hvad måles moment i?|Newtonmeter|Newton|Meter pr. sekund|Kilogram|Læs om enheden.
 Hvor stort er momentet af 50 N, der virker 0,4 m fra drejepunktet?|20 Nm|125 Nm|90 Nm|0,008 Nm|Gang kraften med afstanden.
-Hvorfor er en lang skruenøgle bedre end en kort?|Samme kraft giver større moment ved større afstand|Den er tungere|Den laver mere energi|Den har mindre moment|Læs om afstand og moment.`],
-['Tryk er kraft fordelt på en flade: tryk = kraft ÷ areal. Det måles i pascal (Pa), hvor 1 Pa er 1 N på 1 m². Samme kraft på et mindre areal giver et større tryk. Derfor er en kniv skarp, og derfor giver snesko mindre tryk end støvler. Der er også tryk i væsker og luft. Jo dybere man dykker, desto større er trykket, fordi der er mere vand ovenover. Opdrift: En ting får en opadrettet kraft, der er lige så stor som vægten af det vand, den skubber til side. Derfor kan et skib flyde.',
+Hvorfor er en lang skruenøgle bedre end en kort?|Samme kraft giver større moment ved større afstand|Den er tungere|Den laver mere energi|En lang nøgle har mindre moment, så den er lettere|Læs om afstand og moment.`],
+['Tryk er kraft fordelt på en flade: tryk = kraft ÷ areal. Det måles i pascal (Pa), hvor 1 Pa er 1 N på 1 m². Samme kraft på et mindre areal giver et større tryk. Derfor skærer en skarp kniv godt, og derfor giver snesko mindre tryk end støvler. Der er også tryk i væsker og luft. Jo dybere man dykker, desto større er trykket, fordi der er mere vand ovenover. Opdrift: En ting får en opadrettet kraft, der er lige så stor som vægten af det vand, den skubber til side. Derfor kan et skib flyde.',
 `Hvordan regnes tryk?|Kraft delt med areal|Kraft gange areal|Areal delt med kraft|Kraft plus areal|Læs første sætning.
-Hvorfor synker man mindre i sneen med snesko?|Kraften fordeles på et større areal, så trykket bliver mindre|Snesko er lettere|Sneen er varm|Trykket bliver større|Tænk på arealet.
+Hvorfor synker man mindre i sneen med snesko?|Kraften fordeles på et større areal, så trykket bliver mindre|Snesko er lettere|Sneen er varm|Trykket bliver større, når arealet under foden bliver større|Tænk på arealet.
 Hvad sker der med trykket, når man dykker dybere?|Det bliver større|Det bliver mindre|Det er uændret|Det forsvinder|Læs om dybde.
-Hvor stor er opdriften på en ting?|Lige så stor som vægten af det vand, den skubber til side|Lige så stor som tingens egen masse|Altid 100 N|Nul|Læs om opdrift.`]],
-ord:`resultant|den samlede kraft, når flere kræfter virker|Er ___ nul, ændrer tingen ikke fart.
+Hvor stor er opdriften på en ting?|Lige så stor som vægten af det vand, den skubber til side|Lige så stor som tingens egen masse|Altid 100 N|Lige så stor som vægten af alt det vand, der er i hele søen|Læs om opdrift.`]],
+ord:`resultant|den samlede kraft, når flere kræfter virker|To kræfter i modsat retning giver tilsammen en ___.
 vægt|den kraft, tyngdekraften giver en ting|En masse på 5 kg har en ___ på cirka 50 N.
-moment|kraftens drejende virkning, kraft gange afstand|Større afstand giver større ___.
+moment|kraftens drejende virkning, kraft gange afstand|Større afstand fra drejepunktet giver større ___.
 newtonmeter|enhed for moment|Et moment på 20 ___ drejer vippen.
 drejepunkt|det punkt, en vægtstang drejer om|Vippens ___ er midten.
-tryk|kraft fordelt på en flade|Små hæle giver stort ___ på gulvet.
+tryk|kraft fordelt på en flade|Små hæle giver stort ___ på gulvet.|moment
 pascal|enhed for tryk, én newton pr. kvadratmeter|Tryk måles i ___.
 areal|størrelsen af en flade|Samme kraft på mindre ___ giver mere tryk.
-opdrift|opadrettet kraft fra en væske|Skibet flyder på grund af ___.
+opdrift|opadrettet kraft fra en væske|Skibet flyder på grund af ___.|tryk
 fortrænge|skubbe til side, så noget andet kan komme i stedet|Skibet skal ___ en masse vand.`,
 oev:`En kasse trækkes 100 N mod højre og 60 N mod venstre. Hvad er resultanten?|40 N mod højre|160 N mod højre|40 N mod venstre|0 N|Modsatte kræfter trækkes fra.
 Hvor mange newton vejer en masse på 12 kg? (Regn med 10 N pr. kg.)|120 N|12 N|1,2 N|1200 N|Gang masse med 10.
-Hvilken kraft er i balance med tyngdekraften på en bog, der ligger på bordet?|Kraften fra bordet opad|Friktionen|Luftmodstanden|Magnetkraften|Bogen ændrer ikke bevægelse.
+Hvilken kraft er i balance med tyngdekraften på en bog, der ligger på bordet?|Kraften fra bordet opad|Friktionen|Luftmodstanden|Magnetkraften mellem bog og bord|Bogen ændrer ikke bevægelse.
 En vippe har 30 kg på 2 m afstand. Hvor stor en masse skal sidde 3 m fra drejepunktet på den anden side, for at der er balance?|20 kg|45 kg|10 kg|60 kg|Masse gange afstand skal være ens.
 Hvor stort er momentet af 80 N, der virker 0,5 m fra drejepunktet?|40 Nm|160 Nm|80 Nm|0,4 Nm|Gang kraft med afstand.
 Kraften 300 N virker på 0,5 m². Hvor stort er trykket?|600 Pa|150 Pa|300 Pa|1,5 Pa|Kraft delt med areal.
-Hvorfor er en knivs æg skarpt?|Lille areal giver stort tryk|Stort areal giver stort tryk|Den er tung|Den laver varme|Tænk på arealet.
+Hvorfor skærer en skarp kniv godt?|Lille areal giver stort tryk|Stort areal giver stort tryk|Den er tung|Den laver varme|Tænk på arealet.
 Hvad sker der med trykket fra en kasse, hvis den vendes, så den står på sin mindste flade?|Trykket bliver større|Trykket bliver mindre|Trykket er uændret|Kassen bliver tungere|Samme kraft, mindre areal.
-Hvorfor mærker man vandtrykket i ørerne, når man dykker?|Trykket bliver større med dybden|Der kommer mindre luft|Vandet bliver varmere|Der er mere lys|Tænk på, hvad der ligger over dig.
+Hvorfor mærker man vandtrykket i ørerne, når man dykker?|Trykket bliver større med dybden|Der kommer mindre luft|Vandet bliver varmere, jo dybere man er|Der er mere lys|Tænk på, hvad der ligger over dig.
 En klods skubber vand til side, der vejer 5 N. Hvor stor er opdriften?|5 N|50 N|0,5 N|Ingen|Opdriften er vægten af det vand, der skubbes til side.
-Hvorfor holder en bil konstant fart, selv om motoren kører?|Fremdriften er lige så stor som modstanden|Der er ingen modstand|Bilen står stille|Motoren er slukket|Resultanten er nul.
-En rumsonde slukker motoren langt ude i rummet, hvor ingen kræfter virker. Hvad sker der?|Den fortsætter med samme fart og retning|Den stopper med det samme|Den falder ned|Den drejer i cirkler|Ingen resultant betyder ingen ændring.
+En bil kører med konstant fart, selv om motoren hele tiden trækker. Hvorfor kører den ikke hurtigere og hurtigere?|Fremdriften er lige så stor som modstanden|Der er slet ingen modstand på bilen|Bilen står stille|Motoren er slukket|Resultanten er nul.
+En rumsonde slukker motoren langt ude i rummet, hvor ingen kræfter virker. Hvad sker der?|Den fortsætter med samme fart og retning|Den stopper med det samme, når motoren slukker|Den falder ned|Den drejer i cirkler|Ingen resultant betyder ingen ændring.
 Hvilken enhed bruges til tryk?|Pascal|Newton|Joule|Watt|Tryk er kraft pr. areal.
-Hvorfor har traktorer brede dæk?|De mindsker trykket mod jorden|De øger trykket|De giver mere moment|De gør traktoren tungere|Større areal giver mindre tryk.
-Hvordan kan et søm trænge nemmere ind i træ?|Spidsen er lille, så trykket bliver stort|Spidsen er bred, så trykket bliver stort|Man bruger mindre kraft|Træet er fladt|Tænk på arealet af spidsen.
-Hvilken situation giver størst moment på en dør, når kraften er den samme?|Man skubber langt fra hængslerne|Man skubber ved hængslerne|Man skubber midt imellem|Man skubber slet ikke|Længere afstand giver større moment.`,
-sort:`nål|stort tryk|📍
-knivsæg|stort tryk|🔪
-stilethæl|stort tryk|👠
-sømspids|stort tryk
-ski|lille tryk|🎿
-snesko|lille tryk
-brede traktordæk|lille tryk|🚜
-brede bælter på en rendegraver|lille tryk
+Hvorfor har traktorer brede dæk?|De mindsker trykket mod jorden|De gør trykket mod jorden større|De giver mere moment|De gør traktoren tungere|Større areal giver mindre tryk.
+Hvorfor kan et søm nemt trænge ind i træ?|Spidsen er lille, så trykket bliver stort|Spidsen er bred, så trykket bliver stort|Man bruger mindre kraft|Træet er fladt|Tænk på arealet af spidsen.
+Hvilken situation giver størst moment på en dør, når kraften er den samme?|Man skubber langt fra hængslerne|Man skubber tæt ved hængslerne|Man skubber midt imellem|Man skubber slet ikke|Længere afstand giver større moment.`,
+sort:`en nål|stort tryk|📍
+en skarp knivsæg|stort tryk|🔪
+en stilethæl|stort tryk|👠
+spidsen af et søm|stort tryk
+en ski|lille tryk|🎿
+en snesko|lille tryk
+et bredt traktordæk|lille tryk|🚜
+et bredt bælte på en gravemaskine|lille tryk
 en blød seng|lille tryk|🛏️`,
-sp:'Giver <b>{x}</b> et stort eller et lille tryk mod underlaget?',
-fors:`Du undersøger en vægtstang: En 1 m lineal er understøttet i midten. Du lægger 100 g 20 cm fra midten og finder, hvor 50 g skal ligge for at få balance. Hvad er den afhængige variabel?|Afstanden til 50 g-klodsen|Massen 100 g|Linealens længde|Understøtningen|Det er det, du finder.
-Hvad er den uafhængige variabel i forsøget?|Afstanden til 100 g-klodsen|Afstanden til 50 g-klodsen|Linealens længde|Farven|Det er det, du ændrer.
-Hvor skal 50 g ligge for at få balance?|40 cm fra midten|10 cm fra midten|20 cm fra midten|80 cm fra midten|Masse gange afstand skal være ens på begge sider.
-Hvad skal være ens i alle forsøg?|Linealen og understøtningen|Afstanden til klodserne|Resultatet|Konklusionen|Kun afstandene ændres.
-Hvorfor gentager du forsøget tre gange?|For at mindske tilfældige fejl|Fordi linealen går i stykker|For at spilde tid|Fordi klodserne ændrer vægt|Flere målinger giver et mere sikkert gennemsnit.
-Du måler 38 cm i stedet for 40 cm. Hvad kan være en fejlkilde?|Linealen har ikke balance i midten uden klodser|Du brugte en lineal|Du skrev tallene ned|Klodserne var runde|Tjek, om linealen er i balance, før du starter.
-Du vil undersøge trykket fra en mursten på sand, når den ligger på sine tre forskellige sider. Hvad er den ændrede faktor?|Arealet af den side, der rører sandet|Murstenens masse|Sandets farve|Tiden|Det er det, du ændrer.
-Hvad måler du i murstensforsøget?|Hvor dybt stenen synker ned i sandet|Stenens farve|Hvor varm stenen er|Hvor tungt sandet er|Det er resultatet.
-Hvilken konklusion forventer du?|Mindre areal giver større tryk og dybere spor|Mindre areal giver mindre tryk|Arealet har ingen betydning|Sandet bliver varmt|Samme kraft på en mindre flade giver mere tryk.
-Hvordan sikrer du, at forskellen kun skyldes arealet?|Brug den samme mursten og det samme sand hver gang|Brug forskellige mursten|Skift sand mellem hver måling|Tryk på stenen med hånden|Kun arealet må ændres.`,
+sp:'Giver <b>{x}</b> et stort eller et lille tryk mod underlaget?',sv:c=>`Hvilken af disse giver et <b>${c}</b> mod underlaget?`,
+fors:`Du undersøger en vægtstang: En 1 m lineal er understøttet i midten. Du lægger 100 g 20 cm fra midten og finder, hvor 50 g skal ligge for at få balance. Hvad er den afhængige variabel?|Afstanden til 50 g-klodsen|Massen af den første klods|Linealens længde|Understøtningen|Det er det, du finder.
+En lineal vipper om midten. Du lægger 100 g forskellige steder og finder, hvor 50 g skal ligge for at give balance. Hvad er den uafhængige variabel?|Afstanden til 100 g-klodsen|Afstanden til 50 g-klodsen|Linealens længde|Farven|Det er det, du ændrer.
+En lineal vipper om midten. 100 g ligger 20 cm fra midten. Hvor skal 50 g ligge på den anden side for at give balance?|40 cm fra midten|10 cm fra midten|20 cm fra midten|80 cm fra midten|Masse gange afstand skal være ens på begge sider.
+Du flytter klodser på en lineal, der vipper om midten, og finder balance. Hvad skal være ens hver gang?|Linealen og understøtningen|Afstanden til klodserne|Resultatet|Konklusionen|Kun afstandene ændres.
+Du finder balance med klodser på en lineal. Hvorfor gentager du forsøget tre gange?|For at mindske tilfældige fejl|Fordi linealen går i stykker|For at spilde tid|Fordi klodserne ændrer vægt|Flere målinger giver et mere sikkert gennemsnit.
+En klods på en lineal burde give balance 40 cm fra midten, men du måler 38 cm. Hvad kan være en fejlkilde?|Linealen har ikke balance i midten uden klodser|Du brugte den samme lineal i alle dine målinger|Du skrev tallene ned|Klodserne var runde|Tjek, om linealen er i balance, før du starter.
+Du vil undersøge trykket fra en mursten på sand, når den ligger på sine tre forskellige sider. Hvad er den ændrede faktor?|Arealet af den side, der rører sandet|Murstenens masse|Sandets farve|Hvor dybt murstenen synker ned i sandet|Det er det, du ændrer.
+Du lægger en mursten på sand på dens tre forskellige sider for at undersøge tryk. Hvad måler du?|Hvor dybt stenen synker ned i sandet|Hvor varm murstenen er i solen, og hvad farve den har|Hvor lang tid det tager|Hvor tungt sandet er|Det er resultatet.
+Du lægger en mursten på sand, først på den største og så på den mindste side. Hvad forventer du?|Mindre areal giver større tryk og dybere spor|Mindre areal giver mindre tryk og et mindre dybt spor|Arealet har ingen betydning|Sandet bliver varmt|Samme kraft på en mindre flade giver mere tryk.
+Du ser, hvor dybt en mursten synker ned i sand på sine tre sider. Hvordan sikrer du, at forskellen kun skyldes arealet?|Brug den samme mursten og det samme sand hver gang|Brug en ny mursten og en ny slags sand hver eneste gang|Skift sand mellem hver måling|Tryk på stenen med hånden|Kun arealet må ændres.`,
 gaade:`Jeg er den samlede kraft, når flere kræfter virker.|Resultanten|Vægten|Momentet|Trykket
 Jeg er kraft gange afstand fra drejepunktet.|Moment|Tryk|Vægt|Friktion
 Jeg er kraft delt med areal.|Tryk|Moment|Resultant|Opdrift
@@ -3320,7 +3347,7 @@ Jeg er enheden for moment.|Newtonmeter|Pascal|Kilogram|Hertz`,
 hvem:`Jeg er en kraft, der virker opad på en ting i vand.|Opdriften|Vægten|Momentet|Friktionen
 Jeg er den kraft, som tyngdekraften giver en ting.|Vægten|Massen|Trykket|Momentet
 Jeg bliver stor, når samme kraft virker på et lille areal.|Trykket|Momentet|Massen|Vægten
-Jeg er nul, når to kræfter er i balance.|Resultanten|Vægten|Trykket|Massen`,
+Jeg er nul, når to kræfter er i balance.|Resultanten|Tyngdekraften|Trykket|Massen`,
 sf:`Moment regnes som kraft gange afstand fra drejepunktet.|S|Det skrives M = F × d.
 Tryk måles i newtonmeter.|F|Tryk måles i pascal, og newtonmeter er moment.
 Samme kraft på et mindre areal giver et større tryk.|S|Tryk er kraft delt med areal.
@@ -3330,11 +3357,11 @@ Trykket i vand bliver større, jo dybere man kommer.|S|Der er mere vand ovenover
 Opdriften er lig med vægten af det vand, der skubbes til side.|S|Det er princippet bag, at skibe flyder.
 En lang skruenøgle giver mindre moment end en kort ved samme kraft.|F|Større afstand giver større moment.
 Ting uden resulterende kraft fortsætter med samme fart og retning.|S|Det er Newtons første lov.`,
-af:{tit:'En cyklists fart under en tur (km/t)',k0:'Tid',k1:'km/t',lab:['0 min','1 min','2 min','3 min','4 min','5 min'],ting:'km/t',lo:8,hi:30,pre:'efter ',mx:'Hvornår var cyklistens fart størst?',mn:'Hvornår var cyklistens fart mindst?',V:l=>`Hvor hurtigt cyklede hun ved ${l}?`,D:(a,b)=>`Hvor mange km/t hurtigere cyklede hun ved ${a} end ved ${b}?`,S2:(a,b)=>`Hvad giver farten ved ${a} og ved ${b} lagt sammen, i km/t?`,T:'Hvad giver alle seks fartmålinger lagt sammen, i km/t?',R:'Hvor mange km/t er forskellen på den største og den mindste fart?',M:'Hvad er cyklistens gennemsnitlige fart af de seks målinger, i km/t?',kq:K=>`Hvor mange gange var farten over ${K} km/t?`},
+af:{tit:'En cyklists fart under en tur (km/t)',k0:'Tid',k1:'km/t',lab:['0 min','1 min','2 min','3 min','4 min','5 min'],ting:'km/t',lo:8,hi:30,nosum:1,st:'Mellem hvilke to målinger steg farten mest?',f:TI,mx:'Hvornår var cyklistens fart størst?',mn:'Hvornår var cyklistens fart mindst?',V:l=>`Hvor hurtigt cyklede cyklisten ${TI(l)}? Svar i km/t.`,D:(a,b)=>`Hvor mange km/t hurtigere cyklede cyklisten ${TI(a)} end ${TI(b)}?`,S2:(a,b)=>`Hvad giver farten ved ${a} og ved ${b} lagt sammen, i km/t?`,T:'Hvad giver alle seks fartmålinger lagt sammen, i km/t?',R:'Hvor mange km/t er forskellen på den største og den mindste fart?',M:'Hvad er cyklistens gennemsnitlige fart af de seks målinger, i km/t?',kq:K=>`Hvor mange gange var farten over ${K} km/t?`},
 num:NUM(L=>{const dk=x=>String(x).replace('.',','),r=Math.random();
- if(r<.34){const F=rnd(2,20)*10,d=pick([0.2,0.4,0.5,1,1.5,2]);return nq(`En kraft på ${F} N virker ${dk(d)} m fra drejepunktet. Hvor stort er momentet i newtonmeter?`,F*d,'Moment er kraft gange afstand fra drejepunktet.')}
- if(r<.67){const F=rnd(2,20)*50,A=pick([0.1,0.25,0.5,1,2]);return nq(`En kraft på ${F} N virker på et areal på ${dk(A)} m². Hvor stort er trykket i pascal?`,F/A,'Tryk er kraft delt med areal.')}
- const m1=rnd(2,8)*10,d1=pick([2,3,4]),d2=pick([1,2,3,5,6]),m2=m1*d1/d2;if(m2!==Math.round(m2)||d1===d2)return null;
+ if(r<.34){const F=rnd(1,10)*20,d=pick([0.2,0.4,0.5,1,1.5,2]);return nq(`En kraft på ${F} N virker ${dk(d)} m fra drejepunktet. Hvor stort er momentet i newtonmeter?`,Math.round(F*d),'Moment er kraft gange afstand fra drejepunktet.')}
+ if(r<.67){const F=rnd(2,20)*50,A=pick([0.1,0.25,0.5,1,2]);return nq(`En kraft på ${F} N virker på et areal på ${dk(A)} m². Hvor stort er trykket i pascal?`,Math.round(F/A),'Tryk er kraft delt med areal.')}
+ const m1=rnd(2,8)*10,d1=pick([2,3,4]),d2=pick([1,2,3,5,6]),m2=m1*d1/d2;if(m2!==Math.round(m2)||d1===d2||m2>95)return null;
  return nq(`På en vippe sidder ${m1} kg ${d1} m fra drejepunktet. Hvor mange kg skal sidde ${d2} m fra drejepunktet på den anden side, for at vippen er i balance?`,m2,'Masse gange afstand skal være ens på begge sider. Regn venstre side ud, og del med afstanden til højre.')})}});
 /* ===== Del 9: Jorden og rummet (Basis) · Jordens indre, pladetektonik og bjergarter (Avanceret) ===== */
 SK[9]={p:'Forklar, hvordan Jorden bevæger sig, og hvorfor vi har dag og nat og årstider. Fortæl også om noget, der former Jorden, fx vulkaner, jordskælv eller is.',b:['Jeg har forklaret dag og nat eller årstiderne med Jordens rotation eller akse.','Jeg har brugt mindst tre fagord, fx planet, kredsløb og rotation.'],a:['Jeg har beskrevet Jordens lag eller pladernes bevægelse.','Jeg har givet et eksempel på et sted, fx Island eller Himalaya, og forklaret, hvad der sker der.']};
@@ -3351,7 +3378,7 @@ Hvad har de fire inderste planeter?|En fast overflade af sten|Store ringe af is 
 `Hvad kaldes det, at Jorden drejer om sig selv?|Rotation|Kredsløb|Årstid|Månefase|Læs anden sætning.
 Hvor lang tid tager Jordens tur rundt om Solen?|Cirka et år|Præcis et døgn|Cirka en måned|Præcis en uge|Læs om, hvordan Jorden kredser.
 I hvilken retning står Solen op?|I øst|I vest|I nord|I syd|Læs om dag og nat.
-Hvorfor har vi sommer i Danmark?|Den nordlige halvdel hælder mod Solen|Jorden er tættest på Solen|Solen brænder kraftigere|Jorden drejer hurtigere|Læs om aksen.`],
+Hvorfor har vi sommer i Danmark?|Den nordlige halvdel hælder mod Solen|Jorden er tættere på Solen om sommeren|Solen brænder kraftigere|Jorden drejer hurtigere|Læs om aksen.`],
 ['Månen er Jordens eneste naturlige måne. Den kredser om Jorden på cirka fire uger. Månen lyser ikke selv. Vi ser den del af Månen, som Solen lyser på, og som vender mod os. Derfor ser Månen ud til at skifte form. Det kaldes månefaser. Ved nymåne kan vi næsten ikke se den, og ved fuldmåne ser vi hele den runde skive. Månen har ingen luft og intet flydende vand. Dens tyngdekraft er cirka seks gange svagere end Jordens. Derfor kunne astronauterne hoppe højt, da de gik på Månen i 1969.',
 `Hvor lang tid tager det Månen at kredse om Jorden?|Cirka fire uger|Cirka et døgn|Cirka et år|Cirka en uge|Læs anden sætning.
 Hvorfor ser Månen ud til at skifte form?|Vi ser forskellige dele af den oplyste side|Månen bliver selv mindre og større|Skyer dækker en del af den hver nat|Jordens skygge falder på den hver nat|Læs om lyset på Månen.
@@ -3365,22 +3392,22 @@ rotation|at Jorden drejer om sig selv|Jordens ___ giver dag og nat.
 kredsløb|vejen, en ting følger rundt om en anden|Jordens ___ om Solen tager et år.
 akse|tænkt linje, som Jorden drejer om|Jordens ___ hælder.
 døgn|den tid, det tager Jorden at dreje én gang om sig selv|Der er 24 timer i et ___.
-månefase|den form, Månen ser ud til at have|Fuldmåne er en ___.
+månefase|den form, Månen ser ud til at have|Fuldmåne er en ___.|måne
 astronaut|person, der rejser ud i rummet|En ___ går i rumdragt.`,
 oev:`Hvor mange planeter er der i solsystemet?|Otte|Ni|Syv|Tolv|Pluto regnes ikke længere som en planet.
 Hvilken planet er nærmest Solen?|Merkur|Venus|Mars|Neptun|Den er den mindste af alle planeterne.
 Hvilken planet kaldes den røde planet?|Mars|Venus|Jupiter|Saturn|Den ligger lige uden for Jordens bane.
 Hvilken planet har de største og flotteste ringe?|Saturn|Jupiter|Mars|Merkur|Den er nummer seks fra Solen.
 Hvor mange timer er der i et døgn?|24|12|36|60|Tænk på et ur, der går to gange rundt.
-Hvorfor har vi nat?|Vores side af Jorden vender væk fra Solen|Solen slukker om aftenen|Månen dækker for Solen|Solen kredser om Jorden|Tænk på rotationen.
+Hvorfor har vi nat?|Vores side af Jorden vender væk fra Solen|Solen slukker om aftenen|Månen stiller sig ind foran Solen hver aften|Solen kredser om Jorden|Tænk på rotationen.
 I hvilken retning går Solen ned?|Vest|Øst|Nord|Syd|Den står op i den modsatte retning.
-Hvorfor er dagene lange om sommeren i Danmark?|Vores halvdel af Jorden hælder mod Solen|Solen er tættere på om sommeren|Jorden drejer langsommere|Månen giver ekstra lys|Tænk på Jordens akse.
+Hvorfor er dagene lange om sommeren i Danmark?|Vores halvdel af Jorden hælder mod Solen|Solen er tættere på om sommeren|Jorden drejer langsommere rundt om sommeren|Månen giver ekstra lys|Tænk på Jordens akse.
 Hvad er et lysår?|Den afstand, lyset når på et år|Et år med meget sol|Den tid, det tager at nå Månen|Et år på planeten Mars|Ordet lyder som en tid, men det er det ikke.
 Hvilken stjerne er nærmest Jorden?|Solen|Polarstjernen|Sirius|Karlsvognen|Den er tættere på, end du tror.
-Hvad er Karlsvognen?|En gruppe stjerner på himlen|En planet|En komet|En måne|Den kan ses på nattehimlen i Danmark.
-Hvad er et stjerneskud?|En lille sten, der brænder op i luften|En stjerne, der falder ned|En planet, der lyser kort|En raket på vej op|Rigtige stjerner falder ikke ned.
+Hvad er Karlsvognen?|En gruppe stjerner på himlen|En planet med store ringe|En komet med en lang hale|En måne om planeten Mars|Den kan ses på nattehimlen i Danmark.
+Hvad er et stjerneskud?|En lille sten, der brænder op i luften|En stjerne, der er ved at falde ned|En planet, der lyser i et kort øjeblik|En raket, der er på vej ud i rummet|Rigtige stjerner falder ikke ned.
 Hvorfor ser stjernerne små ud?|De er meget langt væk|De er mindre end Månen|De er bittesmå lamper|De lyser meget svagt|Tænk på afstand.
-Hvad skal en raket bruge for at komme op i rummet?|En stor kraft fra brændende brændstof|Vinden fra jorden|Solens lys alene|Stærke magneter|Tænk på flammen under raketten.
+Hvad skal en raket bruge for at komme op i rummet?|En stor kraft fra brændende brændstof|Vinden fra jorden|Solens lys alene|Stærke magneter, der sidder nede på jorden|Tænk på flammen under raketten.
 Hvem var de første mennesker på Månen?|Amerikanske astronauter i 1969|Danske astronauter i 2001|Russiske kosmonauter i 1957|Ingen har været på Månen|Det skete for over 50 år siden.
 Hvad hedder den dansker, der har været i rummet?|Andreas Mogensen|H.C. Andersen|Niels Bohr|Tycho Brahe|Han har været på Den Internationale Rumstation.`,
 sort:`Mars|planet
@@ -3393,16 +3420,16 @@ Polarstjernen|stjerne
 Månen|måne
 Titan, der kredser om Saturn|måne
 Io, der kredser om Jupiter|måne`,
-sp:'Hvad er <b>{x}</b>: en planet, en stjerne eller en måne?',
-fors:`Du vil undersøge, hvordan din skygge ændrer sig i løbet af en dag. Hvad skal du måle?|Skyggens længde på forskellige tidspunkter|Hvor varmt det er udenfor|Hvor mange skyer der er|Din egen højde hver time|Det er skyggen, du undersøger.
-Hvad skal være ens hver gang, du måler skyggen?|Du står samme sted og vender samme vej|Tidspunktet på dagen|Skyggens længde|Vejret i hele landet|Kun tiden må ændre sig.
+sp:'Hvad er <b>{x}</b>: en planet, en stjerne eller en måne?',sv:c=>`Hvilken af disse er <b>en ${c}</b>?`,
+fors:`Du vil undersøge, hvordan din skygge ændrer sig i løbet af en dag. Hvad skal du måle?|Skyggens længde på forskellige tidspunkter|Hvor varmt det er udenfor på forskellige tidspunkter|Hvor mange skyer der er|Din egen højde hver time|Det er skyggen, du undersøger.
+Hvad skal være ens hver gang, du måler skyggen?|Du står samme sted og vender samme vej|Tidspunktet på dagen|Skyggens længde og retning på jorden|Vejret i hele landet|Kun tiden må ændre sig.
 Hvornår på dagen er skyggen kortest?|Midt på dagen|Tidligt om morgenen|Sent om aftenen|Lige når Solen står op|Hvornår står Solen højest?
 Hvorfor er skyggen lang om morgenen?|Solen står lavt på himlen|Solen er større om morgenen|Du er højere om morgenen|Der er mere lys om morgenen|Tænk på, hvor Solen står.
 Hvilket redskab er bedst til at måle skyggens længde?|Et målebånd|Et termometer|Et stopur|En køkkenvægt|Du skal måle en længde.
-Du vil se Månens faser. Hvordan gør du bedst?|Tegner Månen hver aften i en måned|Kigger på den én enkelt gang|Kigger kun på regnvejrsdage|Spørger en ven, hvad hun så|Faserne skifter langsomt.
-Hvorfor skal du skrive dato og klokkeslæt ved hver tegning?|Så du kan se, hvordan Månen ændrer sig over tid|Så tegningen bliver pænere|Fordi Månen skifter farve|Fordi tegningen ellers er forkert|Du skal kunne sammenligne.
-Du lyser med en lommelygte på en bold i et mørkt rum. Hvad kan modellen vise?|Hvordan Solen lyser halvdelen af Jorden op|Hvordan regn falder fra skyerne|Hvordan planter vokser i lys|Hvordan Månen laver sit eget lys|Lommelygten er Solen.
-Hvad er en model i naturfag?|En forenklet udgave, der viser, hvordan noget virker|En helt nøjagtig kopi af virkeligheden|En person, der viser tøj frem|En tegning uden nogen mening|Modeller gør noget stort eller svært lettere at forstå.
+Du vil se Månens faser. Hvordan gør du bedst?|Tegner Månen hver aften i en måned|Kigger på den én gang midt om dagen|Kigger kun på regnvejrsdage|Spørger en ven, hvad hun så|Faserne skifter langsomt.
+Du tegner Månen hver aften i en måned. Hvorfor skriver du dato og klokkeslæt ved hver tegning?|Så du kan se, hvordan Månen ændrer sig over tid|Så tegningen bliver pænere|Fordi Månen skifter farve efter, hvad klokken er|Fordi tegningen ellers er forkert|Du skal kunne sammenligne.
+Du lyser med en lommelygte på en bold i et mørkt rum. Hvad kan modellen vise?|Hvordan Solen lyser halvdelen af Jorden op|Hvordan regn falder fra skyerne|Hvordan planter vokser i lys|Hvordan Månen laver sit eget lys om natten|Lommelygten er Solen.
+Hvad er en model i naturfag?|En forenklet udgave, der viser, hvordan noget virker|En helt nøjagtig kopi, der er lige så stor som virkeligheden|En person, der viser tøj frem|En tegning uden nogen mening|Modeller gør noget stort eller svært lettere at forstå.
 Hvad er en svaghed ved en model af solsystemet i et klasselokale?|Afstandene passer ikke med virkeligheden|Planeterne har deres rigtige navne|Solen står i midten|Der er otte planeter|I virkeligheden er der meget langt mellem planeterne.`,
 gaade:`Jeg lyser selv og er en kæmpe kugle af gas.|En stjerne|En planet|En måne|En komet
 Jeg kredser om Jorden og ser ud til at skifte form.|Månen|Solen|Mars|Polarstjernen
@@ -3422,11 +3449,11 @@ Vi har vinter, fordi Jorden er længst væk fra Solen.|F|Det skyldes, at vores h
 Jupiter er større end Jorden.|S|Jupiter er den største planet.
 Et døgn er 24 timer.|S|Det er den tid, Jorden er om at dreje én gang om sig selv.
 Stjerneskud er stjerner, der falder ned.|F|Det er små sten, der brænder op i luften.`,
-af:{tit:'Stjerneskud, som klassen talte på seks aftener',k0:'Aften',k1:'Antal',lab:['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'],ting:'stjerneskud',lo:3,hi:30,pic:{s:[2,5],lo:[1,1],hi:[8,6]},e:'🌠',mx:'Hvilken aften talte klassen flest stjerneskud?',mn:'Hvilken aften talte klassen færrest stjerneskud?',V:l=>`Hvor mange stjerneskud talte klassen ${l.toLowerCase()}?`,D:(a,b)=>`Hvor mange flere stjerneskud talte klassen ${a.toLowerCase()} end ${b.toLowerCase()}?`,S2:(a,b)=>`Hvor mange stjerneskud talte klassen ${a.toLowerCase()} og ${b.toLowerCase()} tilsammen?`,T:'Hvor mange stjerneskud talte klassen i alt?',R:'Hvor mange stjerneskud er der mellem den bedste og den dårligste aften?',kq:K=>`På hvor mange aftener talte klassen mere end ${K} stjerneskud?`},
+af:{tit:'Stjerneskud, som klassen talte på fem aftener',k0:'Aften',k1:'Antal',lab:['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag'],ting:'stjerneskud',lo:3,hi:30,pic:{s:[2,5],lo:[1,1],hi:[8,6]},e:'🌠',mx:'Hvilken aften talte klassen flest stjerneskud?',mn:'Hvilken aften talte klassen færrest stjerneskud?',V:l=>`Hvor mange stjerneskud talte klassen ${l.toLowerCase()}?`,D:(a,b)=>`Hvor mange flere stjerneskud talte klassen ${a.toLowerCase()} end ${b.toLowerCase()}?`,S2:(a,b)=>`Hvor mange stjerneskud talte klassen ${a.toLowerCase()} og ${b.toLowerCase()} tilsammen?`,T:'Hvor mange stjerneskud talte klassen i alt?',R:'Hvor mange stjerneskud er der mellem den bedste og den dårligste aften?',kq:K=>`På hvor mange aftener talte klassen mere end ${K} stjerneskud?`},
 num:NUM(L=>{const r=Math.random();
  if(r<.34){const k=rnd(2,L===1?5:12);return nq(`Jorden drejer én gang om sig selv på et døgn, og et døgn er 24 timer. Hvor mange timer er der i ${k} døgn?`,k*24,'Gang antal døgn med 24.')}
  if(r<.67){const k=rnd(2,L===1?3:6);return nq(`Et år uden skuddag har 365 døgn. Hvor mange døgn er der i ${k} år uden skuddag?`,k*365,'Gang antal år med 365.')}
- const h=rnd(1,L===1?4:12);return nq(`Jorden drejer 15 grader hver time. Hvor mange grader drejer den på ${h} timer?`,h*15,'Gang antal timer med 15.')})},
+ const h=rnd(2,L===1?6:12);return nq(`Jorden drejer 15 grader hver time. Hvor mange grader drejer den på ${h} timer?`,h*15,'Gang antal timer med 15.')})},
 A:{th:'Tænk på Jordens lag, pladernes bevægelser og de kræfter, der virker i rummet.',sh:'Tænk på, om stenen er størknet, aflejret i lag eller omdannet af varme og tryk.',sfh:'Tænk på Jordens indre, pladetektonik og bjergarter.',
 tx:[['Jorden er bygget op i lag ligesom et løg. Yderst er jordskorpen, som er tynd: under havene kun omkring 7 km og under kontinenterne 30–70 km. Under skorpen ligger kappen, der er cirka 2.900 km tyk. Kappen består af varm sten, som meget langsomt kan flyde, lidt ligesom tyk dej. Inderst er kernen, som mest består af jern og nikkel. Den ydre kerne er flydende, mens den indre kerne er fast, fordi trykket er enormt. I centrum er der mellem 5.000 og 6.000 °C. Ingen har boret dybere end cirka 12 km, så forskerne kender de dybe lag fra de bølger, som jordskælv sender gennem Jorden.',
 `Hvor er jordskorpen tyndest?|Under havene|Under kontinenterne|Ved Nordpolen|Under de høje bjerge|Læs om skorpens tykkelse.
@@ -3435,20 +3462,20 @@ Hvorfor er den indre kerne fast, selv om den er meget varm?|Trykket er enormt|De
 Hvordan ved forskerne, hvordan de dybe lag ser ud?|Fra de bølger, som jordskælv sender gennem Jorden|Fra dybe boringer helt ned til kernen|Fra billeder taget inde i kernen|Fra astronauter, der har set ned i Jorden|Læs den sidste sætning.`],
 ['Jordskorpen og den øverste del af kappen er delt i store plader, som flyder på den bløde kappe nedenunder. Pladerne bevæger sig kun få centimeter om året, omtrent lige så hurtigt som dine negle vokser. Hvor to plader glider fra hinanden, presses smeltet sten op, og der dannes ny skorpe. Det sker fx midt i Atlanterhavet og på Island. Hvor to plader støder sammen, kan der rejse sig bjerge. Himalaya bliver stadig lidt højere, fordi Indien skubber mod resten af Asien. Hvor plader gnider mod hinanden, bygges der spændinger op, og når de udløses, mærker vi et jordskælv.',
 `Hvor hurtigt bevæger pladerne sig?|Få centimeter om året|Få meter om dagen|Få kilometer om året|De står helt stille|Læs om neglene.
-Hvad sker der, hvor to plader glider fra hinanden?|Smeltet sten presses op og danner ny skorpe|Der rejser sig høje bjerge|Havet fryser til is|Pladerne forsvinder helt|Læs om Atlanterhavet.
+Hvad sker der, hvor to plader glider fra hinanden?|Smeltet sten presses op og danner ny skorpe|Der rejser sig høje bjerge|Havet fryser til is|Pladerne smelter helt væk og bliver til havvand|Læs om Atlanterhavet.
 Hvorfor bliver Himalaya stadig lidt højere?|Indien skubber mod resten af Asien|Der falder meget sne på toppene|Vulkaner bygger bjergene op|Havet presser bjergene op|Læs om bjergene.
-Hvad kan udløse et jordskælv?|Spændinger, hvor plader gnider mod hinanden|Kraftig regn og storm|Månens lys om natten|Store bølger på havet|Læs den sidste sætning.`],
+Hvad kan udløse et jordskælv?|Spændinger, hvor plader gnider mod hinanden|Kraftig regn og storm hen over bjergene|Månens lys om natten|Store bølger på havet|Læs den sidste sætning.`],
 ['Sten og klipper kaldes bjergarter, og der er tre hovedtyper. Størkningsbjergarter dannes, når smeltet sten størkner, fx granit og basalt. Aflejringsbjergarter dannes, når små korn af sand, ler eller skaller lægger sig i lag og bliver presset sammen over millioner af år, fx sandsten og kalksten. Kridtet på Møns Klint er dannet af skaller fra bittesmå alger i havet. Omdannede bjergarter opstår, når andre bjergarter udsættes for stor varme og tryk dybt nede, fx marmor, der er omdannet kalksten. Over meget lang tid kan en bjergart blive til en anden. Det kaldes bjergarternes kredsløb.',
 `Hvordan dannes en størkningsbjergart?|Når smeltet sten størkner|Når sand lægges i lag|Når skaller presses sammen|Når is smelter i sprækker|Læs om granit og basalt.
 Hvad er kridtet på Møns Klint dannet af?|Skaller fra bittesmå alger|Smeltet sten fra en vulkan|Sand fra en ørken|Is fra den sidste istid|Læs om Møns Klint.
 Hvad er marmor?|Omdannet kalksten|Størknet lava|Presset sand|Hårdt frosset ler|Læs om varme og tryk.
-Hvad kaldes det, at en bjergart over lang tid bliver til en anden?|Bjergarternes kredsløb|Vandets kredsløb|Pladetektonik|Erosion|Læs den sidste sætning.`]],
+Hvad kaldes det, at en bjergart over lang tid bliver til en anden?|Bjergarternes kredsløb|Vandets kredsløb|Pladetektonik|Kontinenternes vandring|Læs den sidste sætning.`]],
 ord:`jordskorpe|det tynde yderste lag af Jorden|Havbunden er en del af den tynde ___.
 kappe|det tykke lag af varm sten under skorpen|Pladerne flyder oven på den bløde ___.
 kerne|det inderste lag af Jorden, mest jern og nikkel|Jordens ___ består mest af jern.
 pladetektonik|læren om, hvordan Jordens plader bevæger sig|Bjerge og jordskælv kan forklares med ___.
 magma|smeltet sten under jorden|Når ___ kommer op til overfladen, kaldes det lava.
-lava|smeltet sten, der kommer ud af en vulkan|Den glødende ___ flød ned ad bjerget.
+lava|smeltet sten, der kommer ud af en vulkan|Den glødende ___ flød ned ad bjerget.|magma
 jordskælv|rystelser i jorden, når spændinger udløses|Et kraftigt ___ fik husene til at ryste.
 vulkan|åbning i skorpen, hvor smeltet sten kommer op|Hekla er en ___ på Island.
 bjergart|en slags sten eller klippe|Granit er en hård ___.
@@ -3459,16 +3486,16 @@ Hvad kaldes smeltet sten, når den er kommet op på overfladen?|Lava|Magma|Kappe
 Hvorfor er der mange jordskælv i Japan?|Flere plader mødes under landet|Landet har et meget koldt klima|Der bor mange mennesker|Havet omkring øerne er dybt|Tænk på pladegrænser.
 Hvad kaldes stedet på overfladen lige over et jordskælvs centrum?|Epicentret|Krateret|Kernen|Toppen|Det er stedet, hvor rystelserne mærkes kraftigst.
 Hvad kan et stort jordskælv under havet skabe?|En tsunami|En orkan|En tornado|En gletsjer|Tænk på, hvad der sker med vandet.
-Hvorfor har Danmark næsten ingen jordskælv og vulkaner?|Danmark ligger langt fra pladegrænserne|Danmark har ingen jordskorpe|Det er for koldt i Danmark|Danmark er for lille et land|Tænk på, hvor pladerne mødes.
-Hvordan er de store vandreblokke i Danmark kommet hertil?|Isen under istiden skubbede dem fra Norge og Sverige|De er faldet ned fra rummet|Vulkaner i Danmark spyede dem ud|Bønder har båret dem hertil|Tænk på den sidste istid.
-Hvad er erosion?|Når vand, vind og is slider sten og jord væk|Når smeltet sten størkner|Når to plader støder sammen|Når jorden ryster kraftigt|Tænk på en flod, der graver.
+Hvorfor har Danmark næsten ingen jordskælv og vulkaner?|Danmark ligger langt fra pladegrænserne|Danmark har slet ikke nogen jordskorpe|Det er for koldt i Danmark|Danmark er for lille et land|Tænk på, hvor pladerne mødes.
+Hvordan er de store vandreblokke i Danmark kommet hertil?|Isen under istiden skubbede dem fra Norge og Sverige|De er faldet ned fra rummet|Vulkaner i Danmark spyede dem ud for mange år siden|Bønder har båret dem hertil|Tænk på den sidste istid.
+Hvad er erosion?|Når vand, vind og is slider sten og jord væk|Når smeltet sten størkner og bliver til nye klipper|Når to plader støder sammen|Når jorden ryster kraftigt|Tænk på en flod, der graver.
 Hvorfor vejer en astronaut mindre på Månen end på Jorden?|Månens tyngdekraft er svagere|Astronauten taber masse i rummet|Der er ingen luft på Månen|Månen er længere fra Solen|Massen er den samme, men trækket er mindre.
 Hvor lang tid tager det lyset fra Solen at nå Jorden?|Cirka 8 minutter|Cirka 8 sekunder|Cirka 8 timer|Cirka 8 dage|Lyset er hurtigt, men Solen er langt væk.
 Hvorfor har Venus den varmeste overflade af alle planeterne?|Den tykke atmosfære holder på varmen|Den er nærmest Solen|Den har mange vulkaner i udbrud|Den drejer meget hurtigt|Merkur er tættere på Solen, men koldere.
 Hvad holder planeterne i deres baner om Solen?|Solens tyngdekraft|Magnetisme fra Solen|Vinden i rummet|Månernes lys|Det er den samme slags kraft, der får et æble til at falde.
-Hvad er en dværgplanet?|Et lille rundt himmellegeme, der ikke har ryddet sin bane|En planet med mange måner|En meget lille stjerne|En måne uden atmosfære|Pluto hører til denne gruppe.
-Hvorfor kan man nogle gange se Månen om dagen?|Den er tæt på og kaster meget sollys tilbage|Den lyser selv om dagen|Den er kun oppe om dagen|Solen slukker et øjeblik|Tænk på, hvorfor vi kan se Månen overhovedet.
-Hvorfor har Månen så mange kratere?|Den har ingen atmosfære, der kan brænde sten op|Der er mange vulkaner på Månen|Astronauter har gravet dem|Den er lavet af blødt ler|Tænk på, hvad der sker med stjerneskud ved Jorden.`,
+Hvad er en dværgplanet?|Et lille rundt himmellegeme, der ikke har ryddet sin bane|En planet med mange måner|En lille stjerne, der er holdt op med at lyse for længe siden|En måne uden atmosfære|Pluto hører til denne gruppe.
+Hvorfor kan man nogle gange se Månen om dagen?|Den er tæt på og kaster meget sollys tilbage|Den lyser selv om dagen|Den er kun oppe om dagen|Solen slukker et øjeblik, så Månen kan ses|Tænk på, hvorfor vi kan se Månen overhovedet.
+Hvorfor har Månen så mange kratere?|Den har ingen atmosfære, der kan brænde sten op|Der er mange vulkaner på Månen|Astronauter har gravet dem|Den er lavet af blødt ler, der nemt får huller|Tænk på, hvad der sker med stjerneskud ved Jorden.`,
 sort:`granit|størkningsbjergart
 basalt|størkningsbjergart
 pimpsten|størkningsbjergart
@@ -3476,27 +3503,27 @@ sandsten|aflejringsbjergart
 kalksten|aflejringsbjergart
 kridt|aflejringsbjergart
 marmor|omdannet bjergart
-skifer|omdannet bjergart
+glimmerskifer|omdannet bjergart
 gnejs|omdannet bjergart`,
-sp:'Hvilken slags bjergart er <b>{x}</b>?',
+sp:'Hvilken slags bjergart er <b>{x}</b>?',sv:c=>`Hvilken af disse er en <b>${c}</b>?`,
 fors:`Du laver en model af Jordens lag med en fersken: skind, frugtkød og sten. Hvad svarer stenen til?|Kernen|Skorpen|Kappen|Atmosfæren|Tænk på, hvad der ligger inderst.
-Hvad svarer det tynde skind på ferskenen til?|Jordskorpen|Kernen|Kappen|Havet|Tænk på, hvad der ligger yderst.
-Hvad er en svaghed ved fersken-modellen?|Den viser ikke, at den ydre kerne er flydende|Den er rund som Jorden|Den har flere lag|Den kan holdes i hånden|Ingen model er helt rigtig.
-Du lægger to stykker pap på tyk grød og skubber dem mod hinanden. Hvad viser modellen?|Hvordan bjerge kan rejse sig, hvor plader støder sammen|Hvordan regn falder fra skyerne|Hvordan Månen kredser om Jorden|Hvordan planter vokser i jord|Pappet er pladerne.
-I grødmodellen: Hvad svarer den bløde grød til?|Kappen|Kernen|Havet|Luften|Pladerne flyder på den.
+Du bruger en fersken som model af Jordens lag. Hvad svarer det tynde skind til?|Jordskorpen|Kernen|Kappen|Den indre kerne|Tænk på, hvad der ligger yderst.
+En fersken med skind, frugtkød og sten kan være en model af Jordens lag. Hvad er en svaghed ved modellen?|Den viser ikke, at den ydre kerne er flydende|Den er rund, så den ligner Jorden, når man holder den|Den har flere lag|Den kan holdes i hånden|Ingen model er helt rigtig.
+Du lægger to stykker pap på tyk grød og skubber dem mod hinanden. Hvad viser modellen?|Hvordan bjerge kan rejse sig, hvor plader støder sammen|Hvordan regn falder ned fra skyerne og bliver til floder|Hvordan Månen kredser om Jorden|Hvordan planter vokser i jord|Pappet er pladerne.
+To stykker pap på tyk grød kan være en model af Jordens plader. Hvad svarer den bløde grød til?|Kappen|Kernen|Havet|Luften|Pladerne flyder på den.
 Du vil undersøge, hvordan rindende vand eroderer en bakke af sand. Du hælder vand fra forskellige højder. Hvad er den ændrede faktor?|Højden, vandet hældes fra|Mængden af sand i bakken|Hvor meget sand vandet flytter|Bakkens farve|Det er det, du ændrer med vilje.
-Hvad måler du i erosionsforsøget?|Hvor meget sand vandet flytter|Hvor højt du hælder fra|Hvor koldt vandet er|Hvor stor bakken er|Det er resultatet.
-Hvad skal være ens i erosionsforsøget?|Mængden af vand og den samme slags sand|Højden, du hælder fra|Hvor meget sand der flyttes|Resultatet af hver måling|Kun højden må ændres.
+Du hælder vand på en bakke af sand fra forskellige højder for at undersøge erosion. Hvad måler du?|Hvor meget sand vandet flytter|Hvor højt oppe du hælder vandet fra|Hvor koldt vandet er|Hvor stor bakken er|Det er resultatet.
+Du undersøger, om vand fra større højde flytter mere sand. Hvad skal være ens?|Mængden af vand og den samme slags sand|Den højde, du hælder vandet ned fra|Hvor meget sand der flyttes|Resultatet af hver måling|Kun højden må ændres.
 Du ser et lag sandsten oven på et lag kalksten i en klint. Hvilket lag er ældst, hvis lagene ikke er vendt om?|Kalkstenen nederst|Sandstenen øverst|De er lige gamle|Det kan man slet ikke vide|Lag lægger sig oven på hinanden over tid.
 Hvorfor bruger forskere modeller af Jordens indre?|Fordi ingen kan komme ned og se kernen|Fordi modeller er sjovere end bøger|Fordi kernen er meget lille|Fordi modeller altid er helt nøjagtige|Det dybeste hul er kun omkring 12 km.`,
 gaade:`Jeg er smeltet sten under jorden.|Magma|Lava|Basalt|Kappe
-Jeg er det tykkeste lag i Jorden.|Kappen|Skorpen|Kernen|Havbunden
+Jeg er det tykkeste lag i Jorden.|Kappen|Skorpen|Den indre kerne|Havbunden
 Jeg er kæmpe bølger, der kan opstå efter et jordskælv under havet.|En tsunami|En orkan|En storm|En strøm
 Jeg er dannet af skaller fra bittesmå alger og ligger på Møns Klint.|Kridt|Granit|Basalt|Marmor
 Jeg bliver dannet, når kalksten udsættes for stor varme og tryk.|Marmor|Kridt|Sandsten|Pimpsten`,
-hvem:`Jeg er stedet, hvor to plader glider fra hinanden midt i Atlanterhavet.|Den Midtatlantiske Ryg|Himalaya|Møns Klint|Sahara
+hvem:`Jeg er stedet, hvor to plader glider fra hinanden midt i Atlanterhavet.|Den Midtatlantiske Ryg|Bjergkæden Himalaya i Asien|Møns Klint|Sahara
 Jeg er en sten så fuld af luftbobler, at jeg kan flyde på vand.|Pimpsten|Granit|Marmor|Kridt
-Jeg er den kraft, der holder planeterne i deres baner om Solen.|Solens tyngdekraft|Magnetisme|Friktion|Opdrift
+Jeg er den kraft, der holder planeterne i deres baner om Solen.|Solens tyngdekraft|Magnetisme|Friktion|Jordens magnetfelt
 Jeg er en forsker, der studerer jordskælv.|En seismolog|En astronom|En biolog|En meteorolog`,
 sf:`Jordens ydre kerne er flydende.|S|Den består af flydende jern og nikkel.
 Jordskorpen er tykkest under havene.|F|Den er tykkest under kontinenterne.
@@ -3507,10 +3534,10 @@ Island ligger, hvor to plader glider fra hinanden.|S|Derfor er der mange vulkane
 Der sker aldrig jordskælv i Danmark.|F|Der sker små jordskælv, men de er sjældne og svage.
 Venus er varmere end Merkur, selv om Merkur er nærmere Solen.|S|Venus' tykke atmosfære holder på varmen.
 En astronaut har mindre masse på Månen end på Jorden.|F|Massen er den samme, men vægten er mindre.`,
-af:{tit:'Temperatur ned gennem et dybt borehul',k0:'Dybde',k1:'°C',lab:['0 km','1 km','2 km','3 km','4 km','5 km'],ting:'°C',lo:10,hi:170,asc:true,pre:'i ',mx:'I hvilken dybde var temperaturen højest?',mn:'I hvilken dybde var temperaturen lavest?',V:l=>`Hvad var temperaturen i ${l} dybde, i °C?`,D:(a,b)=>`Hvor mange grader varmere var der i ${a} dybde end i ${b} dybde?`,S2:(a,b)=>`Hvad giver temperaturen i ${a} og i ${b} dybde lagt sammen, i °C?`,T:'Hvad giver alle seks målinger lagt sammen, i °C?',R:'Hvor mange grader er der mellem den varmeste og den koldeste måling?',M:'Hvad er gennemsnittet af de seks temperaturmålinger, i °C?',kq:K=>`I hvor mange af dybderne var temperaturen over ${K} °C?`},
+af:{tit:'Temperatur ned gennem et dybt borehul',k0:'Dybde',k1:'°C',lab:['0 km','1 km','2 km','3 km','4 km','5 km'],ting:'°C',lo:10,hi:190,asc:true,nosum:1,gen:()=>{const g=rnd(22,34),s=rnd(6,14);return [0,1,2,3,4,5].map(i=>Math.round(s+i*g+(i?rnd(-6,6):0)))},st:'Mellem hvilke to dybder steg temperaturen mest?',F:K=>`I hvilken dybde var temperaturen for første gang over ${K} °C?`,pre:'i ',mx:'I hvilken dybde var temperaturen højest?',mn:'I hvilken dybde var temperaturen lavest?',V:l=>`Hvad var temperaturen i ${l} dybde, i °C?`,D:(a,b)=>`Hvor mange grader varmere var der i ${a} dybde end i ${b} dybde?`,S2:(a,b)=>`Hvad giver temperaturen i ${a} og i ${b} dybde lagt sammen, i °C?`,T:'Hvad giver alle seks målinger lagt sammen, i °C?',R:'Hvor mange grader er der mellem den varmeste og den koldeste måling?',M:'Hvad er gennemsnittet af de seks temperaturmålinger, i °C?',kq:K=>`I hvor mange af dybderne var temperaturen over ${K} °C?`},
 num:NUM(L=>{const r=Math.random();
  if(r<.34){const k=rnd(2,9),y=pick([100,1000]);return nq(`En plade flytter sig ${k} cm om året. Hvor mange meter flytter den sig på ${y} år?`,k*y/100,'Find først antal centimeter i alt. Der er 100 cm i en meter.')}
- if(r<.67){const N=rnd(5,20)*60;return nq(`En astronaut med udstyr vejer ${N} N på Jorden. På Månen er tyngdekraften seks gange svagere. Hvor mange newton vejer astronauten på Månen?`,N/6,'Del vægten på Jorden med 6.')}
+ if(r<.67){const N=rnd(20,30)*60;return nq(`En astronaut med udstyr vejer ${N} N på Jorden. På Månen er tyngdekraften seks gange svagere. Hvor mange newton vejer astronauten på Månen?`,N/6,'Del vægten på Jorden med 6.')}
  const g=pick([25,30]),d=rnd(2,6);return nq(`Ved overfladen er jorden 10 °C. Temperaturen stiger ${g} °C for hver kilometer, man borer ned. Hvor varmt er der ${d} km nede, i °C?`,10+g*d,'Find først, hvor meget temperaturen stiger i alt. Læg det til de 10 °C.')})}});
 
 /* ===== Del 10: Teknologi og design (Basis) · Systemer, kodning og data (Avanceret) ===== */
@@ -3520,70 +3547,70 @@ t:['Opdag: Teknologi og design','Lær fagordene: Design og mekanismer','Øv dig:
 tA:['Opdag: Systemer, kode og data','Lær fagordene: Systemer og programmering','Øv dig: Algoritmer, løkker og robotter','Sortér: Input eller output?','Undersøg som en forsker: Test og fejlfinding','Aflæs: En 3D-printers strømforbrug','Hav det sjovt: Hvem er jeg?','Skriv selv: Design et smart system'],
 B:{th:'Tænk på, hvordan man finder på, bygger og tester en løsning.',sh:'Tænk på, hvad tingen er lavet af.',sfh:'Tænk på designprocessen, mekanismer og materialer.',
 tx:[['Når man opfinder noget, følger man ofte en designproces. Først finder man ud af, hvilket problem der skal løses, og hvem der skal bruge løsningen. Så får man mange idéer og tegner skitser. Den bedste idé bygges som en prototype: en første, enkel udgave af produktet, ofte af pap, tape og genbrug. Prototypen testes. Virker den ikke helt, finder man ud af hvorfor og forbedrer den. Man gentager test og forbedring, til løsningen er god nok. Mange opfindere laver fejl undervejs, og det er en vigtig del af at lære.',
-`Hvad gør man først i designprocessen?|Finder ud af, hvilket problem der skal løses|Bygger det færdige produkt|Sælger opfindelsen til en butik|Maler prototypen i flotte farver|Læs anden sætning.
+`Hvad gør man først i designprocessen?|Finder ud af, hvilket problem der skal løses|Bygger det færdige produkt og sælger det i butikker|Sælger opfindelsen til en butik|Maler prototypen i flotte farver|Læs anden sætning.
 Hvad er en prototype?|En første, enkel udgave af produktet|Det færdige produkt i butikken|En tegning af en idé|En reklame for produktet|Læs om pap og tape.
 Hvad gør man, hvis prototypen ikke virker?|Finder ud af hvorfor og forbedrer den|Giver op og laver noget helt andet|Smider den væk med det samme|Sælger den alligevel|Læs om test.
 Hvordan ser teksten på fejl?|Som en vigtig del af at lære|Som noget, man skal skjule|Som et tegn på, at man er dårlig|Som noget, der aldrig sker|Læs den sidste sætning.`],
 ['En mekanisme er en del af en maskine, der overfører eller ændrer en bevægelse. Tandhjul er hjul med tænder, der griber ind i hinanden. Når et stort tandhjul driver et lille, drejer det lille hurtigere. Når to tandhjul griber direkte ind i hinanden, drejer de hver sin vej. På en cykel sidder tandhjulene langt fra hinanden, så en kæde overfører bevægelsen fra pedalerne til baghjulet. Et håndtag kan også være en mekanisme, fx når en vægtstang løfter noget tungt. Mekanismer findes i alt fra legetøj til biler.',
-`Hvad gør en mekanisme?|Overfører eller ændrer en bevægelse|Laver strøm af lys|Gør vand varmt|Måler temperaturen|Læs første sætning.
+`Hvad gør en mekanisme?|Overfører eller ændrer en bevægelse|Laver elektrisk strøm af sollys|Gør vand varmt|Måler temperaturen|Læs første sætning.
 Hvad sker der, når et stort tandhjul driver et lille?|Det lille drejer hurtigere|Det lille drejer langsommere|Begge står helt stille|Det store drejer hurtigere|Læs om de to størrelser.
 Hvordan drejer to tandhjul, der griber direkte ind i hinanden?|Hver sin vej|Samme vej|Slet ikke|Skiftevis frem og tilbage|Læs om tænderne.
-Hvad gør kæden på en cykel?|Overfører bevægelsen fra pedalerne til baghjulet|Bremser cyklen, når man stopper|Holder styret fast på stellet|Pumper luft i dækkene|Læs om cyklen.`],
+Hvad gør kæden på en cykel?|Overfører bevægelsen fra pedalerne til baghjulet|Bremser cyklen, når man stopper|Holder styret fast på stellet, når man drejer cyklen|Pumper luft i dækkene|Læs om cyklen.`],
 ['Når man designer et produkt, skal man vælge materialer med de rigtige egenskaber. Metal er stærkt og leder strøm. Træ er let at bearbejde og kommer fra et fornybart råstof. Plast er let og vandtæt, men det meste plast laves af olie, og det nedbrydes meget langsomt i naturen. Glas kan smeltes om og bruges igen og igen. Et bæredygtigt produkt holder længe, kan repareres og kan genanvendes, når det er slidt op. Derfor sorterer vi affald: Så kan materialerne blive til nye produkter i stedet for at blive brændt eller lagt på lossepladsen.',
 `Hvad laves det meste plast af?|Olie|Træ|Sand|Jern|Læs om plast.
 Hvilket materiale kan smeltes om og bruges igen og igen?|Glas|Madaffald|Papir med fedt|Kaffegrums|Læs om det materiale, der kan smeltes om.
 Hvad kendetegner et bæredygtigt produkt?|Det holder længe og kan repareres og genanvendes|Det er billigt og går hurtigt i stykker|Det er lavet af så meget plast som muligt|Det kan kun bruges én eneste gang|Læs om bæredygtighed.
-Hvorfor sorterer vi affald?|Så materialerne kan blive til nye produkter|Så skraldebilen får mere at lave|Så affaldet fylder mere|Så det kan brændes hurtigere|Læs den sidste sætning.`]],
-ord:`design|plan for, hvordan et produkt skal se ud og virke|Hun lavede et smart ___ til en ny lampe.
+Hvorfor sorterer vi affald?|Så materialerne kan blive til nye produkter|Så skraldebilen får noget at køre med hver uge|Så affaldet fylder mere|Så det kan brændes hurtigere|Læs den sidste sætning.`]],
+ord:`design|plan for, hvordan et produkt skal se ud og virke|Hun tegnede et smart ___ til en ny lampe.|program,materiale
 prototype|første, enkle udgave af et produkt|Vi byggede en ___ af pap.
-skitse|hurtig tegning af en idé|Han tegnede en ___ af robotten.
+skitse|hurtig tegning af en idé|Han tegnede en ___ af robotten.|prototype
 mekanisme|del af en maskine, der overfører eller ændrer bevægelse|Et tandhjul er en ___.
 tandhjul|hjul med tænder, der griber ind i hinanden|Uret har et lille ___ af messing.
 materiale|det, en ting er lavet af|Træ er et godt ___ til et fuglehus.
 genanvendelse|når et materiale bliver til et nyt produkt|Vi sparer energi ved ___ af glas.
 bæredygtig|som kan blive ved uden at skade naturen|En ___ løsning holder længe.
 program|række af instruktioner til en computer eller robot|Robotten følger et ___.
-test|afprøvning af, om noget virker|Vi lavede en ___ af bilen på rampen.`,
+test|afprøvning af, om noget virker|Vi lavede en ___ af bilen på rampen.|skitse,prototype`,
 oev:`Hvorfor bygger man en prototype af pap?|Det er billigt og hurtigt at ændre|Pap er stærkere end metal|Pap er helt vandtæt|Det færdige produkt skal være af pap|Tænk på, at prototypen skal testes og forbedres.
 Hvilket materiale leder strøm?|Kobber|Plast|Træ|Glas|Tænk på ledningerne inde i en lampe.
 Hvorfor er håndtaget på en gryde ofte af plast eller træ?|De leder varme dårligt|De er meget tunge|De leder strøm godt|De smelter let|Tænk på, at man skal kunne holde på den.
 Et stort tandhjul med 30 tænder driver et lille med 10 tænder. Hvor mange gange drejer det lille, når det store drejer én gang?|3 gange|10 gange|30 gange|En halv gang|Del antallet af tænder.
 Hvilket gear er lettest at cykle op ad en bakke i?|Et let gear, hvor pedalerne går rundt mange gange|Det tungeste gear på cyklen|Det er ligegyldigt, hvilket gear man vælger|Man skal slet ikke bruge gear|Tænk på, hvor hårdt du skal træde.
-Hvad er en algoritme?|En række trin, der løser en opgave|En slags robot med hjul|Et lille tandhjul|Et stærkt materiale|En opskrift er også en slags algoritme.
+Hvad er en algoritme?|En række trin, der løser en opgave|En slags robot, der kører på hjul|Et lille tandhjul|Et stærkt materiale|En opskrift er også en slags algoritme.
 Hvad kaldes en fejl i et program?|En bug|En byte|En sensor|En skærm|Ordet betyder insekt på engelsk.
-Hvad gør en sensor?|Måler noget, fx lys eller varme|Får robotten til at køre|Viser billeder|Laver lyd|Tænk på en automatisk dør, der opdager dig.
-Hvorfor er det godt at kunne reparere sin cykel?|Den holder længere, og man sparer materialer|Man får en ny cykel hver uge|Cyklen bliver tungere|Det er forbudt at købe nye cykler|Tænk på bæredygtighed.
-Hvad kan man lave af gamle plastflasker?|Nye plastprodukter, fx fleecetrøjer|Nye glasflasker|Rent jern|Mad til dyr|Plast kan genanvendes.
-Hvorfor sorterer man madaffald for sig?|Det kan blive til biogas og gødning|Det kan smeltes om til glas|Det kan blive til metal|Det dufter godt|Tænk på, hvad bakterier kan lave af rester.
-Hvad er en målgruppe?|De mennesker, et produkt er lavet til|Et hold af designere|Et sted, hvor man tester|En måling af produktets vægt|Tænk på, hvem der skal bruge løsningen.
+Hvad gør en sensor?|Måler noget, fx lys eller varme|Får robotten til at køre|Viser billeder på en stor skærm|Laver lyd|Tænk på en automatisk dør, der opdager dig.
+Hvorfor er det godt at kunne reparere sin cykel?|Den holder længere, og man sparer materialer|Man får en ny cykel hver uge|Cyklen bliver tungere og kører derfor hurtigere|Det er forbudt at købe nye cykler|Tænk på bæredygtighed.
+Hvad kan man lave af gamle plastflasker?|Nye plastprodukter, fx fleecetrøjer|Nye glasflasker og drikkeglas af glas|Rent jern|Mad til dyr|Plast kan genanvendes.
+Hvorfor sorterer man madaffald for sig?|Det kan blive til biogas og gødning|Det kan smeltes om til glas|Det kan blive til metal|Man kan lave nye ruder af det|Tænk på, hvad bakterier kan lave af rester.
+Hvad er en målgruppe?|De mennesker, et produkt er lavet til|Et hold af designere|Et sted, hvor man tester nye produkter|En måling af produktets vægt|Tænk på, hvem der skal bruge løsningen.
 Hvorfor tester man et produkt flere gange?|For at finde og rette fejl|For at bruge mere tid|Fordi første test altid er rigtig|For at gøre produktet dyrere|Tænk på designprocessen.
-Hvilken energi bruger en solcellelampe?|Lys fra Solen|Vind|Olie|Kul|Tænk på, hvor den skal stå for at virke.
-Hvad er en fordel ved træ som materiale?|Det kommer fra et fornybart råstof|Det leder strøm godt|Det ruster let|Det kan ikke brænde|Træer kan plantes igen.
+Hvilken energi bruger en solcellelampe?|Lys fra Solen|Vind|Olie|Kul fra jorden|Tænk på, hvor den skal stå for at virke.
+Hvad er en fordel ved træ som materiale?|Det kommer fra et fornybart råstof|Det leder strøm godt|Det ruster let|Det kan ikke brænde, selv om det bliver varmt|Træer kan plantes igen.
 Hvad gør en robot, når den følger et program?|Den udfører instruktionerne én efter én|Den finder selv på, hvad den vil|Den gør det modsatte af programmet|Den står helt stille|Tænk på en opskrift.`,
-sort:`avis|papir|📰
-reklamer|papir
-tegnepapir|papir
-vinflaske|glas
-ølflaske|glas
-konservesdåse|metal|🥫
-sodavandsdåse|metal
-gammel gryde|metal
-shampooflaske|plast|🧴
-yoghurtbæger|plast
-tom flaske med opvaskemiddel|plast
+sort:`en gammel avis|papir|📰
+gamle reklamer|papir
+brugt tegnepapir|papir
+en tom vinflaske|glas
+et tomt syltetøjsglas|glas
+en tom konservesdåse|metal|🥫
+metallåget fra et glas|metal
+en gammel gryde|metal
+en tom shampooflaske|plast|🧴
+et tomt yoghurtbæger af plast|plast
+en tom flaske fra opvaskemiddel|plast
 kartoffelskræl|madaffald
-æbleskrog|madaffald|🍎
+et æbleskrog|madaffald|🍎
 kaffegrums|madaffald`,
-sp:'Hvor skal <b>{x}</b> sorteres?',
-fors:`Du har bygget en bro af papir og vil teste, hvor meget den kan bære. Hvad måler du?|Hvor mange mønter den kan bære, før den knækker|Hvor lang broen er|Hvilken farve papiret har|Hvor mange der har bygget den|Det er resultatet af testen.
-Du vil sammenligne to papirbroer. Hvad skal være ens?|Afstanden mellem bordene og den slags mønter, du bruger|Broernes form|Hvor meget de kan bære|Hvem der har bygget dem|Kun broens design må være forskelligt.
-Bro A bærer 12 mønter, og bro B bærer 25 mønter. Hvad kan du konkludere?|Bro B er stærkest med det design|Bro A er stærkest|De er lige stærke|Papir kan ikke bære noget|Sammenlign tallene.
+sp:'Hvor skal <b>{x}</b> sorteres?',sv:c=>`Hvad skal sorteres som <b>${c}</b>?`,
+fors:`Du har bygget en bro af papir og vil teste, hvor meget den kan bære. Hvad måler du?|Hvor mange mønter den kan bære, før den knækker|Hvor lang broen er, når den ligger på gulvet|Hvilken farve papiret har|Hvor mange der har bygget den|Det er resultatet af testen.
+Du vil sammenligne to papirbroer. Hvad skal være ens?|Afstanden mellem bordene og den slags mønter, du bruger|Broernes form|Hvor mange mønter hver af broerne kan bære på midten|Hvem der har bygget dem|Kun broens design må være forskelligt.
+Bro A bærer 12 mønter, og bro B bærer 25 mønter. Hvad kan du konkludere?|Bro B er stærkest med det design|Bro A er stærkest, for den bar færrest|De er lige stærke|Papir kan ikke bære noget|Sammenlign tallene.
 Hvorfor er en foldet papirbro stærkere end en flad?|Foldene gør papiret stivere|Papiret bliver tungere|Papiret bliver tykkere af sig selv|Foldene gør broen kortere|Tænk på bølgepap.
 Du tester en legetøjsbil på en rampe. Hvad kan være den ændrede faktor?|Rampens højde|Hvor langt bilen kører|Stopuret|Målebåndet|Det er det, du ændrer med vilje.
-Hvordan gør du testen af bilen mere pålidelig?|Kører tre gange med hver højde og finder gennemsnittet|Kører kun én gang med hver højde|Skubber bilen forskelligt hver gang|Skifter bil hver gang|Flere forsøg udjævner tilfældigheder.
-Du vil designe en madkasse, der holder maden kold. Hvilken test er bedst?|Måle temperaturen inde i kassen efter en time|Se, om kassen er pæn|Veje den tomme kasse|Spørge, om nogen kan lide farven|Testen skal vise, om kassen virker.
+Hvordan gør du testen af bilen mere pålidelig?|Kører tre gange med hver højde og finder gennemsnittet|Kører kun én gang med hver højde|Skubber bilen forskelligt hver gang|Skifter til en ny bil og en ny rampe for hver måling|Flere forsøg udjævner tilfældigheder.
+Du vil designe en madkasse, der holder maden kold. Hvilken test er bedst?|Måle temperaturen inde i kassen efter en time|Se, om kassen er pæn|Veje den tomme kasse|Spørge vennerne, om de kan lide kassens farve|Testen skal vise, om kassen virker.
 Hvad skal du gøre, efter en test har vist et problem?|Forbedre designet og teste igen|Stoppe hele projektet|Skjule resultatet|Ændre tallene, så de ser bedre ud|Tænk på designprocessen.
-Hvorfor skriver du testresultaterne ned i en tabel?|Så du kan sammenligne dem bagefter|Så tabellen bliver lang|Fordi tal er pæne at se på|Så ingen andre kan se dem|Tænk på, hvordan du vælger den bedste løsning.
+Hvorfor skriver du testresultaterne ned i en tabel?|Så du kan sammenligne dem bagefter|Så tabellen bliver lang|Fordi tal er pæne at se på|Så ingen andre kan se, hvad der skete|Tænk på, hvordan du vælger den bedste løsning.
 Hvad er et godt krav (et kriterium) til en vandflaske?|Den må ikke lække|Den skal være grøn|Den skal være så tung som muligt|Den skal gå let i stykker|Et kriterium er noget, løsningen skal kunne.`,
 gaade:`Jeg er en første, enkel udgave af en opfindelse.|En prototype|En skitse|En reklame|En fabrik
 Jeg er et hjul med tænder.|Et tandhjul|Et dæk|En trisse|En kæde
@@ -3593,7 +3620,7 @@ Jeg er en hurtig tegning af en idé.|En skitse|En prototype|Et foto|Et kort`,
 hvem:`Jeg overfører bevægelsen fra pedalerne til cyklens baghjul.|Kæden|Bremsen|Styret|Lygten
 Jeg finder på nye løsninger og tegner, bygger og tester dem.|En designer|En dommer|En kok|En pilot
 Jeg bliver smeltet om og kan blive til nye flasker igen og igen.|Glas|Madaffald|Papir med fedt|Kaffegrums
-Jeg bliver til biogas og gødning, når jeg bliver sorteret.|Madaffald|Glas|Metal|Plast`,
+Jeg bliver til biogas og gødning, når jeg bliver sorteret.|Madaffald|Metalskrot|Metal|Plast`,
 sf:`En prototype er det færdige produkt.|F|Det er en første, enkel udgave, der skal testes.
 Når et stort tandhjul driver et lille, drejer det lille hurtigere.|S|Det lille skal dreje flere gange for hver omgang, det store drejer.
 To tandhjul, der griber ind i hinanden, drejer samme vej.|F|De drejer hver sin vej.
@@ -3610,26 +3637,26 @@ num:NUM(L=>{if(Math.random()<.6){const P=pick([[20,10],[30,10],[40,10],[40,20],[
 A:{th:'Tænk på input, proces og output, og på, hvordan et program er bygget op.',sh:'Tænk på, om enheden tager imod noget fra verden eller sender noget ud.',sfh:'Tænk på systemer, programmer og binære tal.',
 tx:[['Et system består af dele, der arbejder sammen. Mange tekniske systemer kan beskrives med input, proces og output. Input er det, systemet får ind, fx et tryk på en knap eller en måling fra en sensor. Processen er det, der sker inde i systemet, fx at en lille computer sammenligner målingen med en grænse. Output er det, systemet gør bagefter, fx at en lampe tænder, eller en motor starter. En automatisk dør er et godt eksempel: En bevægelsessensor opdager dig (input), en lille computer beslutter at åbne (proces), og en motor skubber døren til side (output).',
 `Hvad er input i en automatisk dør?|Bevægelsessensoren opdager en person|Motoren skubber døren til side|Døren lukker igen efter et stykke tid|Computeren beslutter at åbne døren|Læs om dørens tre trin.
-Hvad sker der i processen?|Systemet behandler input og beslutter, hvad der skal ske|Systemet får strøm fra stikkontakten|Lampen tænder og lyser op|Brugeren trykker på knappen|Læs om, hvad der sker inde i systemet.
+Hvad sker der i processen?|Systemet behandler input og beslutter, hvad der skal ske|Systemet får strøm fra stikkontakten|Lampen tænder og lyser op|Brugeren trykker på knappen, så systemet får besked om noget|Læs om, hvad der sker inde i systemet.
 Hvilket af disse er et output?|En motor, der starter|En måling fra en sensor|Et tryk på en knap|Temperaturen udenfor|Læs om, hvad systemet gør bagefter.
-Hvad er et system?|Dele, der arbejder sammen|En enkelt løs skrue|Et stykke papir|En bestemt farve|Læs første sætning.`],
+Hvad er et system?|Dele, der arbejder sammen|En enkelt skrue, der ligger løs|Et stykke papir|En bestemt farve|Læs første sætning.`],
 ['En algoritme er en præcis række trin, der løser et problem. Når en algoritme skrives, så en computer kan udføre den, kaldes det et program. Programmer bygges af tre grundlæggende ting. En sekvens er trin, der udføres i rækkefølge. En løkke gentager nogle trin flere gange, fx »gentag 4 gange: kør frem, drej til højre«, som får en robot til at køre i en firkant. En betingelse lader programmet vælge, fx »hvis det er mørkt, så tænd lyset, ellers sluk det«. Når et program ikke gør, som man vil, leder man efter fejlen. Det kaldes fejlfinding eller debugging.',
 `Hvad kaldes trin, der udføres i rækkefølge?|En sekvens|En løkke|En betingelse|En fejl|Læs om de tre grundlæggende ting.
 Hvad gør en løkke i et program?|Gentager nogle trin flere gange|Vælger mellem to muligheder|Stopper hele programmet|Finder fejl i programmet|Læs om firkanten.
-Hvilket eksempel er en betingelse?|Hvis det er mørkt, så tænd lyset|Kør frem 3 felter|Gentag 4 gange|Drej til højre|Læs om lyset.
+Hvilket eksempel er en betingelse?|Hvis det er mørkt, så tænd lyset|Kør frem 3 felter|Skriv navnet på programmet øverst|Drej til højre|Læs om lyset.
 Hvad betyder fejlfinding?|At lede efter fejlen i et program|At skrive et nyt program fra bunden|At slukke computeren|At købe en ny robot|Læs den sidste del.`],
 ['Computere gemmer alt som tal, også billeder, lyd og bogstaver. Inde i computeren findes kun to tilstande: strøm eller ikke strøm. Derfor bruger computeren det binære talsystem, der kun har cifrene 0 og 1. Ét binært ciffer kaldes en bit, og otte bit kaldes en byte. I det binære system er pladserne værd 1, 2, 4, 8, 16 og så videre, fordi hver plads er dobbelt så meget værd som pladsen til højre. Det binære tal 101 betyder derfor 4 + 0 + 1 = 5. Et billede på en skærm består af mange små prikker, der hedder pixels, og farven i hver pixel gemmes som tal.',
-`Hvorfor bruger computere det binære talsystem?|Fordi der kun er to tilstande: strøm eller ikke strøm|Fordi det er lettest for mennesker|Fordi det har ti forskellige cifre|Fordi computere ikke kan regne|Læs om tilstandene.
+`Hvorfor bruger computere det binære talsystem?|Fordi der kun er to tilstande: strøm eller ikke strøm|Fordi det er lettest for mennesker|Fordi det har ti cifre ligesom de tal, vi selv bruger|Fordi computere ikke kan regne|Læs om tilstandene.
 Hvor mange bit er en byte?|8|2|10|16|Læs om bit og byte.
 Hvad er det binære tal 101 i vores almindelige talsystem?|5|101|3|6|Læs udregningen i teksten.
-Hvad er en pixel?|En lille prik i et billede på en skærm|Et binært ciffer|Otte bit sammen|Et kort program|Læs den sidste sætning.`]],
+Hvad er en pixel?|En lille prik i et billede på en skærm|Et binært ciffer|Otte bit sammen|Et kort program, der tegner på en skærm|Læs den sidste sætning.`]],
 ord:`system|dele, der arbejder sammen|En vaskemaskine er et ___ med mange dele.
-input|det, et system får ind|Et tryk på knappen er et ___.
+input|det, et system får ind|Et tryk på knappen er et ___.|system
 output|det, et system gør eller sender ud|Lyden fra højttaleren er et ___.
 sensor|del, der måler noget og sender det videre|En ___ måler, om det er mørkt.
 algoritme|præcis række trin, der løser et problem|En opskrift er en slags ___.
-løkke|del af et program, der gentager trin|Med en ___ kører robotten i en firkant.
-betingelse|del af et program, der vælger: hvis … så|En ___ tænder lyset, når det er mørkt.
+løkke|del af et program, der gentager trin|I programmet får en ___ robotten til at gentage de samme trin.|betingelse,algoritme
+betingelse|del af et program, der vælger: hvis … så|»Hvis det er mørkt, så tænd lyset« er en ___.|algoritme
 fejlfinding|at lede efter og rette fejl i et program|Vi brugte en time på ___.
 bit|ét binært ciffer, 0 eller 1|En ___ kan kun være 0 eller 1.
 pixel|lille prik i et billede på en skærm|Hver ___ har sin egen farve.`,
@@ -3641,45 +3668,45 @@ Hvilket program får en robot til at køre i en firkant?|Gentag 4 gange: kør fr
 En lampe har programmet: hvis lyssensoren måler mørke, så tænd, ellers sluk. Det bliver lyst. Hvad sker der?|Lampen slukker|Lampen tænder|Lampen blinker|Der sker ingenting|Følg betingelsen.
 Hvad er input til en termostat, der styrer en radiator?|Temperaturen i rummet|Varmen fra radiatoren|Lyset i rummet|Ventilen, der åbner|Tænk på, hvad termostaten måler.
 Hvad er output fra en røgalarm?|En høj lyd|Røgen i luften|Batteriet|Loftet, den sidder på|Tænk på, hvad alarmen gør.
-Hvorfor er det smart at bruge en løkke i stedet for at skrive de samme trin mange gange?|Programmet bliver kortere og lettere at rette|Programmet bliver langsommere|Robotten bliver stærkere|Programmet får flere fejl|Tænk på, hvor meget du skal skrive.
-Et program skal få en robot til at stoppe ved en mur, men robotten kører ind i muren. Hvad gør du først?|Gennemgår programmet trin for trin for at finde fejlen|Køber en ny robot|Sletter hele programmet|Flytter muren væk|Tænk på fejlfinding.
-Hvorfor fylder et billede mere i computeren end en kort tekst?|Det består af mange pixels, som hver gemmes som tal|Billeder er tungere end tekst|Tekst bliver slet ikke gemt|Billeder indeholder flere bogstaver|Tænk på, hvordan et billede er bygget op.
+Hvorfor er det smart at bruge en løkke i stedet for at skrive de samme trin mange gange?|Programmet bliver kortere og lettere at rette|Programmet bliver langsommere|Computeren får flere trin at holde styr på|Programmet får flere fejl|Tænk på, hvor meget du skal skrive.
+Et program skal få en robot til at stoppe ved en mur, men robotten kører ind i muren. Hvad gør du først?|Gennemgår programmet trin for trin for at finde fejlen|Køber en ny robot|Sletter hele programmet og skriver et helt nyt i stedet|Flytter muren væk|Tænk på fejlfinding.
+Hvorfor fylder et billede mere i computeren end en kort tekst?|Det består af mange pixels, som hver gemmes som tal|Billeder er tungere end tekst|Teksten bliver slet ikke gemt, men kun vist på skærmen|Billeder indeholder flere bogstaver|Tænk på, hvordan et billede er bygget op.
 Hvilken sensor bruger en mobil til at vide, at den bliver vendt?|En bevægelsessensor|En temperatursensor|En mikrofon|En lyssensor|Tænk på, hvad der ændrer sig, når du vender mobilen.
-Hvad er en fordel ved at teste et program med mange forskellige input?|Man finder flere fejl, før andre bruger det|Programmet bliver pænere at se på|Det tager kortere tid at skrive|Computeren bliver hurtigere|Tænk på uventede situationer.
+Hvad er en fordel ved at teste et program med mange forskellige input?|Man finder flere fejl, før andre bruger det|Programmet bliver pænere at se på|Det tager kortere tid at skrive|Programmet bliver kortere, hver gang man tester|Tænk på uventede situationer.
 Et trafiklys skifter efter faste tider i samme rækkefølge. Hvordan er programmet bygget?|En sekvens, der gentages i en løkke|En betingelse uden nogen sekvens|Et output uden noget input|En sensor uden noget program|Lyset går rundt i samme rækkefølge igen og igen.
-Hvad er en bug i et program?|En instruktion, der får programmet til at gøre noget forkert|Et insekt, der bor inde i computeren|En ekstra skærm til computeren|En særlig hurtig computer|Navnet kommer fra et ægte insekt for mange år siden.
-Hvorfor skal en robotstøvsuger have sensorer?|Så den kan opdage møbler og vægge og ændre retning|Så den kan suge mere støv op|Så den bliver tungere|Så den kan spille musik|Tænk på, hvad den skal undgå.`,
-sort:`tastatur|input|⌨️
-mus|input|🖱️
-mikrofon|input|🎤
-lyssensor|input
-temperatursensor|input|🌡️
-kamera|input|📷
-skærm|output|🖥️
-højttaler|output|🔊
-printer|output|🖨️
-lysdiode|output|💡
-motor|output|⚙️`,
-sp:'Er <b>{x}</b> en input-enhed eller en output-enhed?',
-fors:`Du tester en lampe, der skal tænde, når det er mørkt. Hvordan tester du den bedst?|Dækker lyssensoren til og ser, om lampen tænder|Kigger på lampen midt på dagen|Ryster lampen forsigtigt|Maler sensoren sort for altid|Du skal skabe den situation, der skal udløse lampen.
+Hvad er en bug i et program?|En instruktion, der får programmet til at gøre noget forkert|Et insekt, der bor inde i computeren|En ekstra skærm til computeren|En særlig hurtig computer, der kan køre mange programmer|Navnet kommer fra et ægte insekt for mange år siden.
+Hvorfor skal en robotstøvsuger have sensorer?|Så den kan opdage møbler og vægge og ændre retning|Så den kan suge mere støv op|Så den bliver tungere og bedre kan holde sig på gulvet|Så den kan spille musik|Tænk på, hvad den skal undgå.`,
+sort:`et tastatur|input|⌨️
+en computermus|input|🖱️
+en mikrofon|input|🎤
+en lyssensor|input
+en temperatursensor|input|🌡️
+et kamera|input|📷
+en skærm|output|🖥️
+en højttaler|output|🔊
+en printer|output|🖨️
+en lysdiode|output|💡
+en motor|output|⚙️`,
+sp:'Er <b>{x}</b> en input-enhed eller en output-enhed?',sv:c=>`Hvilken af disse er <b>en ${c}-enhed</b>?`,
+fors:`Du tester en lampe, der skal tænde, når det er mørkt. Hvordan tester du den bedst?|Dækker lyssensoren til og ser, om lampen tænder|Kigger på lampen midt på dagen, når solen skinner|Ryster lampen forsigtigt|Maler sensoren sort for altid|Du skal skabe den situation, der skal udløse lampen.
 Robotten skal køre 3 felter frem, men kører 4. Hvad er den mest sandsynlige fejl?|Tallet i programmet er forkert|Robotten er for tung|Batteriet er helt nyt|Robotten har den forkerte farve|Tjek programmet først.
-Hvorfor tester man et program trin for trin?|Så man kan se præcis, hvor det går galt|Så det tager længere tid|Fordi computeren kræver det|Så fejlene slettes automatisk|Det gør fejlfinding lettere.
-Du vil teste, hvor præcist en robot drejer 90°. Hvad skal du måle?|Den vinkel, robotten faktisk drejer|Robottens farve|Hvor hurtigt den kører ligeud|Hvor tung robotten er|Det er resultatet, du vil kende.
+Hvorfor tester man et program trin for trin?|Så man kan se præcis, hvor det går galt|Så computeren ikke bliver for varm undervejs|Fordi computeren kræver det|Så fejlene slettes automatisk|Det gør fejlfinding lettere.
+Du vil teste, hvor præcist en robot drejer 90°. Hvad skal du måle?|Den vinkel, robotten faktisk drejer|Robottens farve|Hvor hurtigt robotten kører ligeud|Hvor tung robotten er|Det er resultatet, du vil kende.
 Robotten drejer 85°, 88° og 86° i tre forsøg. Hvad er gennemsnittet cirka?|86°|90°|85°|88°|Læg sammen og del med tre.
-Hvad kan du gøre, når robotten drejer for lidt hver gang?|Justere tallet i programmet og teste igen|Lade være med at teste mere|Male robotten i en anden farve|Gå ud fra, at det er godt nok|Tænk på designprocessen.
-Du vil teste, om en solcelle giver mere strøm i sol end i skygge. Hvad er den ændrede faktor?|Hvor meget lys der rammer solcellen|Hvor meget strøm den giver|Solcellens størrelse|Ledningens længde|Det er det, du ændrer med vilje.
-Hvad måler du i solcelleforsøget?|Strømmen eller spændingen fra solcellen|Lyset i rummet ved siden af|Solcellens farve|Hvor varm luften er|Det er resultatet.
-Hvorfor skal den samme solcelle bruges i begge målinger?|Så det kun er lyset, der er forskelligt|Fordi den er billigst|Fordi den er pænest|Så målingen går hurtigere|Kun én ting må ændres.
-Hvad er en god grund til at bede en anden om at teste dit program?|De gør måske noget, du ikke havde tænkt på|De er bedre til at gætte|Så du slipper for arbejdet|Det går altid hurtigere|Andre brugere finder nye fejl.`,
+Hvad kan du gøre, når robotten drejer for lidt hver gang?|Justere tallet i programmet og teste igen|Lade robotten køre, til den selv lærer at dreje|Male robotten i en anden farve|Gå ud fra, at det er godt nok|Tænk på designprocessen.
+Du vil teste, om en solcelle giver mere strøm i sol end i skygge. Hvad er den ændrede faktor?|Hvor meget lys der rammer solcellen|Hvor meget strøm solcellen giver|Solcellens størrelse|Ledningens længde|Det er det, du ændrer med vilje.
+Du undersøger, om en solcelle giver mere strøm i sol end i skygge. Hvad måler du?|Strømmen eller spændingen fra solcellen|Lyset i rummet ved siden af|Solcellens farve|Hvor varm luften er omkring solcellen|Det er resultatet.
+Du måler på en solcelle i sol og i skygge. Hvorfor skal det være den samme solcelle begge gange?|Så det kun er lyset, der er forskelligt|Fordi den er billigst|Fordi den er pænest|Så målingen går dobbelt så hurtigt som ellers|Kun én ting må ændres.
+Hvad er en god grund til at bede en anden om at teste dit program?|De gør måske noget, du ikke havde tænkt på|De er bedre til at gætte|Så du slipper for arbejdet|De er altid bedre til at skrive programmer end dig|Andre brugere finder nye fejl.`,
 gaade:`Jeg er et ciffer, der kun kan være 0 eller 1.|En bit|En byte|En pixel|En løkke
 Jeg er otte bit sammen.|En byte|En pixel|En algoritme|En sensor
 Jeg gentager de samme trin i et program.|En løkke|En betingelse|En sekvens|En sensor
-Jeg vælger mellem to muligheder: hvis … så … ellers.|En betingelse|En løkke|En bit|En motor
+Jeg vælger mellem to muligheder: hvis … så … ellers.|En betingelse|En løkke|En gentagelse|En motor
 Jeg er en lille prik, og mange af mig danner et billede på skærmen.|En pixel|En byte|En sensor|En knap`,
-hvem:`Jeg opdager dig og får den automatiske dør til at åbne.|En bevægelsessensor|En højttaler|En printer|Et tastatur
+hvem:`Jeg opdager dig og får den automatiske dør til at åbne.|En bevægelsessensor|En højttaler i døren|En printer|Et tastatur
 Jeg er det, et system gør bagefter, fx at en motor starter.|Output|Input|Proces|Sensor
 Jeg er det, der sker inde i et system, fx en beregning.|Processen|Inputtet|Outputtet|Sensoren
-Jeg er arbejdet med at finde og rette fejl i et program.|Fejlfinding|Genbrug|Erosion|Design`,
+Jeg er arbejdet med at finde og rette fejl i et program.|Fejlfinding|Genbrug|Erosion|Programmering`,
 sf:`Et program er en algoritme skrevet, så en computer kan udføre den.|S|Programmer er algoritmer for computere.
 En løkke vælger mellem to muligheder.|F|Det gør en betingelse. En løkke gentager trin.
 En byte er otte bit.|S|Otte binære cifre.
@@ -3689,7 +3716,7 @@ En sensor er en output-enhed.|F|En sensor måler noget og giver input.
 Fejlfinding er en normal del af at programmere.|S|Selv eksperter laver fejl og retter dem.
 Et billede på en skærm består af pixels.|S|Mange små prikker med hver sin farve.
 En simpel skolerobot kan selv ændre sit program uden mennesker.|F|Den følger kun det program, den har fået.`,
-af:{tit:'En 3D-printers strømforbrug under et print (watt)',k0:'Tid',k1:'W',lab:['0 min','10 min','20 min','30 min','40 min','50 min'],ting:'W',lo:20,hi:240,pre:'efter ',mx:'Hvornår brugte printeren mest strøm?',mn:'Hvornår brugte printeren mindst strøm?',V:l=>`Hvor mange watt brugte printeren ved ${l}?`,D:(a,b)=>`Hvor mange watt mere brugte printeren ved ${a} end ved ${b}?`,S2:(a,b)=>`Hvad giver strømforbruget ved ${a} og ved ${b} lagt sammen, i watt?`,T:'Hvad giver alle seks målinger lagt sammen, i watt?',R:'Hvor mange watt er der mellem den største og den mindste måling?',M:'Hvad er printerens gennemsnitlige strømforbrug af de seks målinger, i watt?',kq:K=>`Ved hvor mange af målingerne brugte printeren mere end ${K} W?`},
+af:{tit:'En 3D-printers strømforbrug under et print (watt)',k0:'Tid',k1:'W',lab:['0 min','10 min','20 min','30 min','40 min','50 min'],ting:'W',lo:60,hi:240,nosum:1,st:'Mellem hvilke to målinger steg forbruget mest?',f:TI,mx:'Hvornår brugte printeren mest strøm?',mn:'Hvornår brugte printeren mindst strøm?',V:l=>`Hvor mange watt brugte printeren ${TI(l)}?`,D:(a,b)=>`Hvor mange watt mere brugte printeren ${TI(a)} end ${TI(b)}?`,S2:(a,b)=>`Hvad giver strømforbruget ved ${a} og ved ${b} lagt sammen, i watt?`,T:'Hvad giver alle seks målinger lagt sammen, i watt?',R:'Hvor mange watt er der mellem den største og den mindste måling?',M:'Hvad er printerens gennemsnitlige strømforbrug af de seks målinger, i watt?',kq:K=>`Ved hvor mange af målingerne brugte printeren mere end ${K} W?`},
 num:NUM(L=>{const r=Math.random();
  if(r<.4){const n=rnd(5,L>=3?31:15);return nq(`Hvad er det binære tal <b>${n.toString(2)}</b> i titalssystemet?`,n,'Skriv pladsernes værdi over cifrene fra højre: 1, 2, 4, 8, 16. Læg værdierne sammen, hvor der står 1.')}
  if(r<.7){const rep=rnd(2,6),f=rnd(2,5);return nq(`Programmet er: gentag ${rep} gange: kør ${f} felter frem, drej til højre. Hvor mange felter kører robotten i alt?`,rep*f,'Find, hvor mange felter robotten kører hver gang, og gang med antal gentagelser.')}

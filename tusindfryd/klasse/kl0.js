@@ -771,7 +771,7 @@ const dyrGaadeA=BK('dyrGaadeA',[
 '3|Jeg er en fugl, men jeg kan ikke flyve. Jeg bor, hvor der er is og sne. Hvem er jeg?|En pingvin|En høne;En ugle;En ørn;En flamingo|Jeg svømmer godt.|🐧',
 '3|Jeg bor i havet og trækker vejret i luften. Jeg er ikke en fisk. Hvem er jeg?|En delfin|En haj;En torsk;En krabbe|Jeg kommer op til overfladen for at få luft.|🐬',
 '3|Jeg har pigge og går ud om natten. Jeg sover hele vinteren. Hvem er jeg?|Et pindsvin|Et egern;En hare;En kat;Et vildsvin|Jeg ruller mig sammen, hvis jeg bliver bange.|🦔',
-'3|Jeg har hale og bor i vand. Jeg bliver til en frø. Hvem er jeg?|En haletudse|En fisk;En larve;En and;En søstjerne|Jeg får ben, når jeg bliver større.|🐸',
+'3|Jeg har hale og bor i vand. Jeg bliver til en frø. Hvem er jeg?|En haletudse|En fisk;En snegl;En and;En søstjerne|Jeg får ben, når jeg bliver større.|🐸',
 '3|Jeg har seks ben og vinger og laver honning. Hvem er jeg?|En bi|En flue;En myre;En edderkop|Jeg bor i en stor kube med mange søstre.|🍯',
 '3|Jeg er rød, har en busket hale og bor i en hule i skoven. Hvem er jeg?|En ræv|En ulv;Et egern;En hund|Jeg er i familie med hunden.|🦊',
 '3|Jeg samler nødder, klatrer i træer og har en busket hale. Hvem er jeg?|Et egern|En ræv;En mus;En kat;Et pindsvin|Jeg gemmer min mad til vinteren.|🐿️']);
@@ -789,7 +789,7 @@ const dyrJNA=JN('dyrJNA',[
 const dyrVaekst=BK('dyrVaekst',[
 '3|Hvad kommer ud af et hønseæg?|En kylling|En and;En hvalp;En kalv|Æggene ligger i reden og bliver ruget.|🥚',
 '3|Hvad bliver en haletudse til?|En frø|En fisk;En slange;En and|Den mister halen og får ben.|🐸',
-'3|Hvad bliver en larve til?|En sommerfugl|En orm;En bi;En fugl;En skildpadde|Larven pakker sig ind i en puppe først.|🦋',
+'3|Hvad bliver en larve til?|En sommerfugl|En regnorm;En edderkop;En fugl;En skildpadde|Larven pakker sig ind i en puppe først.|🦋',
 '3|Hvad bliver en kalv til?|En ko|En hest;En gris;Et får|Kalven drikker mælk af sin mor.|🐮',
 '3|Hvad bliver et føl til?|En hest|En ko;En kat;Et lam;En hvalp|Man kan ride på den voksne.|🐴',
 '3|Hvad bliver en hvalp til?|En hund|En kat;En ræv;En ko;En kalv|Den leger med bolde og logrer.|🐕',
@@ -889,7 +889,7 @@ const jnB=JN('jnB',[
 '2|Hesten spiser kød.|N|Hesten tygger hø og græs.|🐴']);
 /* ---- Avanceret ---- */
 const habGR=GR('habGR',w=>`Hvor lever ${w}?`,[
-['I havet','Dyret svømmer i saltvand.',['🐋 en hval~Ved Nordpolen~Ved Sydpolen','🦈 en haj','🐙 en blæksprutte','🐢 en havskildpadde','🦭 en sæl~Ved Nordpolen~Ved Sydpolen','🐠 en klovnefisk']],
+['I havet','Dyret svømmer i saltvand.',['🐋 en hval~Ved Nordpolen~Ved Sydpolen','🦈 en haj','🐙 en blæksprutte','🦀 en krabbe','🦭 en sæl~Ved Nordpolen~Ved Sydpolen','🐠 en klovnefisk']],
 ['I skoven','Dyret bor mellem træerne.',['🦌 et rådyr','🐿️ et egern','🦊 en ræv','🦉 en ugle','🐗 et vildsvin']],
 ['På savannen','Dyret bor, hvor der er varmt og græs.',['🦁 en løve~I ørkenen','🦒 en giraf~I ørkenen','🐘 en elefant~I ørkenen','🦓 en zebra~I ørkenen']],
 ['I ørkenen','Dyret kan klare sig, hvor der er meget sand og næsten ingen regn.',['🐪 en kamel~På savannen']],
@@ -988,9 +988,9 @@ const plantSpis=GR('plantSpis',w=>`Hvilken del af planten spiser vi, når vi spi
 const plantUD=UD('plantUD',[
 ['blomster','Tre af dem er blomster.',['🌹 en rose','🌻 en solsikke','🌷 en tulipan','🌼 en margerit']],
 ['frugter','Tre af dem er frugter.',['🍎 et æble','🍌 en banan','🍓 et jordbær','🍊 en appelsin']],
-['grøntsager','Tre af dem er grøntsager.',['🥕 en gulerod','🥦 en broccoli','🥒 en agurk','🌽 en majs']],
+['grøntsager','Tre af dem er grøntsager.',['🥕 en gulerod','🥦 en broccoli','🥒 en agurk','🌽 en majskolbe']],
 ['træer','Tre af dem er træer.',['🌳 et løvtræ','🌲 et nåletræ','🌴 en palme']]]);
-const blomstTael=TL('blomstTael',[['🌸','blomster'],['🌻','solsikker'],['🌷','tulipaner'],['🍎','æbler'],['🌳','træer'],['🍃','blade']],8);
+const blomstTael=TL('blomstTael',[['🌸','blomster'],['🌻','solsikker'],['🌷','tulipaner'],['🍎','æbler'],['🌳','træer'],['🍓','jordbær']],8);
 const plantForsogB=BK('plantForsogB',[
 '1|Gæt først. Du sår karse i en skål med vand og vat. Hvad sker der efter få dage?|Der kommer små grønne spirer|Der kommer små røde fisk;Der kommer sne og is|Se hver dag, om der sker noget.|🌱',
 '1|Du har sat en blomst i vindueskarmen og en i et mørkt skab. Hvilken har det bedst?|Den i vinduet|Den i skabet;Det er ens|Planten har brug for lys.|🪟',
@@ -1043,8 +1043,8 @@ const plantBehovA=BK('plantBehovA',[
 '3|Hvilken luftart bruger planter, når de laver mad?|Kuldioxid|Ilt;Helium;Damp|Du puster den ud, og planten bruger den.|💨']);
 const plantSpisA=GR('plantSpisA',w=>`Hvilken del af planten er ${w}?`,[
 ['Roden','Planten vokser i mørke under jorden.',['🥕 en gulerod','🍠 en sød kartoffel','🌱 en radise','🌱 en pastinak']],
-['Bladene','Planten har store flade grønne dele.',['🥬 salat','🍃 spinat','🌿 en basilikum','🥗 grønkål']],
-['Frugten','Planten har lavet noget saftigt, der har frø i.',['🍎 et æble','🍅 en tomat','🍓 et jordbær','🥒 en agurk']],
+['Bladene','Planten har store flade grønne dele.',['🥬 salat','🍃 spinat','🌿 basilikum','🥗 grønkål']],
+['Frugten','Planten har lavet noget saftigt, der har frø i.',['🍎 et æble','🍅 en tomat','🍊 en appelsin','🥒 en agurk']],
 ['Frøet','Planten har lavet små hårde kerner, der kan blive til nye planter.',['🫛 ærter','🌽 majs','🌻 en solsikkekerne']]]);
 const froeA=BK('froeA',[
 '3|Hvordan rejser et frø fra en mælkebøtte?|Med vinden|Med en bil;Med en fisk;På en cykel|De små flyvende paraplyer bærer frøene.|🌬️',
@@ -1053,7 +1053,7 @@ const froeA=BK('froeA',[
 '3|Hvorfor har mange frø en hård skal?|For at beskytte frøet|For at smage godt;For at være pænt;For at lyse op|Skallen holder det tørt og trygt.|🌰',
 '3|Hvad gør egern med nødder?|Gemmer dem, og nogle vokser|Spiser dem alle med det samme;Maler dem røde;Kaster dem i søen|Egernet glemmer nogle af dem i jorden.|🐿️',
 '3|Hvor mange frø er der i en solsikke?|Mange hundrede|Kun ét;Slet ingen;To eller tre|Man kan spise dem.|🌻',
-'3|Hvilken årstid sår man ofte frø?|Foråret|Vinteren;Efteråret|Jorden er varm og våd, og dagene bliver lysere.|🌷',
+'3|I hvilken årstid sår man ofte frø?|Om foråret|Om vinteren;Om efteråret|Jorden er varm og våd, og dagene bliver lysere.|🌷',
 '3|Hvad skal et frø have, før det kan spire?|Vand|Sne;Sand;Is|Det skal blive blødt.|💧']);
 const plantUDA=UD('plantUDA',[
 ['planter','Tre af dem er levende planter.',['🌷 en tulipan','🌳 et træ','🌻 en solsikke','🌿 en urt']],
@@ -1115,7 +1115,7 @@ const kropFunk=BK('kropFunk',[
 const kropUD=UD('kropUD',[
 ['hovedet','Tre af dem sidder på hovedet.',['👁️ et øje','👂 et øre','👃 en næse','👄 en mund']],
 ['armen','Tre af dem hører til armen og hånden.',['💪 en arm','✋ en hånd','☝️ en finger','👍 en tommelfinger']],
-['benet','Tre af dem hører til benet og foden.',['🦵 et knæ','🦶 en fod','👣 nogle tæer']]]);
+['benet','Tre af dem hører til benet og foden.',['🦵 et ben','🦶 en fod','👣 nogle fodspor']]]);
 const kropForsogB=BK('kropForsogB',[
 '1|Gæt først. Du lukker øjnene, og en voksen klapper i hænderne. Hvad kan du?|Høre, hvor lyden kommer fra|Se, hvilken farve lyden har;Smage på lyden|Brug de ører, du har.|👂',
 '1|Du holder for næsen og smager på et stykke æble. Hvad sker der med smagen?|Den bliver svagere|Den bliver stærkere;Den bliver blå|Næsen og tungen arbejder sammen.|👃',
@@ -1141,7 +1141,7 @@ const jnK=JN('jnK',[
 '1|Vi har fem ører.|N|Tæl ørerne på siden af hovedet.|👂',
 '1|Vi har ti fingre i alt.|J|Tæl begge hænder.|🖐️',
 '1|Vi hører med næsen.|N|Næsen bruger du til noget andet.|👃',
-'1|Vi smager med tungen.|J|Tænk på, hvor du mærker is.|👅',
+'1|Vi smager med tungen.|J|Tænk på, hvor du smager en is.|👅',
 '1|Vi har ti tæer i alt.|J|Tæl begge fødder.|🦶',
 '2|Hjertet sidder i hovedet.|N|Læg hånden, hvor det banker.|❤️',
 '2|Huden dækker hele kroppen.|J|Den sidder udenpå.|🧍']);
@@ -1165,7 +1165,7 @@ const kropJNA=JN('kropJNA',[
 '3|Man trækker vejret med lungerne.|J|Tænk på, hvad der sker i brystet, når du puster.|🫁',
 '3|Hjernen sidder i maven.|N|Den tænker, og den sidder oppe.|🧠',
 '3|Hjertet er en muskel.|J|Det trækker sig sammen og slapper af.|❤️',
-'3|Man hører med øjnene.|N|Hvilke sanser bruger du til at høre?|👁️',
+'3|Man hører med øjnene.|N|Hvad bruger du til at høre?|👁️',
 '3|Når du løber, banker hjertet hurtigere.|J|Din krop skal bruge mere ilt.|🏃',
 '3|Huden holder vand ude af kroppen.|J|Tænk på, hvad der sker, når du er i bad.|🧍',
 '3|Alle mennesker har samme fingeraftryk.|N|Man kan kende folk på deres fingeraftryk.|☝️',
@@ -1185,7 +1185,7 @@ const gaadeA4=BK('gaadeA4',[
 '3|Vi er to og tager luft ind. Hvem er vi?|Lungerne|Nyrerne;Øjnene;Tænderne|Vi sidder i brystet.|🫁',
 '3|Jeg holder kroppen oppe, og jeg er mange knogler. Hvem er jeg?|Skelettet|Huden;Maven;Hjertet|Jeg ligger inde i dig.|🦴',
 '3|Jeg dækker hele kroppen og kan mærke varme og kulde. Hvem er jeg?|Huden|Skelettet;Maven;Hjertet|Jeg sidder udenpå.|🧍',
-'3|Jeg bruger sollys til at give dig et billede. Hvem er jeg?|Øjet|Øret;Tungen;Huden|Du kan blinke med mig.|👁️']);
+'3|Jeg bruger lys til at give dig et billede. Hvem er jeg?|Øjet|Øret;Tungen;Huden|Du kan blinke med mig.|👁️']);
 side2('n0_kd','d1','Opdag: Min krop','Kroppens dele','nkrop',[[kropsdelW,1,2,5],[kropFunk,1,2,4],[kropUD,1,2,4]],[[kropFunkA,3,3,5],[kropJNA,3,3,4],[sansA,3,3,4]]);
 side2(null,'d2','Lær ordene: Hoved, arm og ben','Hvad gør kroppens dele?','nkrop',[[kropFunk,1,2,5],[kropsdelW,1,2,4],[kropUD,1,2,4]],[[kropFunkA,3,3,5],[gaadeA4,3,3,4],[kropJNA,3,3,4]]);
 side2('n0_sa','d3','Mine sanser','Sansernes arbejde','nkrop',[[sansW,1,2,5],[sansGR,1,2,4],[kropFunk,1,2,4]],[[sansA,3,3,5],[kropFunkA,3,3,4],[kropJNA,3,3,4]]);
@@ -1210,11 +1210,11 @@ const sundBK=BK('sundBK',[
 '2|Hvad skal du gøre, når du hoster?|Hoste i ærmet|Hoste i hånden;Hoste på en ven|Så sender du ikke bakterier videre.|🤧',
 '2|Hvad hjælper, når du er træt om aftenen?|At gå i seng|At drikke cola;At spille på skærm|Kroppen skal hvile.|🛏️',
 '2|Hvad er en sund frugt?|En banan|En slikkepind;En chokoladebar|Den har en gul skal.|🍌',
-'2|Hvilken drik er bedst for dine tænder?|Vand|Saft;Sodavand|Den har ikke sukker.|🥤']);
+'2|Hvilken drik er bedst for dine tænder?|Vand|Saft;Sodavand|Den har ikke sukker.|🦷']);
 const taenderBK=BK('taenderBK',[
 '1|Hvad bruger du til at børste tænder?|Tandbørste og tandpasta|Shampoo og en hårbørste;En våd svamp;En klud og vand|Den sidder i et glas på badeværelset.|🪥',
 '1|Hvad bruger du tænderne til?|At tygge|At lugte;At høre|Du bruger dem til mad.|🦷',
-'1|Hvem passer på dine tænder, når du er til tjek?|Tandlægen|Bageren;Postbuddet|Hun kigger i din mund.|🧑‍⚕️',
+'1|Hvem passer på dine tænder, når du er til tjek?|Tandlægen|Bageren;Postbuddet|Det er en, der kigger i din mund.|🧑‍⚕️',
 '1|Hvad kalder man de første tænder?|Mælketænder|Ostetænder;Stentænder;Sukkertænder|Du får dem som baby.|🦷',
 '1|Hvad sker der, når en mælketand bliver løs?|Den falder ud, og en ny kommer|Den bliver til en guldtand;Den vokser fast igen|Det er sjovt at vente på tandfeen.|😁',
 '1|Hvad er godt for tænderne?|Vand og gulerødder|Slik og kage;Sodavand og saft|Tænk på det sunde.|🥕',
@@ -1239,7 +1239,7 @@ const gaadeS=BK('gaadeS',[
 '1|Jeg bliver brugt to gange om dagen og står i et glas. Hvem er jeg?|Tandbørsten|Vandhanen;Hårbørsten|Jeg skal med tandpasta.|🪥',
 '1|Jeg gør dine hænder rene sammen med vand. Hvem er jeg?|Sæben|Tandbørsten;Kammen|Jeg skummer og lugter godt.|🧼',
 '2|Jeg er hvid og kommer fra koen. Hvem er jeg?|Mælken|Saften;Vandet|Jeg gør tænderne stærke.|🥛',
-'2|Jeg er varm og brun og lavet af korn. Hvem er jeg?|Brød|Ost;Skinke;Agurk|Jeg ligger i madpakken.|🍞']);
+'2|Jeg er brun og lavet af korn. Hvem er jeg?|Brød|Ost;Skinke;Agurk|Man kan smøre smør på mig.|🍞']);
 const jnS=JN('jnS',[
 '1|Man skal børste tænder to gange om dagen.|J|Om morgenen og om aftenen.|🪥',
 '1|Slik er sundt at spise hver dag.|N|Det er sødt og kan give huller.|🍬',
@@ -1254,10 +1254,10 @@ const madGR=GR('madGR',w=>`Hvilken slags mad er ${w}?`,[
 ['Frugt og grønt','Det vokser på planter, træer eller i jorden.',['🍎 et æble','🥕 en gulerod','🥦 broccoli','🍌 en banan','🍅 en tomat']],
 ['Brød og korn','Det er lavet af mel eller korn.',['🍞 rugbrød','🍝 pasta','🥣 havregryn','🍚 ris']],
 ['Mælk og æg','Det kommer fra dyr som koen og hønen.',['🥛 mælk','🧀 ost','🥚 et æg','🧈 smør']],
-['Kød og fisk','Det kommer fra dyr, og det er tit varmt.',['🍗 kylling','🐟 laks','🥩 oksekød','🍤 rejer']]]);
+['Kød og fisk','Det kommer fra dyr, der har gået på land eller svømmet i vandet.',['🍗 kylling','🐟 laks','🥩 oksekød','🍤 rejer']]]);
 const kostA=BK('kostA',[
 '3|Hvorfor har kroppen brug for mad?|For at få energi og vokse|For at blive tørstig og kold;For at få hul i tænderne;For at kunne flyve|Maden er brændstof til kroppen.|🍽️',
-'3|Hvorfor skal man drikke vand hver dag?|For at få det vand, den mangler|For at blive større hver time;For at kunne flyve højt;For at få flere tænder|Når du sveder, mister du vand.|💧',
+'3|Hvorfor skal man drikke vand hver dag?|Så kroppen får det vand, den mangler|Så man bliver større hver time;Så man kan flyve højt;Så man får flere tænder|Når du sveder, mister du vand.|💧',
 '3|Hvad skal man spise lidt af?|Slik og kage|Frugt og grønt;Brød og mælk;Vand og æg|Det er til fest.|🍰',
 '3|Hvorfor er grøntsager godt for kroppen?|De har vitaminer|De har meget sukker;De er sjove at kaste;De er meget tunge|De hjælper kroppen med at være rask.|🥦',
 '3|Hvorfor er mælk godt for knoglerne?|Den har kalk|Den er hvid;Den er kold;Den har sukker|Kalk gør dem stærke.|🥛',
@@ -1283,13 +1283,13 @@ const hygiejneA=BK('hygiejneA',[
 '3|Hvad skal man gøre, hvis man kommer til skade?|Fortælle en voksen|Gemme det for alle;Løbe væk hjemmefra;Tage tøjet af|En voksen kan hjælpe.|🩹',
 '3|Hvorfor skal man smøre sig ind i solcreme?|Huden kan blive solbrændt|Huden kan blive kold;Man bliver mere sulten;Man bliver højere|Solens stråler kan skade huden.|🧴']);
 const sundForsogA=BK('sundForsogA',[
-'3|Gæt først. En voksen strør glimmer på en hånd. Du giver hånd til fem børn. Hvor er glimmeret bagefter?|På alle hænderne|Kun på den første;Slet ingen steder;Kun på gulvet|Bakterier flytter sig på samme måde.|✨',
+'3|Gæt først. En voksen strør glimmer på din hånd. Du giver hånd til fem børn. Hvor er glimmeret bagefter?|På alle hænderne|Kun på den første;Slet ingen steder;Kun på gulvet|Bakterier flytter sig på samme måde.|✨',
 '3|Du måler, hvor længe du børster tænder med et stopur. Hvad skal tiden være?|To minutter|Ti sekunder;En halv time;En hel time|Hold uret og tæl.|⏱️',
 '3|Gæt først. Du tæller dine hjerteslag, før og efter du har hoppet. Hvornår er der flest?|Efter hoppet|Før hoppet;Det er det samme;Aldrig|Kroppen arbejder hårdt, når du bruger musklerne.|❤️',
 '3|Du skriver, hvad du spiser i en dag. Hvad kan du se?|Hvor meget sundt og usundt du spiser|Hvad din bedste ven spiser;Hvor høj du er blevet;Hvor mange skridt du har gået|Du laver en liste.|📝',
 '3|Du sammenligner to skåle: én med vand og én med sodavand. Hvad er forskellen?|Sodavand har meget sukker|Vand har meget sukker;Der er ingen forskel;Vand er brunt og sødt|Læs på sodavandsflasken, hvor meget sukker der står.|🥤',
 '3|Gæt først. Du puster på et spejl. Hvad sker der?|Det dugger|Det bliver blåt;Det går i stykker;Det bliver varmt|Der er vanddamp i vejrtrækningen.|🪞',
-'3|Du måler, hvor mange gange du ånder ind på ét minut, i hvile og efter at have løbet. Hvornår er det flest?|Efter at have løbet|Når man sidder stille;Det er det samme;Når man sover|Din krop skal bruge mere ilt.|🏃',
+'3|Du måler, hvor mange gange du ånder ind på ét minut, i hvile og efter at have løbet. Hvornår ånder du flest gange?|Efter at have løbet|Når du sidder stille;Det er det samme;Når du ligger ned|Din krop skal bruge mere ilt.|🏃',
 '3|Du lægger et stykke brød på en tallerken i ugevis. Hvad ser du til sidst?|Skimmel|Glimmer;Sne;Blomster|Det er ikke sundt at spise gammelt brød.|🍞']);
 const gaadeA5=BK('gaadeA5',[
 '3|Jeg er hård og hvid og sidder i munden. Jeg har rødder. Hvem er jeg?|En tand|En negl;Et hår;En finger|Jeg bider og tygger.|🦷',
@@ -1331,19 +1331,19 @@ const vejrBK=BK('vejrBK',[
 '1|Hvad er tåge?|Skyer tæt ved jorden|Sne, der er smeltet;Røg fra en bil|Man kan ikke se ret langt.|🌫️',
 '1|Hvad siger tordenen?|Brag|Pip;Mjav|Den er høj, og den kommer efter lynet.|⛈️',
 '2|Hvad bruger man til at se, om det er varmt eller koldt?|Et termometer|En lang lineal;Et kompas;En køkkenvægt|Det viser grader.|🌡️',
-'2|Hvad viser en vindpose?|Hvor vinden blæser hen|Hvor varmt det er ude;Hvad klokken er|Den peger væk fra vinden.|🎏',
+'2|Hvad viser en vindpose?|Hvor vinden blæser hen|Hvor varmt det er ude;Hvad klokken er|Den peger væk fra vinden.|💨',
 '2|Hvad er en vandpyt?|Regnvand på jorden|Sne oppe på et tag;En lille sky|Du kan hoppe i den med gummistøvler.|💦',
 '2|Hvad sker der med en vandpyt, når solen skinner?|Den bliver mindre|Den bliver større;Den bliver til sand|Vandet bliver til damp og flyver op.|☀️']);
 const vejrUD=UD('vejrUD',[
 ['sommertøj','Tre af dem bruger man, når det er varmt.',['🩳 shorts','🕶️ solbriller','👙 badetøj','🧴 solcreme']],
 ['vintertøj','Tre af dem bruger man, når det er koldt.',['🧤 vanter','🧣 et halstørklæde','🧦 uldsokker','⛸️ skøjter']],
-['regntøj','Tre af dem bruger man, når det regner.',['☂️ en paraply','🥾 gummistøvler','🧥 en regnjakke']]],'Hvad passer ikke til de andre?');
+['regnvejr','Tre af dem hører til regnvejr.',['☂️ en paraply','🌧️ en regnsky','💧 en regndråbe']]],'Hvad passer ikke til de andre?');
 const vejrTael=TL('vejrTael',[['☀️','sole'],['💧','regndråber'],['❄️','snefnug'],['☁️','skyer'],['🌈','regnbuer'],['⚡','lyn']],8);
 const vejrForsogB=BK('vejrForsogB',[
 '1|Gæt først. Du stiller en spand ud i regnen. Hvad sker der?|Der kommer vand i den|Der kommer sand i den;Den flyver væk|Regn falder ned fra skyerne.|🪣',
 '1|Du hænger en våd sok ud i solen. Hvad sker der?|Den bliver tør|Den bliver våd;Den bliver rød|Solen gør vandet til damp.|🧦',
 '1|Gæt først. Du blæser på et stykke papir. Hvad sker der?|Det flytter sig|Det bliver rødt;Det bliver tungt|Din ånde er en lille vind.|📄',
-'1|Du sætter en snebold ind i huset. Hvad sker der?|Den smelter til vand|Den bliver større;Den bliver til en sten|Det er varmt indenfor.|⛄',
+'1|Du tager en snebold med ind i huset. Hvad sker der?|Den smelter til vand|Den bliver større;Den bliver til en sten|Det er varmt indenfor.|⛄',
 '1|Gæt først. Du går udenfor en solrig dag uden hat. Hvordan føles det?|Varmt|Koldt som is;Vådt og klistret|Solens stråler varmer huden.|🌞',
 '2|Det er vinter. Du kigger på et termometer ude og et inde. Hvor er det koldest?|Ude|Inde;Det er det samme|Husene er opvarmede.|🌡️',
 '2|Gæt først. Du lader en isterning ligge i en skål i solen. Hvad sker der?|Den smelter|Den bliver større;Den bliver sort|Solens varme får is til at smelte.|🧊',
@@ -1365,7 +1365,7 @@ const jnV=JN('jnV',[
 '1|Man bruger paraply, når det regner.|J|Du vil gerne holde dig tør.|☂️',
 '1|Sne er varm.|N|Hvad sker der, hvis du holder en snebold?|❄️',
 '1|En regnbue har mange farver.|J|Tænk på rød, gul og blå.|🌈',
-'2|Det er koldere om natten end om dagen.|J|Solen skinner ikke om natten.|🌙',
+'2|Det er tit koldere om natten end om dagen.|J|Solen skinner ikke om natten.|🌙',
 '2|Sne er frosset vand.|J|Tænk på, hvad der sker, når sne smelter.|⛄']);
 /* ---- Avanceret ---- */
 const vejrA=BK('vejrA',[
@@ -1383,7 +1383,7 @@ const vejrGRA=GR('vejrGRA',w=>`Hvilket vejr hører sammen med ${w}?`,[
 ['Sol','Der er varmt og lyst.',['😎 mørke briller','🏖️ en dag på stranden','🌞 en varm sommerdag','🧍 en tydelig skygge']],
 ['Vind','Noget bevæger sig, selv om man ikke kan se hvorfor.',['🪁 en drage','🌪️ en storm','🍃 blade, der flyver rundt','⛵ en sejlbåd']]]);
 const toejA=BK('toejA',[
-'3|Hvorfor har man gummistøvler på, når det regner?|For at holde fødderne tørre|For at være varm;For at kunne løbe hurtigt;For at blive højere|Vand kan ikke komme ind.|🥾',
+'3|Hvorfor har man gummistøvler på, når det regner?|For at holde fødderne tørre|For at være varm;For at kunne løbe hurtigt;For at blive højere|Vand kan ikke komme ind.|🌧️',
 '3|Hvorfor har man hue og vanter på, når det er frost?|For at holde varmen|For at ligne en snemand;For at blive våd;For at kunne se bedre|Kroppen mister varme, når det er koldt udenfor.|🧤',
 '3|Hvorfor har man solbriller på?|For at beskytte øjnene mod stærkt lys|For at kunne se bedre i mørke om natten;For at kunne høre bedre;For at holde næsen varm|Solen kan være for skarp.|🕶️',
 '3|Hvorfor tager man solcreme på?|For at beskytte huden|For at blive våd;For at blive stærk;For at få varmen|Solen kan brænde.|🧴',
@@ -1427,19 +1427,19 @@ side2(null,'f8','Tegn og fortæl: Vejret i dag','Tegn og fortæl: Vejret i dag',
 /* ===== Del 7: Årstiderne (Basis) · Naturen skifter med årstiderne (Avanceret) ===== */
 const aarEventW=W(NG.aarEvent),dyrVinterW=W(NG.dyrVinter);
 const aarGR=GR('aarGR',w=>`Hvilken årstid passer til, at du ${w}?`,[
-['Forår','Tænk på nye blomster og unger, og det bliver varmere.',['🌷 ser påskeliljer','🐑 ser nyfødte lam','🌱 sår frø i haven','🌳 ser træerne springe ud']],
+['Forår','Tænk på nye blomster og unger, og det bliver varmere.',['🌷 ser tulipaner i haven','🐑 ser nyfødte lam','🌱 sår frø i haven','🌳 ser træerne springe ud']],
 ['Sommer','Tænk på varme dage og lange aftener.',['🏖️ bader i havet','🍦 spiser is på stranden~Forår','🍓 plukker jordbær','🧴 smører dig ind i solcreme~Forår']],
-['Efterår','Tænk på blade, der falder, og mørkere dage.',['🍂 samler kastanjer','🎃 skærer et græskar','🍁 ser gule blade','🍄 finder svampe i skoven~Sommer']],
+['Efterår','Tænk på blade, der falder, og mørkere dage.',['🍂 samler kastanjer','🎃 skærer et græskar','🍁 ser røde blade','🍄 finder svampe i skoven~Sommer']],
 ['Vinter','Tænk på kulde og sne.',['⛄ laver en snemand','🛷 kælker','🎄 pynter juletræ','🧤 tager vanter på']]]);
 const aarBK=BK('aarBK',[
 '1|Hvilken årstid kommer efter vinteren?|Forår|Sommer;Efterår|Blomsterne kommer frem.|🌷',
-'1|Hvilken årstid er det varmest?|Sommer|Vinter;Efterår|Man bader i havet.|☀️',
-'1|Hvilken årstid er det koldest?|Vinter|Sommer;Forår|Der kan komme sne.|❄️',
-'1|Hvilken årstid falder bladene af træerne?|Efterår|Forår;Sommer|Bladene er røde og gule.|🍂',
+'1|I hvilken årstid er det varmest?|Sommer|Vinter;Efterår|Man bader i havet.|☀️',
+'1|I hvilken årstid er det koldest?|Vinter|Sommer;Forår|Der kan komme sne.|❄️',
+'1|I hvilken årstid falder bladene af træerne?|Efterår|Forår;Sommer|Bladene er røde og gule.|🍂',
 '1|Hvor mange årstider er der?|Fire|To;Ti;Syv|Forår, sommer, efterår og vinter.|🔢',
 '1|Hvilken årstid kommer efter sommer?|Efterår|Forår;Vinter|Kastanjerne falder.|🌰',
-'1|Hvilken årstid fejrer vi jul?|Vinter|Sommer;Forår|Det er koldt og mørkt.|🎄',
-'1|Hvilken årstid blomstrer påskeliljerne?|Forår|Efterår;Vinter|Dagene bliver varmere.|🌼',
+'1|I hvilken årstid fejrer vi jul?|Vinter|Sommer;Forår|Det er koldt og mørkt.|🎄',
+'1|I hvilken årstid blomstrer påskeliljerne?|Forår|Efterår;Vinter|Dagene bliver varmere.|🌼',
 '2|Hvornår er dagene længst?|Om sommeren|Om vinteren;Om efteråret|Solen går ned meget sent.|🌅',
 '2|Hvornår er dagene kortest?|Om vinteren|Om sommeren;Om foråret|Det er mørkt, når du går hjem.|🌙',
 '2|Hvilken årstid kommer efter efteråret?|Vinter|Sommer;Forår|Så kan der komme sne.|❄️',
@@ -1447,9 +1447,9 @@ const aarBK=BK('aarBK',[
 const aarUD=UD('aarUD',[
 ['sommer','Tre af dem hører til varmt vejr.',['🏖️ en strand','🍦 en is','🩳 shorts','🕶️ solbriller']],
 ['vinter','Tre af dem hører til sne og kulde.',['⛄ en snemand','🛷 en kælk','🧣 et halstørklæde','🧤 vanter']],
-['efterår','Tre af dem hører til bladene, der falder.',['🍂 et blad','🌰 en kastanje','🍄 en svamp','🎃 et græskar']],
+['efterår','Tre af dem hører til bladene, der falder.',['🍂 visne blade','🌰 en kastanje','🍄 en svamp','🎃 et græskar']],
 ['forår','Tre af dem hører til nye planter og unger.',['🌷 en tulipan','🐣 en kylling','🐑 et lam','🌱 en spire']]],'Hvilken ting hører ikke til samme årstid?');
-const aarTael=TL('aarTael',[['🍂','blade'],['🌷','tulipaner'],['⛄','snemænd'],['☀️','sole'],['🌰','kastanjer'],['🍄','svampe']],8);
+const aarTael=TL('aarTael',[['🎃','græskar'],['🌷','tulipaner'],['⛄','snemænd'],['☀️','sole'],['🌰','kastanjer'],['🍄','svampe']],8);
 const aarForsogB=BK('aarForsogB',[
 '1|Gæt først. Du går en tur i skoven om efteråret. Hvad ser du på jorden?|Blade|Sne;Blomster|Træerne taber bladene.|🍂',
 '1|Du kigger på et bøgetræ i skolegården hver måned. Hvad ser du om vinteren?|Der er ingen blade|Der er mange blade;Der er blomster|Træet hviler.|🌳',
@@ -1464,7 +1464,7 @@ const gaadeAa=BK('gaadeAa',[
 '1|Jeg er kold. Der kan komme sne. Hvem er jeg?|Vinter|Sommer;Forår|Man kælker i mig.|⛄',
 '1|Jeg har røde og gule blade. Hvem er jeg?|Efterår|Forår;Sommer|Man samler kastanjer.|🍂',
 '1|Jeg har nye blomster og små lam. Hvem er jeg?|Forår|Vinter;Efterår|Dagene bliver længere.|🌷',
-'1|Jeg er et dyr, der sover hele vinteren og har pigge. Hvem er jeg?|Pindsvinet|Hunden;Kattene;Flagermusen|Jeg ruller mig sammen.|🦔',
+'1|Jeg er et dyr, der sover hele vinteren og har pigge. Hvem er jeg?|Pindsvinet|Hunden;Katten;Flagermusen|Jeg ruller mig sammen.|🦔',
 '1|Jeg er en fugl, der flyver sydpå om efteråret og kommer tilbage om foråret. Hvem er jeg?|Storken|Hønen;Anden;Pingvinen|Jeg har lange røde ben.|🐦',
 '2|Jeg er et træ uden blade om vinteren. Hvem er jeg?|Et løvtræ|Et nåletræ;En blomst|Mine blade falder af om efteråret.|🌳',
 '2|Jeg er grøn hele året og har nåle. Hvem er jeg?|Et nåletræ|Et løvtræ;En blomst;Et ahorn-træ|Jeg bliver pyntet til jul.|🎄']);
@@ -1488,16 +1488,16 @@ const aarA=BK('aarA',[
 '3|Hvilken måned kommer før juni?|Maj|April;Juli;Marts|Foråret går mod sin slutning.|📅',
 '3|Hvor mange måneder er der i et år?|Tolv|Seks;Otte;Tyve|Tæl dem på en kalender.|🗓️']);
 const aarGRA=GR('aarGRA',w=>`I hvilken årstid ${w}?`,[
-['Forår','Dagene bliver længere, og naturen vågner.',['🌷 blomstrer påskeliljer','🐑 bliver lammene født','🐦 kommer storken tilbage','🌱 spirer frøene']],
+['Forår','Dagene bliver længere, og naturen vågner.',['🌷 blomstrer tulipanerne','🐑 bliver lammene født','🐦 kommer storken tilbage','🌱 spirer frøene']],
 ['Sommer','Det er lyst og varmt hele dagen.',['🍓 er jordbær modne','🏖️ bader man i havet','🐝 summer bierne mest~Forår','☀️ er dagene længst']],
 ['Efterår','Det bliver mørkere, og bladene skifter farve.',['🍂 falder bladene af','🌰 modner kastanjerne','🍄 vokser der flest svampe i skoven','🐿️ gemmer egern nødder']],
 ['Vinter','Det er koldt, og dagene er korte.',['❄️ falder sneen','🦔 sover pindsvinet','🎄 holder man jul','⛸️ fryser søerne til']]]);
 const dyrVinterA=BK('dyrVinterA',[
-'3|Hvad gør pindsvinet om vinteren?|Sover i dvale|Flyver sydpå;Bygger en rede;Bader i havet|Det har lagt fedt til på kroppen.|🦔',
+'3|Hvad gør pindsvinet om vinteren?|Sover i dvale|Flyver sydpå;Leger i sneen;Bader i havet|Det har lagt fedt til på kroppen.|🦔',
 '3|Hvad gør storken om efteråret?|Flyver til varmere lande|Sover i dvale i en hule;Graver sig ned i sandet;Bliver hvid|Den er en trækfugl.|🐦',
 '3|Hvad gør egernet om efteråret?|Gemmer nødder til vinteren|Sover hele efteråret;Flyver til varmere lande;Bygger snemand|Det glemmer nogle af dem.|🐿️',
 '3|Hvad gør rådyret om vinteren?|Er vågent og leder efter mad|Sover i dvale i en varm hule;Flyver sydpå til varmen;Graver sig ned i jorden|Det kan klare kulden.|🦌',
-'3|Hvad gør frøen om vinteren?|Sover i mudder|Flyver sydpå;Svømmer til havet;Bygger en rede|Den gemmer sig under kulden.|🐸',
+'3|Hvad gør frøen om vinteren?|Sover i mudder|Flyver sydpå;Svømmer til havet;Bygger en rede|Den gemmer sig for kulden.|🐸',
 '3|Hvorfor får sneharen hvid pels om vinteren?|Så den ikke kan ses i sneen|Så den bliver mæt hurtigere;Så den kan flyve;Så den ser pænere ud|Sneen er hvid.|🐇',
 '3|Hvad gør bjørnen om vinteren?|Sover længe i sin hule|Flyver sydpå til varmen;Bader i det kolde hav;Bygger en rede|Den har spist meget i efteråret.|🐻',
 '3|Hvorfor flyver mange fugle sydpå?|Der er mere mad i det varme|De vil have ferie;De er bange for sneen;De vil se det store hav|Om vinteren er der ikke så mange insekter.|🦅']);
@@ -1505,7 +1505,7 @@ const aarForsogA=BK('aarForsogA',[
 '3|Du tager et billede af samme træ hver måned. Hvad ser du?|Træet ændrer sig over året|Træet er ens hele året;Træet får flere ben;Træet flytter sig|Billederne viser, hvordan årstiderne skifter.|📷',
 '3|Du lægger et grønt og et gult blad ved siden af hinanden. Hvilket sidder tit på træet om sommeren?|Det grønne|Det gule;Begge to|Bladene skifter farve om efteråret.|🍃',
 '3|Du måler, hvornår solen går ned, hver uge. Hvad finder du ud af?|Solen går ned på forskellige tidspunkter|Solen går ned på samme tid hver dag;Solen går slet ikke ned om vinteren;Solen går ned midt på dagen|Dagene bliver længere eller kortere.|🌅',
-'3|Du måler temperaturen ude hver måned. Hvilken måned er den højest?|Juli eller august|December eller januar;Februar eller marts;November|Det er sommer.|🌡️',
+'3|Du måler temperaturen ude hver måned. I hvilken måned er den højest?|Juli eller august|December eller januar;Februar eller marts;November|Det er sommer.|🌡️',
 '3|Gæt først. Du lægger et blad på bordet i en uge. Hvad sker der?|Det bliver tørt og krøllet|Det bliver større og grønt;Det bliver helt blåt;Det får rødder|Bladet mister sit vand.|🍂',
 '3|Du tæller blomster i haven i april og juli. Hvor er der flest?|I juli|I april;Det er ens|Mange blomster blomstrer om sommeren.|🌸',
 '3|Du følger en snemand, der står i solen. Hvad sker der med den?|Den smelter|Den vokser;Den bliver rød;Den danser|Solen varmer.|⛄',
@@ -1515,7 +1515,7 @@ const gaadeA7=BK('gaadeA7',[
 '3|Jeg er en årstid, hvor naturen vågner. Hvem er jeg?|Foråret|Vinteren;Efteråret;Sommeren|Dagene bliver længere.|🌱',
 '3|Jeg er en årstid med de længste dage. Hvem er jeg?|Sommeren|Vinteren;Foråret;Efteråret|Solen står højt.|☀️',
 '3|Jeg er en årstid, hvor bladene falder. Hvem er jeg?|Efteråret|Foråret;Sommeren;Vinteren|Det er kastanjetid.|🍂',
-'3|Jeg er et træ, der mister alle bladene hver vinter. Hvem er jeg?|Et løvtræ|Et nåletræ;En busk;En blomst|En eg og en bøg er sådan.|🌳',
+'3|Jeg er et træ, der mister alle bladene hvert efterår. Hvem er jeg?|Et løvtræ|Et nåletræ;En busk;En blomst|En eg og en bøg er sådan.|🌳',
 '3|Jeg er et dyr, der er hvidt om vinteren og brunt om sommeren. Hvem er jeg?|En snehare|En grævling;En hund;En ko|Jeg har lange ører og bor blandt andet i Norge.|🐇']);
 const jnA7=JN('jnA7',[
 '3|Alle træer mister bladene om efteråret.|N|Tænk på juletræet.|🌲',
@@ -1545,7 +1545,7 @@ const dagBK=BK('dagBK',[
 '1|Hvad gør de fleste mennesker om natten?|Sover|Spiser frokost;Går i skole|Man ligger i sin seng.|😴',
 '1|Hvor står solen op?|I øst|I vest;I syd|Det er den vej, hvor morgenen kommer fra.|🌅',
 '1|Hvor går solen ned?|I vest|I øst;I nord|Det er modsat, hvor den står op.|🌇',
-'1|Hvad lyser om natten på himlen?|Stjernerne|Regnbuen;Solen;Lyn og torden|De er små og blinker.|⭐',
+'1|Hvad lyser om natten på himlen?|Stjernerne|Regnbuen;Solen;En sort sky|De er små og blinker.|⭐',
 '1|Hvilket dyr er vågent om natten?|Uglen|Hønen;Koen|Den har store øjne.|🦉',
 '1|Hvornår spiser du morgenmad?|Om morgenen|Om natten;Om aftenen|Når du lige er stået op.|🥣',
 '1|Hvad bruger du til at se i mørke?|En lommelygte|En ske;En bold;En stor kikkert|Den lyser, når du tænder den.|🔦',
@@ -1577,7 +1577,7 @@ const jnD=JN('jnD',[
 '1|Månen skinner om natten.|J|Se op på himlen, når det er mørkt.|🌙',
 '1|Solen står op i vest.|N|Den står op i øst.|🌅',
 '1|Man kan se stjerner om natten.|J|Hvis himlen er klar.|⭐',
-'1|Man sover om dagen.|N|Det er om natten, vi sover.|😴',
+'1|De fleste mennesker sover om dagen.|N|Det er om natten, vi sover.|😴',
 '1|Solen er varm.|J|Tænk på en solrig dag.|☀️',
 '1|Månen er en stjerne.|N|Månen er stor og rund og går rundt om Jorden.|🌕',
 '2|Uglen er vågen om natten.|J|Dens øjne er store.|🦉',
@@ -1646,18 +1646,18 @@ side2(null,'h8','Tegn og fortæl: Dag og nat','Tegn og fortæl: Dag og nat','njo
 /* ===== Del 9: Flyde, synke, magneter, lys og lyd (Basis) · Skubbe, trække, lyde og bevægelse (Avanceret) ===== */
 const flydW=W(NG.flyd),magnetW=W(NG.magnet);
 const flydGR=GR('flydGR',w=>`Flyder eller synker ${w} i vand?`,[
-['Flyder','Det er let og har luft i sig, eller det er lavet af træ.',['🪵 en træklods','🦆 en badeand','🍎 et æble','🏐 en bold','🍃 et blad','🛶 en lille båd']],
+['Flyder','Det er let og har luft i sig, eller det er lavet af træ.',['🪵 en træklods','🦆 en badeand','🍎 et æble','🏐 en bold','🍁 et blad','🛶 en lille båd']],
 ['Synker','Det er tungt for sin størrelse, og det er tit af sten eller metal.',['🪨 en sten','🪙 en mønt','🔑 en nøgle','✂️ en saks','🔩 en skrue','⚓ et anker']]]);
 const magnetGR=GR('magnetGR',w=>`Hænger ${w} fast på en magnet?`,[
-['Ja','Tænk på ting af jern og stål, fx sømme.',['🔩 en skrue','📎 en papirclips','🔧 en skruenøgle','🍳 en jernpande','🧷 en sikkerhedsnål']],
-['Nej','Tænk på ting af træ, plastik, papir eller glas.',['✏️ en blyant','🧸 en bamse','📄 et papir','🪟 en rude','🪥 en tandbørste','🍃 et blad']]]);
+['Ja','Tænk på ting af jern og stål, fx søm.',['🔩 en skrue','📎 en papirclips','🔧 en skruenøgle','🍳 en jernpande','🧷 en sikkerhedsnål']],
+['Nej','Tænk på ting af træ, plastik, papir eller glas.',['✏️ en blyant','🧸 en bamse','📄 et papir','🪟 en rude','🪥 en tandbørste','🍁 et blad']]]);
 const stofBK=BK('stofBK',[
-'1|Hvad gør en magnet?|Trækker i ting af jern|Trækker i alt;Trækker i glas og træ;Skubber til alle ting|Den kan tage sømme op fra bordet.|🧲',
+'1|Hvad gør en magnet?|Trækker i ting af jern|Trækker i alt;Trækker i glas og træ;Skubber til alle ting|Den kan tage søm op fra bordet.|🧲',
 '1|Hvad kan en magnet tage op?|En papirclips|En blyant;Et stykke papir|Tænk på noget lille af stål.|📎',
 '1|Hvad bruger du til at se i mørke?|En lommelygte|Et stort spejl;En blyant|Den giver lys, når du tænder.|🔦',
 '1|Hvad bruger du ørerne til?|At høre lyde|At se farver;At lugte|Du hører med dem.|👂',
-'1|Hvad bruger du til at lave en høj lyd?|En trompet|En pude;En bamse;Et stykke tøj|Du blæser i den.|🎺',
-'1|Hvilken lyd er højest?|En brandbil|En mus;En hvisken;En slumrende kat|Den bruger sirenen.|🚒',
+'1|Hvad bruger du til at lave en kraftig lyd?|En trompet|En pude;En bamse;Et stykke tøj|Du blæser i den.|🎺',
+'1|Hvilken lyd er kraftigst?|En brandbil|En mus;En hvisken;En slumrende kat|Den bruger sirenen.|🚒',
 '1|Hvad sker der, når du slår på en tromme?|Det siger bum|Det bliver mørkt;Det bliver koldt|Du hører en lyd.|🥁',
 '1|Hvad skal du gøre, hvis du vil have lys i et mørkt rum?|Tænde en lampe|Slukke lyset;Lukke øjnene|Der skal være lys i rummet.|💡',
 '2|Hvad sker der med en træklods i vand?|Den flyder|Den synker;Den forsvinder|Træ er let.|🪵',
@@ -1667,7 +1667,7 @@ const stofBK=BK('stofBK',[
 const lysBK=BK('lysBK',[
 '1|Hvad skal du gøre, hvis du vil have lys i et mørkt rum?|Tænde en lampe|Slukke lyset;Lukke øjnene|Der skal være lys i rummet.|💡',
 '1|Hvad giver lys om dagen?|Solen|En sten;Et træ;En bold|Den er varm og står på himlen.|☀️',
-'1|Hvad bruger du til at lave en høj lyd?|En trompet|En pude;En bamse;Et stykke tøj|Du blæser i den.|🎺',
+'1|Hvad bruger du til at lave en kraftig lyd?|En trompet|En pude;En bamse;Et stykke tøj|Du blæser i den.|🎺',
 '1|Hvad sker der, når du slår på en tromme?|Det siger bum|Det bliver mørkt;Det bliver koldt|Du hører en lyd.|🥁',
 '1|Du holder hånden foran en lommelygte. Hvad ser du på væggen?|En skygge|En regnbue;En stjerne|Hånden stopper lyset.|🖐️',
 '2|Hvad laver lyden i en guitar?|Strengene dirrer|Skyerne svæver;Træet bliver varmt|Du plukker i dem.|🎸',
@@ -1683,12 +1683,12 @@ const stofForsogB=BK('stofForsogB',[
 '1|Du holder magneten ind mod en blyant. Hvad sker der?|Ingenting|Blyanten hænger fast;Blyanten flyver|Blyanten er af træ.|✏️',
 '1|Gæt først. Du tænder en lommelygte og holder hånden foran. Hvad ser du?|En skygge|En regnbue;En stjerne|Hånden stopper lyset.|🔦',
 '1|Du slår på en tromme med en pind. Hvad hører du?|En lyd|Intet;En duft|Trommen dirrer.|🥁',
-'2|Gæt først. Du lægger en tom plastikflaske med låg og en fyldt flaske i vand. Hvilken flyder?|Den tomme|Den fyldte;Begge|Tænk på, hvad der er inde i flasken.|🍾',
+'2|Gæt først. Du lægger en tom plastikflaske med låg og en fyldt flaske i vand. Hvilken flyder?|Den tomme|Den fyldte;Begge|Tænk på, hvad der er inde i flasken.|💧',
 '2|Du trækker en magnet hen over sand med små jernstykker. Hvad sker der?|Jernstykkerne følger magneten|Sandet følger med magneten rundt;Der sker slet ingenting;Sandet bliver blåt|Magneten trækker i jern.|🧲',
 '2|Gæt først. Du lægger din finger let på halsen, mens du synger. Hvad mærker du?|Noget dirrer|Noget bliver koldt;Noget bliver rødt|Lyd er noget, der dirrer.|🎤',
 '2|Du lukker øjnene, og en voksen larmer. Hvad kan du gætte?|Hvad lyden er|Hvilken farve den har;Hvad den smager|Brug ørerne.|👂']);
 const gaadeF=BK('gaadeF',[
-'1|Jeg trækker i sømme og ting af jern. Hvem er jeg?|En magnet|En sten;En bold;En badeand|Jeg har to ender.|🧲',
+'1|Jeg trækker i søm og ting af jern. Hvem er jeg?|En magnet|En sten;En bold;En badeand|Jeg har to ender.|🧲',
 '1|Jeg lyser, når du tænder mig. Du bruger mig i mørke. Hvem er jeg?|En lommelygte|En ske;En blyant;Et par vanter|Jeg har batterier.|🔦',
 '1|Jeg flyder, siger rap og er gul. Hvem er jeg?|En badeand|En sten;En nøgle|Jeg bor i badekarret.|🦆',
 '1|Jeg er tung og grå og synker i vand. Hvem er jeg?|En sten|En fjer;En badeand|Jeg ligger på stranden.|🪨',
@@ -1721,7 +1721,7 @@ const bevaegA=BK('bevaegA',[
 const lydA=BK('lydA',[
 '3|Hvad er lyd?|Små svingninger i luften|Små lysglimt på himlen;Vand, der drypper;Varme fra solen|Du kan mærke dem på halsen, når du taler.|🔊',
 '3|Hvad sker der med en guitarstreng, når den lyder?|Den dirrer|Den står stille;Den smelter;Den bliver blå|Du kan se det, hvis du kigger tæt.|🎸',
-'3|Hvad er det modsatte af en høj lyd?|En svag lyd|En rund lyd;En varm lyd;En sød lyd|Tænk på, når du hvisker.|🤫',
+'3|Hvad er det modsatte af en kraftig lyd?|En svag lyd|En rund lyd;En varm lyd;En sød lyd|Tænk på, når du hvisker.|🤫',
 '3|Hvad kalder man en lav og brummende lyd?|Dyb|Skarp;Tynd;Høj|Tænk på en tromme.|🥁',
 '3|Hvad er hurtigst: lyd eller lys?|Lys|Lyd;De er lige hurtige;Ingen af dem|Man ser lynet, før man hører tordenen.|⚡',
 '3|Hvad laver en trommestik?|Får trommen til at dirre|Gør trommen blød og varm;Gør trommen kold;Gør trommen stille|Du slår på den.|🥁',
@@ -1731,7 +1731,7 @@ const stofA=BK('stofA',[
 '3|Hvorfor flyder en stor plastikbold?|Den har luft inde i sig|Den er meget tung;Den er rød;Den er fyldt med sand|Luft er let.|🏐',
 '3|Hvorfor synker en mønt?|Den er tung for sin størrelse|Den har meget luft inde i sig;Den er lavet af træ;Den er meget let|Den er lavet af metal.|🪙',
 '3|Hvad sker der med en lerkugle, der bliver lavet til en båd?|Den kan komme til at flyde|Den bliver til en hård sten;Den synker hver eneste gang;Den bliver større|Formen kan holde luft nede i båden.|🛶',
-'3|Hvad slags ting trækker en magnet i?|Ting af jern|Ting af træ;Ting af plastik;Ting af glas|Du finder jern i sømme.|🧲',
+'3|Hvad slags ting trækker en magnet i?|Ting af jern|Ting af træ;Ting af plastik;Ting af glas|Du finder jern i søm.|🧲',
 '3|Hvor er en magnet stærkest?|I enderne|På midten;På bagsiden;I hele luften|Prøv at lægge papirclips på den.|🧲',
 '3|Hvad kan en magnet trække igennem?|Papir|Intet;Tykt jern;En stor sten|Papir er tyndt.|🧲',
 '3|Hvad hedder de to ender på en magnet?|Poler|Hjørner;Ben;Hoveder|Nordpol og sydpol.|🧲',
@@ -1739,7 +1739,7 @@ const stofA=BK('stofA',[
 const stofForsogA=BK('stofForsogA',[
 '3|Gæt først. Du lægger en lille klump ler og en lerbåd i vand. Hvad sker der?|Lerbåden flyder, og klumpen synker|Lerbåden synker, og klumpen flyder;Begge flyder;Begge synker|Formen betyder noget.|🛶',
 '3|Du holder en magnet over en blanding af sand og jernspåner. Hvad sker der?|Jernspånerne hænger fast|Sandet hænger fast;Alt hænger fast;Sandet hopper op i luften|Magneten trækker kun i jern.|🧲',
-'3|Du banker med en blyant på bordet og på en pude. Hvor er lyden højest?|På bordet|På puden;Det er ens|Hårde ting giver mere lyd.|✏️',
+'3|Du banker med en blyant på bordet og på en pude. Hvor er lyden kraftigst?|På bordet|På puden;Det er ens|Hårde ting giver mere lyd.|✏️',
 '3|Gæt først. Du skubber en bil på bordet og på et tæppe. Hvor kører den længst?|På bordet|På tæppet;Det er ens|Tæppet bremser med gnidning.|🚗',
 '3|Du holder en lommelygte bag et stykke karton og bag et stykke klart plastik. Hvor kommer lys igennem?|Gennem det klare plastik|Gennem det tykke karton;Gennem dem begge to;Gennem ingen af dem|Man kan se igennem klart plastik.|🔦',
 '3|Gæt først. Du stiller en skål vand på en højttaler, der spiller. Hvad ser du?|Vandet dirrer|Vandet fryser;Vandet koger;Vandet bliver blåt|Lyd er svingninger.|🔊',
@@ -1774,14 +1774,14 @@ const materialeW=W(NG.materiale),affaldW=W(NG.affald);
 const matGR=GR('matGR',w=>`Hvad er ${w} oftest lavet af?`,[
 ['Træ','Det kan være brunt og få splinter.',['🪑 en spisebordsstol','✏️ en blyant','🥢 spisepinde','🪵 en brændeklods']],
 ['Metal','Det er hårdt, koldt og kan skinne.',['🥄 en ske','🔑 en nøgle','📎 en papirclips','🔩 en skrue']],
-['Plastik','Det er let og kan have mange farver.',['🪥 en tandbørste','🪣 en sandspand','🛟 en badering','🧴 en shampooflaske']],
+['Plastik','Det er let og kan have mange farver.',['🪥 en tandbørste','🖊️ en kuglepen','🛟 en badering','🧴 en shampooflaske']],
 ['Glas','Det er hårdt og glat, og det går i skår, hvis det falder.',['🪟 en rude','🪞 et spejl','🍾 en vinflaske']],
 ['Papir','Det er tyndt og kan rives i stykker.',['📰 en avis','📖 en bog','✉️ en kuvert','🎁 indpakning til en gave']],
 ['Stof','Det er blødt og bøjeligt.',['👕 en T-shirt','🧦 en sok','🧣 et tørklæde','🧤 en vante']]]);
 const matUD=UD('matUD',[
 ['træ','Tre af dem er lavet af træ.',['🪑 en stol','✏️ en blyant','🥢 spisepinde','🪵 en brændeklods']],
 ['metal','Tre af dem er lavet af metal.',['🥄 en ske','🔑 en nøgle','📎 en papirclips','🔩 en skrue']],
-['plastik','Tre af dem er lavet af plastik.',['🪥 en tandbørste','🛟 en badering','🪣 en sandspand','🧴 en shampooflaske']],
+['plastik','Tre af dem er lavet af plastik.',['🪥 en tandbørste','🛟 en badering','🖊️ en kuglepen','🧴 en shampooflaske']],
 ['glas','Tre af dem er lavet af glas.',['🪟 et vindue','🫙 et syltetøjsglas','🪞 et spejl','🍷 et glas']]],'Hvilken ting er lavet af noget andet end de andre?');
 const egenskabBK=BK('egenskabBK',[
 '1|Er en sten hård eller blød?|Hård|Blød|Tryk på den med fingeren.|🪨',
@@ -1799,7 +1799,7 @@ const egenskabBK=BK('egenskabBK',[
 const affaldGR=GR('affaldGR',w=>`Hvor skal ${w} sorteres?`,[
 ['Madaffald','Det kan blive til jord og gødning.',['🍌 bananskræl','🍎 et æbleskrog','🥔 kartoffelskræl','☕ kaffegrums']],
 ['Papir','Det er tyndt, og det kan rives.',['📰 en avis','📄 en gammel tegning','✉️ en kuvert','🗞️ et reklameblad']],
-['Plast','Det er let, og det kan være blødt eller hårdt.',['🧴 en shampooflaske','🥛 et yoghurtbæger','🧼 en tom flaske fra opvaskemiddel']],
+['Plast','Det er let, og det kan være blødt eller hårdt.',['🧴 en shampooflaske','🧴 en tom flaske fra opvaskemiddel','🧴 en tom sæbeflaske']],
 ['Glas','Man kan se igennem det, og det er hårdt.',['🫙 et syltetøjsglas','🍾 en tom vinflaske','🍯 et honningglas']],
 ['Metal','Det er hårdt og kan være koldt.',['🥫 en konservesdåse','🥄 en gammel ske','🔩 en gammel skrue']]]);
 const affaldBK=BK('affaldBK',[
@@ -1841,12 +1841,12 @@ const jnM=JN('jnM',[
 /* ---- Avanceret ---- */
 const egenskabA=GR('egenskabA',w=>`Hvilken egenskab har ${w}?`,[
 ['Hård','Tryk på den med fingeren. Den giver sig ikke.',['🪨 en sten','🔩 en skrue','🧱 en mursten','🍳 en jernpande']],
-['Blød','Den kan trykkes sammen med fingeren.',['🧸 en bamse~Bøjelig','🛏️ en pude~Bøjelig','🧽 en svamp~Bøjelig','🧶 et nøgle garn~Bøjelig']],
-['Gennemsigtig','Kig på det. Du kan se, hvad der er bagved.',['🪟 en rude~Hård','🥛 et drikkeglas~Hård','🔍 et forstørrelsesglas~Hård','🫙 et syltetøjsglas~Hård']],
+['Blød','Den kan trykkes sammen med fingeren.',['🧸 en bamse~Bøjelig','🛏️ en madras~Bøjelig','🧽 en svamp~Bøjelig','🧶 et nøgle garn~Bøjelig']],
+['Gennemsigtig','Kig på det. Du kan se, hvad der er bagved.',['🪟 en rude~Hård','👓 et brilleglas~Hård','🔍 et forstørrelsesglas~Hård','🫙 et syltetøjsglas~Hård']],
 ['Bøjelig','Tag fat i begge ender. De kan nå hinanden, uden at noget går i stykker.',['🎀 et bånd~Blød','🧵 en sytråd~Blød','🪢 et reb~Blød','📄 et ark papir~Blød']]]);
 const hvorforMat=BK('hvorforMat',[
 '3|Hvorfor er vinduer lavet af glas?|Man kan se igennem det|Det er blødt;Det er varmt;Det er billigt at male|Man skal kunne kigge ud.|🪟',
-'3|Hvorfor er en cykelhjelm hård udenpå?|Den beskytter hovedet|Den er lettere at male;Den kan flyde;Den skal være tung|Hovedet skal ikke slå mod asfalten.|⛑️',
+'3|Hvorfor er en cykelhjelm hård udenpå?|Den beskytter hovedet|Den er lettere at male;Den kan flyde;Den skal være tung|Hovedet skal ikke slå mod asfalten.|🚴',
 '3|Hvorfor er en pude blød?|Så man kan ligge godt|Så den kan flyde;Så den kan lyse;Så den er let at finde|Du lægger hovedet på den.|🛏️',
 '3|Hvorfor er en regnjakke lavet af plastik?|Vand kan ikke komme igennem|Den lugter godt;Den er varm som en ovn;Den kan lyse i mørke|Den holder dig tør.|🧥',
 '3|Hvorfor er en gryde lavet af metal?|Metal tåler varmen|Metal er blødt;Metal flyder;Metal kan ikke varmes|Gryden står på komfuret.|🍳',
@@ -1868,7 +1868,7 @@ const matForsogA=BK('matForsogA',[
 '3|Du bøjer en pind, en tråd og en ske. Hvilken kan du bøje mest?|Tråden|Skeen;Pinden|Den er tynd og blød.|🧵',
 '3|Gæt først. Du lægger metal, træ og plast i solen. Hvilken bliver varmest at røre ved?|Metallet|Træet;Plasten;De bliver lige varme|Metal leder varmen godt.|☀️',
 '3|Du skriver, hvilke ting i klassen der er hårde og bløde. Hvad kalder man det?|At sortere|At gætte;At synge;At male|Du deler dem i to grupper.|📝',
-'3|Du lægger en mønt og en træklods i en balje vand. Hvad sker der?|Mønten synker, og klodsen flyder|Mønten flyder, og klodsen synker;Begge flyder;Begge synker|Tænk på, hvad der er tungt.|🪙',
+'3|Du lægger en mønt og en træklods i en balje vand. Hvad sker der?|Mønten synker, og klodsen flyder|Mønten flyder, og klodsen synker;Begge flyder;Begge synker|Metal er tungt for sin størrelse. Træ er let for sin størrelse.|🪙',
 '3|Gæt først. Du slår på en træklods og på en metalske. Hvad klinger mest?|Metalskeen|Træklodsen;Det er ens|Hårde, tætte ting klinger.|🔔',
 '3|Du lader tre ting ligge ude i regnen i en uge. Hvad sker der med papiret?|Det bliver blødt og går i stykker|Det bliver hårdt som sten;Det bliver stærkere end før;Det bliver til plastik|Papir kan ikke tåle vand.|☔']);
 const gaadeA10=BK('gaadeA10',[

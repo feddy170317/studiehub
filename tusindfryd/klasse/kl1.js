@@ -1682,29 +1682,34 @@ const fresh=(arr,f,seen)=>{const r=seen?arr.filter(x=>!seen.has(f(x))):arr;retur
 const poolOf=(items,L)=>{let p=items.filter(i=>i[0]<=L);if(L>=3){const t=items.filter(i=>i[0]===3);if(t.length>=4)p=t}return p.length>=3?p:items};
 /* Spørgsmålsbank: [niveau, spørgsmål (evt. »🐝|«-billede foran), rigtigt, forkert, forkert, forkert, ledetråd?] */
 /* Alle forkerte svar er skrevet til netop det spørgsmål, og mindst ét er omtrent lige så langt som det rigtige */
-const bank=(nm,items)=>{(TF.BANKS=TF.BANKS||[]).push(items.map(i=>i.slice(0,6)));
+const bank=(nm,items)=>{(TF.BANKS=TF.BANKS||[]).push(items.filter(i=>i[5]).map(i=>i.slice(0,6)));
   const dh=items.h||'Tænk dig om. Hvad ved du om det?';
   return mk(nm,(L,t,seen)=>{const it=pick(fresh(poolOf(items,L),i=>key(split(i[1])[1],i[2]),seen)),[e,p]=split(it[1]);
-    return q.mc(p,it[2],[it[3],it[4],it[5]],Object.assign({hint:it[6]||dh,explain:''},e?{bigEmoji:e}:{}))})};
+    return q.mc(p,it[2],[it[3],it[4],it[5]].filter(Boolean),Object.assign({hint:it[6]||dh,explain:''},e?{bigEmoji:e}:{}))})};
 /* Sandt eller falsk: [niveau, påstand, sandt?, ledetråd?] */
 const jn=(nm,items)=>{const dh=items.h||'Tænk på, hvad du ved om det. Sig påstanden højt.';
   return mk(nm,(L,t,seen)=>{let p=poolOf(items,L);const w=Math.random()<.5,p2=p.filter(i=>!!i[2]===w);if(p2.length)p=p2;
     const it=pick(fresh(p,i=>key('Sandt eller falsk? '+split(i[1])[1],i[2]?'Sandt':'Falsk'),seen)),[e,s]=split(it[1]);
     return q.mc('Sandt eller falsk? '+s,it[2]?'Sandt':'Falsk',[it[2]?'Falsk':'Sandt'],Object.assign({count:2,hint:it[3]||dh,explain:''},e?{bigEmoji:e}:{}))})};
+/* Navneord med artikel (»en ske«, »et spejl«). Flertal, stofnavne og bestemte former står uden */
+const ETORD=new Set('får firben rådyr pindsvin egern æble jordbær æbletræ løvtræ nåletræ fyrretræ lærketræ blad græskar juletræ halstørklæde vækkeur øje øre hjerte stearinlys syltetøjsglas vinglas spejl ben snefnug brilleglas yoghurtbæger æbleskrog vindue refleksmærke træ hus bjerg hav føl kid lam æg lyn termometer ansigt stopur kompas klaver'.split(' '));
+const UDEN=new Set('salat spinat grønkål persille ærter hvede majs solsikkekerner rødder påske shorts morgenmad hanegal månelys stjerner søvn badning vanter badetøj solbriller gummistøvler regnbukser uldsokker is vand mælk saft honning vanddamp luft vind briller høretelefoner musik hvidløg øjne ører hud lunger solen klokkeklang hundegøen torden rugbrød havregryn fuldkornspasta slik kage pomfritter sodavand tandbørstning håndvask motion broccoli vindruer pasta ris fiskekød kyllingekød nødder glas chokolade boblefolie husholdningsfilm vinduesglas uldgarn tegnepapir bananskræl kartoffelskræl kaffegrums sne jorden efterårsblade korn blæst regn tåge brød ost løb kød juice styrketræning hvile garn papir'.split(' '));
+const BEST={sol:'solen',måne:'månen',hav:'havet'};
+const art=w=>BEST[w]||(/^(en|et) /.test(w)||UDEN.has(w)||/^(visne|gamle|varm|sol og) |^luften /.test(w)?w:(ETORD.has(w.split(' ').pop())?'et ':'en ')+w);
 /* Billede og ord: rækker [emoji, ord] */
-const emo=(nm,rows,qN='Hvad er det?',qR='Hvilket billede er <b>{}</b>?',hN='Se godt på billedet. Sig ordene højt, ét ad gangen.',hR='Sig ordet højt, og kig på hvert billede, ét ad gangen.')=>[
+const emo=(nm,rows,qN='Hvad er det?',qR='Hvilket billede viser <b>{}</b>?',hN='Se godt på billedet. Sig ordene højt, ét ad gangen.',hR='Sig ordet højt, og kig på hvert billede, ét ad gangen.')=>[
   mk(nm+'N',(L,t,seen)=>{const r=pick(fresh(rows,x=>key(qN,x[1]),seen));return mcOf(qN,r[1],rows.map(x=>x[1]),{bigEmoji:r[0],hint:hN,explain:''})}),
-  mk(nm+'R',(L,t,seen)=>{const r=pick(fresh(rows,x=>key(qR.replace('{}',x[1]),x[0]),seen));return mcOf(qR.replace('{}',r[1]),r[0],rows.map(x=>x[0]),{count:L>=3?4:3,hint:hR,explain:''})})];
-/* Sortering: kategorier [[navn,['emoji|ord',…],spørgsmål?],…]; cats.w = spørgsmålet, når man skal finde gruppen til et ord ({} = ordet) */
-const sorts=(nm,cats,dh)=>{const C=cats.map(c=>[c[0],c[1].map(x=>split(x)),c[2]||`Hvad hører til <b>${c[0]}</b>?`]),w=cats.w||'Hvilken gruppe hører <b>{}</b> til?',all=c=>{const mine=new Set(c[1].map(y=>y[1]));return TF.uniq(C.filter(x=>x!==c).flatMap(x=>x[1].map(y=>y[1]))).filter(w=>!mine.has(w))};
+  mk(nm+'R',(L,t,seen)=>{const n=w=>qR.replace('{}',art(w)),r=pick(fresh(rows,x=>key(n(x[1]),x[0]),seen));return mcOf(n(r[1]),r[0],rows.map(x=>x[0]),{count:L>=3?4:3,hint:hR,explain:''})})];
+/* Sortering: kategorier [[navn,['emoji|ord',…],spørgsmål?],…]; cats.w = spørgsmålet, når man skal finde gruppen til et ord ({} = ordet med artikel); 4. felt i en kategori = grupper, hvis ord ikke må være forkerte svar til den */
+const sorts=(nm,cats,dh)=>{const C=cats.map(c=>[c[0],c[1].map(x=>split(x)),c[2]||`Hvad hører til <b>${c[0]}</b>?`,c[3]||[]]),w=cats.w||'Hvilken gruppe hører <b>{}</b> til?',all=c=>{const mine=new Set(c[1].map(y=>y[1]));return TF.uniq(C.filter(x=>x!==c&&!c[3].includes(x[0])).flatMap(x=>x[1].map(y=>y[1]))).filter(w=>!mine.has(w))};
   dh=dh||cats.h||'Tag ét ord ad gangen. Hvad ved du om det?';
   return [
   mk(nm+'F',(L,t,seen)=>{const c=pick(C),it=pick(c[1]);return q.mc(c[2],it[1],sample(all(c),3),{hint:dh,explain:''})}),
   mk(nm+'O',(L,t,seen)=>{const c=pick(C),o=pick(all(c)),same=sample(TF.uniq(c[1].map(y=>y[1])),3);return q.mc('Hvad passer <b>ikke</b> ind?',o,same,{hint:'Tre af dem hører sammen. Hvilken er anderledes end de andre?',explain:`De andre hører til gruppen »${c[0]}«.`})}),
-  mk(nm+'W',(L,t,seen)=>{const c=pick(C),it=pick(c[1]),k=L>=3?4:3,o=sample(C.filter(x=>x!==c&&!x[1].some(y=>y[1]===it[1])).map(x=>x[0]),k-1);return q.mc(w.replace('{}',/ /.test(it[1])?'»'+it[1]+'«':it[1]),c[0],o,Object.assign({hint:dh,explain:''},it[0]?{bigEmoji:it[0]}:{}))})]};
-/* Billeddiagram eller tabel: {t:titel, tab:true=tal i tabel, rows:[[emoji,navn,fast tal?]], sum:false=»i alt« giver ingen mening, q:{a,m,l,d}=egne spørgsmål med {} og {2}} */
+  mk(nm+'W',(L,t,seen)=>{const c=pick(C),it=pick(c[1]),k=L>=3?4:3,o=sample(C.filter(x=>x!==c&&!x[1].some(y=>y[1]===it[1])).map(x=>x[0]),k-1);return q.mc(w.replace('{}',art(it[1])),c[0],o,Object.assign({hint:dh,explain:''},it[0]?{bigEmoji:it[0]}:{}))})]};
+/* Billeddiagram eller tabel: {t:titel, tab:true=tal i tabel, rows:[[emoji,navn,fast tal?]], mx:største tal, sum:false=»i alt« giver ingen mening, q:{a,m,l,d}=egne spørgsmål med {} og {2}} */
 const aflaes=(nm,sp)=>mk(nm,(L,t,seen)=>{
-  const k=Math.min(sp.rows.length,L<=1?3:L===2?4:5),rows=sample(sp.rows,k),mx=sp.tab?(L>=3?12:9):(L>=3?7:5);
+  const k=Math.min(sp.rows.length,L<=1?3:L===2?4:5),rows=sample(sp.rows,k),mx=Math.min(sp.mx||99,sp.tab?(L>=3?12:9):(L>=3?7:5));
   const nums=sample([...Array(mx)].map((_,i)=>i+1),k),R=rows.map((r,i)=>({e:r[0],l:r[1],n:r[2]||nums[i]}));
   const vis=sp.tab?`<table style="margin:.4rem auto;border-collapse:collapse;font-size:1.2rem">${R.map(r=>`<tr><td style="border:2px solid #b9d9c0;padding:.25rem .9rem;text-align:left">${r.e} ${r.l}</td><td style="border:2px solid #b9d9c0;padding:.25rem .9rem"><b>${r.n}</b></td></tr>`).join('')}</table>`
     :`<div style="display:inline-block;text-align:left;font-size:1.5rem;line-height:1.75">${R.map(r=>`<div><span style="display:inline-block;width:7.5em;font-size:1rem;font-weight:700">${r.l}</span>${r.e.repeat(r.n)}</div>`).join('')}</div>`;
@@ -1818,7 +1823,7 @@ part({p:1,e:'🐾',skill:'ndyr',
    [2,'Hvad er <b>pels</b>?','Hår på dyrets krop','Fjer på en fugl','Skæl på en fisk','Vinger på et insekt'],
    [2,'Hvad er en <b>unge</b>?','Et dyrs barn','Et dyrs hus','Et dyrs mad','Et dyrs vinge']]),
   oev:[W('n1_1B_o0',N.dyrDaekke,'Tænk på, hvad du kan mærke, hvis du rører ved dyret.'),W('n1_1B_o1',N.dyrBen,'Tæl benene på billedet, eller tænk på, hvordan dyret flytter sig.'),W('n1_1B_o2',N.dyrFoede,'Tænk på, om dyret spiser planter eller andre dyr.')],
-  cats:Q3([['et pattedyr',['🐶|hund','🐴|hest','🐮|ko','🐱|kat','🐘|elefant'],'Hvilket dyr er et <b>pattedyr</b>?'],['en fugl',['🐔|høne','🦆|and','🦉|ugle','🦅|ørn','🐧|pingvin'],'Hvilket dyr er en <b>fugl</b>?'],['en fisk',['🐟|torsk','🦈|haj','🐟|sild','🐟|laks'],'Hvilket dyr er en <b>fisk</b>?'],['et insekt',['🐝|bi','🐜|myre','🦋|sommerfugl','🐞|mariehøne','🪰|flue'],'Hvilket dyr er et <b>insekt</b>?']],'Hvad er dyret <b>{}</b>?'),
+  cats:Q3([['et pattedyr',['🐶|hund','🐴|hest','🐮|ko','🐱|kat','🐘|elefant'],'Hvilket dyr er et <b>pattedyr</b>?'],['en fugl',['🐔|høne','🦆|and','🦉|ugle','🦅|ørn','🐧|pingvin'],'Hvilket dyr er en <b>fugl</b>?'],['en fisk',['🐟|torsk','🦈|haj','🐟|sild','🐟|laks'],'Hvilket dyr er en <b>fisk</b>?'],['et insekt',['🐝|bi','🐜|myre','🦋|sommerfugl','🐞|mariehøne','🪰|flue'],'Hvilket dyr er et <b>insekt</b>?']],'Hvad er <b>{}</b>?'),
   exps:[
    ['🪶','Du drypper vand på en fjer. Hvad tror du, der sker?','Vandet preller af','Fjeren suger vandet op','Fjeren bliver til is','Fjeren bliver tung som en sten','Vandet preller af fjeren. Hvorfor er det godt for en fugl?','Så fuglen holder sig tør','Så fuglen kan drikke','Så fuglen bliver tung','Så fuglen bliver tungere at løfte'],
    ['🔍','Du kigger på en myre med en lup og rører den ikke. Hvor mange ben tror du, den har?','6','4','8','2','Myren har seks ben. Hvilken slags dyr er den?','Et insekt','Et pattedyr','En fisk','En fugl'],
@@ -1845,7 +1850,7 @@ part({p:1,e:'🐾',skill:'ndyr',
    [2,'🦔|Hvad bruger et pindsvin sine pigge til?','At beskytte sig','At fange fisk','At holde sig varm','At bygge rede'],
    [2,'🐧|Hvorfor har en pingvin tætte fjer?','Så den holder varmen','Så den kan flyve højt','Så den kan grave','Så den bliver rød'],
    [2,'🦉|Hvorfor har en ugle store øjne?','Så den kan se i mørke','Så den kan svømme','Så den kan grave','Så den kan se flot ud'],
-   [2,'🐸|Hvad hjælper en frø med at hoppe langt?','Lange bagben','Store vinger','En lang hale','Hård skæl'],
+   [2,'🐸|Hvad hjælper en frø med at hoppe langt?','Lange bagben','Store vinger','En lang hale','Hårde skæl'],
    [3,'🦎|Hvorfor ligger et firben tit i solen?','Det får varme fra solen','Det vil blive vådt','Det er bange for mørket','Det skal sove','Tænk på, om firbenet selv kan varme sig op.'],
    [3,'🐦|Hvad hjælper en fugl med at flyve?','Vinger og fjer','Finner og skæl','Pels og pigge','Ben og klør'],
    [3,'🐟|Hvorfor er en fisk glat i kroppen?','Så den glider let gennem vandet','Så den kan klatre i træer','Så den kan løbe hurtigt','Så den ikke bliver våd i vandet'],
@@ -1879,7 +1884,7 @@ part({p:1,e:'🐾',skill:'ndyr',
    [3,'Hvad bruger dyr et skjul til?','At gemme sig for fjender og vejr','At finde nye lande','At øve sig i at synge højt og flot','At gemme deres hat'],
    [3,'Hvad kan levende ting, som en sten ikke kan?','Vokse og få unger','Ligge stille','Være kolde og hårde','Være tunge'],
    [3,'Hvorfor bor fisk i vand?','De kan trække vejret i vand','De er bange for luft','De vil gerne holde sig rene','De kan ikke se']]],
-  cats:Q3([['har seks ben',['🐝|bi','🐜|myre','🪰|flue','🐞|mariehøne'],'Hvilket dyr har <b>seks ben</b>?'],['har fire ben',['🐶|hund','🐸|frø','🦎|firben','🐮|ko'],'Hvilket dyr har <b>fire ben</b>?'],['har ingen ben',['🐟|torsk','🐬|delfin','🐍|snog','🐠|tropefisk'],'Hvilket dyr har <b>ingen ben</b>?'],['har to ben',['🐔|høne','🐧|pingvin','🦉|ugle','🦅|ørn'],'Hvilket dyr har <b>to ben</b>?']],'Hvad passer til dyret <b>{}</b>?'),
+  cats:Q3([['har seks ben',['🐝|bi','🐜|myre','🪰|flue','🐞|mariehøne'],'Hvilket dyr har <b>seks ben</b>?'],['har fire ben',['🐶|hund','🐸|frø','🦎|firben','🐮|ko'],'Hvilket dyr har <b>fire ben</b>?'],['har ingen ben',['🐟|torsk','🐬|delfin','🐍|snog','🐠|tropefisk'],'Hvilket dyr har <b>ingen ben</b>?'],['har to ben',['🐔|høne','🐧|pingvin','🦉|ugle','🦅|ørn'],'Hvilket dyr har <b>to ben</b>?']],'Hvad passer til <b>{}</b>?'),
   exps:[
    ['🎨','Du gemmer ti røde og ti grønne papirbolde i græsset, og din ven leder efter dem. Hvilke bolde tror du, din ven finder først?','De røde','De grønne','Det er lige mange','Ingen af dem','De grønne bolde ligner græsset. Hvad kalder man det, når et dyr ligner sine omgivelser?','Kamuflage','Dvale','Trækfugl','Overvintring'],
    ['🪶','Du drypper vand på en fjer og på et stykke stof. Hvad tror du, der sker?','Vandet preller af fjeren og suges ind i stoffet','Vandet suges ind i fjeren og preller af stoffet','Vandet suges ind i begge dele','Vandet bliver til is på fjeren','Fjerene har et tyndt lag fedt, som vand preller af. Hvem har glæde af det?','En and, der svømmer','En myre, der kravler','En sten på stranden','En fisk i vandet'],
@@ -1937,7 +1942,7 @@ part({p:2,e:'🌲',skill:'ndyr',
    [2,'🦇|Hvor sover en flagermus om dagen?','I en hule eller et hult træ','I en rede på en høj skorsten','På en mark','I en have'],
    [2,'🕳️|Hvor bor en muldvarp?','Under jorden','I et træ','Oppe i luften','På et tag'],
    [2,'🦔|Hvor sover et pindsvin om vinteren?','Under blade og kviste','I en rede i et træ','På en mark','På et tag']]],
-  cats:Q3([['skoven',['🦊|ræv','🦌|rådyr','🦉|ugle','🦡|grævling'],'Hvilket dyr hører hjemme i <b>skoven</b>?'],['søen',['🐸|frø','🐸|haletudse','🐟|gedde','🐟|aborre'],'Hvilket dyr hører hjemme i <b>søen</b>?'],['havet',['🐋|hval','🐟|torsk','🐬|delfin','🐙|blæksprutte'],'Hvilket dyr hører hjemme i <b>havet</b>?'],['bondegården',['🐄|ko','🐑|får','🐖|gris','🐔|høne'],'Hvilket dyr hører hjemme på <b>bondegården</b>?']],'Hvor hører dyret <b>{}</b> hjemme?'),
+  cats:Q3([['skoven',['🦊|ræv','🦌|rådyr','🦉|ugle','🦡|grævling'],'Hvilket dyr hører hjemme i <b>skoven</b>?'],['søen',['🐸|frø','🐸|haletudse','🐟|gedde','🐟|aborre'],'Hvilket dyr hører hjemme i <b>søen</b>?'],['havet',['🐋|hval','🐟|torsk','🐬|delfin','🐙|blæksprutte'],'Hvilket dyr hører hjemme i <b>havet</b>?'],['bondegården',['🐄|ko','🐑|får','🐖|gris','🐔|høne'],'Hvilket dyr hører hjemme på <b>bondegården</b>?']],'Hvor hører <b>{}</b> hjemme?'),
   exps:[
    ['🐌','Du lægger en våd og en tør klud i haven om aftenen. Om morgenen kigger du under dem. Hvor tror du, der er flest snegle?','Under den våde klud','Under den tørre klud','Det er lige mange','Der er slet ingen','Sneglene kravlede ind under noget vådt. Hvorfor?','De skal ikke tørre ud','De vil se på stjernerne','De vil have kage','De vil lave rede af kluden'],
    ['🐦','Du hænger et foderbræt op i haven og kigger i ti minutter. Hvilke dyr tror du kommer?','Små fugle','Elefanter','Delfiner','Løver','Fuglene kommer til foderbrættet om vinteren. Hvorfor?','Der er mindre mad i naturen','De vil gerne ses af mennesker','De skal sove i brættet','De skal skifte fjer'],
@@ -1995,7 +2000,7 @@ part({p:2,e:'🌲',skill:'ndyr',
    [3,'Hvad kan vi gøre for at hjælpe dyr i haven?','Sætte et insekthotel og fuglefoder op','Slå al græsset ned hver dag','Fælde alle buske','Klippe hækken helt ned, mens fuglene har unger'],
    [3,'Hvorfor flytter nogle fugle sydpå om efteråret?','De finder mere mad og varme','De vil gerne se andre landes byer','De glemte deres rede','De er bange for fjer'],
    [3,'Hvorfor er et hult træ et godt sted for en ugle?','Det giver skjul og et sted til reden','Det gynger, så uglen lettere falder i søvn','Det giver salt','Det giver sand']]],
-  cats:Q3([['dyr, der svømmer',['🐟|sild','🐟|laks','🐬|delfin','🐋|hval'],'Hvilket dyr lever i vand og <b>svømmer</b>?'],['dyr, der flyver',['🦅|ørn','🦇|flagermus','🦋|sommerfugl','🐝|bi'],'Hvilket dyr kan <b>flyve</b>?'],['dyr, der går på fire ben',['🐶|hund','🐴|hest','🐮|ko','🦊|ræv'],'Hvilket dyr <b>går på fire ben</b>?'],['dyr, der kravler',['🐛|larve','🐌|snegl','🪱|regnorm','🐜|myre'],'Hvilket lille dyr <b>kravler</b> på jorden?']],'Hvilken gruppe passer dyret <b>{}</b> bedst i?'),
+  cats:Q3([['dyr, der svømmer',['🐟|sild','🐟|laks','🐬|delfin','🐋|hval'],'Hvilket dyr lever i vand og <b>svømmer</b>?'],['dyr, der flyver',['🦅|ørn','🦇|flagermus','🦋|sommerfugl','🐝|bi'],'Hvilket dyr kan <b>flyve</b>?'],['dyr, der går på fire ben',['🐶|hund','🐴|hest','🐮|ko','🦊|ræv'],'Hvilket dyr <b>går på fire ben</b>?'],['dyr, der kravler',['🐛|larve','🐌|snegl','🪱|regnorm','🐜|myre'],'Hvilket lille dyr <b>kravler</b> på jorden?']],'Hvilken gruppe passer <b>{}</b> bedst i?'),
   exps:[
    ['💧','Du lægger to våde klude ud på en solskinsdag: den ene i skyggen og den anden i solen. Hvilken bliver tør først?','Kluden i solen','Kluden i skyggen','De bliver lige hurtigt tørre','Ingen af dem bliver tør','Kluden i solen blev tør først. Hvorfor søger snegle skyggen og det fugtige?','De tørrer let ud i solen','De elsker at blive tørre','De kan kun leve i ørkenen','De spiser skygger'],
    ['🪲','Du lægger et stykke træ i skoven og kigger under det efter en uge. Hvad tror du, du finder?','Små dyr som biller og snegle','Store dyr som elefanter','Store dyr som bjørne og løver','Ingen dyr kan bo i skoven','Under træet er der fugtigt og mørkt. Hvad får dyrene derfra?','Skjul og fugt','Lys og varme','Kun salt','Kun sne'],
@@ -2033,7 +2038,7 @@ part({p:3,e:'🐣',skill:'ndyr',
    [2,'🦋|Hvad kommer ud af et sommerfugleæg?','En larve','En fisk','En kylling','En haletudse'],
    [2,'🥚|Hvilket dyr kommer ud af et hønseæg?','En kylling','En kalv','En killing','Et lam'],
    [2,'🍼|Hvad drikker pattedyrs unger først?','Mælk fra deres mor','Saft fra en flaske','Vand fra en sø','Kakao']]),
-  emo:EQ([['🐔','kylling'],['🐶','hvalp'],['🐱','killing'],['🐮','kalv'],['🐑','lam'],['🐴','føl'],['🦆','ælling'],['🐸','haletudse'],['🦋','larve'],['🐖','pattegris'],['🐐','kid']],'Hvad hedder dyrets unge?','Hvilket dyr får <b>{}</b> som unge?','Sig først, hvad dyret hedder. Hvad kalder man dets unge?','Sig ungens navn højt. Hvem er dens mor?'),
+  emo:EQ([['🐔','kylling'],['🐶','hvalp'],['🐱','killing'],['🐮','kalv'],['🐑','lam'],['🐴','føl'],['🦆','ælling'],['🐸','haletudse'],['🦋','larve'],['🐖','pattegris'],['🐐','kid']],'Hvad hedder dyrets unge?','Hvilket dyr er mor til <b>{}</b>?','Sig først, hvad dyret hedder. Hvad kalder man dets unge?','Sig ungens navn højt. Hvilket stort dyr ligner den?'),
   def:H('Tænk på et dyr, der passer til ordet.',[
    [1,'Hvad kalder man en kats unge?','Killing','Hvalp','Kalv','Ælling'],
    [1,'Hvad kalder man et æg, der er ved at blive til en kylling?','Et rugeæg','Et påskeæg','En kage','En bold'],
@@ -2102,7 +2107,7 @@ part({p:3,e:'🐣',skill:'ndyr',
    [3,'Hvad er forskellen på dvale og at trække sydpå?','Dvale er søvn, og at trække er at flytte','Dvale er en slags mad, og at trække er en leg','Dvale er at flyve','At trække er at sove'],
    [3,'Hvorfor sover bier ikke i dvale?','De holder varmen sammen i bistadet','De kan ikke sove','De flyver til Afrika om efteråret','De er altid sultne'],
    [3,'Hvilket dyr kan du se hele vinteren i haven?','Solsort','Stork','Svale','Frø']]],
-  cats:Q3([['lægger æg på land',['🐔|høne','🦉|ugle','🐢|skildpadde','🦋|sommerfugl'],'Hvilket dyr <b>lægger æg på land</b>?'],['lægger æg i vand',['🐸|frø','🐟|torsk','🐟|laks','🐠|tropefisk'],'Hvilket dyr <b>lægger æg i vand</b>?'],['føder unger på land',['🐶|hund','🐮|ko','🐱|kat','🦔|pindsvin'],'Hvilket dyr <b>føder unger på land</b>?'],['føder unger i havet',['🐬|delfin','🐋|hval','🐳|blåhval','🐬|marsvin'],'Hvilket dyr <b>føder unger i havet</b>?']],'Hvad passer til dyret <b>{}</b>?'),
+  cats:Q3([['lægger æg på land',['🐔|høne','🦉|ugle','🐢|skildpadde','🦋|sommerfugl'],'Hvilket dyr <b>lægger æg på land</b>?'],['lægger æg i vand',['🐸|frø','🐟|torsk','🐟|laks','🐠|tropefisk'],'Hvilket dyr <b>lægger æg i vand</b>?'],['føder unger på land',['🐶|hund','🐮|ko','🐱|kat','🦔|pindsvin'],'Hvilket dyr <b>føder unger på land</b>?'],['føder unger i havet',['🐬|delfin','🐋|blåhval','spækhugger','kaskelothval'],'Hvilket dyr <b>føder unger i havet</b>?']],'Hvad passer til <b>{}</b>?'),
   exps:[
    ['🥚','Du lægger et rugeæg i en varm kasse og et i en kold kasse (en voksen styrer det). Hvilket æg kan blive til en kylling?','Det i den varme kasse','Det i den kolde kasse','Begge to','Ingen af dem','Ægget skal holdes varmt. Hvem sørger for det i naturen?','Hønen, der sidder på det','Månen, der lyser på det om natten','Vinden','Solen alene'],
    ['🐛','Du ser på billeder af en sommerfugls liv. Hvilket trin kommer lige efter larven?','Puppen','Ægget','Sommerfuglen','Haletudsen','Larven bliver en puppe. Hvorfor kalder man det en forvandling?','Kroppen ændrer sig meget','Larven bliver bare større','Larven skifter navn','Larven flytter'],
@@ -2140,7 +2145,7 @@ part({p:4,e:'🌱',skill:'ndyr',
    [2,'🍂|Hvad sker der med mange træers blade om efteråret?','De falder af','De bliver til sne','De flyver sydpå','De bliver til frugter'],
    [2,'🌲|Hvilket træ har nåle i stedet for blade?','Gran','Eg','Bøg','Æble'],
    [2,'🌷|Hvad kommer efter blomsten på en plante?','Frø eller frugt','En fisk','En sten','Nåle eller kogler']]),
-  emo:[['🌸','blomst'],['🌳','træ'],['🍃','blad'],['🌰','nød'],['🌱','spire'],['🥕','gulerod'],['🍎','æble'],['🌽','majs'],['🍅','tomat'],['🌻','solsikke'],['🍄','svamp'],['🌲','gran']],
+  emo:[['🌸','blomst'],['🌳','træ'],['🍁','blad'],['🌰','nød'],['🌱','spire'],['🥕','gulerod'],['🍎','æble'],['🌽','majs'],['🍅','tomat'],['🌻','solsikke'],['🍄','svamp'],['🌲','gran']],
   def:H('Tænk på planten og dens dele.',[
    [1,'Hvad er et <b>frø</b>?','Noget, en ny plante kan vokse af','Noget, en fisk spiser','Noget, man skriver med','Noget, en plante smider væk om natten'],
    [1,'Hvad gør <b>rødderne</b>?','Suger vand op og holder planten fast','Laver blomster','Fanger fisk','Fanger lys fra solen og laver planternes mad'],
@@ -2151,7 +2156,7 @@ part({p:4,e:'🌱',skill:'ndyr',
    [2,'Hvad er <b>frugt</b>?','Den del, der gemmer frøene, fx et æble','Et grønt blad','Den del, der suger vand op af jorden','En stilk'],
    [2,'Hvad er et <b>bær</b>?','En lille saftig frugt, fx et jordbær','En stor sten','Et slags blad','En rod, man kan spise, fx en gulerod']]),
   oev:[W('n1_4B_o0',N.plantBehov,'Tænk på en plante, du har set. Hvad har den på sig, og hvad skal den have?'),W('n1_4B_o1',N.livscyklus,'Tænk på, hvad der kommer først, og hvad der kommer bagefter.'),W('n1_4B_o2',N.plantDel,'Tænk på, om det vokser nede i jorden eller oppe i luften.')],
-  cats:Q3([['roden',['🥕|gulerod','🌱|radise','🍠|rødbede','🥕|pastinak'],'Hvor er det <b>roden</b>, vi spiser?'],['frugten',['🍎|æble','🍅|tomat','🍓|jordbær','🥒|agurk'],'Hvor er det <b>frugten</b>, vi spiser?'],['bladene',['🥬|salat','🌿|spinat','🥬|grønkål','🌱|persille'],'Hvor er det <b>bladene</b>, vi spiser?'],['frøene',['🫛|ærter','🌾|hvede','🌽|majs','🌻|solsikkekerner'],'Hvor er det <b>frøene</b>, vi spiser?']],'Hvilken del spiser vi af <b>{}</b>?'),
+  cats:Q3([['roden',['🥕|gulerod','🌱|radise','🍠|rødbede','🥕|pastinak'],'Hvor er det <b>roden</b>, vi spiser?'],['frugten',['🍎|æble','🍅|tomat','🍓|jordbær','🥒|agurk'],'Hvor er det <b>frugten</b>, vi spiser?'],['bladene',['🥬|salat','🥬|spinat','🥬|grønkål','🌿|persille'],'Hvor er det <b>bladene</b>, vi spiser?'],['frøene',['🫛|ærter','🌾|hvede','🌽|majs','🌻|solsikkekerner'],'Hvor er det <b>frøene</b>, vi spiser?']],'Hvilken del spiser vi af <b>{}</b>?'),
   exps:[
    ['🌰','Du lægger en bønne i fugtig jord i et bæger og stiller det på et vindue. Hvad tror du, der sker efter nogle dage?','Der kommer en lille spire','Bønnen bliver til en sten','Bønnen bliver til en fugl','Der sker ikke noget som helst','Bønnen får vand og varme. Hvad kommer først op?','Roden og så spiren','Blomsten','Frugten','Et blad med frugter'],
    ['💧','Du har to planter. Den ene får vand hver dag, den anden får ikke noget. Hvad sker der efter en uge?','Den uden vand visner','Den uden vand vokser mest','De bliver begge til sten','Begge bliver blå','Planten uden vand visner. Hvorfor?','Planter har brug for vand','Planter vil have mælk','Planter vil helst stå i skygge','Planter er bange for lys'],
@@ -2203,19 +2208,19 @@ part({p:4,e:'🌱',skill:'ndyr',
    [3,'Hvor kommer frøene fra på en blomst?','Fra blomsten, efter bierne har været der','Fra rødderne','Fra jorden alene','Fra bladene, når de falder ned om efteråret']],[
    [2,'Hvilken del af planten spiser vi, når vi spiser en gulerod?','Roden','Blomsten','Frøene','Stilken'],
    [2,'Hvilken del spiser vi, når vi spiser salat?','Bladene','Roden','Frugten','Frøene'],
-   [2,'Hvilken del spiser vi, når vi spiser broccoli?','Blomsten','Stilkene','Bladene','Frøene'],
+   [2,'Hvilken del spiser vi, når vi spiser broccoli?','Blomsten','Rødderne','Bladene','Frøene'],
    [3,'Hvilken del spiser vi, når vi spiser ærter?','Frøene','Roden','Blomsten','Stilken'],
    [3,'Hvilken del spiser vi, når vi spiser rabarber?','Stilkene','Rødderne','Frøene','Blomsten'],
    [3,'Hvilken del er en tomat?','En frugt med frø','En rod med blade','Et blad','En stilk'],
    [3,'Hvad bruger vi hvedekorn til?','Mel til brød','Saft til at drikke','Mælk','Sten']]],
-  cats:Q3([['løvtræer',['🌳|eg','🌳|bøg','🌳|birk','🍎|æbletræ'],'Hvad er et <b>løvtræ</b>?'],['nåletræer',['🌲|gran','🌲|fyr','🌲|ædelgran','🌲|lærk'],'Hvad er et <b>nåletræ</b>?'],['dele under jorden',['🥕|gulerod','🥔|kartoffel','🧅|løg','🌱|rødder'],'Hvilken plantedel sidder <b>nede i jorden</b>?'],['dele over jorden',['🍃|blad','🌸|blomst','🌿|stilk','🍎|frugt'],'Hvilken plantedel sidder <b>over jorden</b>?']]),
+  cats:Q3([['løvtræer',['🌳|eg','🌳|bøg','🌳|birk','🍎|æbletræ'],'Hvad er et <b>løvtræ</b>?'],['nåletræer',['🌲|gran','🌲|fyrretræ','🌲|ædelgran','🌲|lærketræ'],'Hvad er et <b>nåletræ</b>?'],['dele under jorden',['🥕|gulerod','🥔|kartoffel','🌱|radise','🌱|rødder'],'Hvilken plantedel sidder <b>nede i jorden</b>?',['løvtræer','nåletræer']],['dele over jorden',['🍁|blad','🌸|blomst','🌿|stilk','🍎|frugt'],'Hvilken plantedel sidder <b>over jorden</b>?',['løvtræer','nåletræer']]]),
   exps:[
    ['🌱','Du sætter to bønner i jord. Den ene står i lyset, og den anden i en mørk skuffe. Begge får vand. Hvad tror du, der sker?','Bønnen i lyset bliver grøn og stærk','Bønnen i lyset visner','Bønnen i skuffen bliver høj og mørkegrøn','Ingen af dem vokser','Bønnen i skuffen er bleg og svag. Hvad mangler den?','Lys','Is','Sand','Salt'],
    ['🌿','Du sætter en hvid blomst i vand med blå farve. Hvad tror du, der sker efter en dag?','Blomsten får blå ender','Blomsten bliver rød','Blomsten bliver til sten','Blomsten falder sammen med det samme','Farven er suget op gennem stilken. Hvad viser det?','At vand kan stige op gennem planten','At blomster elsker farver','At blade kan skifte farve om natten','At stilken er tom'],
    ['🌰','Du lægger tre frø i en våd serviet og tre i en tør. Hvilke frø spirer først?','De i den våde serviet','De i den tørre serviet','De spirer lige hurtigt','Ingen spirer','Frø spirer, når de får vand. Hvad kalder vi det, vi gættede før?','En forudsigelse','En fejl','En konklusion på forsøget','Et træ'],
    ['📏','Du måler din bønneplante hver anden dag og skriver tallene i en tabel. Hvad kan tabellen vise?','Hvor meget planten vokser','Hvor mange fisk der er','Hvor tung potten er blevet','Hvem der har fødselsdag','Planten voksede mest første uge. Hvad kan det betyde?','Den fik lys og vand','Den var bange','Den ville flyve','Den fik for lidt vand']],
   af:{t:'planter i skolehaven',tab:true,rows:[['🌷','tulipaner'],['🌻','solsikker'],['🥕','gulerødder'],['🥬','salathoveder'],['🌹','roser']]},
-  gaade:H('Tænk på, om planten har nåle, blade eller blomster.',[
+  gaade:H('Tænk på, hvilken plante eller hvilken del af planten der taler.',[
    [2,'Jeg er en høj plante med gule kronblade og et stort hoved med mange kerner. Hvem er jeg?','Solsikke','Gran','Salat','Radise'],
    [2,'Jeg er et træ, som beholder mine nåle hele året. Hvem er jeg?','Gran','Bøg','Eg','Birk'],
    [3,'Jeg lokker bier med duft og farve. Hvad er jeg?','Blomst','Sten','Rod','Stamme'],
@@ -2235,15 +2240,15 @@ part({p:5,e:'🍂',skill:'njord',
  B:{
   opd:H('Tænk på, hvad du ser og gør i årstiden.',[
    [1,'🌸|Hvilken årstid kommer efter vinteren?','Forår','Sommer','Efterår','Jul'],
-   [1,'☀️|Hvilken årstid er der oftest varmest?','Sommer','Vinter','Forår','Efterår'],
+   [1,'☀️|I hvilken årstid er det oftest varmest?','Sommer','Vinter','Forår','Efterår'],
    [1,'🍂|I hvilken årstid falder bladene af træerne?','Efterår','Sommer','Forår','Vinter'],
-   [1,'☃️|Hvilken årstid er det koldest?','Vinter','Sommer','Efterår','Forår'],
+   [1,'☃️|I hvilken årstid er det koldest?','Vinter','Sommer','Efterår','Forår'],
    [1,'🏖️|Hvad gør vi tit om sommeren?','Bader i havet','Kælker','Løber på skøjter','Bygger snemænd'],
    [1,'⛄|Hvad kan vi bygge, når der er sne?','En snemand','Et sandslot','En blomst','En svømmehal'],
    [1,'🌰|Hvad samler vi om efteråret?','Kastanjer','Jordbær','Påskeæg','Muslinger'],
    [2,'📅|Hvor mange årstider er der?','Fire','Tre','To','Seks'],
    [2,'🎄|I hvilken måned er det jul?','December','Oktober','Marts','August'],
-   [2,'🐣|Hvilken årstid får mange dyr unger?','Forår','Vinter','Efterår','Nat'],
+   [2,'🐣|I hvilken årstid får mange dyr unger?','Forår','Vinter','Efterår'],
    [2,'🌅|Hvornår er dagene længst i Danmark?','Om sommeren','Om vinteren','Om efteråret','Om foråret']]),
   emo:[['☀️','sol'],['🍂','visne blade'],['❄️','snefnug'],['🌙','måne'],['⛄','snemand'],['🌈','regnbue'],['🎃','græskar'],['🏖️','strand'],['🌷','tulipan'],['🌰','kastanje'],['🎄','juletræ']],
   def:H('Tænk på, hvad du ser og gør i den årstid eller tid.',[
@@ -2312,7 +2317,7 @@ part({p:5,e:'🍂',skill:'njord',
    [3,'Hvad kan man se i skoven om foråret?','Nye blade og blomster','Kun nøgne grene med sne','Kun gule blade','Kun mørke nætter'],
    [3,'Hvad sker der med træerne om efteråret?','Bladene skifter farve og falder af','Der kommer sne på alle blade','De bliver til sten','De får nye knopper og grønne blade'],
    [3,'Hvorfor sover nogle dyr om vinteren?','Der er lidt mad, og det er koldt','De er trætte af sommeren','De skal gemme sig for den varme sol','De er bange for blomster']]],
-  cats:Q3([['om morgenen',['🌅|solopgang','🥣|morgenmad','🐓|hanegal','⏰|vækkeur'],'Hvad hører til <b>om morgenen</b>?'],['om natten',['🌙|månelys','⭐|stjerner','😴|søvn','🦉|en vågen ugle'],'Hvad hører til <b>om natten</b>?'],['varme dage',['🏖️|strand','🍦|isvaffel','🩳|shorts','🏊|badning'],'Hvad passer til <b>varme dage</b>?'],['kolde dage',['⛄|snemand','🧤|vanter','🧣|halstørklæde','🛷|kælk'],'Hvad passer til <b>kolde dage</b>?']],'Hvad passer bedst til <b>{}</b>?'),
+  cats:Q3([['om morgenen',['🌅|solopgang','🥣|morgenmad','🐓|hanegal','⏰|vækkeur'],'Hvad passer bedst til <b>morgenen</b>?'],['om natten',['🌙|månelys','⭐|stjerner','😴|søvn','🦉|en vågen ugle'],'Hvad passer bedst til <b>natten</b>?'],['på varme dage',['🏖️|en strandtur','🍦|isvaffel','🩳|shorts','🏊|badning'],'Hvad passer til <b>varme dage</b>?'],['på kolde dage',['⛄|snemand','🧤|vanter','🧣|halstørklæde','🛷|kælk'],'Hvad passer til <b>kolde dage</b>?']],'Hvornår passer <b>{}</b> bedst?'),
   exps:[
    ['📏','Du sætter en pind i jorden og måler skyggen om morgenen, ved frokost og om eftermiddagen. Hvornår er skyggen kortest?','Ved frokost','Om morgenen','Om eftermiddagen','Den er altid lige lang','Skyggen er kortest, når solen står højt. Hvorfor ændrer skyggen sig?','Solen flytter sig på himlen','Skyggen bliver slidt af lyset','Jorden bliver tykkere','Vinden skubber skyggen'],
    ['🔦','Du lyser på en klods med en lommelygte. Først fra oven og så fra siden. Hvornår er skyggen længst?','Når lyset kommer fra siden','Når lampen er slukket','Når lyset kommer oppe fra loftet','Der kommer ingen skygge','Når lyset kommer lavt fra siden, bliver skyggen lang. Hvad ligner det?','Solen tidligt om morgenen','Solen midt på dagen','Midt om natten','Lampen i loftet lige over dig'],
@@ -2361,7 +2366,7 @@ part({p:6,e:'🌧️',skill:'njord',
    [2,'Hvad er en <b>storm</b>?','Meget kraftig vind','Svag vind','Lidt regn','Mange små snefnug'],
    [2,'Hvad betyder <b>skyet</b>?','Der er mange skyer på himlen','Der er ingen skyer','Det regner altid','Himlen er blå fra morgen til aften']]),
   oev:[W('n1_6B_o0',N.vandTilstand,'Tænk på, om det er varmt eller koldt, og hvad vand gør i varme og kulde.'),W('n1_6B_o1',N.vejrEmoji,'Se på billedet. Hvordan er vejret?'),W('n1_6B_o2',N.toej,'Tænk på, hvad du ville have på uden for, og hvad der holder dig tør eller varm.')],
-  cats:Q3([['sommertøj',['👙|badetøj','🩳|shorts','🧢|kasket','😎|solbriller'],'Hvad er godt at have på <b>om sommeren</b>?'],['ting til regnvejr',['☂️|paraply','🥾|gummistøvler','🧥|regnjakke','👖|regnbukser'],'Hvad er godt at have <b>i regnvejr</b>?'],['vintertøj',['🧤|vanter','🧣|halstørklæde','🧥|flyverdragt','🧶|strikhue'],'Hvad er godt at have på <b>i frostvejr</b>?'],['ting, der viser vejret',['🌡️|termometer','🪣|regnmåler','🎏|vindpose','🐓|vejrhane'],'Hvad kan <b>vise os vejret</b>?']]),
+  cats:Q3([['ting til sommer',['👙|badetøj','🩳|shorts','🧢|kasket','😎|solbriller'],'Hvad er godt at have på <b>om sommeren</b>?'],['ting til regnvejr',['☂️|paraply','gummistøvler','regnjakke','regnbukser'],'Hvad er godt at have <b>i regnvejr</b>?'],['vintertøj',['🧤|vanter','🧣|halstørklæde','flyverdragt','🧦|uldsokker'],'Hvad er godt at have på <b>i frostvejr</b>?'],['ting, der viser vejret',['🌡️|termometer','regnmåler','vindpose','vejrhane'],'Hvad kan <b>vise os vejret</b>?']]),
   exps:[
    ['🧊','Du sætter en isterning i en skål i solen og en i skygge. Hvilken tror du smelter først?','Den i solen','Den i skyggen','De smelter lige hurtigt','Ingen af dem smelter','Isen i solen smeltede hurtigst. Hvorfor?','Solen gør den varm','Solen gør den kold','Solen gør den hård','Solen blæser på den'],
    ['💧','Du sætter en skål med vand i fryseren natten over (med en voksen). Hvad tror du, du ser om morgenen?','Vandet er blevet til is','Vandet er varmt','Skålen er tom','Vandet er blevet til sand','Vandet frøs. Hvorfor?','Det er koldt nok i fryseren','Det er varmt i fryseren','Der er for lidt lys i fryseren','Der er sne i fryseren'],
@@ -2419,13 +2424,13 @@ part({p:6,e:'🌧️',skill:'njord',
    [3,'Hvad gør bønder, når der er tørke?','Vander markerne','Slukker for solen','Bygger snemænd','Samler is'],
    [3,'Hvad gør vi, når vejret er stormfuldt?','Bliver indendørs og er forsigtige','Går en lang tur nede ved havet','Cykler hurtigt','Går ud på en bro'],
    [3,'Hvorfor skal man bruge hjelm og lys på cyklen, når det er mørkt og regner?','Så man kan ses og er sikker','Så cyklen ikke bliver våd af regnen','Så regnen forsvinder','Så man er hurtigere']]],
-  cats:Q3([['fast form',['🧊|is','🪨|sten','🪵|træ','🧱|mursten'],'Hvad er i <b>fast form</b>?'],['flydende form',['💧|vand','🥛|mælk','🧃|saft','🍯|honning'],'Hvad er i <b>flydende form</b>?'],['luftart',['♨️|vanddamp','💨|luft','🎈|helium','🌬️|vind'],'Hvad er en <b>luftart</b>?']],'Hvilken form har <b>{}</b>?'),
+  cats:Q3([['fast form',['🧊|is','🪨|sten','🪵|brændeknude','🧱|mursten'],'Hvad er i <b>fast form</b>?'],['flydende form',['💧|vand','🥛|mælk','🧃|saft','🍯|honning'],'Hvad er i <b>flydende form</b>?'],['luftart',['♨️|vanddamp','💨|luft','🎈|luften i en ballon','🌬️|vind'],'Hvad er en <b>luftart</b>?']],'Hvilken form har <b>{}</b>?'),
   exps:[
    ['🧊','Du lægger en isterning i en varm og en kold skål med vand. Hvilken smelter hurtigst?','Den i det varme vand','Den i det kolde vand','De smelter lige hurtigt','Ingen smelter','Isen i det varme vand smeltede først. Hvorfor?','Varme får is til at smelte hurtigere','Kulde får is til at smelte hurtigere','Kulde gør is varm','Vand gør is til sand'],
-   ['🥛','Du fylder to bægre med vand. Det ene sætter du i fryseren, og det andet står på bordet. Hvad tror du, der sker?','Vandet i fryseren bliver til is','Vandet på bordet bliver til damp','Ingen af dem bliver til is','Vandet på bordet bliver til is','Vand fryser, når det er koldt nok. Hvad sker der med isen, når den kommer ud i stuen?','Den smelter','Den bliver koldere','Den bliver til sand','Den bliver til sne'],
+   ['🥛','Du fylder to bægre med vand. Det ene sætter du i fryseren, og det andet står på bordet. Hvad tror du, der sker?','Vandet i fryseren bliver til is','Vandet på bordet begynder at koge','Ingen af dem bliver til is','Vandet på bordet bliver til is','Vand fryser, når det er koldt nok. Hvad sker der med isen, når den kommer ud i stuen?','Den smelter','Den bliver koldere','Den bliver til sand','Den bliver til sne'],
    ['♨️','Du ser på en gryde med kogende vand sammen med en voksen. Hvad tror du, der stiger op?','Damp','Sne','Sand','Is','Vandet er blevet så varmt, at det bliver til damp. Hvad er damp?','Vand som luftart','Vand som grus','Vand som sand','Vand som sne'],
    ['🌧️','Du sætter en bøtte ud i regnvejr og måler vandet med en lineal efter en dag. Hvad tror du, du kan se?','Der er regnvand i bøtten','Der er sne i bøtten','Der er sand i bøtten','Bøtten er tom, selv i regn','Du kan se, hvor meget det har regnet. Hvad kalder man det, du har lavet?','En måling','Et gæt','En gåde','En historie']],
-  af:{t:'vejret i et halvt år',tab:true,sum:false,rows:[['☀️','varme dage'],['🌧️','regndage'],['❄️','frostdage'],['💨','stormdage'],['☁️','overskyede dage']]},
+  af:{t:'vejret i en måned',tab:true,mx:8,sum:false,rows:[['☀️','solskinsdage'],['🌧️','regndage'],['❄️','frostdage'],['💨','blæsende dage'],['☁️','overskyede dage']]},
   gaade:H('Tænk på vandets former og på vejret.',[
    [2,'Jeg er vand, der er blevet fast, fordi det er koldt. Hvad er jeg?','Is','Damp','Regn','Tåge'],
    [2,'Jeg er vand, der er blevet til en luftart, fordi det er varmt. Hvad er jeg?','Damp','Is','Sne','Vandpyt'],
@@ -2522,11 +2527,11 @@ part({p:7,e:'🧍',skill:'nkrop',
    [2,'Hvilken sans bruger du til at opdage, at en citron er sur?','Smagssansen','Synssansen','Følesansen','Høresansen'],
    [3,'Hvilken sans bruger du, når du hører en brandalarm?','Høresansen','Synssansen','Smagssansen','Følesansen'],
    [3,'Hvilken sans bruger du, når du ser et billede?','Synssansen','Høresansen','Lugtesansen','Smagssansen'],
-   [3,'Hvilken sans advarer dig, hvis maden er brændt?','Lugtesansen','Følesansen','Synssansen','Høresansen'],
+   [3,'Maden brænder på i køkkenet, og du er i et andet rum. Hvilken sans advarer dig først?','Lugtesansen','Følesansen','Synssansen','Smagssansen'],
    [3,'Hvorfor er sanserne vigtige?','De fortæller os, hvad der sker omkring os','De gør os sultne','De gør os trætte','De holder kroppen varm hele vinteren igennem'],
    [3,'Hvad sker der, hvis du lukker øjnene?','Du kan ikke bruge synet, men de andre sanser virker','Alle sanser stopper','Du mister høresansen','Du kan ikke høre noget, før du åbner øjnene igen'],
    [3,'Hvorfor skal man passe på sine ører ved høj musik?','Høj lyd kan skade høresansen','Musik gør ørerne store','Musik gør dem kolde','Høj musik kan give ondt i tænderne']]],
-  cats:Q3([['dele, vi sanser med',['👁️|øjne','👂|ører','👃|næse','🖐️|hud'],'Hvad <b>sanser</b> vi med?'],['organer inde i kroppen',['❤️|hjerte','🫁|lunger','🧠|hjerne','🍽️|mave'],'Hvilket <b>organ</b> sidder <b>inde i</b> kroppen?'],['ting, der lyser',['☀️|solen','💡|lampe','⭐|stjerne','🕯️|stearinlys'],'Hvad <b>lyser</b>?'],['lyde',['🔔|klokkeklang','🐶|hundegøen','🎵|sang','⛈️|torden'],'Hvad er en <b>lyd</b>?']]),
+  cats:Q3([['dele, vi sanser med',['👁️|øjne','👂|ører','👃|næse','🖐️|hud'],'Hvad <b>sanser</b> vi med?'],['organer inde i kroppen',['❤️|hjerte','🫁|lunger','🧠|hjerne','mave'],'Hvilket <b>organ</b> sidder <b>inde i</b> kroppen?'],['ting, der lyser',['☀️|solen','💡|lampe','⭐|stjerne','🕯️|stearinlys'],'Hvad <b>lyser</b>?'],['lyde',['🔔|klokkeklang','🐶|hundegøen','🎵|sang','⛈️|torden'],'Hvad er en <b>lyd</b>?']]),
   exps:[
    ['❤️','Du sidder stille og mærker din puls i et minut. Så hopper du 20 gange og mærker igen. Hvornår tror du, pulsen er hurtigst?','Efter du har hoppet','Lige når du er vågnet om morgenen','Den er altid ens','Pulsen forsvinder','Pulsen er hurtigere efter motion. Hvorfor?','Musklerne har brug for mere ilt','Hjertet er bange','Hjertet vil lege','Musklerne har brug for mere mad'],
    ['🫁','Du lægger en hånd på maven og trækker vejret langsomt ind og ud. Hvad tror du, der sker med maven?','Den hæver sig, når du trækker vejret ind','Den bliver mindre, når du trækker vejret ind','Den forsvinder','Den bliver helt stille','Lungerne fyldes med luft. Hvad er det, der kommer ind?','Luft med ilt','Damp fra maven','Vand','Sand'],
@@ -2575,7 +2580,7 @@ part({p:8,e:'🍎',skill:'nkrop',
    [2,'Hvad er <b>energi</b>?','Kraft til at bevæge sig og tænke','En slags sne','En slags dyr','En pose til at bære mad hjem i'],
    [2,'Hvad betyder <b>motion</b>?','At bevæge kroppen, så den bliver stærk','At sidde stille','At spise meget, så man bliver mæt','At se tv']]),
   oev:[W('n1_8B_o0',N.sund,'Tænk på, hvad der er godt for din krop og dit helbred.'),W('n1_8B_o1',N.taender,'Tænk på, hvordan man passer på sine tænder.'),W('n1_8B_o2',N.sund,'Tænk på, hvad der er godt for din krop og dit helbred.')],
-  cats:Q3([['mad med fuldkorn',['🍞|rugbrød','🥣|havregryn','🥖|fuldkornsbolle','🍝|fuldkornspasta'],'Hvad er <b>mad med fuldkorn</b>?'],['usundt, hvis man får meget',['🍬|slik','🍰|kage','🍟|pomfritter','🥤|sodavand'],'Hvad er <b>usundt</b>, hvis man får meget af det?'],['gode vaner',['🪥|tandbørstning','🧼|håndvask','😴|søvn','🏃|motion'],'Hvad er en <b>god vane</b> hver dag?'],['frugt og grønt',['🍌|banan','🥦|broccoli','🍅|tomat','🍇|vindruer'],'Hvad hører til <b>frugt og grønt</b>?']]),
+  cats:Q3([['mad med fuldkorn',['🍞|rugbrød','🥣|havregryn','🥖|fuldkornsbolle','🍝|fuldkornspasta'],'Hvad er <b>mad med fuldkorn</b>?'],['usundt, hvis man får meget',['🍬|slik','🍰|kage','🍟|pomfritter','🥤|sodavand'],'Hvad er <b>usundt</b>, hvis man får meget af det?'],['gode vaner',['🪥|tandbørstning','🧼|håndvask','😴|søvn','🏃|motion'],'Hvad er en <b>god vane</b> hver dag?',['mad med fuldkorn','frugt og grønt']],['frugt og grønt',['🍌|banan','🥦|broccoli','🍅|tomat','🍇|vindruer'],'Hvad hører til <b>frugt og grønt</b>?']]),
   exps:[
    ['🧼','Du kigger på dine hænder og vasker dem så med sæbe og vand i 20 sekunder. Hvad sker der med snavs og bakterier?','De bliver skyllet væk','De sætter sig bedre fast','De bliver til sne','De bliver blå','Bakterier kan gøre os syge. Hvorfor vasker vi hænder, før vi spiser?','For at fjerne bakterier','For at få kolde hænder','For at gøre huden mørkere','For at blive tørstige'],
    ['🏃','Du tæller, hvor mange gange du kan hoppe på ét minut. Så hviler du og prøver igen. Hvad tror du, der sker, når du hopper meget?','Du bliver varm og forpustet','Du bliver kold og fryser','Du bliver til is','Du bliver usynlig','Du blev forpustet. Hvad gør kroppen, når du bruger dine muskler?','Hjertet slår hurtigere','Håret vokser','Hjertet holder en lang pause','Hjernen sover'],
@@ -2628,20 +2633,20 @@ part({p:8,e:'🍎',skill:'nkrop',
    [2,'Hvad sker der med hjertet, når du er i bevægelse?','Det slår hurtigere','Det stopper','Det bliver lille','Det slår langsommere'],
    [2,'Hvorfor bliver man varm, når man løber?','Musklerne arbejder og laver varme','Solen skinner altid','Man har for meget tøj','Musklerne holder pause og bliver bløde'],
    [3,'Hvad er godt at gøre efter motion?','Drikke vand og hvile','Spise slik','Gå ud i kulde uden tøj','Løbe videre i timer'],
-   [3,'Hvad kan man gøre for at passe på sine tænder?','Børste dem og spise lidt sukker','Spise masser af slik','Skylle munden i saft hver aften','Aldrig tage til tandlægen'],
+   [3,'Hvad kan man gøre for at passe på sine tænder?','Børste dem og kun spise lidt sukker','Spise slik mellem alle måltiderne','Skylle munden i saft hver aften','Aldrig tage til tandlægen'],
    [3,'Hvad kan for meget skærmtid gøre?','Gøre os trætte og urolige','Gøre os mætte','Gøre os hurtige','Give os stærkere muskler'],
    [3,'Hvad hjælper dig at falde i søvn?','Ro og ingen skærm før sengetid','En spændende film lige før sengetid','Høj støj','Meget lys'],
    [3,'Hvorfor er det godt at lege udenfor?','Frisk luft og bevægelse gør kroppen glad','Frisk luft gør, at man ikke behøver at spise','Så man bliver sulten','Så man ikke skal sove'],
    [3,'Hvad gør tandlægen?','Hjælper os med at have sunde tænder','Skærer håret','Giver os briller, når vi ser dårligt','Bager brød']]],
-  cats:Q3([['mad af korn',['🍞|rugbrød','🍝|pasta','🍚|ris','🥣|havregryn'],'Hvilken mad er <b>lavet af korn</b>?'],['mad med meget protein',['🥚|æg','🐟|fisk','🍗|kylling','🥜|nødder'],'Hvad har <b>meget protein</b>?'],['frugt og grønt',['🫑|peberfrugt','🥕|gulerod','🥦|broccoli','🍓|jordbær'],'Hvad hører til <b>frugt og grønt</b>?'],['skader tænderne',['🍬|slik','🥤|sodavand','🍭|slikkepind','🍫|chokolade'],'Hvad <b>skader tænderne</b>, hvis man får for meget?']]),
+  cats:Q3([['mad af korn',['🍞|rugbrød','🍝|pasta','🍚|ris','🥣|havregryn'],'Hvilken mad er <b>lavet af korn</b>?'],['mad med meget protein',['🥚|æg','🐟|fiskekød','🍗|kyllingekød','🥜|nødder'],'Hvad har <b>meget protein</b>?'],['frugt og grønt',['🫑|peberfrugt','🥕|gulerod','🥦|broccoli','🍓|jordbær'],'Hvad hører til <b>frugt og grønt</b>?'],['ting, der skader tænderne',['🍬|slik','🥤|sodavand','🍭|slikkepind','🍫|chokolade'],'Hvad <b>skader tænderne</b>, hvis man får for meget?']]),
   exps:[
    ['⏱️','Du måler din puls i 15 sekunder, mens du sidder, og igen lige efter du har løbet i 1 minut. Hvornår er pulsen højest?','Efter at have løbet','Lige når du er vågnet','Den er den samme','Den forsvinder','Pulsen steg, da du løb. Hvad betyder det?','Hjertet pumper mere blod til musklerne','Hjertet holder en pause, mens du løber','Hjertet er sultent','Hjertet er blevet lille'],
    ['🥤','Du lægger et stykke kridt af kalk i eddike og et i vand i et døgn med en voksen. Hvad tror du, der sker?','Kridtet i eddike får bobler og bliver blødt','Kridtet i vand får bobler','Begge bliver til sand','Kridtet i vand bliver til skum og forsvinder','Eddike er en syre, og kridt er kalk ligesom tænder. Hvad kan syre fra sukker gøre ved tænder?','Give huller','Gøre dem hvide','Gøre dem stærke','Gøre dem lange'],
    ['😴','Du skriver, hvornår du går i seng og står op i en uge. Hvad kan du regne ud?','Hvor mange timer du sover','Hvor højt du kan synge','Hvor langt du kan løbe','Hvor mange tænder du har','Børn i din alder har brug for mange timers søvn. Hvorfor?','Kroppen vokser og hviler, mens vi sover','Så man ikke bliver sulten','Så man bliver tør','Så man kan nå at drømme noget sjovt hver nat'],
-   ['🧼','Du dypper en finger i peber og vand, og rører så ved sæbe. Hvad tror du, der sker med peberen?','Den flytter sig væk fra sæben','Den bliver til sne','Den bliver til sæbe','Den synker til bunds med det samme','Sæben ændrer vandet, så peberen flytter sig. Hvad får sæbe til at fjerne snavs?','Den løsner fedt og snavs','Den gør vandet hårdt og koldt','Den gør hænder kolde','Den gør dem tørre']],
+   ['🧼','Du drysser peber på en skål vand og dypper så en finger med sæbe i. Hvad tror du, der sker med peberen?','Den flytter sig væk fra sæben','Den bliver til sne','Den bliver til sæbe','Den synker til bunds med det samme','Sæben ændrer vandet, så peberen flytter sig. Hvad får sæbe til at fjerne snavs?','Den løsner fedt og snavs','Den gør vandet hårdt og koldt','Den gør hænder kolde','Den gør dem tørre']],
   af:{t:'børn i skolegården',tab:true,rows:[['🏃','løbere'],['🚴','cyklister'],['⚽','boldspillere'],['🛝','rutsjebørn'],['🤸','hoppebørn']]},
   gaade:H('Tænk på kost, vaner og kroppen.',[
-   [2,'Jeg er små stoffer i frugt og grønt, som gør dig rask. Hvad er jeg?','Vitaminer','Sten','Bakterier','Sand'],
+   [2,'Jeg er små stoffer i frugt og grønt, som hjælper kroppen med at holde sig rask. Hvad er jeg?','Vitaminer','Sten','Bakterier','Sand'],
    [2,'Jeg er noget, du gør hver aften i seng. Kroppen hviler. Hvad er jeg?','Søvn','Løb','Mad','Leg'],
    [3,'Jeg er noget, der giver huller, hvis du spiser for meget af mig. Hvad er jeg?','Sukker','Kartofler','Mælk','Salat'],
    [3,'Jeg er en lille ting, du bruger til at rense tænder. Hvad er jeg?','Tandbørste','Gaffel','Kost','Hårbørste'],
@@ -2679,7 +2684,7 @@ part({p:9,e:'🧲',skill:'nstof',
    [1,'Hvad betyder <b>gennemsigtig</b>?','Noget, man kan se igennem','Noget, man ikke kan se igennem','Noget, der er blødt','Noget, der er hårdt'],
    [2,'Hvad er et <b>materiale</b>?','Det, en ting er lavet af','Det, man spiser','Det, man betaler for noget','Det, man drømmer'],
    [2,'Hvad betyder <b>ru</b>?','Noget, der er ujævnt at røre ved','Noget, der er glat som et spejl','Noget, der er blødt','Noget, der er koldt'],
-   [2,'Hvad betyder <b>bøjelig</b>?','Noget, man kan bøje uden at det går i stykker','Noget, man ikke kan bøje','Noget, der knækker, så snart man rører ved det','Noget, der er tungt'],
+   [2,'Hvad betyder <b>bøjelig</b>?','Noget, man kan bøje, uden at det går i stykker','Noget, man ikke kan bøje','Noget, der knækker, så snart man rører ved det','Noget, der er tungt'],
    [2,'Hvad er en <b>magnet</b>?','Noget, der kan trække i jern','Noget, der kan flyve','Noget, der kan smelte sten','Noget, der kan synge']]),
   oev:[W('n1_9B_o0',N.materiale,'Tænk på, hvordan tingen føles, når du rører ved den.'),W('n1_9B_o1',N.flyd,'Tænk på, om tingen er let eller tung for sin størrelse, og om der er luft i den.'),W('n1_9B_o2',N.magnet,'Tænk på, om tingen er lavet af jern eller stål.')],
   cats:Q3([['metal',['🥄|ske','🔑|nøgle','📎|papirclips','🥫|konservesdåse'],'Hvad er oftest lavet af <b>metal</b>?'],['træ',['✏️|blyant','🪵|brændeknude','🥢|spisepinde','🚪|dør'],'Hvad er oftest lavet af <b>træ</b>?'],['stof',['🧦|sok','👕|T-shirt','🧸|bamse','🧣|halstørklæde'],'Hvad er oftest lavet af <b>stof</b>?'],['glas',['🪟|rude','🫙|syltetøjsglas','🍷|vinglas','🪞|spejl'],'Hvad er oftest lavet af <b>glas</b>?']],'Hvad er <b>{}</b> oftest lavet af?'),
@@ -2713,13 +2718,13 @@ part({p:9,e:'🧲',skill:'nstof',
    [3,'🧶|Hvorfor er uld godt til vintertøj?','Det holder på varmen','Det gør os kolde','Det er hårdt','Det er gennemsigtigt'],
    [3,'🔨|Hvorfor er en hammer lavet af metal og ikke af skum?','Metal er hårdt og stærkt','Skum er hårdere','Skum er alt for dyrt at købe','Skum er tungere'],
    [3,'🪟|Hvorfor er vinduer lavet af glas?','Man kan se igennem det','Det er let som luft','Det er varmt','Det er blødt og let at bøje']]),
-  emo:[['🪟','glas'],['🪵','træ'],['🪨','sten'],['🧽','svamp'],['🧊','is'],['💧','vand'],['🧶','garn'],['📄','papir'],['🔩','metalskrue']],
+  emo:[['🪟','rude'],['🪵','brændeknude'],['🪨','sten'],['🧽','svamp'],['🧊','is'],['💧','vand'],['🧶','garn'],['📄','papir'],['🔩','metalskrue']],
   def:H('Tænk på, hvad ordet fortæller om materialet.',[
    [2,'Hvad betyder <b>egenskab</b>?','Noget, et materiale er, fx hårdt eller blødt','Noget, man spiser','Noget, man kan høre, fx en klokke eller en fugl','Noget, man bygger'],
    [2,'Hvad betyder <b>opløse</b>?','At noget blandes helt ud i en væske','At noget synker til bunds og bliver liggende','At noget forsvinder helt','At noget bliver tungt'],
    [2,'Hvad betyder <b>smelte</b>?','At noget fast bliver flydende ved varme','At noget går i stykker','At noget bliver tungere','At noget flydende bliver til is i kulde'],
    [2,'Hvad betyder <b>størkne</b>?','At noget flydende bliver fast ved kulde','At noget fast bliver flydende','At noget bliver til damp','At noget går i mange små stykker'],
-   [3,'Hvad betyder <b>blande</b>?','At lægge to ting sammen','At skille to ting ad igen','At varme noget','At spise noget'],
+   [3,'Hvad betyder <b>blande</b>?','At røre to ting sammen','At skille to ting ad igen','At varme noget','At spise noget'],
    [3,'Hvad er et <b>gennemsigtigt</b> materiale?','Et, man kan se igennem','Et, man ikke kan se igennem','Et, der er rødt','Et, der er tungt'],
    [3,'Hvad betyder <b>stærk</b> om et materiale?','Det kan klare meget uden at gå i stykker','Det går i stykker, så snart man taber det','Det er varmt','Det er farvet'],
    [3,'Hvad er en <b>kraft</b>?','Et skub eller et træk','En farve','En vægt eller et mål','En smag']]),
@@ -2740,7 +2745,7 @@ part({p:9,e:'🧲',skill:'nstof',
    [3,'Hvad sker der, når man skubber til noget, der står stille?','Det begynder at bevæge sig','Det bliver helt sikkert tungere','Det bliver blødt','Det bliver varmt'],
    [3,'Hvad gør en magnet, der kommer tæt på en papirclips?','Trækker i den','Skubber den væk i luften','Smelter den','Farver den'],
    [3,'Hvorfor kan en skråning få en bold til at rulle ned?','Tyngdekraften trækker bolden nedad','Skråningen er varm','Vinden skubber altid bolde nedad','Bolden vil hjem']]],
-  cats:Q3([['blødt og gennemsigtigt',['🫧|boblefolie','🎁|husholdningsfilm','🛍️|klar plastpose','🧤|klar plasthandske'],'Hvad er <b>blødt</b>, og man kan <b>se igennem</b> det?'],['hårdt og gennemsigtigt',['🪟|vinduesglas','👓|brilleglas','🫙|syltetøjsglas','🍷|vinglas'],'Hvad er <b>hårdt</b>, og man kan <b>se igennem</b> det?'],['blødt, ikke gennemsigtigt',['🧸|bamse','🧽|svamp','🛏️|dyne','🧶|uldgarn'],'Hvad er <b>blødt</b>, og man kan <b>ikke</b> se igennem det?'],['hårdt, ikke gennemsigtigt',['🪨|sten','🔩|metalskrue','🧱|mursten','🪵|brændeknude'],'Hvad er <b>hårdt</b>, og man kan <b>ikke</b> se igennem det?']]),
+  cats:Q3([['blødt og gennemsigtigt',['boblefolie','husholdningsfilm','klar plastpose','klar plasthandske'],'Hvad er <b>blødt</b>, og man kan <b>se igennem</b> det?'],['hårdt og gennemsigtigt',['🪟|vinduesglas','👓|brilleglas','🫙|syltetøjsglas','🍷|vinglas'],'Hvad er <b>hårdt</b>, og man kan <b>se igennem</b> det?'],['blødt, ikke gennemsigtigt',['🧸|bamse','🧽|svamp','🛏️|dyne','🧶|uldgarn'],'Hvad er <b>blødt</b>, og man kan <b>ikke</b> se igennem det?'],['hårdt, ikke gennemsigtigt',['🪨|sten','🔩|metalskrue','🧱|mursten','🪵|brændeknude'],'Hvad er <b>hårdt</b>, og man kan <b>ikke</b> se igennem det?']]),
   exps:[
    ['🧊','Du sætter to isterninger ud: den ene i skyggen og den anden i solen. Hvilken tror du, smelter hurtigst?','Den i solen','Den i skyggen','De smelter lige hurtigt','Ingen smelter','Isen i solen smeltede først. Hvorfor?','Solen gav varme','Solen gav kulde','Skyggen gav varme','Vinden gav sne'],
    ['🥄','Du rører en teskefuld sukker, salt og sand ud i hvert sit glas vand. Hvad tror du, du ikke kan se mere bagefter?','Sukker og salt','Sand og salt','Alle tre','Ingen','Sukkeret og saltet kan ikke ses mere, men sandet ligger i bunden. Hvad kalder man det, at sukker blandes helt ud i vandet?','At opløse','At fryse','At størkne','At flyve'],
@@ -2753,7 +2758,7 @@ part({p:9,e:'🧲',skill:'nstof',
    [3,'Jeg er et skub eller et træk. Hvad er jeg?','En kraft','En lyd','En farve','En smag'],
    [3,'Jeg bremser en bold, der ruller på græs. Hvad er jeg?','Gnidning','Tyngdekraft','Lyd','Magnet'],
    [3,'Sukker blander sig helt ud i vand, så man ikke kan se det. Hvad sker der med sukkeret?','Det opløses','Det fryser','Det størkner','Det flyver'],
-   [3,'Jeg bliver hård, når jeg bliver kold, og blød, når jeg bliver varm. Jeg er smør eller chokolade. Hvad sker der?','Det smelter og størkner','Det synker til bunds','Det bliver til sten','Det bliver til sand'],
+   [3,'Smør bliver blødt i varme og hårdt i kulde. Hvad kalder man det?','At smelte og størkne','At synke og flyde','At ruste og knække','At koge og fordampe'],
    [3,'Jeg er et materiale, man kan se igennem. Hvad er jeg?','Glas','Træ','Sten','Pap']]),
   jn:[[2,'Salt opløses i vand.',true],[2,'Sand opløses i vand.',false],[2,'Is er fast, og vand er flydende.',true],[2,'Alle materialer er bløde.',false],
    [3,'Gnidning gør, at ting bremser.',true],[3,'En magnet kan trække i træ.',false],[3,'Når man blander olie og vand, blander de sig helt.',false],[3,'Chokolade smelter, når den bliver varm.',true],[3,'Et skub kan få en stille ting til at bevæge sig.',true],[3,'Tunge ting er altid de hårdeste.',false]],
@@ -2803,9 +2808,9 @@ part({p:10,e:'♻️',skill:'nstof',b3:g=>[[g.oev[0],1,2,9],[g.oev[2],1,2,4]],
    [2,'🌳|Solen skinner på den ene side af et træ. Hvor er skyggen?','På den anden side af træet','På samme side som solen','Oppe i toppen af træets grene','Hele vejen rundt om træet'],
    [2,'🪟|Hvilken ting går lyset lige igennem?','Et klart vindue','En trædør','En lukket æske','En sten'],
    [2,'☁️|Hvorfor er din skygge svag, når det er overskyet?','Skyerne spreder solens lys','Der er for meget lys til skygger','Skyggen sover','Jorden er våd']]),W('n1_10B_o1',N.affald,'Tænk på, hvad tingen er lavet af, og hvilken kasse den hører til.'),W('n1_10B_o2',N.lysLyd,'Tænk på, hvad du ved om lys og lyd.')],
-  cats:Q3([['papir',['📰|avis','📄|tegnepapir','✉️|kuvert','📚|gamle ugeblade'],'Hvad skal sorteres som <b>papir</b>?'],['plast',['🧴|plastflaske','🥤|yoghurtbæger','🛍️|plastpose','🥡|plastbakke'],'Hvad skal sorteres som <b>plast</b>?'],['glas og metal',['🫙|syltetøjsglas','🥫|konservesdåse','🍾|vinflaske','🥄|metalske'],'Hvad skal sorteres som <b>glas eller metal</b>?'],['madaffald',['🍌|bananskræl','🍎|æbleskrog','🥔|kartoffelskræl','☕|kaffegrums'],'Hvad skal sorteres som <b>madaffald</b>?']],'Hvordan skal <b>{}</b> sorteres?'),
+  cats:Q3([['papir',['📰|avis','📄|tegnepapir','✉️|kuvert','📚|gamle ugeblade'],'Hvad skal sorteres som <b>papir</b>?'],['plast',['🧴|plastflaske','🥤|yoghurtbæger','plastpose','plastbakke'],'Hvad skal sorteres som <b>plast</b>?'],['glas og metal',['🫙|syltetøjsglas','🥫|konservesdåse','🍾|vinflaske','🥄|metalske'],'Hvad skal sorteres som <b>glas eller metal</b>?'],['madaffald',['🍌|bananskræl','🍎|æbleskrog','🥔|kartoffelskræl','☕|kaffegrums'],'Hvad skal sorteres som <b>madaffald</b>?']],'Hvordan skal <b>{}</b> sorteres?'),
   exps:[
-   ['♻️','Du har et tomt yoghurtbæger. Du kan smide det ud, eller du kan bruge det igen til frø. Hvad er bedst for naturen?','Bruge den igen','Smide den i skoven','Brænde den','Gemme den i fryseren','Du brugte bægeret igen. Hvorfor er det godt?','Der bliver mindre affald','Det bliver mere affald','Bægeret bliver stærkere','Det bliver koldere'],
+   ['♻️','Du har et tomt yoghurtbæger. Du kan smide det ud, eller du kan bruge det igen til frø. Hvad er bedst for naturen?','Bruge det igen','Smide det i skoven','Brænde det','Gemme det i fryseren','Du brugte bægeret igen. Hvorfor er det godt?','Der bliver mindre affald','Det bliver mere affald','Bægeret bliver stærkere','Det bliver koldere'],
    ['🔦','Du lyser med en lommelygte på en bog og på et stykke glas i et mørkt rum. Hvad tror du, der sker?','Lyset går igennem glasset, men ikke bogen','Lyset går igennem bogen, men ikke glasset','Lyset går ikke igennem noget','Lyset går kun igennem sten','Glas lukker lyset igennem. Hvad kalder man det?','Gennemsigtigt','Magnetisk','Blødt','Tungt'],
    ['🔊','Du spænder en elastik rundt om en æske, slår på elastikken og lytter. Hvad tror du, du hører?','En lyd','Ingen lyd','Duft','Smag','Elastikken svinger og laver lyd. Hvad sker der, hvis du holder fast i den?','Lyden stopper','Lyden bliver højere','Lyden bliver til lys','Lyden bliver til vand'],
    ['🧰','Du skal skrue en skrue i et bræt. Hvilket redskab vælger du?','Skruetrækker','Målebånd','Kost','Termometer','Skruetrækkeren passer til skruen. Hvorfor vælger man redskab med omtanke?','Så arbejdet bliver nemt og sikkert','Så redskabet bliver pænt','Så man bruger mere tid','Så redskabet kan ligge længere i skuffen']],
@@ -2819,7 +2824,7 @@ part({p:10,e:'♻️',skill:'nstof',b3:g=>[[g.oev[0],1,2,9],[g.oev[2],1,2,4]],
    [2,'Jeg viser tiden, og du kan trykke start og stop. Hvad er jeg?','Stopur','Lineal','Saks','Hammer'],
    [2,'Jeg viser, hvor nord er. Hvad er jeg?','Kompas','Hammer','Termometer','Lup']]),
   jn:[[1,'Man bruger en saks til at klippe.',true],[1,'Man fejer med en hammer.',false],[1,'Papir kan sorteres og blive til nyt papir.',true],[1,'Man skal smide affald i naturen.',false],[1,'En lup gør små ting større.',true],
-   [2,'Genbrug er godt for naturen.',true],[2,'Batterier hører til i madaffald.',false],[2,'Et termometer måler, hvor varmt det er.',true],[2,'Man må ikke sortere affald.',false],[2,'Glas kan smeltes og blive til nyt glas.',true],[2,'En kikkert får ting langt væk til at se tæt på.',true]],
+   [2,'Genbrug er godt for naturen.',true],[2,'Batterier hører til i madaffald.',false],[2,'Et termometer måler, hvor varmt det er.',true],[2,'Man må ikke sortere affald.',false],[2,'Glas kan smeltes og blive til nyt glas.',true],[2,'En kikkert får ting langt væk til at se ud, som om de er tæt på.',true]],
   sk:['Find noget, du kan genbruge, fx en æske. Tegn det og skriv, hvad du vil bruge det til.','Jeg har tegnet tingen.','Jeg har skrevet, hvad jeg vil bruge den til.']},
  A:{
   opd:H('Tænk på, hvordan lys og lyd opstår, og hvad de gør.',[
@@ -2848,7 +2853,7 @@ part({p:10,e:'♻️',skill:'nstof',b3:g=>[[g.oev[0],1,2,9],[g.oev[2],1,2,4]],
    [2,'Hvordan laver man en lyd med en elastik?','Man spænder den og slår på den','Man fryser den','Man varmer den','Man lægger den stille på bordet'],
    [2,'Hvad sker der med en tromme, når man slår på den?','Skindet svinger og laver lyd','Den laver lys','Skindet bliver blødt og smelter','Den bliver kold'],
    [3,'Hvad sker der med lyden, hvis du holder fast i en klokke?','Den stopper','Den bliver højere','Den bliver til lys','Den bliver til vand'],
-   [3,'Hvilken lyd er højest?','En brandbil med udrykning','En mus, der piber','En cykel, der ruller forbi','Et blad, der falder'],
+   [3,'Hvilken lyd er kraftigst?','En brandbil med udrykning','En mus, der piber','En cykel, der ruller forbi','Et blad, der falder'],
    [3,'Hvor kan lyd ikke bevæge sig?','I et tomrum uden luft','I luft','I vand','Gennem en dør af træ'],
    [3,'Hvad kan man gøre for at høre svagere lyde?','Lytte meget tæt på og være helt stille','Tale højt sammen med alle de andre i rummet','Tage høretelefoner af og løbe','Lukke øjnene og klappe'],
    [3,'Hvorfor kan man tale med en ven gennem to dåser og en snor?','Svingningerne går gennem snoren','Snoren laver lys','Dåsen laver lyd','Snoren trækker luften over til dåsen'],
@@ -2861,7 +2866,7 @@ part({p:10,e:'♻️',skill:'nstof',b3:g=>[[g.oev[0],1,2,9],[g.oev[2],1,2,4]],
    [3,'Hvorfor kan vi se månen?','Den kaster solens lys tilbage','Den laver sit eget lys','Den er en lampe','Den bliver varmet op af jorden'],
    [3,'Hvad gør en lup med lys?','Samler lyset, så ting ser større ud','Slukker lyset','Spreder lyset, så ting ser mindre ud','Laver mørke'],
    [3,'Hvad sker der med lys, når det går gennem et prisme?','Det deles i farver','Det bliver til lyd','Det forsvinder','Det bliver koldt']]],
-  cats:Q3([['lyskilder',['☀️|solen','💡|elpære','🔦|lommelygte','🕯️|stearinlys'],'Hvad er en <b>lyskilde</b>?'],['lydkilder',['🔔|klokke','🥁|tromme','🎸|guitar','🐶|hund'],'Hvad er en <b>lydkilde</b>?'],['gennemsigtige ting',['🪟|vindue','🫙|glas','🥽|dykkerbrille','🧴|klar flaske'],'Hvad er <b>gennemsigtigt</b>?'],['ting, der kaster lys tilbage',['🪞|spejl','🚲|cykelrefleks','🦺|refleksvest','🎒|refleksmærke'],'Hvad er lavet til at <b>kaste lys tilbage</b>?']]),
+  cats:Q3([['lyskilder',['☀️|solen','💡|elpære','🔦|lommelygte','🕯️|stearinlys'],'Hvad er en <b>lyskilde</b>?'],['lydkilder',['🔔|klokke','🥁|tromme','🎸|guitar','🐶|hund'],'Hvad er en <b>lydkilde</b>?'],['gennemsigtige ting',['🪟|vindue','🫙|syltetøjsglas','🥽|dykkerbrille','klar flaske'],'Hvad er <b>gennemsigtigt</b>?'],['ting, der kaster lys tilbage',['🪞|spejl','cykelrefleks','🦺|refleksvest','refleksmærke'],'Hvad er lavet til at <b>kaste lys tilbage</b>?']]),
   exps:[
    ['🔔','Du slår på en skål med en ske og lægger så fingeren på skålen. Hvad tror du, der sker?','Lyden stopper','Lyden bliver højere','Skålen smelter','Lyden bliver til lys','Skålen svinger, når den laver lyd. Hvad sker der, når du holder den?','Svingningerne stopper','Skålen svinger hurtigere','Skålen bliver varm','Skålen laver lys'],
    ['🔦','Du holder en bold mellem en lampe og en væg. Så flytter du bolden tættere på lampen. Hvad sker der med skyggen?','Den bliver større','Den bliver mindre','Den forsvinder','Den bliver gul','Når bolden kommer nær lyset, bliver skyggen stor. Hvad kan du bruge en skygge til?','At vise, hvor lyset kommer fra','At smage','At finde ud af, hvor tung bolden er','At måle varme'],

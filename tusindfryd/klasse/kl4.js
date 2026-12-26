@@ -1774,7 +1774,7 @@ const AFL=(sp,mode,adv)=>nm((L,t,seen)=>tries(()=>{
   const kd=pick(kinds),ix=shuffle(labs.map((_,i)=>i)),a=ix[0],b=ix[1],hi=Math.max(...vals),lo=Math.min(...vals),o={visual:vis};
   if(kd==='max')return MC(sp.mx,labs[vals.indexOf(hi)],labs,L,bar?'Find den højeste søjle. Hvad står der under den?':mode==='pic'?'Find den længste række billeder. Hvad står der ud for den?':'Find det største tal i tabellen. Hvilken række står det i?',o);
   if(kd==='min')return MC(sp.mn,labs[vals.indexOf(lo)],labs,L,bar?'Find den laveste søjle. Hvad står der under den?':mode==='pic'?'Find den korteste række billeder. Hvad står der ud for den?':'Find det mindste tal i tabellen. Hvilken række står det i?',o);
-  if(kd==='inv')return MC(sp.I(vals[a]),labs[a],labs,L,pg?pg+'Hvilken række passer?':bar?'Find tallet over en af søjlerne. Hvad står der under den?':'Find tallet i tabellen. Hvilken række står det i?',o);
+  if(kd==='inv')return MC(sp.I(vals[a]),labs[a],labs,L,pg?pg+'Hvilken række passer?':bar?`Find ${vals[a]} over en af søjlerne. Hvad står der under den?`:`Find ${vals[a]} i tabellen. Hvilken række står det i?`,o);
   const num=(p,v,h)=>q.num(p,v,Object.assign({noEval:true,hint:h},o));
   if(kd==='val')return num(sp.V?sp.V(labs[a]):`Hvor mange ${ting} var der ${F(labs[a])}?`,vals[a],pg?'Find rækken med navnet. '+pg.trim():bar?'Find søjlen med navnet under, og aflæs tallet over den.':'Find rækken med navnet, og aflæs tallet.');
   const [x,y]=vals[a]>vals[b]?[a,b]:[b,a];
@@ -1806,7 +1806,7 @@ Hvorfor gentager man et forsøg flere gange?|For at være mere sikker på result
 Hvad gør du, hvis resultatet ikke passer med din hypotese?|Skriver resultatet ned og tænker over hvorfor|Retter tallene, så de passer|Lader som om forsøget ikke fandt sted|Laver en ny hypotese og skjuler den gamle|En god forsker er ærlig.
 Hvilket redskab måler, hvor længe noget varer?|Et stopur|En lineal|Et termometer|En vægt|Tænk på, hvad man måler med: længde, varme, tyngde eller tid.
 Hvilket redskab måler, hvor varmt vandet er?|Et termometer|Et stopur|En lineal|En lup|Tænk på, hvad redskabet hedder, når det viser grader.
-Hvilken enhed bruger man til at måle vands mængde?|Liter eller milliliter|Meter|Meter eller centimeter|Sekunder|Tænk på, hvad man måler med et målebæger.
+Hvilken enhed bruger man til at måle vands mængde?|Liter eller milliliter|Grader|Meter eller centimeter|Sekunder|Tænk på, hvad man måler med et målebæger.
 Hvad hedder det, du finder ud af ud fra resultaterne?|En konklusion|En hypotese|Et spørgsmål|Et redskab|Den kommer til sidst.
 Hvem skal være med, når et forsøg bruger varmt vand, ild eller kemikalier?|En voksen|Ingen|En ven på din egen alder|Kun dig selv|Nogle forsøg kan være farlige.`;
 const FORSKA=`Du vil undersøge, om en bold hopper højere fra en høj tabehøjde. Hvad ændrer du, og hvad holder du ens?|Du ændrer højden. Bolden og underlaget er ens|Du ændrer bolden og højden samtidig|Du ændrer underlaget og bolden|Du ændrer alt, så forsøget bliver spændende|I en fair test ændrer man kun én ting ad gangen.
@@ -1827,7 +1827,7 @@ const SV=(w,h,inner)=>`<div style="text-align:center"><svg viewBox="0 0 ${w} ${h
 const R2=n=>Math.round(n*10+Math.sign(n)*1e-9)/10;
 const mc2=(p,right,wrong,hint,vis)=>q.mc(p,right,wrong,{hint,count:wrong.length+1,visual:vis});
 /* Fødekæde med et manglende led */
-const FKUD={1:['fugl'],2:['mus','fiskehejre'],3:['fugl']};
+const FKUD={1:['fugl'],2:['mus','fiskehejre','snog'],3:['fugl','hugorm']};
 const FKGEN=(chains,hint)=>nm((L,t,seen)=>tries(()=>{
   const ch=pick(chains),i=rnd(0,ch.length-1),alt=uniq(chains.flat().map(x=>x[1])),nv=n=>chains.reduce((r,c)=>{c.forEach((x,k)=>{if(x[1]===n)r[k]=1});return r},{}),fj=alt.filter(n=>n===ch[i][1]||(!nv(n)[i]&&!(FKUD[i]||[]).includes(n))),all=fj.length>=4?fj:alt.filter(n=>n===ch[i][1]||i>0||!nv(n)[0]),W=ch.length*100;
   let g='';ch.forEach((c,k)=>{const x=8+k*100;
@@ -1835,8 +1835,8 @@ const FKGEN=(chains,hint)=>nm((L,t,seen)=>tries(()=>{
       :`<rect x="${x}" y="8" width="70" height="78" rx="10" fill="#e8f5e9" stroke="#1f9a5d" stroke-width="2"/><text x="${x+35}" y="50" font-size="30" text-anchor="middle">${c[0]}</text><text x="${x+35}" y="${c[0]?76:52}" font-size="12" text-anchor="middle" fill="#234">${c[1]}</text>`;
     if(k<ch.length-1)g+=`<line x1="${x+74}" y1="47" x2="${x+96}" y2="47" stroke="#555" stroke-width="3"/><polygon points="${x+98},47 ${x+89},41 ${x+89},53" fill="#555"/>`});
   return MC('Hvad mangler i fødekæden? (Pilen betyder »bliver spist af«.)',ch[i][1],all,L,hint,{visual:SV(W,96,g)})},seen),'fkgen');
-const FKB=[[['🌱','græs'],['🐇','hare'],['🦊','ræv']],[['🌾','korn'],['🐭','mus'],['🦉','ugle']],[['🍃','blade'],['🐌','snegl'],['🦔','pindsvin']],[['🌾','korn'],['🐭','mus'],['🐍','snog']],[['🌿','planter'],['🐛','larve'],['🐦','fugl']]];
-const FKA=[[['🌱','græs'],['🦗','græshoppe'],['🐸','frø'],['🐍','snog']],[['🌿','alger'],['','vandloppe'],['🐟','aborre'],['','fiskehejre']],[['🌾','korn'],['🐭','mus'],['🐍','snog'],['🦅','rovfugl']],[['🌿','planter'],['🐛','larve'],['🐦','fugl'],['🦅','rovfugl']]];
+const FKB=[[['🌱','græs'],['🐇','hare'],['🦊','ræv']],[['🌾','korn'],['🐭','mus'],['🦉','ugle']],[['🍃','blade'],['🐌','snegl'],['🦔','pindsvin']],[['🌾','korn'],['🐭','mus'],['🐍','hugorm']],[['🌿','planter'],['🐛','larve'],['🐦','fugl']]];
+const FKA=[[['🌱','græs'],['🦗','græshoppe'],['🐸','frø'],['🐍','snog']],[['🌿','alger'],['','vandloppe'],['🐟','aborre'],['','fiskehejre']],[['🌾','korn'],['🐭','mus'],['🐍','hugorm'],['🦅','rovfugl']],[['🌿','planter'],['🐛','larve'],['🐦','fugl'],['🦅','rovfugl']]];
 /* Elektriske kredsløb */
 const bulb=(x,y,lit)=>`<circle cx="${x}" cy="${y}" r="13" fill="${lit?'#ffe14d':'#fff'}" stroke="#444" stroke-width="2"/><path d="M${x-8} ${y-8}L${x+8} ${y+8}M${x+8} ${y-8}L${x-8} ${y+8}" stroke="#444" stroke-width="1.5"/>${lit?[0,1,2,3,4,5,6,7].map(a=>{const r=a*Math.PI/4;return `<line x1="${R2(x+17*Math.cos(r))}" y1="${R2(y+17*Math.sin(r))}" x2="${R2(x+24*Math.cos(r))}" y2="${R2(y+24*Math.sin(r))}" stroke="#f0b400" stroke-width="2"/>`}).join(''):''}`;
 const batt=(x,y)=>`<line x1="${x-14}" y1="${y}" x2="${x+14}" y2="${y}" stroke="#222" stroke-width="4"/><line x1="${x-8}" y1="${y+9}" x2="${x+8}" y2="${y+9}" stroke="#222" stroke-width="4"/><text x="${x+20}" y="${y+4}" font-size="12" fill="#c00">+</text>`;
@@ -1847,7 +1847,7 @@ const CIRCB=nm((L,t,seen)=>tries(()=>{
   return mc2('Lyser pæren?',lit?'Ja':'Nej',[lit?'Nej':'Ja'],'Følg ledningen med fingeren fra batteriet hele vejen rundt. Er der noget, der afbryder vejen?',SV(280,130,g))},seen),'circb');
 const CIRCA=nm((L,t,seen)=>tries(()=>{
   const par=Math.random()<.5,n=rnd(2,3);let g;
-  if(par){const xs=n===2?[130,220]:[100,160,220];g=`<g stroke="#333" stroke-width="3" fill="none"><path d="M40 30H240M40 110H240M40 30V59M40 77V110${xs.map(x=>`M${x} 30V57M${x} 83V110`).join('')}"/></g>${xs.map(x=>bulb(x,70,true)).join('')}${batt(40,64)}`}
+  if(par){const xs=n===2?[130,220]:[100,160,220];g=`<g stroke="#333" stroke-width="3" fill="none"><path d="M40 30H${xs[n-1]}M40 110H${xs[n-1]}M40 30V59M40 77V110${xs.map(x=>`M${x} 30V57M${x} 83V110`).join('')}"/></g>${xs.map(x=>bulb(x,70,true)).join('')}${batt(40,64)}`}
   else{const xs=n===2?[110,190]:[90,140,190];g=`<g stroke="#333" stroke-width="3" fill="none"><path d="M40 30H${xs[0]-13}${xs.slice(0,-1).map((x,i)=>`M${x+13} 30H${xs[i+1]-13}`).join('')}M${xs[n-1]+13} 30H240V110H40M40 30V59M40 77V110"/></g>${xs.map(x=>bulb(x,30,true)).join('')}${batt(40,64)}`}
   const vis=SV(280,130,g);
   if(Math.random()<.4)return mc2('Hvilken slags kredsløb er tegnet?',par?'parallelt':'i serie',[par?'i serie':'parallelt'],'I serie sidder pærerne efter hinanden på én vej. Parallelt har hver pære sin egen vej.',vis);
@@ -1890,16 +1890,16 @@ const wcScene=()=>{const mk=(n,x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="#
 const WCGEN=(n)=>nm((L,t,seen)=>tries(()=>{const i=rnd(0,3);const nm_=`Hvad kalder man det, der sker ved nummer ${i+1} i vandets kredsløb?`;
   return MC(nm_,WC[i],WC,L,'Tænk på vandets rejse: først op, så skyer, så ned og tilbage til havet.',{visual:wcScene()})},seen),'wcgen');
 /* Refleksion i et spejl */
-const REFL=nm((L,t,seen)=>tries(()=>{const a=rnd(4,16)*5,rd=a*Math.PI/180,ud=a<40,tx=33*Math.tan(rd),sx=R2(130-95*Math.sin(rd)),sy=R2(115-95*Math.cos(rd)),ex=R2(130+95*Math.sin(rd));
-  const g=`<line x1="20" y1="115" x2="240" y2="115" stroke="#555" stroke-width="5"/>${Array.from({length:12},(_,i)=>`<line x1="${28+i*18}" y1="116" x2="${20+i*18}" y2="126" stroke="#888" stroke-width="2"/>`).join('')}<line x1="130" y1="115" x2="130" y2="15" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${sx}" y1="${sy}" x2="130" y2="115" stroke="#f0a000" stroke-width="3"/><line x1="130" y1="115" x2="${ex}" y2="${sy}" stroke="#2d7dd2" stroke-width="3" stroke-dasharray="2 0"/><text x="${R2(ud?130-tx-30:130-34*Math.sin(rd/2)-14)}" y="82" font-size="12" fill="#c77700">${a}°</text><text x="${R2(ud?130+tx+9:130+30*Math.sin(rd/2)+4)}" y="82" font-size="14" fill="#2d7dd2">?</text>`;
-  if(L>=3&&Math.random()<.5)return nq(`Hvor stor er vinklen mellem den orange stråle og spejlet? (Den stiplede linje står vinkelret på spejlet.)`,90-a,'Den stiplede linje og spejlet danner en ret vinkel, 90°. Træk vinklen fra den.',{visual:SV(260,135,g)});
+const REFL=nm((L,t,seen)=>tries(()=>{const a=rnd(4,16)*5,rd=a*Math.PI/180,sp=L>=3&&Math.random()<.5,b=90-a,pt=(v,r)=>[R2(130+r*Math.sin(v*Math.PI/180)),R2(115-r*Math.cos(v*Math.PI/180))],bue=(v,w,r,f)=>`<path d="M${pt(v,r)}A${r} ${r} 0 0 1 ${pt(w,r)}" fill="none" stroke="${f}" stroke-width="2"/>`,tk=(v,r,s,f,z)=>{const p=pt(v,r);return `<text x="${p[0]}" y="${R2(p[1]+z*.35)}" font-size="${z}" text-anchor="middle" fill="${f}">${s}</text>`},ar=a<40?80:48,sx=R2(130-95*Math.sin(rd)),sy=R2(115-95*Math.cos(rd)),ex=R2(130+95*Math.sin(rd));
+  const g=`<line x1="20" y1="115" x2="240" y2="115" stroke="#555" stroke-width="5"/>${Array.from({length:12},(_,i)=>`<line x1="${28+i*18}" y1="116" x2="${20+i*18}" y2="126" stroke="#888" stroke-width="2"/>`).join('')}<line x1="130" y1="115" x2="130" y2="15" stroke="#999" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${sx}" y1="${sy}" x2="130" y2="115" stroke="#f0a000" stroke-width="3"/><line x1="130" y1="115" x2="${ex}" y2="${sy}" stroke="#2d7dd2" stroke-width="3" stroke-dasharray="2 0"/>${bue(-a,0,28,'#c77700')}${tk(-a/2,ar,a+'°','#a35f00',12)}${sp?bue(-90,-a,b<20?62:40,'#c2185b')+tk(-90+b/2,b<15?106:b<40?84:56,'?','#c2185b',b<25?13:17):bue(0,a,28,'#2d7dd2')+tk(a/2,ar,'?','#2d7dd2',15)}`;
+  if(sp)return nq(`Hvor stor er vinklen mellem den orange stråle og spejlet? (Den stiplede linje står vinkelret på spejlet.)`,90-a,'Den stiplede linje og spejlet danner en ret vinkel, 90°. Træk vinklen fra den.',{visual:SV(260,135,g)});
   return nq('Hvor stor er udfaldsvinklen, den blå stråles vinkel til den stiplede linje?',a,'Tænk på, hvad du ved om, hvordan lyset kastes tilbage fra et plant spejl.',{visual:SV(260,135,g)})},seen),'refl');
 /* Kræfter på en kasse */
 const FORCE=nm((L,t,seen)=>tries(()=>{const l=rnd(1,6)*10,r=Math.random()<.35?l:rnd(1,6)*10,u=L>=3;
   const g=`<rect x="105" y="45" width="60" height="45" rx="4" fill="#c8a060" stroke="#7a5a20" stroke-width="2"/><line x1="105" y1="68" x2="${105-l*1.5}" y2="68" stroke="#d32f2f" stroke-width="5"/><polygon points="${105-l*1.5-10},68 ${105-l*1.5},60 ${105-l*1.5},76" fill="#d32f2f"/><line x1="165" y1="68" x2="${165+r*1.5}" y2="68" stroke="#1565c0" stroke-width="5"/><polygon points="${165+r*1.5+10},68 ${165+r*1.5},60 ${165+r*1.5},76" fill="#1565c0"/><text x="${105-Math.max(l*.75,18)}" y="55" font-size="12" text-anchor="middle" fill="#d32f2f">${l} N</text><text x="${165+Math.max(r*.75,18)}" y="55" font-size="12" text-anchor="middle" fill="#1565c0">${r} N</text><line x1="20" y1="90" x2="250" y2="90" stroke="#555" stroke-width="3"/>`;
   if(u)return nq('Kassen trækkes til begge sider. Hvor mange newton er den samlede kraft? (Svar 0, hvis kræfterne er balancerede.)',Math.abs(l-r),'Kræfter i modsat retning trækkes fra hinanden.',{visual:SV(270,100,g)});
   const right=l===r?'Den bliver stående':r>l?'Den bevæger sig mod højre':'Den bevæger sig mod venstre';
-  return MC('Hvad sker der med kassen?',right,['Den bliver stående','Den bevæger sig mod højre','Den bevæger sig mod venstre'],L,'Sammenlign de to kræfters størrelse. Hvilken er størst?',{visual:SV(270,100,g)})},seen),'force');
+  return MC('Hvad sker der med kassen?',right,['Den bliver stående','Den bevæger sig mod højre','Den bevæger sig mod venstre'],L,'Sammenlign de to kræfters størrelse. Er den ene størst, eller er de lige store?',{visual:SV(270,100,g)})},seen),'force');
 /* Dyrefotos */
 const GR={pattedyr:['ko','hund','kat','hest','hare','ræv','egern','pindsvin','flagermus','hval','delfin','sæl','elefant','mus','rådyr'],fugle:['solsort','stork','ugle','svane','pingvin','ørn','spurv','måge','høne','struds'],fisk:['torsk','laks','gedde','ørred','hornfisk','sild','haj','rødspætte','ål'],krybdyr:['snog','hugorm','firben','krokodille','skildpadde','stålorm'],padder:['frø','skrubtudse','salamander'],insekter:['bi','myre','sommerfugl','hveps','mariehøne','flue','myg','oldenborre','guldsmed'],edderkopdyr:['edderkop','skovflåt','mejer']};
 const FOTOGR=nm((L,t,seen)=>tries(()=>{const g=pick(Object.keys(GR)),d=pick(GR[g]);return MC('Hvilken dyregruppe hører dyret på billedet til?',g,Object.keys(GR),L,'Tænk på, hvad dyrets krop er dækket af, hvor mange ben det har, og hvordan det trækker vejret.',{foto:d,visual:`<span hidden>${d}</span>`})},seen),'fotogr');
@@ -2033,7 +2033,7 @@ Hvad sker der med egenskaber, som hjælper et dyr til at overleve?|De bliver oft
 Hvorfor har ørkenræven store ører?|De hjælper den med at afgive varme|De hjælper den med at holde varmen|De bruges til at grave i sandet|De bruges til at svømme i vand|Tænk på ørkenens varme.
 Hvorfor er mange ørkendyr aktive om natten?|Der er koldere, og de mister mindre vand|Der er mere mad om natten|De kan ikke lide solen på grund af blænding|De er bange for andre dyr om dagen|Tænk på dagens varme.
 Hvordan hjælper tornene en kaktus?|Den fordamper mindre vand end med blade|Den får mere sollys til sin stængel|Den kan bedre svømme i regnvand|Den kan lettere flytte sig i sandet|Torne er små, hårde blade med lille overflade.`],
-['Arktis er området omkring Nordpolen. Isbjørnen har tæt pels og et tykt lag spæk, som isolerer mod kulden. Den hvide pels gør den svær at se for byttet i sneen. Polarræven skifter fra brun til hvid pels, så den passer til årstiden. I havet har hvaler og sæler også spæk. Fisk har strømlinet krop og finner, så de svømmer let gennem vandet, og gæller, der optager ilt fra vandet. Dybhavets dyr lever i mørke, og nogle laver selv lys, så de kan lokke bytte til sig. Pingviner bor på den sydlige halvkugle, ikke i Arktis. Deres vinger er blevet til svømmeflipper.',`Hvad bruger isbjørnen spækket til?|At isolere mod kulden|At gøre kroppen tungere til jagt|At kunne se bedre i mørke|At holde sig tør på isen|Læs anden sætning.
+['Arktis er området omkring Nordpolen. Isbjørnen har tæt pels og et tykt lag spæk, som isolerer mod kulden. Den hvide pels gør den svær at se for byttet i sneen. Polarræven skifter fra brun til hvid pels, så den passer til årstiden. I havet har hvaler og sæler også spæk. Fisk har strømlinet krop og finner, så de svømmer let gennem vandet, og gæller, der optager ilt fra vandet. Dybhavets dyr lever i mørke, og nogle laver selv lys, så de kan lokke bytte til sig. Pingviner bor på den sydlige halvkugle, ikke i Arktis. Deres vinger er blevet til luffer, som de svømmer med.',`Hvad bruger isbjørnen spækket til?|At isolere mod kulden|At gøre kroppen tungere til jagt|At kunne se bedre i mørke|At holde sig tør på isen|Læs anden sætning.
 Hvorfor skifter polarræven pelsfarve?|Pelsen passer til årstiden og skjuler den|Den vil skjule sig for sol og varme|Den skifter, fordi den bliver gammel|Den skifter, når den har fundet mad|Tænk på, at sne kun ligger om vinteren.
 Hvad hjælper en strømlinet krop en fisk med?|At svømme let gennem vandet|At flyve over havet|At grave sig ned i sandet|At holde sig varm i kulden|Tænk på vandets modstand.
 Hvorfor laver nogle dybhavsdyr selv lys?|Der er mørkt, og lyset kan lokke bytte til|De svømmer op til solen og henter lyset der|De vil holde sig varme|De vil skræmme isbjørne væk|Tænk på, hvor der ikke er sollys.`]],
@@ -2055,28 +2055,28 @@ Hvorfor har en hval spæk i stedet for pels?|Spæk isolerer godt i vand og gør 
 Hvilken tilpasning hjælper en kaktus i ørkenen?|Den gemmer vand i stænglen|Den vokser kun om natten|Den har blade som en bøg|Den har dybe rødder i sneen|Tænk på ørkenens tørke.
 Hvilken adfærd hjælper pindsvinet gennem vinteren?|Det ligger i dvale|Det flyver til Afrika|Det svømmer mod syd|Det bygger en bro|Der er lidt mad om vinteren.
 Hvorfor trækker storken sydpå om efteråret?|Der er mere mad og varmere længere mod syd|Den er bange for sneen|Den vil besøge andre storke, den kender dér|Den mister sine fjer|Tænk på, hvad den spiser, og hvad der sker med det om vinteren.
-Hvorfor findes isbjørne ikke i Antarktis?|De lever naturligt kun i Arktis omkring Nordpolen|Det er for varmt dér|Der er for varmt til, at en isbjørn kan leve dér|De kan ikke svømme dér|Tænk på, at nord og syd er to forskellige steder.
+Hvorfor findes isbjørne ikke i Antarktis?|De lever naturligt kun i Arktis omkring Nordpolen|Det er for varmt til isbjørne i Antarktis|Pingvinerne jager dem væk fra isen|De kan ikke svømme i havet dér|Tænk på, at nord og syd er to forskellige steder.
 Hvorfor er mange dybhavsfisk sorte eller røde?|Der er næsten intet sollys, så farven skjuler dem|De vil tiltrække sollys, så de kan holde varmen|De vil se pæne ud for hinanden|De skal holde sig varme|Tænk på, hvor mørkt det er dybt nede.
 Hvorfor har dyr i kolde egne ofte små ører og korte haler?|Så de mister mindre varme|Så de kan høre bedre|Så de er lettere at se|Så de kan løbe hurtigere|Tænk på, hvor man mister varme.
 Hvad er en fordel ved at være nataktiv i ørkenen?|Det er koldere, og dyret mister mindre vand|Man kan se bedre i sollys|Man møder færre planter|Man får mere varme fra sandet end om dagen|Tænk på dagens hede.
 Hvad skal et dyr bruge for at overleve?|Mad, vand, skjul og en passende temperatur|Kun mad og ikke andet|Kun skjul om dagen og lys fra en lampe|Kun mad og selskab af andre dyr hele dagen|Hvad har alle levende ting brug for?
 Hvorfor kan dyr som sæler og hvaler ikke bo i ørkenen?|Deres krop er tilpasset livet i vand|De kan ikke lide solen|De kan kun få unger, når det regner|De har ikke lunger|Tilpasninger passer til ét sted.
-Hvorfor kaldes en pingvins vinger svømmeflipper?|De bruges til at svømme med|De bruges til at flyve med|De bruges til at grave med|De bruges til at klatre med|Se på, hvad pingvinen laver i vandet.
+Hvad bruger pingvinen især sine vinger (luffer) til?|At komme hurtigt frem i vandet|At flyve langt hen over havet|At grave huller ned i isen|At klatre op ad stejle klipper|Tænk på, hvordan pingvinen fanger fisk.
 Hvad sker der, hvis levestedet ændrer sig hurtigt?|Dyr, der ikke kan tilpasse sig, kan have svært ved at overleve|Alle dyr får med det samme nye tilpasninger, så de klarer det|Intet ændrer sig for dyrene|Dyrene bliver større, så de klarer det|Tilpasninger tager mange generationer.`,
-sort:`tyk pels|noget ved kroppen|🐻‍❄️
-store ører, der afgiver varme|noget ved kroppen|🦊
-svømmehud mellem tæerne|noget ved kroppen|🦆
-spæklag under huden|noget ved kroppen
-skæl, der beskytter huden|noget ved kroppen|🐍
-lange øjenvipper mod sand|noget ved kroppen|🐪
-torne i stedet for blade|noget ved kroppen|🌵
-trækker sydpå om efteråret|noget dyret gør|🕊️
-ligger i dvale om vinteren|noget dyret gør|🦔
-gemmer nødder til vinteren|noget dyret gør|🐿️
-jager kun om natten|noget dyret gør|🦉
-graver sig ned i sandet om dagen|noget dyret gør
-bygger bo af strå og grene|noget dyret gør|🪺
-ligger i solen for at få varme|noget dyret gør|🦎`,
+sort:`Dyret har tyk pels|noget ved kroppen|🐻‍❄️
+Dyret har store ører, der afgiver varme|noget ved kroppen|🦊
+Dyret har svømmehud mellem tæerne|noget ved kroppen|🦆
+Dyret har et spæklag under huden|noget ved kroppen
+Dyret har skæl, der beskytter huden|noget ved kroppen|🐍
+Dyret har lange øjenvipper mod sand|noget ved kroppen|🐪
+Dyret har et hårdt skjold på ryggen|noget ved kroppen|🐢
+Dyret trækker sydpå om efteråret|noget dyret gør
+Dyret ligger i dvale om vinteren|noget dyret gør|🦔
+Dyret gemmer nødder til vinteren|noget dyret gør|🐿️
+Dyret jager kun om natten|noget dyret gør|🦉
+Dyret graver sig ned i sandet om dagen|noget dyret gør
+Dyret bygger bo af strå og grene|noget dyret gør|🪺
+Dyret ligger i solen for at få varme|noget dyret gør|🦎`,
 sp:'Hvilken slags tilpasning er det? <b>{x}</b>',sv:{'noget ved kroppen':'Hvilken af disse er noget ved kroppen?','noget dyret gør':'Hvilken af disse er noget, dyret gør?'},
 fors:`Du vil undersøge, om fedt isolerer ligesom spæk. Du lægger et termometer i en pose med fedt og et andet i en pose uden fedt. Begge poser lægges i isvand. Hvad skal du måle?|Hvor meget temperaturen falder i poserne|Hvor tungt fedtet er i forhold til vandet|Hvilken farve isen har|Hvor store isterningerne er|Tænk på, hvad der viser, om fedtet holder på varmen.
 To termometre ligger i isvand. Det ene er pakket ind i fedt, det andet er ikke. Hvad skal være ens?|Isvandets temperatur og mængde|Om der er fedt om termometeret|Hvad termometrene viser til sidst|Hvor mange der kigger på|Kun én ting må ændres.
@@ -2114,7 +2114,7 @@ t:['Opdag: Fødekæder','Lær fagordene: Fødekæde og planter','Øv dig: Plante
 tA:['Opdag: Fødenet og balance','Lær fagordene: Økosystemer','Øv dig: Fotosyntese og invasive arter','Sortér: Producent, forbruger eller nedbryder?','Undersøg som en forsker: Nedbrydning af blade','Aflæs: Bestande i balance','Hav det sjovt: Hvem er jeg?','Skriv selv: Et økosystem'],
 B:{th:'Tænk på, hvem der spiser hvem, og hvad planter skal bruge.',sh:'Tænk på, hvad den slags dyr eller planter spiser eller laver.',sfh:'Tænk på fødekæder og på, hvad planter skal bruge.',
 tx:[['En fødekæde viser, hvem der spiser hvem. Den starter altid med en plante, for planter er producenter. De laver deres egen mad af lys. Græsset bliver spist af en hare, og haren bliver spist af en ræv. Planteæderen kaldes et byttedyr, og rovdyret kaldes en jæger. Når planter og dyr dør, kommer nedbryderne, fx svampe, regnorme og bakterier. De gør det døde til muld, så planterne kan bruge det igen. Pilen i en fødekæde betyder »bliver spist af«.',`Hvorfor starter en fødekæde med en plante?|Planter laver deres egen mad af lys|Planter spiser små dyr|Planter kan løbe væk|Planter bor tættest på jorden|Læs anden og tredje sætning.
-Hvad hedder dyrene, der spiser planter?|Planteædere|Rovdyr|Nedbrydere|Producenter|Læs sætningen om, hvad planteæderen og rovdyret også kaldes.
+Hvad kalder teksten også planteæderen?|Et byttedyr|En jæger|En producent|En nedbryder|Find sætningen om planteæderen og rovdyret.
 Hvad gør nedbryderne?|De gør dødt til muld, som planterne kan bruge|De fanger levende dyr|De laver mad af lys|De flytter sig mod syd om vinteren|Læs sætningen om nedbryderne.
 Hvad betyder pilen i en fødekæde?|Bliver spist af|Går hen til|Er større end|Bor sammen med|Læs sidste sætning.
 Hvilket dyr er byttedyr i teksten?|Haren|Ræven|Svampen|Regnormen|Se på, hvem der bliver spist.`],
@@ -2301,7 +2301,7 @@ Hvad mærker du, når du lægger fingrene på håndleddet?|Pulsen|Din hjerne|Din
 Hvad sker der i tyndtarmen?|Næring fra maden går over i blodet|Maden bliver tygget i stykker|Maden bliver hældt ud igen|Luften bliver suget ind|Læs sætningen om tyndtarmen.
 Hvad kaldes det, at maden brydes ned, så kroppen kan bruge den?|Fordøjelse|Åndedræt|Blodomløb|Spiring|Læs anden sætning.
 Hvor mange timers søvn har børn brug for ifølge teksten?|Mellem 9 og 11|Mellem 4 og 5|Mellem 14 og 16|Mellem 1 og 2|Læs sidste sætning.
-Hvad hjælper kroppen ifølge teksten?|Frugt, grønt, fuldkorn og vand|Kun slik, chips og sodavand|Kun chips|Kun kød|Læs sætningen om kost.`]],
+Hvad hjælper kroppen ifølge teksten?|Frugt, grønt, fuldkorn og vand|Kun slik, chips og sodavand|Kun kød, brød og pasta|Kun mælk og juice|Læs sætningen om kost.`]],
 ord:`skelet|alle kroppens knogler samlet|Kroppens ___ holder os oppe og beskytter organerne.
 led|stedet, hvor to knogler mødes|Albuen er et ___, så armen kan bøjes.
 muskel|del af kroppen, der kan trække sig sammen og skabe bevægelse|En ___ kan kun trække, ikke skubbe.
@@ -2322,28 +2322,28 @@ Hvor optages næringen fra maden i blodet?|I tyndtarmen|I spiserøret|I munden|I
 Hvilket organ styrer kroppen og tænker?|Hjernen|Hjertet|Maven|Nyren|Det sidder i hovedet.
 Hvad sker der med pulsen, når du løber?|Den stiger|Den falder|Den forsvinder|Den bliver uregelmæssig|Musklerne har brug for mere ilt.
 Hvorfor trækker man vejret hurtigere under løb?|Musklerne skal bruge mere ilt|Lungerne er for små|Man vil ikke tale|Hjertet har brug for at hvile|Tænk på, hvad musklerne mangler.
-Hvilken sans bruger du, når du lugter til en blomst?|Lugtesansen|Synssansen|Høresansen|Smagssansen|Du bruger næsen.
-Hvilken sans bruger du, når du hører musik?|Høresansen|Synssansen|Følesansen|Smagssansen|Du bruger ørerne.
+Hvilken sans bruger du, når du snuser til en blomst?|Lugtesansen|Synssansen|Høresansen|Smagssansen|Du bruger næsen.
+Hvilken sans bruger du, når du lytter til musik?|Høresansen|Synssansen|Følesansen|Smagssansen|Du bruger ørerne.
 Hvad kan tungen smage?|Sødt, surt, salt, bittert og umami|Kun sødt og salt, men ikke surt eller bittert|Kun surt|Slet ikke noget|Tænk på de fem grundsmage.
 Hvilken ting er vigtig for knoglerne?|Calcium fra fx mælk, ost og grønt|Kun sukker|Sukker fra fx sodavand, slik og kage|Kun slik|Tænk på mad, der gør knogler stærke.
 Hvor meget bør børn bevæge sig hver dag?|Mindst 60 minutter|5 minutter|10 minutter|Slet ikke|Det er længere end et frikvarter.
 Hvad er godt at drikke, når man er tørstig?|Vand|Sodavand|Energidrik|Kakao|Det er billigst og sundest.`,
-sort:`Du ser en regnbue|syn|🌈
+sort:`Du finder farverne i en regnbue|syn|🌈
 Du læser en bog|syn|📖
-Du ser en kat|syn
-Du hører en klokke|hørelse|🔔
-Du hører en fugl synge|hørelse|🐦
-Du hører en bil dytte|hørelse
-Du dufter til en rose|lugt|🌹
-Du lugter nybagt brød|lugt|🍞
-Du lugter røg|lugt
-Du smager på en citron|smag|🍋
-Du smager på chokolade|smag|🍫
-Du smager salt på chips|smag
-Du mærker en varm kop|følesans|☕
-Du mærker en blød kat|følesans
-Du mærker sand mellem tæerne|følesans|🏖️`,
-sp:'Hvilken sans bruger du? <b>{x}</b>',sv:{syn:'Hvornår bruger du synet?',hørelse:'Hvornår bruger du hørelsen?',lugt:'Hvornår bruger du lugtesansen?',smag:'Hvornår bruger du smagssansen?',følesans:'Hvornår bruger du følesansen?'},
+Du kigger op på stjernerne|syn
+En klokke ringer, og du vender dig om|hørelse|🔔
+En fugl synger uden for vinduet|hørelse|🐦
+En bil dytter bag dig|hørelse
+Du snuser til en rose|lugt|🌹
+Du opdager med næsen, at der er bagt brød|lugt|🍞
+Der er røg i luften, før du ser et bål|lugt
+Du opdager, at en citron er sur|smag|🍋
+Du spiser chokolade, og den er sød|smag|🍫
+Du opdager, at chipsene er meget salte|smag
+En kop er varm i din hånd|følesans|☕
+En kat er blød at klappe|følesans
+Du går med bare tæer i sandet|følesans|🏖️`,
+sp:'Hvilken sans bruger du især? <b>{x}.</b>',sv:{syn:'Hvornår bruger du især synet?',hørelse:'Hvornår bruger du især hørelsen?',lugt:'Hvornår bruger du især lugtesansen?',smag:'Hvornår bruger du især smagssansen?',følesans:'Hvornår bruger du især følesansen?'},
 fors:`Du vil undersøge, hvordan din puls ændrer sig efter motion. Hvor tæller du pulsen?|På håndleddet eller halsen|På knæet eller albuen|På øret|På tåen|Det er der, hvor man kan mærke blodet.
 Du tæller 20 slag på 15 sekunder. Hvor mange slag i minuttet er det?|80|20|60|120|Der er fire kvarte minutter i et minut.
 Hvorfor måler man pulsen i hvile før motion?|Så man kan sammenligne|Så man kan snyde|Så pulsen bliver lavere|Fordi det er sjovere|Hvordan kan du se, om pulsen er steget?
@@ -2433,7 +2433,7 @@ Når du er udhvilet, falder linealen 14 cm, før du griber den. Når du er træt
 Du måler reaktionstid med en lineal. Hvorfor er det en god idé at lave 5 forsøg i stedet for 1?|Man kan finde et gennemsnit og se tilfældige fejl|Man får flere poster i tabellen|Man får brug for en større lineal|Man behøver ikke at skrive tallene ned|Mange målinger gør resultatet sikrere.
 I måler reaktionstid. Hvorfor må den, der slipper linealen, ikke sige »nu« først?|Så den, der griber, ikke kan forudse tidspunktet|Så linealen ikke bliver våd|Så ingen får ondt i hånden|Så forsøget varer længere, og man kan nå at gætte|Tænk på, om man kan gætte tidspunktet.
 To børn griber den samme lineal. Hvorfor kan de få forskellige tal?|Folk har forskellig reaktionstid|Forsøget er forkert|Linealen er kun til den ene|De snyder altid|Er alle mennesker lige hurtige?
-Hvad er et godt spørgsmål til en reaktionstidsundersøgelse?|Bliver reaktionstiden langsommere, hvis man er træt?|Er det sjovt at tabe linealer?|Hvem har den fedeste lineal?|Hvorfor har linealer både centimeter og millimeter på?|Et godt spørgsmål kan undersøges.`,
+Du vil undersøge, hvor hurtigt folk griber en lineal, der falder. Hvad er et godt spørgsmål?|Bliver reaktionstiden langsommere, hvis man er træt?|Er det sjovt at tabe linealer?|Hvem har den fedeste lineal?|Hvorfor har linealer både centimeter og millimeter på?|Et godt spørgsmål kan undersøges.`,
 gaade:`Jeg fører iltrigt blod væk fra hjertet.|Arterien|Venen|Spiserøret|Luftrøret
 Jeg bærer ilt i blodet. Jeg er rød.|Røde blodlegemer|Hvide blodlegemer|Muskelfibre|Hjerneceller
 Jeg er en hurtig reaktion, der ikke går om hjernen.|En refleks|En drøm|En tanke|En følelse
@@ -2486,7 +2486,7 @@ opløse|at et stof blandes helt ud i en væske|Du kan ___ sukker i varm te.|smel
 egenskab|noget, der er typisk for et materiale, fx hårdt eller bøjeligt|Gennemsigtighed er en ___ ved glas.`,
 oev:`Hvad hedder det, når is bliver til vand?|Smeltning|Frysning|Fordampning|Kondensering|Fast stof bliver til væske.
 Hvad hedder det, når vand bliver til is?|Frysning|Smeltning|Fordampning|Kondensering|Væske bliver til fast stof.
-Hvad hedder det, når vand bliver til damp?|Fordampning|Frysning|Smeltning|Kondensering|Væske bliver til gas.
+Hvad hedder det, når en vandpyt tørrer ud i solen?|Fordampning|Frysning|Smeltning|Kondensering|Væske bliver til gas.
 Hvad hedder det, når damp bliver til vand?|Kondensering|Fordampning|Smeltning|Frysning|Gas bliver til væske.
 Ved hvilken temperatur fryser vand til is?|0 °C|100 °C|20 °C|-100 °C|Det er også isens smeltepunkt.
 Ved hvilken temperatur koger vand?|100 °C|0 °C|37 °C|50 °C|Der kommer damp, og vandet bobler.
@@ -2523,7 +2523,7 @@ Hvorfor skal en voksen være med, når vi bruger kogende vand?|Man kan blive for
 Du rører køkkensalt ud i rent drikkevand. En voksen siger, at du gerne må smage, og vandet smager salt. Hvad viser det?|Saltet er stadig der, selv om man ikke kan se det|Saltet er forsvundet helt og kommer aldrig tilbage|Saltet er blevet til vand|Saltet er blevet til gas|Smagen er tegn på, at noget er der.`,
 gaade:`Jeg er et fast stof, men bliver til vand i solen. Jeg er kold.|Is|Luft|Sten|Træ
 Jeg er en væske, du kan drikke, og jeg fryser ved 0 °C.|Vand|Sten|Luft|Træ
-Jeg er vand som usynlig gas. Jeg kommer, når vand fordamper.|Vanddamp|Is|Sne|Regn
+Jeg er en usynlig gas. Jeg stiger op i luften, når vasketøj tørrer.|Vanddamp|Is|Sne|Regn
 Jeg er et stof, der kan opløses i te og gør den sød.|Sukker|Sand|Sten|Træ
 Jeg er lavet af glas og lader lyset slippe ind.|Vinduet|Bordet|Stolen|Dækket`,
 hvem:`Jeg sker, når en væske bliver til gas.|Fordampning|Frysning|Smeltning|Kondensering
@@ -2576,7 +2576,7 @@ Hvilken metode adskiller jernsøm og sand?|Magnet|Filtrering|Fordampning|Opløsn
 Hvilken metode adskiller store sten og fint sand?|Si|Magnet|Fordampning|Filtrering|De har forskellig størrelse.
 Hvordan kan man få et stof til at opløses hurtigere?|Røre rundt og bruge varmt vand|Bruge mere stof end vand|Lade det stå helt stille i kulde|Lægge låg på|Partiklerne skal komme omkring hinanden.
 Hvorfor opløses mere sukker i varmt vand end i koldt?|Vandpartiklerne bevæger sig hurtigere|Sukkeret bliver til sand|Varmt vand er tungere|Koldt vand er allerede fyldt|Temperatur påvirker partiklernes bevægelse.
-Hvad er en opløsning?|Et stof opløst i en væske|Et fast stof uden bevægelse|En gas blandet med sten|Sand i vand|Stoffet kan ikke ses, men er der.
+Hvad er en opløsning?|Et stof, der er fordelt helt jævnt i en væske|Et fast stof, der ligger på bunden af et glas|En gas, der er blandet med små sten|Sand, der hvirvler rundt i vand|Stoffet kan ikke ses, men er der.
 Hvad sker der, hvis man bliver ved med at tilsætte salt til vand?|Til sidst kan der ikke opløses mere, og salt ligger på bunden|Saltet forsvinder altid|Vandet fordamper med det samme, så kun saltet er tilbage i glasset|Saltet bliver til gas|Opløsningen bliver mættet.
 Hvorfor ser saltvand ud som vand, selv om der er salt i det?|Saltpartiklerne er meget små og blandet helt ud i vandet|Der er ikke noget salt|Saltet er usynligt, fordi det bliver til en gas i vandet|Vandet er for koldt|Opløste partikler er ikke synlige.`,
 sort:`sand og vand|med et filter
@@ -2600,7 +2600,7 @@ Tre forsøg viser 190 g, 210 g og 200 g sukker opløst ved 20 °C. Hvad er genne
 Du måler, at der kan opløses mere sukker i vand, når temperaturen stiger. Hvilken konklusion passer?|Varmere vand kan opløse mere sukker|Koldere vand kan opløse mere sukker|Temperaturen har ingen betydning|Sukkeret forsvinder helt i varmt vand|Sammenlign resultaterne.
 Du undersøger, hvor meget sukker der kan opløses i et glas vand. Hvorfor kommer du sukkeret i lidt ad gangen og rører hver gang?|For at kunne se, hvornår der ikke kan opløses mere|For at gøre forsøget længere|For at gøre vandet tungere|For at undgå, at vandet bliver for sødt at drikke bagefter|Man skal se det præcise punkt.
 Du undersøger, om varmt vand kan opløse mere sukker end koldt. Hvad kan gøre forsøget upålideligt?|At man bruger forskellige slags sukker|At man bruger samme målebæger hver gang|At man skriver tal ned|At man gentager forsøget|Man skal kun ændre én ting.`,
-gaade:`Jeg er stoffet, der opløses, fx salt eller sukker.|Det opløste stof|Opløsningsmidlet|Filteret|Magneten
+gaade:`Jeg er saltet i saltvand og sukkeret i saft.|Det opløste stof|Opløsningsmidlet|Filteret|Magneten
 Jeg er væsken, der får stoffet til at opløses, fx vand.|Opløsningsmidlet|Det opløste stof|Filteret|Gassen
 Jeg bruges til at tage jernsøm fra sand.|Magneten|Filteret|Sien|Termometeret
 Jeg bruges til at tage sand fra vand. Jeg er af papir.|Filteret|Magneten|Sien|Opløsningen
@@ -2650,7 +2650,7 @@ termometer|redskab til at måle temperaturen|Et ___ viser, hvor koldt det er.
 regnmåler|redskab, der måler nedbør i millimeter|En ___ i haven viser, hvor meget det har regnet.
 vindpose|redskab, der viser vindens retning|En ___ peger væk fra den retning, vinden kommer fra.
 vejrudsigt|forudsigelse af, hvordan vejret bliver|Jeg ser en ___ for at vide, om jeg skal have regnjakke på i morgen.|sky`,
-oev:`Hvad kaldes det, når vand bliver til damp?|Fordampning|Kondensering|Nedbør|Smeltning|Væske bliver til gas.
+oev:`Vasketøj tørrer på snoren. Hvad kaldes det, der sker med vandet?|Fordampning|Kondensering|Nedbør|Smeltning|Væske bliver til gas.
 Hvad kaldes det, når damp bliver til dråber?|Kondensering|Fordampning|Nedbør|Frysning|Gas bliver til væske.
 Hvad driver vandets kredsløb?|Solens varme|Månens lys|Vinden alene|Havets saltindhold|Hvad varmer havet op?
 Hvad er et hagl?|En lille kugle af is|En lille dråbe af damp|Et tyndt lag tåge på jorden|Et snefnug, der smelter|Det er fast vand.
@@ -2660,14 +2660,14 @@ Hvilket redskab måler, hvor hårdt det blæser?|Vindmåler|Termometer|Regnmåle
 Hvilken sky er tynd og høj og lavet af is?|Cirrus|Cumulus|Stratus|Tordensky|Den kaldes også fjerskyer.
 Hvilken sky ligner hvid vat?|Cumulus|Cirrus|Stratus|Tordensky|Den er blød og hvid.
 Hvilken sky er som et gråt tæppe?|Stratus|Cumulus|Cirrus|Cumulonimbus|Den dækker hele himlen.
-Hvad kommer fra en mørk tordensky?|Kraftig regn og torden|Kun dis|Kun lidt blæst og dis|Kun sne|Det er skyen, der giver lyn og torden.
-Hvilken vind kommer fra øst?|Østenvind|Vestenvind|Nordenvind|Sydenvind|Navnet viser, hvor den kommer fra.
+Hvad kommer fra en mørk tordensky?|Kraftig regn og lyn|Kun tåge og dis|Kun lidt blæst og dis|Kun tør sne|Tænk på, hvad du ser og hører i et uvejr.
+Vinden kommer fra øst og blæser mod vest. Hvad hedder den?|Østenvind|Vestenvind|Nordenvind|Sydenvind|Navnet viser, hvor den kommer fra.
 Hvorfor er der tåge ved jorden en kold morgen?|Vanddamp kondenserer til små dråber nær jorden|Skyer er faldet ned, fordi de er blevet for tunge|Havet er fordampet|Der er sne i luften|Tåge er en sky nær jorden.
 Hvad sker der, når der kommer meget nedbør på én gang?|Åerne kan løbe over|Havet forsvinder|Solen bliver varmere|Vinden stopper|Meget vand skal løbe væk.
 Hvorfor kan sne ligge i bjergene hele året?|Der er koldt højt oppe|Bjergene er af sne|Solen skinner ikke der|Der regner aldrig|Højden gør luften koldere.
 Hvilken årstid har oftest mest sne i Danmark?|Vinteren|Sommeren|Efteråret|Foråret|Tænk på kulden.`,
 sort:`Hvor varmt det er|termometer|🌡️
-Hvor kold vandet er|termometer
+Hvor koldt vandet er|termometer
 Temperaturen i klassen|termometer
 Hvor meget det har regnet|regnmåler|🌧️
 Nedbør i en uge|regnmåler
@@ -2687,7 +2687,7 @@ Du måler temperaturen hver dag i en uge. Hvorfor er det vigtigt at måle på sa
 Du vil se, om vinden er stærkere ved åbent land end bag en mur. Hvad ændrer du?|Stedet, du måler på|Hvem der måler|Redskabet, du måler med|Hvad du håber, der sker|Kun én ting må ændres.
 Hvorfor skriver man målingerne i en tabel?|Så man kan se mønstre|Så det er sværere at læse|Så tallene bliver mindre|Så vejret ændrer sig|Tabeller viser overblik.
 Hvad bruger du til at måle, hvor længe regnen varer?|Et stopur|Et termometer|En regnmåler|En lineal|Hvad måler tid?`,
-gaade:`Jeg er varmen, der får havet til at fordampe.|Solen|Månen|Vinden|Skyen
+gaade:`Jeg varmer havet, så vandet fordamper.|Solen|Månen|Vinden|Skyen
 Jeg er små dråber, der svæver højt oppe i luften.|En sky|En flod|Et hav|Et snefnug
 Jeg falder fra himlen som små, hårde kugler af is.|Hagl|Regn|Tåge|Dug
 Jeg er et gråhvidt slør på jorden en kold morgen. Jeg er en sky tæt på jorden.|Tåge|Hagl|Sne|Dug
@@ -2704,7 +2704,7 @@ Termometeret måler nedbør.|F|Det måler temperatur.
 Vandets kredsløb drives af solens varme.|S|Solen får vandet til at fordampe.
 Man må godt stå under et højt, enkeltstående træ, når det tordner.|F|Lynet kan slå ned i træet.
 Der kommer både regn og sne fra skyerne.|S|Det afhænger af temperaturen.`,
-af:{tit:'Regn i løbet af en uge (mm)',k0:'Dag',k1:'mm',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],ting:'mm',lo:0,hi:18,e:'💧',mx:'Hvilken dag regnede det mest?',mn:'Hvilken dag regnede det mindst?',V:l=>`Hvor mange mm regnede det ${l}?`,D:(a,b)=>`Hvor mange mm mere regnede det ${a} end ${b}?`,S2:(a,b)=>`Hvor mange mm regnede det i alt ${a} og ${b}?`,T:'Hvor mange mm regnede det i alt på de seks dage?',R:'Hvor stor er forskellen mellem den dag med mest regn og den med mindst?',kq:K=>`På hvor mange dage regnede det mere end ${K} mm?`,pic:{s:[2,2],lo:[1,1],hi:[9,9]}},
+af:{tit:'Regn i løbet af en uge (mm)',k0:'Dag',k1:'mm',lab:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],ting:'mm',lo:0,hi:18,e:'💧',mx:'Hvilken dag har det højeste tal for regn?',mn:'Hvilken dag har det laveste tal for regn?',V:l=>`Hvor mange mm regnede det ${l}?`,D:(a,b)=>`Hvor mange mm mere regnede det ${a} end ${b}?`,S2:(a,b)=>`Hvor mange mm regnede det i alt ${a} og ${b}?`,T:'Hvor mange mm regnede det i alt på de seks dage?',R:'Hvor stor er forskellen mellem den dag med mest regn og den med mindst?',kq:K=>`På hvor mange dage regnede det mere end ${K} mm?`,pic:{s:[2,2],lo:[1,1],hi:[9,9]}},
 num:NUM(L=>{const a=rnd(1,9),b=rnd(2,9),c=rnd(1,9),d=L>1?rnd(1,9):0;return nq(d?`Det regner ${a} mm mandag, ${b} mm tirsdag, ${c} mm onsdag og ${d} mm torsdag. Hvor mange mm regner det i alt?`:`Det regner ${a} mm mandag, ${b} mm tirsdag og ${c} mm onsdag. Hvor mange mm regner det i alt?`,a+b+c+d,'Læg alle tallene sammen.')})},
 A:{th:'Tænk på forskellen på, hvordan det er nu, og hvordan det er over mange år.',sh:'Tænk på, om det handler om ét tidspunkt eller om et gennemsnit over mange år.',sfh:'Tænk på vejr, klima og vandets kredsløb.',
 tx:[['Solen er motoren i vandets kredsløb. Den varmer havet, søer og planter, så vand fordamper. Planter afgiver også vanddamp gennem bladene. Vanddampen stiger op, afkøles og kondenserer til skydråber. Når skyerne støder på bjerge, tvinges luften opad, afkøles og giver nedbør på bjergets vindside. På den anden side, i læ, er der ofte tørt. En del af nedbøren siver ned i jorden og bliver til grundvand. Resten løber ud i åer og floder og ender i havet. Grundvand er den vigtigste kilde til drikkevand i Danmark.',`Hvad er motoren i vandets kredsløb?|Solen|Grundvandet|Bjergene|Skyerne|Læs første sætning.
@@ -2749,12 +2749,12 @@ sort:`Det regner lige nu|vejr|🌧️
 Det blæser i morgen|vejr
 I går var det 18 °C|vejr
 I dag er det skyfrit|vejr
-Danmark har mildt kystklima|klima|🇩🇰
+Danmark har milde vintre og kølige somre|klima|🇩🇰
 Sahara er tør og varm|klima|🏜️
 Arktis er koldt året rundt|klima|🧊
 Regnskoven er varm og fugtig|klima
 Gennemsnitstemperaturen i juli over 30 år|klima
-Der var tordenvejr i går|vejr`,
+I går lynede og tordnede det|vejr`,
 sp:'Er det vejr eller klima? <b>{x}</b>',sv:{vejr:'Hvilket af disse handler om <b>vejr</b>?',klima:'Hvilket af disse handler om <b>klima</b>?'},
 fors:`Du vil undersøge drivhuseffekten med to flasker. Den ene har låg på, og den anden står åben. Begge står i sol. Hvad måler du?|Temperaturen i hver flaske|Flaskernes vægt og højde|Flaskernes farve|Hvor stor solen er|Tænk på, hvad forskellen skulle vise.
 To flasker står i solen, den ene med låg og den anden uden. Hvad er den ændrede faktor?|Om flasken har låg|Temperaturen|Solens styrke|Flaskens størrelse|Det er det, du ændrer med vilje.
@@ -2799,9 +2799,9 @@ Hvor er friktionen mindst?|Mellem sko og is|Mellem sko og grus|Mellem sko og tæ
 Hvad bruger man friktion til?|At bremse en cykel|At få isen til at smelte|At få bolde til at flyve|At fylde luft i dæk|Læs sætningen om bremser.
 Hvorfor har en faldskærm stor flade?|Så luftmodstanden bliver stor|Så den bliver pæn|Så den vejer mere|Så den kan flyve op i luften igen|Læs sætningen om faldskærm.
 Hvorfor er delfiner formet som en dråbe?|De glider let gennem vandet|De er flotte|De kan holde på luften|De kan hoppe højere|Læs sidste sætning.`],
-['Simple maskiner gør arbejde lettere. En vægtstang er en stang, der kan dreje om et punkt. Man kan løfte noget tungt med en lille kraft, hvis man trykker langt fra drejepunktet. En vippe og en kasseåbner er vægtstænger. En rampe, også kaldet et skråplan, gør det nemmere at løfte noget op, men man skal gå længere. Hjul og aksel gør det let at flytte noget. En trisse er et hjul med en rille til et reb. Med en trisse kan man trække nedad, selv om man løfter opad. Et tandhjul bruges til at overføre bevægelse i et ur eller en cykel.',`Hvad er en vægtstang?|En stang, der kan dreje om et punkt|Et hjul med en rille|En skråstang uden drejepunkt|En kraft fra Jorden|Læs anden sætning.
+['Simple maskiner gør arbejde lettere. En vægtstang er en stang, der kan dreje om et punkt. Man kan løfte noget tungt med en lille kraft, hvis man trykker langt fra drejepunktet. En vippe og et koben er vægtstænger. En rampe, også kaldet et skråplan, gør det nemmere at løfte noget op, men man skal gå længere. Hjul og aksel gør det let at flytte noget. En trisse er et hjul med en rille til et reb. Med en trisse kan man trække nedad, selv om man løfter opad. Et tandhjul bruges til at overføre bevægelse i et ur eller en cykel.',`Hvad er en vægtstang?|En stang, der kan dreje om et punkt|Et hjul med en rille|En skråstang uden drejepunkt|En kraft fra Jorden|Læs anden sætning.
 Hvad gør en rampe?|Gør det lettere at løfte noget op, men vejen bliver længere|Gør vejen kortere, men kraften, man skal bruge, meget større|Gør vægten mindre|Gør tyngdekraften mindre|Læs sætningen om rampe.
-Hvilket værktøj er en vægtstang?|Kasseåbneren|Cyklens ringeklokke|Papirclipsen|Sømmet|Læs sætningerne om vægtstang.
+Hvilket værktøj er en vægtstang?|Kobenet|Cyklens ringeklokke|Papirclipsen|Sømmet|Læs sætningerne om vægtstang.
 Hvad kan man gøre med en trisse?|Trække nedad og løfte opad|Dreje om et punkt|Gøre vejen op meget længere|Gnide hænderne|Læs sætningen om trisse.
 Hvor bruges tandhjul?|I ure og cykler|Kun i vindmøller|I bøger|I skyer|Læs sidste sætning.`]],
 ord:`kraft|et skub eller et træk|En ___ kan få en bold til at flyve.
@@ -2814,7 +2814,7 @@ skråplan|en rampe, der gør det lettere at løfte noget op|Man trækker kassen 
 trisse|hjul med rille til et reb|Med en ___ kan man trække nedad og løfte opad.|vægtstang
 fjedervægt|redskab, der måler kraft|Jeg måler trækket med en ___.
 bevægelse|når noget skifter sted|Kraften sætter bolden i ___.`,
-oev:`Hvad kan en kraft ændre ved en bold?|Bevægelse, retning og form|Kun boldens farve og lugt|Kun lugt|Kun smag|Tænk på en bold, du sparker til eller klemmer på.
+oev:`Hvad kan en kraft ændre ved en bold?|Bevægelse, retning og form|Kun boldens farve og lugt|Kun boldens smag|Kun boldens alder|Tænk på en bold, du sparker til eller klemmer på.
 Hvilken kraft trækker et æble ned fra træet?|Tyngdekraften|Friktionen|Luftmodstanden|Magnetismen|Det falder mod Jorden.
 Hvor er friktionen størst?|På sandpapir|På is|På vådt glas|På olie|Tænk på noget ru.
 Hvorfor kan sandpapir slibe træ glat?|Det er ru og har stor friktion|Det er glat og har ingen friktion|Det er blødt og giver sig|Det holder på varmen|Tænk på, hvordan det føles med fingeren.
@@ -2830,12 +2830,12 @@ Hvorfor har cykeldæk og sko et mønster i bunden?|Det giver mere friktion mod u
 Hvad mærker du, når du stikker hånden ud af en bil i fart?|Luftmodstand|Tyngdekraft|Friktion fra is|Ingen kraft|Luften skubber mod hånden.
 Hvad kan man bruge til at måle, hvor stor en kraft er?|En fjedervægt|Et termometer|En lineal|Et ur|Den strækker sig mere ved større kraft.
 Hvornår kan du se, at en kraft ændrer en bolds retning?|Når bolden rammer en væg og flyver tilbage|Når bolden ligger stille på en hylde|Når bolden triller ligeud på gulvet|Når bolden mister luft|Se efter, hvornår bolden får en ny retning.`,
-sort:`kasseåbneren|vægtstang|🧰
+sort:`flaskeåbneren|vægtstang
 vippen|vægtstang|🛝
 kobenet|vægtstang
 rampen til kørestolen|skråplan|♿
 glidebanen|skråplan
-den skrå vej op ad bjerget|skråplan|⛰️
+vejen op ad bjerget|skråplan|⛰️
 cykelhjulet|hjul og aksel|🚲
 rattet i en bil|hjul og aksel|🚗
 rullestolen|hjul og aksel
@@ -2912,7 +2912,7 @@ En bil kører 180 km på 3 timer. Hvad er hastigheden?|60 km/t|540 km/t|183 km/t
 En cyklist kører 30 km på 2 timer. Hvad er farten?|15 km/t|60 km/t|32 km/t|28 km/t|Del 30 med 2.
 Hvilken energi sender Solen til os?|Lys og varme|Kun lyd|Kun kemisk energi|Kun elektrisk energi|Vi mærker den på huden.
 Hvorfor bliver cyklens bremser varme, når man bremser?|Bevægelsesenergi bliver til varme ved friktion|Lyd bliver til varme|Der bliver skabt helt ny energi|Bremserne bliver tungere og tungere|Gnidning laver varme.`,
-sort:`en bold i bevægelse|bevægelsesenergi|⚽
+sort:`en bold, der triller|bevægelsesenergi|⚽
 en cyklist i fart|bevægelsesenergi|🚴|kemisk energi
 en bil i fart|bevægelsesenergi||kemisk energi
 en bold på en hylde|stillingsenergi|📚
@@ -2937,7 +2937,7 @@ gaade:`Jeg er enheden for kraft.|Newton|Gram|Meter|Sekund
 Jeg er mængden af stof i en ting og er den samme overalt.|Massen|Vægten|Farten|Kraften
 Jeg er tyngdekraftens træk i en ting.|Vægten|Massen|Energien|Farten
 Jeg er det, der kan skifte form, men ikke forsvinde.|Energi|Kraft|Masse|Vægt
-Jeg er varme, der ikke gør nytte i en omdannelse.|Spildvarme|Stillingsenergi|Lys|Lyd`,
+Jeg er det, en pære giver ud over lys, og som ingen har brug for.|Spildvarme|Stillingsenergi|Lys|Lyd`,
 hvem:`Jeg regnes ud ved at dele distance med tid.|Hastighed|Masse|Vægt|Kraft
 Jeg er energi, som en bold har, når den ligger højt oppe.|Stillingsenergi|Bevægelsesenergi|Lysenergi|Lydenergi
 Jeg er energi i en bil, der kører.|Bevægelsesenergi|Stillingsenergi|Kemisk energi|Kun varme
@@ -3115,7 +3115,7 @@ num:NUM(L=>{const x=rnd(2,8)*5;if(Math.random()<.5)return nq(`En lysstråle ramm
 /* ===== Del 8: Elektricitet og magnetisme (Basis) · Elektriske kredsløb (Avanceret) ===== */
 SK[8]={p:'Skriv om, hvordan man får en pære til at lyse med et batteri, og om hvad en magnet kan. Skriv også, hvad man skal passe på, når man bruger elektricitet.',b:['Jeg har skrevet om et lukket kredsløb med batteri, ledning og pære.','Jeg har skrevet, hvad en magnet kan tiltrække.'],a:['Jeg har forklaret forskellen på serie og parallel.','Jeg har brugt ordene energiomdannelse, leder eller kontakt rigtigt.']};
 DEL(8,{sk:'nstof',sv:{B:[CIRCB,CIRCB],A:[CIRCA,CIRCA]},
-t:['Opdag: Strøm og kredsløb','Lær fagordene: Strøm og magneter','Øv dig: Ledere og isolatorer','Sortér: Leder eller isolator?','Undersøg som en forsker: Magnetens kraft','Aflæs: Hvor mange clips?','Hav det sjovt: Strøm og magneter','Skriv selv: Pære og magnet'],
+t:['Opdag: Strøm og kredsløb','Lær fagordene: Strøm og magneter','Øv dig: Ledere og isolatorer','Sortér: Leder eller isolator?','Undersøg som en forsker: Magnetens kraft','Aflæs: Hvor mange papirclips?','Hav det sjovt: Strøm og magneter','Skriv selv: Pære og magnet'],
 tA:['Opdag: Serie og parallel','Lær fagordene: Kredsløb','Øv dig: Kontakter og sikkerhed','Sortér: Tiltrækkes den af en magnet?','Undersøg som en forsker: Elektromagnet','Aflæs: Elektromagnetens styrke','Hav det sjovt: Strøm','Skriv selv: Et kredsløb'],
 B:{th:'Tænk på, hvordan strømmen kommer rundt, og hvad en magnet kan.',sh:'Tænk på, om materialet lader strømmen løbe igennem, eller om det stopper den.',sfh:'Tænk på kredsløb, ledere og magneter.',
 tx:[['For at en pære kan lyse, skal strømmen kunne løbe hele vejen rundt. Det kaldes et lukket kredsløb. Et kredsløb har et batteri, ledninger og en pære. Strømmen løber fra batteriets ene pol gennem pæren og tilbage til den anden pol. Hvis der er et hul i kredsløbet, stopper strømmen, og pæren slukker. En kontakt åbner og lukker kredsløbet, så man kan tænde og slukke. Batteriet har en plus-pol og en minus-pol. Batteriet er en kilde til energi, og pæren omdanner energien til lys og varme.',`Hvad kaldes det, når strømmen kan løbe hele vejen rundt?|Et lukket kredsløb|Et åbent kredsløb|En kontakt|En isolator|Læs første og anden sætning.
@@ -3145,7 +3145,7 @@ tiltrække|trække mod sig|Magneten kan ___ en papirclips.
 stød|farlig strøm gennem kroppen|Man kan få ___ af en stikkontakt.`,
 oev:`Hvilken del giver energi i et kredsløb?|Batteriet|Ledningen|Kontakten|Pæren|Det har to poler.
 Hvad sker der, når kontakten er åben?|Strømmen stopper|Pæren lyser stærkt|Batteriet bliver varmt|Strømmen løber alligevel|Kredsløbet er åbent.
-Hvad sker der, når kontakten er lukket?|Strømmen kan løbe, og pæren lyser|Pæren slukker|Batteriet går i stykker, og pæren slukker|Der kommer lyd|Kredsløbet er lukket.
+Hvad sker der, når kontakten er lukket?|Strømmen kan løbe, og pæren lyser|Strømmen stopper, og pæren slukker|Batteriet bliver ladet op igen|Der kommer en høj lyd|Kredsløbet er lukket.
 Hvilket materiale er en leder?|Kobbertråd|Gummi|Plast|Papir|Det er et metal.
 Hvilket materiale er en isolator?|Træ|Alufolie|Jernsøm|Sølvske|Det er ikke et metal.
 Hvorfor er ledningen i et kabel af kobber?|Kobber leder strøm godt|Kobber er blødt og isolerende|Kobber er et gasmateriale|Kobber lyser|Metaller leder strøm.
@@ -3153,7 +3153,7 @@ Hvorfor er hylsteret om ledningen af plast?|Plast isolerer, så man ikke får st
 Hvilket af disse bruger strøm?|Støvsugeren|Cyklen uden motor|Bolden|Bogen|Den skal sluttes til.
 Hvad må man ikke gøre med stikkontakter?|Stikke ting ind i dem|Sætte stikket i|Tage stikket ud, når man er færdig|Slukke på kontakten|Strømmen er farlig.
 Hvad tiltrækker en magnet?|Jernsøm|Trækugle|Plastlegetøj|Glaskugle|Hvilken af tingene er lavet af metal?
-Hvad tiltrækker en magnet ikke?|Træ|Papirclips|Søm|Skruer af stål|Tre af tingene er lavet af jern eller stål.
+Hvad tiltrækker en magnet ikke?|Træ|Papirclips|Søm|Skruer af stål|De andre ting er lavet af jern eller stål.
 Hvad sker der, når to sydpoler mødes?|De skubber hinanden væk|De trækker hinanden til sig|De bliver til jern|De lyser|Ens poler frastøder.
 Hvad sker der, når nordpol og sydpol mødes?|De tiltrækker hinanden|De skubber hinanden væk|De ændrer farve|De bliver til strøm|Ulige poler tiltrækker.
 Hvad viser et kompas?|Hvor nord er|Hvor varmt det er|Hvor langt der er til byen|Hvor mange der går|Man bruger det til at finde vej, når man vandrer.
@@ -3171,12 +3171,12 @@ papiret|isolator|📄
 tøjet|isolator`,
 sp:'Er <b>{x}</b> en leder eller en isolator?',sv:{leder:'Hvilken af disse leder strøm?',isolator:'Hvilken af disse er en isolator?'},
 fors:`Du vil undersøge, hvilke ting der lader strømmen løbe igennem. Du sætter ting ind i et kredsløb med en pære. Hvad kan du se?|Pæren lyser, hvis tingen er en leder|Pæren lyser altid|Pæren lyser aldrig|Pæren lyser, hvis tingen er en isolator|Tænk på, hvad en leder gør.
-Du sætter forskellige ting ind i et kredsløb med en pære for at se, om de leder strøm. Hvad skal være ens?|Batteri, pære og ledninger|Tingen, du tester|Hvem der kigger|Tingen, du tester hver gang|Kun tingen må være forskellig.
+Du sætter forskellige ting ind i et kredsløb med en pære for at se, om de leder strøm. Hvad skal være ens?|Batteri, pære og ledninger|Tingen, du sætter ind i kredsløbet|Hvem der kigger|Om pæren lyser eller ej|Kun tingen må være forskellig.
 Pæren lyste, da du brugte en nøgle, men ikke da du brugte en gummibold. Hvad er konklusionen?|Nøglen leder strøm, gummiet gør ikke|Gummiet leder strøm, nøglen gør ikke|De leder begge|Pæren var i stykker|Sammenlign de to resultater.
-Du vil se, hvor mange papirclips en magnet kan holde. Hvad tæller du?|Hvor mange clips der hænger fast|Hvor mange magneter du har|Hvor store clipsene er|Hvor tungt bordet er|Antal er resultatet.
+Du vil se, hvor mange papirclips en magnet kan holde. Hvad tæller du?|Hvor mange der hænger fast|Hvor mange magneter du har|Hvor store papirclipsene er|Hvor tungt bordet er|Antal er resultatet.
 Du tester, hvor mange papirclips forskellige magneter kan holde. Hvorfor skal papirclipsene være ens?|Så målingerne kan sammenlignes|Så det ser pænt ud|Så magneten bliver stærkere|Så der er færre at tælle|Det er en fair test.
-Du tester tre magneter. De kan holde 5, 8 og 12 clips. Hvilken er stærkest?|Den med 12 clips|Den med 5 clips|Den med 8 clips|De er lige stærke|Flere clips betyder stærkere magnet.
-Du tester, hvor mange clips en magnet kan holde. Hvad kan du gøre for at gøre resultatet sikrere?|Gentage forsøget og tage et gennemsnit|Gætte på tallet|Tælle kun én gang|Kun bruge en enkelt clips i hele forsøget|Flere målinger.
+Du tester tre magneter. De kan holde 5, 8 og 12 papirclips. Hvilken er stærkest?|Den med 12 papirclips|Den med 5 papirclips|Den med 8 papirclips|De er lige stærke|Flere papirclips betyder stærkere magnet.
+Du tester, hvor mange papirclips en magnet kan holde. Hvad kan du gøre for at gøre resultatet sikrere?|Gentage forsøget og tage et gennemsnit|Gætte på tallet|Tælle kun én gang|Kun bruge en enkelt papirclips i hele forsøget|Flere målinger.
 Hvorfor skal du bede en voksen om hjælp ved strøm fra stikkontakter?|Det er farligt|Det er forbudt at røre ved ledninger|Der er for mange knapper|Det er kedeligt|Stikkontakten har høj spænding.`,
 gaade:`Jeg er en kilde til energi i en lommelygte. Jeg har plus og minus.|Batteriet|Kontakten|Ledningen|Pæren
 Jeg åbner og lukker kredsløbet.|Kontakten|Batteriet|Pæren|Ledningen
@@ -3195,7 +3195,7 @@ Man må stikke små ting ind i stikkontakter.|F|Det er farligt og kan give stød
 Jorden er en stor magnet.|S|Derfor peger kompasnålen mod nord.
 Et batteri har to poler.|S|En plus-pol og en minus-pol.
 En åben kontakt lader strømmen løbe.|F|En åben kontakt afbryder kredsløbet.`,
-af:{tit:'Antal papirclips, magneterne kunne holde',k0:'Magnet',k1:'Antal',lab:['magnet A','magnet B','magnet C','magnet D','magnet E','magnet F'],ting:'papirclips',lo:2,hi:20,e:'📎',mx:'Hvilken magnet kunne holde flest papirclips?',mn:'Hvilken magnet kunne holde færrest papirclips?',V:l=>`Hvor mange papirclips kunne ${l} holde?`,D:(a,b)=>`Hvor mange flere papirclips kunne ${a} holde end ${b}?`,S2:(a,b)=>`Hvor mange papirclips kunne ${a} og ${b} holde sammen?`,T:'Hvor mange papirclips kunne alle magneterne holde sammen?',R:'Hvor mange clips er der mellem den stærkeste og den svageste magnet?',kq:K=>`Hvor mange af magneterne kunne holde mere end ${K} papirclips?`},
+af:{tit:'Antal papirclips, magneterne kunne holde',k0:'Magnet',k1:'Antal',lab:['magnet A','magnet B','magnet C','magnet D','magnet E','magnet F'],ting:'papirclips',lo:2,hi:20,e:'📎',mx:'Hvilken magnet kunne holde flest papirclips?',mn:'Hvilken magnet kunne holde færrest papirclips?',V:l=>`Hvor mange papirclips kunne ${l} holde?`,D:(a,b)=>`Hvor mange flere papirclips kunne ${a} holde end ${b}?`,S2:(a,b)=>`Hvor mange papirclips kunne ${a} og ${b} holde sammen?`,T:'Hvor mange papirclips kunne alle magneterne holde sammen?',R:'Hvor mange papirclips er der mellem den stærkeste og den svageste magnet?',kq:K=>`Hvor mange af magneterne kunne holde mere end ${K} papirclips?`},
 num:NUM(L=>{const n=rnd(2,L===1?5:9);return nq(`Et batteri giver 1,5 volt. Du sætter ${n} batterier efter hinanden i serie. Hvor mange volt giver de tilsammen? (Brug komma, hvis svaret ikke er et helt tal.)`,n*1.5,'Gang antallet med 1,5.',{comma:true})})},
 A:{th:'Tænk på, hvordan strømmen løber, og hvad hver del gør.',sh:'Tænk på, om tingen indeholder jern eller stål, som en magnet kan tiltrække.',sfh:'Tænk på serie, parallel og elektromagneter.',
 tx:[['Der er to måder at sætte pærer i et kredsløb. I et seriekredsløb sidder pærerne efter hinanden på én vej. Strømmen skal gennem dem alle, og hvis en pære går ud, bliver hele kredsløbet brudt, så alle slukker. Flere pærer i serie lyser svagere, fordi batteriets energi fordeles. I et parallelkredsløb har hver pære sin egen vej. Hvis en pære går ud, lyser de andre videre. Husets lys er koblet parallelt, så ét lys ikke slukker alle andre. En kontakt kan sidde i én gren, så man kan slukke ét lys ad gangen.',`Hvad sker der i et seriekredsløb, hvis en pære går ud?|Alle pærer slukker|Kun den ene slukker|De andre lyser stærkere|Intet ændrer sig|Læs sætningen om serie.
@@ -3247,14 +3247,14 @@ træklodsen|tiltrækkes ikke af en magnet|🪵
 glasset|tiltrækkes ikke af en magnet|🥛
 plastbolden|tiltrækkes ikke af en magnet|🏐`,
 sp:'Hvad passer til <b>{x}</b>?',sv:{'tiltrækkes af en magnet':'Hvilken af disse tiltrækkes af en magnet?','tiltrækkes ikke af en magnet':'Hvilken af disse tiltrækkes <b>ikke</b> af en magnet?'},
-fors:`Du vil undersøge, om en elektromagnet bliver stærkere med flere vindinger. Hvad ændrer du?|Antal vindinger|Batteriet|Sømmet|Antal clips|Det er det, du ændrer.
+fors:`Du vil undersøge, om en elektromagnet bliver stærkere med flere vindinger. Hvad ændrer du?|Antal vindinger|Batteriet|Sømmet|Antal papirclips|Det er det, du ændrer.
 Du undersøger, om en elektromagnet bliver stærkere med flere vindinger. Hvad måler du?|Hvor mange papirclips elektromagneten kan løfte|Hvor mange vindinger der er rundt om jernsømmet|Batteriets størrelse|Sømmets længde|Det er resultatet.
-Du undersøger, om en elektromagnet bliver stærkere med flere vindinger. Hvad skal være ens?|Batteri, søm og ledning|Vindinger og antal clips|Antal clips|Hvad du håber|Alt andet end vindingerne.
-En elektromagnet løfter 4 clips med 10 vindinger, 7 clips med 20 vindinger og 12 clips med 30 vindinger. Hvad er konklusionen?|Flere vindinger giver stærkere elektromagnet|Færre vindinger giver stærkere elektromagnet|Vindinger betyder ikke noget|Batteriet var tomt|Sammenlign tallene.
-Hvorfor må batteriet ikke være tilsluttet en elektromagnet for længe?|Ledningen kan blive varm, og batteriet løber tør|Sømmet bliver blødt|Clipsene bliver tunge|Magneten bliver til en almindelig magnet med det samme|Sikkerhed og pålidelighed.
-Du tester, hvor mange clips en elektromagnet kan løfte. Hvorfor gentager du hver måling tre gange?|Så resultatet er mere sikkert|Så der kommer flere clips|Så ledningen bliver længere|Så sømmet bliver varmt|Tilfældige fejl mindskes.
-Du tæller, hvor mange clips en elektromagnet holder. Hvad gør du, for at ingen clips bliver talt to gange?|Tager dem af én ad gangen og tæller højt|Gætter på antallet|Måler dem med en lineal|Vejer dem alle sammen uden at tælle nogen|Du skal holde styr på, hvad du har talt.
-Du tester en elektromagnet med 10, 20 og 30 vindinger. Hvad skal du notere i din tabel?|Vindinger og antal clips|Kun vindinger|Kun clips|Kun hvem der var med|Begge tal skal med.`,
+Du undersøger, om en elektromagnet bliver stærkere med flere vindinger. Hvad skal være ens?|Batteri, søm og ledning|Antal papirclips, der bliver løftet|Antal vindinger om sømmet|Hvad du håber|Alt andet end vindingerne.
+En elektromagnet løfter 4 papirclips med 10 vindinger, 7 papirclips med 20 vindinger og 12 papirclips med 30 vindinger. Hvad er konklusionen?|Flere vindinger giver stærkere elektromagnet|Færre vindinger giver stærkere elektromagnet|Vindinger betyder ikke noget|Batteriet var tomt|Sammenlign tallene.
+Hvorfor må batteriet ikke være tilsluttet en elektromagnet for længe?|Ledningen kan blive varm, og batteriet løber tør|Sømmet bliver blødt|Papirclipsene bliver tunge|Magneten bliver til en almindelig magnet med det samme|Sikkerhed og pålidelighed.
+Du tester, hvor mange papirclips en elektromagnet kan løfte. Hvorfor gentager du hver måling tre gange?|Så resultatet er mere sikkert|Så der kommer flere papirclips|Så ledningen bliver længere|Så sømmet bliver varmt|Tilfældige fejl mindskes.
+Du tæller, hvor mange papirclips en elektromagnet holder. Hvad gør du, for at ingen papirclips bliver talt to gange?|Tager dem af én ad gangen og tæller højt|Gætter på antallet|Måler dem med en lineal|Vejer dem alle sammen uden at tælle nogen|Du skal holde styr på, hvad du har talt.
+Du tester en elektromagnet med 10, 20 og 30 vindinger. Hvad skal du notere i din tabel?|Vindinger og antal papirclips|Vindinger og ledningens farve|Antal papirclips og klokkeslæt|Kun hvem der var med|Begge tal skal med.`,
 gaade:`Jeg er en magnet, der kan tændes og slukkes med strøm.|Elektromagneten|Kompasset|Batteriet|Pæren
 Jeg er kredsløbet, hvor pærerne sidder efter hinanden.|Seriekredsløbet|Parallelkredsløbet|Magnetfeltet|Isolatoren
 Jeg er kredsløbet, hvor hver pære har sin egen vej.|Parallelkredsløbet|Seriekredsløbet|Elektromagneten|Kontakten
@@ -3272,7 +3272,7 @@ En LED-pære bruger mere strøm end en glødepære med samme lys.|F|Den bruger m
 Flere vindinger giver en svagere elektromagnet.|F|De giver en stærkere.
 En magnet tiltrækker aluminium.|F|Aluminium er ikke magnetisk.
 En sikring afbryder strømmen, hvis den bliver for stor.|S|Det forhindrer brand.`,
-af:{tit:'Elektromagnetens styrke (antal clips) og antal vindinger',k0:'Antal vindinger',k1:'Clips',lab:['5 vindinger','10 vindinger','15 vindinger','20 vindinger','25 vindinger','30 vindinger'],ting:'clips',lo:2,hi:22,asc:1,nosum:1,I:v=>`Hvor mange vindinger var der, da elektromagneten kunne holde ${v} clips?`,pic:{s:[1,1],lo:[2,2],hi:[20,20]},e:'📎',mx:'Ved hvor mange vindinger blev elektromagneten stærkest?',mn:'Ved hvor mange vindinger blev elektromagneten svagest?',V:l=>`Hvor mange clips kunne elektromagneten holde med ${l}?`,D:(a,b)=>`Hvor mange flere clips kunne den holde med ${a} end med ${b}?`,R:'Hvor mange clips er der mellem den stærkeste og den svageste?',kq:K=>`Ved hvor mange forsøg kunne den holde mere end ${K} clips?`},
+af:{tit:'Elektromagnetens styrke (antal papirclips) og antal vindinger',k0:'Antal vindinger',k1:'Papirclips',lab:['5 vindinger','10 vindinger','15 vindinger','20 vindinger','25 vindinger','30 vindinger'],ting:'papirclips',lo:2,hi:22,asc:1,nosum:1,I:v=>`Hvor mange vindinger var der, da elektromagneten kunne holde ${v} papirclips?`,pic:{s:[1,1],lo:[2,2],hi:[20,20]},e:'📎',mx:'Ved hvor mange vindinger blev elektromagneten stærkest?',mn:'Ved hvor mange vindinger blev elektromagneten svagest?',V:l=>`Hvor mange papirclips kunne elektromagneten holde med ${l}?`,D:(a,b)=>`Hvor mange flere papirclips kunne den holde med ${a} end med ${b}?`,R:'Hvor mange papirclips er der mellem den stærkeste og den svageste?',kq:K=>`Ved hvor mange forsøg kunne den holde mere end ${K} papirclips?`},
 num:NUM(L=>{const w=pick([5,10,20,40,60]),s=rnd(2,20);return nq(`En pære på ${w} W bruger ${w} J hvert sekund. Hvor mange J bruger den på ${s} sekunder?`,w*s,'Gang watt med antal sekunder.')})}});
 /* ===== Del 9: Jorden, Solen og Månen (Basis) · Solsystemet (Avanceret) ===== */
 SK[9]={p:'Forestil dig, at du er astronaut. Skriv om, hvorfor vi har dag og nat, hvorfor vi har årstider, og hvordan Månen ser ud på forskellige tidspunkter.',b:['Jeg har skrevet, at Jorden drejer rundt om sig selv.','Jeg har skrevet om Månens faser eller om årstiderne.'],a:['Jeg har skrevet om planeternes rækkefølge og forklaret, hvad der holder dem i kredsløb.','Jeg har brugt ordene rotation, kredsløb, tyngdekraft eller formørkelse rigtigt.']};
@@ -3328,11 +3328,11 @@ Mars|planet|🔴
 Venus|planet
 Jupiter|planet|🪐
 Saturn|planet
-Månen|måne|🌙
-Titan (Saturns måne)|måne
-Europa (Jupiters måne)|måne`,
+Phobos, der kredser om Mars|måne
+Titan, der kredser om Saturn|måne
+Europa, der kredser om Jupiter|måne`,
 sp:'Er <b>{x}</b> en stjerne, en planet eller en måne?',sv:{stjerne:'Hvilken af disse er en stjerne?',planet:'Hvilken af disse er en planet?',måne:'Hvilken af disse er en måne?'},
-fors:`Du vil vise dag og nat med en globus og en lommelygte. Hvad forestiller lommelygten?|Solen|Månen|Jorden|En stjerne langt væk|Den lyser selv.
+fors:`Du vil vise dag og nat med en globus og en lommelygte. Hvad forestiller lommelygten?|Solen|Månen|Jorden|En anden planet|Den lyser selv.
 En globus er Jorden, og en lommelygte er Solen. Hvad gør du for at vise, at Jorden drejer?|Drejer globussen|Flytter lommelygten rundt|Slukker lommelygten|Løfter globussen|Jorden drejer, ikke Solen.
 En globus er Jorden, og en lommelygte er Solen. Hvilken side af globussen har dag?|Den, der vender mod lommelygten|Den, der vender væk fra lommelygten|Begge sider|Ingen|Dag er, hvor Solen skinner.
 Du lyser på en globus og har sat et klistermærke på Danmark. Hvad sker der, når du drejer globussen?|Danmark kommer ind og ud af lyset|Danmark er i lyset hele tiden, uanset hvad|Danmark forsvinder|Lyset ændrer farve|Det viser dag og nat.
@@ -3407,7 +3407,7 @@ Saturn|kæmpeplanet
 Uranus|kæmpeplanet
 Neptun|kæmpeplanet|🔵`,
 sp:'Er <b>{x}</b> en klippeplanet eller en kæmpeplanet?',sv:{klippeplanet:'Hvilken af disse er en klippeplanet?',kæmpeplanet:'Hvilken af disse er en kæmpeplanet?'},
-fors:`Du vil undersøge Månens faser med en bold og en lampe. Hvad forestiller lampen?|Solen|Jorden|Månen|En stjerne|Den lyser selv.
+fors:`Du vil undersøge Månens faser med en bold og en lampe. Hvad forestiller lampen?|Solen|Jorden|Månen|En anden planet|Den lyser selv.
 En lampe er Solen, og en bold er Månen. Hvad skal du gøre for at ændre Månens fase?|Flytte bolden rundt om dig|Flytte lampen op og ned|Slukke lampen|Skifte bold|Månen kredser om Jorden.
 En lampe er Solen, og en bold, du holder i hånden, er Månen. Hvad forestiller dit hoved?|Jorden|Månen|Solen|En stjerne|Du ser Månen fra Jorden.
 En lampe er Solen, og en bold er Månen. Hvad sker der, når bolden står mellem dit hoved og lampen?|Du ser den mørke side, som ved nymåne|Du ser hele bolden lyse|Du ser halvdelen lyse|Bolden bliver usynlig for evigt|Lyset kommer bagfra.
@@ -3486,15 +3486,15 @@ kaffegrums|madaffald
 æbleskroget|madaffald
 avisen|papir|📰
 pizzakassen uden fedt|pap|📦
-brevpapiret|papir
+kuverten|papir|✉️
 shampooflasken|plast|🥤
 slikposen|plast
-plastikbakken|plast
+yoghurtbægeret|plast
 vinflasken|glas|🍾
-konserveglasset|glas
-marmeladeglasset|glas
-sodavandsdåsen|metal|🥫
-konservesdåsen|metal
+olivenkrukken|glas
+marmeladekrukken|glas
+konservesdåsen|metal|🥫
+makreldåsen|metal
 cykelkæden|metal
 batteriet|farligt affald|🔋
 malingen|farligt affald
@@ -3598,7 +3598,7 @@ Jeg er det, du får, når du lægger tal sammen og deler med antallet af tal.|Ge
 Jeg er et tal, der skiller sig meget ud fra de andre.|Afvigelsen|Mønstret|Gennemsnittet|Konklusionen`,
 hvem:`Jeg er noget, der holdes ens i hele forsøget.|En kontrolleret variabel|En afhængig variabel|En uafhængig variabel|En hypotese
 Jeg er det, du skriver til sidst, ud fra data.|Konklusionen|Hypotesen|Spørgsmålet|Redskabet
-Jeg viser tal som søjler, så de er lette at sammenligne.|Et søjlediagram|Et termometer|Et kompas|En kontakt
+Jeg viser tal som høje og lave kasser, så de er lette at sammenligne.|Et søjlediagram|Et termometer|Et kompas|En kontakt
 Jeg er et forsøg, hvor man kun ændrer én ting.|En fair test|En gætteleg|En leg|En tegning`,
 sf:`I en fair test ændrer man kun én ting.|S|Alt andet skal holdes ens.
 Gennemsnittet af 2 og 4 er 3.|S|Læg sammen og del med to.
